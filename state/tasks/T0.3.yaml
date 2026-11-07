@@ -1,0 +1,13 @@
+id: T0.3
+status: partial
+lead: rayyan
+by: rayyan
+started: '2026-11-07T16:53:35Z'
+updated: '2026-11-07T17:16:55Z'
+partial_note: 'All six shared utilities implemented and locally verified: 44 new tests
+  passed; 12 coordination regression tests passed, 2 unchanged live tests deselected;
+  lint, package build, wheel imports and real pinned student tokenizer probe passed.
+  Remaining action: Riya or Rija reviews and merges rayyan/T0.2-T0.3-foundation; Rayyan
+  pulls main, runs check_ready.py T0.3 --finish, marks done with test/merge evidence,
+  then uses handoff.py create HO-02 on clean committed artifacts. No GPU run is required
+  for these utility acceptance checks.'

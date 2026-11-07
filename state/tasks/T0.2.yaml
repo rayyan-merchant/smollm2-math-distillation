@@ -1,0 +1,13 @@
+id: T0.2
+status: partial
+lead: rayyan
+by: rayyan
+started: '2026-11-07T16:53:27Z'
+updated: '2026-11-07T17:16:53Z'
+partial_note: 'Setup and smoke/freeze tooling implemented and CPU-tested. Rayyan must
+  run on Kaggle T4 (Linux, Python 3.11-3.14, Internet): python3 -m pip install uv;
+  bash setup_gpu.sh all --resolve --revision a10cc1512eabd3dde888204e902eca88bddb4951.
+  Full steps are in docs/environments.md. Save envs/train.txt, envs/serve.txt, both
+  metadata files and envs/reports/{train,serve}.json for review. Both real import
+  stacks and CUDA/vLLM generation remain unrun; do not claim Kaggle compatibility
+  or create HO-01 before these pass. Stop the Kaggle session/GPU when finished.'

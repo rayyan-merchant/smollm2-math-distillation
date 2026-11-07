@@ -1,12 +1,16 @@
 id: T0.1
-status: partial
+status: done
 lead: rayyan
 by: rayyan
 started: '2026-11-07T16:26:19Z'
-updated: '2026-11-07T16:45:24Z'
+updated: '2026-11-07T16:53:19Z'
 partial_note: 'Scaffold implemented in PR #1: https://github.com/rayyan-merchant/smollm2-math-distillation/pull/1.
   Full make test: 14 passed; make lint, build, wheel import, ownership and target
   checks passed. Riya or Rija must review and merge PR #1 into main. After merge,
   Rayyan runs git pull --rebase origin main, python3 scripts/coord/check_ready.py
   T0.1 --finish, then python3 scripts/coord/task.py done T0.1 --evidence with the
   verified checks and merge commit. T0.2/T0.3 remain dependent on T0.1 being done.'
+evidence: 'PR #1 merged into main (verified git history); scaffold validation from
+  prior run: 14 coordination tests passed, make lint passed, sdist and wheel built,
+  wheel import passed, Make targets and missing-GPU failure checked.'
+finished: '2026-11-07T16:53:19Z'
