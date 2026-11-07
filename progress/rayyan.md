@@ -7,3 +7,11 @@ Append only your own entries (one per task step). Format:
 - Commands run: ...
 - Tests: <passed/failed counts>
 - Open questions / next step: ...
+
+## 2026-11-07 T0.1 in_progress
+- Files: `pyproject.toml`, `Makefile`, `src/tinymath/` package layout, `docs/progress.md`.
+- Commands run: project bootstrap, `set_lead.sh rayyan`, session-start readiness checks, `validate.py`, `render_tasks.py --check`, `make lint`, package build, wheel installation/import, Make target and failure checks, ownership checks.
+- Tests: initial coordination run 12 passed, 2 deselected. Full `make test`, including the complete synthetic workflow simulation, is running; its outcome is pending.
+- Review: draft PR https://github.com/rayyan-merchant/smollm2-math-distillation/pull/1 (implementation commit `dd3f325`).
+- Platform: Rayyan specified Kaggle T4 for experiments except teacher generation; local CPU checks support development. No experiment or GPU job has run.
+- Open questions / next step: finish verification, then Riya or Rija reviews and merges PR #1. T0.2/T0.3 must wait for T0.1 to be done. All team decisions and shared storage remain human-owned and undecided.
