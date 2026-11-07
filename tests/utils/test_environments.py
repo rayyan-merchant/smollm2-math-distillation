@@ -109,3 +109,5 @@ def test_bootstrap_isolates_stacks_and_freezes_only_after_smoke(tmp_path, monkey
     assert "env-train" in installs[0][installs[0].index("--python") + 1]
     assert "env-serve" in installs[1][installs[1].index("--python") + 1]
     assert all("--system-site-packages" not in command for command in calls)
+    creation = [command for command in calls if "venv" in command]
+    assert all(command[0] == "/tools/uv" and "--seed" in command for command in creation)

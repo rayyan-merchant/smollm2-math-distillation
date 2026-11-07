@@ -83,7 +83,9 @@ def setup(mode: str, env_root: Path, resolve: bool, revision: str) -> None:
     environment = env_root / f"env-{mode}"
     python = environment / "bin" / "python"
     if not python.exists():
-        subprocess.run([sys.executable, "-m", "venv", str(environment)], check=True)
+        subprocess.run(
+            [uv, "venv", "--python", sys.executable, "--seed", str(environment)], check=True,
+        )
     # vLLM owns its torch dependencies; never reuse Kaggle's notebook site-packages.
     subprocess.run(
         [uv, "pip", "install", "--python", str(python), "--torch-backend", "auto",
