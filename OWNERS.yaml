@@ -1,0 +1,146 @@
+# Who may change which files. Enforced by scripts/coord/check_ownership.py (pre-commit hook + review).
+# governance: only a human with TINYMATH_ALLOW_GOVERNANCE=1, via a PR all three approve.
+# shared: anyone. owners: only that lead. Task state, handoff records, gate state and progress logs
+# have special per-file rules coded in check_ownership.py (only the task/handoff/gate owners or signers).
+# A file that no pattern covers is a violation: add it here first (governance change).
+governance:
+- tasks.yaml
+- OWNERS.yaml
+- handoffs/registry.yaml
+- handoffs/TEMPLATE.md
+- handoffs/README.md
+- gates/gates.yaml
+- gates/README.md
+- CLAUDE.md
+- COORDINATION.md
+- TASKS.md
+- HUMAN_TASKS.md
+- DECISIONS.md
+- agents/*
+- scripts/coord/*
+- tests/coord/*
+- coord.mk
+- blockers/README.md
+- configs/storage.yaml
+- .gitignore
+- START_HERE.md
+shared:
+- blockers/BL-*.md
+- docs/lit/*
+- docs/api_notes.md
+- results/runs/*
+- results/predictions/*
+- results/results.csv
+- STATUS.md
+- state/tasks/.gitkeep
+- src/tinymath/__init__.py
+- src/tinymath/*/__init__.py
+- src/tinymath/*/*/__init__.py
+- tests/__init__.py
+- tests/conftest.py
+- gates/state/.gitkeep
+- docs/*
+owners:
+  rayyan:
+  - pyproject.toml
+  - Makefile
+  - README.md
+  - jobs.md
+  - setup_gpu.sh
+  - envs/*
+  - configs/revisions.yaml
+  - configs/train/*
+  - configs/quant/*
+  - src/tinymath/utils/*
+  - src/tinymath/train/*
+  - src/tinymath/quant/*
+  - scripts/freeze_env.sh
+  - scripts/pin_revisions.py
+  - scripts/train_*.py
+  - scripts/run_sweep.py
+  - scripts/run_seeds.py
+  - scripts/run_quant.py
+  - scripts/clean_clone_test.sh
+  - tests/utils/*
+  - tests/test_sft.py
+  - tests/test_quant*.py
+  - results/gpu_ledger.csv
+  - results/selection/*
+  - results/quant/*
+  - reports/train_pilot.json
+  riya:
+  - LICENSES.md
+  - configs/data/*
+  - configs/teacher.yaml
+  - configs/decontam.yaml
+  - docs/licenses_raw/*
+  - docs/omi2_notes.md
+  - src/tinymath/data/gsm8k_convert.py
+  - src/tinymath/data/omi2.py
+  - src/tinymath/data/hygiene.py
+  - src/tinymath/data/verify.py
+  - src/tinymath/data/consistency.py
+  - src/tinymath/data/dedup.py
+  - src/tinymath/data/balance.py
+  - src/tinymath/data/match_budget.py
+  - src/tinymath/data/pools.py
+  - src/tinymath/data/splits.py
+  - src/tinymath/decontam/*
+  - src/tinymath/teacher/*
+  - scripts/download_data.py
+  - scripts/make_splits.py
+  - scripts/build_pools.py
+  - scripts/gen_teacher.py
+  - scripts/decontam.py
+  - scripts/teacher_pilot_report.py
+  - scripts/make_audit_sheet.py
+  - scripts/audit_summary.py
+  - scripts/fetch_license_info.py
+  - tests/data/*
+  - tests/test_decontam*.py
+  - tests/test_hygiene*.py
+  - tests/test_teacher*.py
+  - reports/pools/*
+  - reports/pool_*
+  - reports/omi2_stats.json
+  - reports/teacher_pilot.md
+  - reports/audit/*_audit*
+  - data/*
+  rija:
+  - frozen_configs.json
+  - configs/eval/*
+  - configs/agent/*
+  - configs/prompts.yaml
+  - src/tinymath/eval/*
+  - src/tinymath/agent/*
+  - src/tinymath/analysis/*
+  - src/tinymath/data/loaders.py
+  - src/tinymath/data/param/*
+  - scripts/run_eval.py
+  - scripts/check_engine_agreement.py
+  - scripts/gate_a.py
+  - scripts/run_baselines_val.py
+  - scripts/make_param_set.py
+  - scripts/final_eval.py
+  - scripts/freeze.py
+  - scripts/run_v6.py
+  - scripts/make_tables.py
+  - scripts/make_figures.py
+  - scripts/check_report_numbers.py
+  - tests/test_scorer.py
+  - tests/test_prompts.py
+  - tests/test_evaluator.py
+  - tests/test_stats.py
+  - tests/test_param.py
+  - tests/test_no_test_access.py
+  - tests/test_calculator.py
+  - tests/test_verifier.py
+  - tests/test_loop.py
+  - tests/golden_prompts.txt
+  - notebooks/*
+  - reports/gate_a.json
+  - reports/tables/*
+  - reports/figures/*
+  - reports/audit/errors*
+  - results/final/*
+  - results/baselines_val.md

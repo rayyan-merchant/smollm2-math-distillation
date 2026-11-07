@@ -1,0 +1,15 @@
+.lead
+.env
+__pycache__/
+*.pyc
+.pytest_cache/
+data/raw/
+data/splits/*.jsonl
+data/pools/
+data/teacher/
+data/decontam/
+data/param/*.jsonl
+checkpoints/
+*.safetensors
+results/predictions/
+mlruns/

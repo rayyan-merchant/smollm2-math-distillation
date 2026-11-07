@@ -1,0 +1,134 @@
+# COORDINATION.md — how Rayyan, Riya, Rija and their agents work together
+
+Goal: nobody starts work on an input that does not exist yet, nobody silently works around a missing piece, and every piece of work changes hands through a recorded, verifiable handoff. Chat is for talking; **git is the record**. If it is not in `main`, it did not happen.
+
+## 1. The five mechanisms
+
+| Mechanism | What it is | Where | Who changes it |
+|---|---|---|---|
+| **Task graph** | Every task: lead, prerequisites, handoffs in, gates, decisions | `tasks.yaml` | Humans, by PR all three approve |
+| **Handoffs** | A task's output given to another lead, with sha256 of every artifact | `handoffs/registry.yaml` (definitions), `handoffs/HO-xx.md` (records) | Producer (agent drafts, human publishes); consumer's human acknowledges |
+| **Gates** | Explicit human sign-offs, some with git tags that lock artifacts | `gates/gates.yaml`, `gates/state/` | Signers' humans |
+| **Blockers** | A recorded reason someone cannot proceed; stops `check_ready` for the tasks it names | `blockers/BL-xxxx.md` | Whoever is blocked opens; the person waited on (or the opener) closes |
+| **Decisions** | The 17 pre-declared choices; TBD blocks every task that needs them | `DECISIONS.md` | All three humans |
+
+Enforcement is by script, not by trust: `check_ready.py` refuses to let a task start or finish while any prerequisite, handoff, gate, decision or blocker is unmet; `check_ownership.py` (pre-commit hook) refuses commits to someone else's files; `validate.py` proves the graph has no deadlocks.
+
+## 2. Who does what
+
+| Action | Agent | Human |
+|---|---|---|
+| Check readiness, start, mark partial/done, write code and tests | yes | |
+| Create a handoff DRAFT (computes hashes, writes the record) | yes | |
+| **Publish** a handoff (declares it READY for consumers) | no | producer's human, after reading it |
+| **Acknowledge** a handoff (confirms the consumer has it and it matches) | no | each consumer's human |
+| Sign a gate, create its tag | no | signers' humans |
+| Open a blocker | yes | yes |
+| Close a blocker | only when its human says the cause is removed | yes |
+| Fill a DECISIONS row | no | all three |
+| Upload to / download from shared storage | no | yes |
+| Run GPU jobs, run `final_eval.py`, rent compute | no | yes |
+| Change governance files | no | yes, via PR all three approve |
+
+## 3. Handoff lifecycle
+
+```
+(not created) --agent: handoff.py create--> DRAFT --producer human: publish--> READY --consumer humans: ack--> usable
+                                                        \--producer: revoke--> REVOKED (all consumers blocked again)
+```
+
+1. **Create (agent).** Allowed only when every producing task is done. It hashes every artifact (`git` artifacts must be committed and clean; `external` ones must exist on the producer's machine) and writes `handoffs/HO-xx.md` as DRAFT. The agent then fills three sections honestly: *How it was produced*, *Acceptance evidence*, *Known issues*.
+2. **Publish (producer's human).** Refused while the body has unfilled sections, while artifacts changed since the draft, while a required gate is unsigned or untagged, while `git` artifacts are not on `origin/main`, or while an `external` artifact has no shared storage configured. Publishing is the human saying: I read this and stand behind it.
+3. **Upload (producer's human).** `external` artifacts (data, pools, checkpoints) go to the shared storage in `configs/storage.yaml`. The record carries each artifact's path and sha256.
+4. **Acknowledge (each consumer's human).** Download external artifacts into the same relative paths, run `handoff.py verify HO-xx`, skim the body, then `handoff.py ack HO-xx`. Ack is refused if the local copy does not match the recorded hashes.
+5. **Consume (consumer's agent).** `check_ready` passes only when the handoff is READY, acknowledged by the consumer when required, and the local files still match the hashes (so a corrupted or edited copy blocks work again).
+6. **Revoke (producer).** If a bug is found after publishing, `handoff.py revoke HO-xx --reason ...`. Every consumer is blocked until a corrected version is re-created, re-published and re-acknowledged. Tasks that used the old version are listed so their leads can open blockers for rework. Reopening the producing task is refused while its handoff is live.
+
+`informational` handoffs (baselines, pilot reports) never block anyone; they exist for awareness.
+
+## 4. The handoffs (authoritative list: `handoffs/registry.yaml`)
+
+| ID | From | To | What | Needs gate |
+|---|---|---|---|---|
+| HO-01 | Rayyan | Rija, Riya | Scaffold, environments, API notes | |
+| HO-02 | Rayyan | Rija, Riya | Utilities (io, seeds, manifest, runlog, config) | |
+| HO-03 | Rija | Riya | Data loaders and the test lock | |
+| HO-04 | Rayyan | Riya, Rija | Pinned model and dataset revisions | |
+| HO-05 | Riya | Rija | Raw data manifest and dumps | |
+| HO-06 | Riya | Rija | Locked splits | GATE_B |
+| HO-07 | Rija | Rayyan, Riya | Evaluation harness (scorer, prompts, evaluator, Gate A report) | GATE_A |
+| HO-08 | Rija | all | Baselines on validation (informational) | |
+| HO-09 | Rija | Riya | Param-set questions only (for decontamination; never gold or templates) | |
+| HO-10 | Rija | Riya | Safe calculator | |
+| HO-11 | Riya | Rayyan, Rija | Teacher pilot report (informational) | GATE_C |
+| HO-12 | Riya | Rayyan | Human pool | GATE_POOL_HUMAN |
+| HO-13 | Riya | Rayyan | OMI-2 pools (V3a raw, V4a verified) | GATE_POOL_OMI2 |
+| HO-14 | Riya | Rayyan | Qwen3 pools (V3b raw, V4b verified) | GATE_POOL_QWEN3 |
+| HO-15 | Rayyan | Rija, Riya | Training compute estimate (informational) | |
+| HO-16-V2 ... V4b | Rayyan | Rija | Trained checkpoints and selection file, one per config | |
+| HO-18 | Rija | Rayyan | Frozen configs | GATE_D |
+| HO-19 | Rija | Rayyan, Riya | Final results, model-only configs | |
+| HO-20 | Rayyan | Rija | Quantization benchmark | |
+| HO-21 | Rija | Rayyan, Riya | Final results, V6 and Q, verifier analysis | |
+| HO-22 | Rija | Rayyan, Riya | Report tables and figures | |
+| HO-23 | Rija | (own report) | Error analysis | |
+
+## 5. Gates (authoritative list: `gates/gates.yaml`; view with `gate.py status`)
+
+A gate passes only when every signer has signed (`gate.py sign GATE_X`, refused until its prerequisite tasks are done) and its tag, if any, exists (`gate.py tag GATE_X`, then `git push origin <tag>`; consumers `git fetch --tags`). Tags are the locks: `splits-locked`, `gate-a-passed`, `pool-human-frozen`, `pool-omi2-frozen`, `pool-qwen3-frozen`, `pools-frozen`, `freeze`, `final`.
+
+## 6. Blockers
+
+When `check_ready` says BLOCKED the agent opens a blocker naming the task, the person waited on and the exact thing missing; commits and pushes it. While open, it blocks every task it names. The person waited on sees it in `status.py --owe`. Close it only when the cause is gone (`blocker.py close BL-xxxx --resolution "..."`). "We decided to skip it" is not a resolution; change the graph by PR instead.
+
+Blockers can also name a handoff or gate (`--blocks HO-07`), e.g. when a consumer finds the artifact is wrong without being able to prove it with hashes.
+
+## 7. Git workflow
+
+- **Code:** branch `<lead>/<task-id>` (for example `rija/T2.4-scorer`), pull request to `main`, reviewed by a lead who is not the author, merged by the reviewer. A pull request's CI checks: `python3 scripts/coord/check_ownership.py --base origin/main`, `python3 scripts/coord/validate.py`, `python3 scripts/coord/render_tasks.py --check`, `pytest`.
+- **Coordination state** (`state/tasks/*`, `handoffs/HO-*.md`, `gates/state/*`, `blockers/BL-*.md`, `progress/<lead>.md`): small files that only their owners may change (enforced by the hook). Commit and push them straight to `main` right away so the others see them: `git pull --rebase origin main && git add <files> && git commit && git push origin main`.
+- A handoff's `git` artifacts must be merged to `main` before the handoff is published.
+- **Pull at the start of every session**; the scripts refuse to act on a stale checkout (exit 11).
+- Governance files change only through a PR approved by all three, with `TINYMATH_ALLOW_GOVERNANCE=1` set by the human committing it, followed by `python3 scripts/coord/validate.py` and `python3 scripts/coord/render_tasks.py`.
+- Never force-push `main`. Never commit data or checkpoints.
+
+## 8. Shared storage for large artifacts
+
+Data, pools, checkpoints and prediction files are not in git. The team picks one place (for example a private Hugging Face dataset repo or a shared drive), puts its URI in `configs/storage.yaml` once, and uses the same relative paths as in the repo (`data/splits/...`, `data/pools/omi2/...`, `checkpoints/V2/...`). Producers upload after publishing; consumers download before acknowledging. Hashes in the handoff record prove the copies are identical.
+
+## 9. Rhythm
+
+- **Start of every work session (human and agent):** `git pull --rebase origin main`, `python3 scripts/coord/status.py --owe`.
+- **Weekly 30-minute meeting:** `gate.py status`, `handoff.py list`, `blocker.py list`, `status.py` board, `DECISIONS.md` TBD rows, GPU ledger. Two short syncs in Week 1: Day 3 (splits, Gate B) and Day 7 (pilot, Gate C, decisions).
+- **Escalation:** an open blocker older than one working day goes into the next sync or a direct message; the supervisor is told about anything that threatens a deadline.
+
+## 10. Exit codes the scripts use
+
+| Code | Meaning | Action |
+|---|---|---|
+| 0 | READY / success | proceed |
+| 2 | usage error | fix the command |
+| 10 | BLOCKED | do not proceed; open a blocker; work on something else |
+| 11 | stale checkout | `git pull --rebase origin main`, then retry |
+| 12 | not your task / not your handoff / not a signer | leave it alone |
+| 20 | already done | nothing to do |
+
+## 11. Worked example: the splits handoff (HO-06)
+
+1. Riya's agent finishes T2.2 (`task.py done T2.2 --evidence "..."`) and commits the manifest.
+2. `handoff.py create HO-06` hashes `data/splits/MANIFEST.json`, `fewshot_ids.json` and the `data/splits` directory, writes the DRAFT. The agent fills the three sections.
+3. All three humans review. Each runs `gate.py sign GATE_B`. The last runs `gate.py tag GATE_B` and pushes the tag `splits-locked`.
+4. Riya uploads `data/splits/` to shared storage, then `handoff.py publish HO-06`, commits and pushes the record.
+5. Rija pulls, downloads the files, runs `handoff.py verify HO-06`, then `handoff.py ack HO-06`, commits and pushes.
+6. Rija's agent: `check_ready.py T2.3` was BLOCKED (HO-06 not ready); it is now READY. Before step 5 it was blocked for lack of the ack, even though the file existed on her disk, which is the point.
+
+## 12. Failure handling
+
+| Situation | What happens |
+|---|---|
+| A consumer finds a bug in a handed-off artifact | Opens a blocker on the handoff; producer fixes, revokes (if already published), re-creates, re-publishes; consumers re-ack |
+| Producer edits an artifact after publishing | Hash mismatch blocks consumers on their next `check_ready` until a new handoff is published |
+| Someone forgets to ack | Their agent stays blocked; `status.py --owe` shows `ACK HO-xx` to that person |
+| A gate signer is unavailable | The gate waits. If the team agrees to proceed without them, change `gates.yaml` by PR (a written decision); do not fake a signature |
+| An agent hits a TBD decision | Blocked on `D<n>`; the three humans decide and edit `DECISIONS.md` |
+| Work finishes ahead of schedule | Check `status.py --owe` for others' blockers before starting optional tasks (X1-X8 stay blocked until GATE_E anyway) |

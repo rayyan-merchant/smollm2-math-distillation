@@ -1,0 +1,3 @@
+# Where large artifacts (data, pools, checkpoints) travel between leads. Fill in once, by all three.
+# Example: a private Hugging Face dataset repo, or a shared drive folder. Agents never upload; humans do.
+shared_storage_uri: TBD

@@ -1,0 +1,280 @@
+# Governance file: change only via a pull request all three leads approve.
+# kind: git      -> small, tracked in git; must be committed and clean when the handoff is created
+# kind: external -> large/ignored by git (data, checkpoints); travels through the shared storage in configs/storage.yaml;
+#                   the consumer's check_ready verifies the sha256 of their local copy
+# produced_by: tasks that must be done (T@partial = partial is enough). gate: must be passed before publish.
+# requires_ack: each consumer's human must run `handoff.py ack` before THEIR agent may proceed.
+# informational: true = nobody is blocked on it; it exists for awareness.
+handoffs:
+  HO-01:
+    name: scaffold-and-environments
+    producer: rayyan
+    consumers: [rija, riya]
+    produced_by: [T0.1, T0.2]
+    requires_ack: true
+    artifacts:
+      - {path: pyproject.toml, kind: git}
+      - {path: Makefile, kind: git}
+      - {path: envs/train.txt, kind: git}
+      - {path: envs/serve.txt, kind: git}
+      - {path: docs/api_notes.md, kind: git}
+    how_to_consume: "Pull main, create both environments with setup_gpu.sh (or the Makefile targets), run make test."
+
+  HO-02:
+    name: utilities
+    producer: rayyan
+    consumers: [rija, riya]
+    produced_by: [T0.3]
+    requires_ack: true
+    artifacts:
+      - {path: src/tinymath/utils, kind: git}
+      - {path: tests/utils, kind: git}
+    how_to_consume: "Import tinymath.utils.*; do not re-implement io, seeds, manifest, runlog or config helpers."
+
+  HO-03:
+    name: test-lock-and-loaders
+    producer: rija
+    consumers: [riya]
+    produced_by: [T0.4]
+    requires_ack: true
+    artifacts:
+      - {path: src/tinymath/data/loaders.py, kind: git}
+      - {path: tests/test_no_test_access.py, kind: git}
+    how_to_consume: "Load data only through data/loaders.py. Test splits are refused outside final_eval and the question-only decontam loader."
+
+  HO-04:
+    name: pinned-revisions
+    producer: rayyan
+    consumers: [riya, rija]
+    produced_by: [T1.1]
+    requires_ack: true
+    artifacts:
+      - {path: configs/revisions.yaml, kind: git}
+
+  HO-05:
+    name: raw-data
+    producer: riya
+    consumers: [rija]
+    produced_by: [T2.1]
+    requires_ack: true
+    artifacts:
+      - {path: data/raw/MANIFEST.json, kind: git}
+      - {path: data/raw, kind: external}
+    how_to_consume: "Download data/raw from the shared storage, then run handoff.py verify HO-05."
+
+  HO-06:
+    name: splits
+    producer: riya
+    consumers: [rija]
+    produced_by: [T2.2]
+    gate: GATE_B
+    requires_ack: true
+    artifacts:
+      - {path: data/splits/MANIFEST.json, kind: git}
+      - {path: data/splits/fewshot_ids.json, kind: git}
+      - {path: data/splits, kind: external}
+    how_to_consume: "Download data/splits from shared storage; verify. Never regenerate splits; they are locked by the splits-locked tag."
+
+  HO-07:
+    name: evaluation-harness
+    producer: rija
+    consumers: [rayyan, riya]
+    produced_by: [T2.3, T2.4, T2.5, T2.6, T2.7]
+    gate: GATE_A
+    requires_ack: true
+    artifacts:
+      - {path: src/tinymath/eval/scorer.py, kind: git}
+      - {path: src/tinymath/eval/prompts.py, kind: git}
+      - {path: src/tinymath/eval/evaluator.py, kind: git}
+      - {path: configs/prompts.yaml, kind: git}
+      - {path: tests/golden_prompts.txt, kind: git}
+      - {path: reports/gate_a.json, kind: git}
+    how_to_consume: "Use eval/prompts.py::render for every prompt (training, teacher, evaluation) and eval/scorer.py for every correctness decision."
+
+  HO-08:
+    name: baselines-validation
+    producer: rija
+    consumers: [rayyan, riya]
+    produced_by: [T2.8]
+    informational: true
+    artifacts:
+      - {path: results/baselines_val.md, kind: git}
+
+  HO-09:
+    name: heldout-param-questions
+    producer: rija
+    consumers: [riya]
+    produced_by: [T2.9]
+    requires_ack: true
+    artifacts:
+      - {path: data/param/param_heldout_questions.jsonl, kind: external}
+    how_to_consume: "Question text only (id, question) for dev and test parameterized sets, for decontamination. Gold answers and templates stay with Rija and must never reach teacher or pool code."
+
+  HO-10:
+    name: safe-calculator
+    producer: rija
+    consumers: [riya]
+    produced_by: [T6.1]
+    requires_ack: true
+    artifacts:
+      - {path: src/tinymath/agent/calculator.py, kind: git}
+      - {path: tests/test_calculator.py, kind: git}
+    how_to_consume: "Import extract_equations and check_equation for consistency screening and balancing. Do not modify the calculator."
+
+  HO-11:
+    name: teacher-pilot-report
+    producer: riya
+    consumers: [rayyan, rija]
+    produced_by: ["T3.5@partial"]
+    gate: GATE_C
+    informational: true
+    artifacts:
+      - {path: reports/teacher_pilot.md, kind: git}
+
+  HO-12:
+    name: human-pool
+    producer: riya
+    consumers: [rayyan]
+    produced_by: [T3.11]
+    gate: GATE_POOL_HUMAN
+    requires_ack: true
+    artifacts:
+      - {path: reports/pools/human_card.md, kind: git}
+      - {path: data/pools/human, kind: external}
+    how_to_consume: "Train V2 from data/pools/human only. Check the dataset card for counts and token totals."
+
+  HO-13:
+    name: omi2-pools
+    producer: riya
+    consumers: [rayyan]
+    produced_by: [T3.12]
+    gate: GATE_POOL_OMI2
+    requires_ack: true
+    artifacts:
+      - {path: reports/pools/omi2_card.md, kind: git}
+      - {path: data/pools/omi2, kind: external}
+    how_to_consume: "V3a = raw set, V4a = verified set, budget-matched. Use both unchanged."
+
+  HO-14:
+    name: qwen3-pools
+    producer: riya
+    consumers: [rayyan]
+    produced_by: [T3.13]
+    gate: GATE_POOL_QWEN3
+    requires_ack: true
+    artifacts:
+      - {path: reports/pools/qwen3_card.md, kind: git}
+      - {path: data/pools/qwen3, kind: external}
+    how_to_consume: "V3b = raw set, V4b = verified set, budget-matched. Use both unchanged."
+
+  HO-15:
+    name: training-compute-estimate
+    producer: rayyan
+    consumers: [rija, riya]
+    produced_by: [T4.2]
+    informational: true
+    artifacts:
+      - {path: reports/train_pilot.json, kind: git}
+
+  HO-16-V2:
+    name: training-complete-V2
+    producer: rayyan
+    consumers: [rija]
+    produced_by: [T4.5-V2]
+    requires_ack: true
+    artifacts:
+      - {path: results/selection/V2.json, kind: git}
+      - {path: checkpoints/V2, kind: external}
+  HO-16-V3a:
+    name: training-complete-V3a
+    producer: rayyan
+    consumers: [rija]
+    produced_by: [T4.5-V3a]
+    requires_ack: true
+    artifacts:
+      - {path: results/selection/V3a.json, kind: git}
+      - {path: checkpoints/V3a, kind: external}
+  HO-16-V4a:
+    name: training-complete-V4a
+    producer: rayyan
+    consumers: [rija]
+    produced_by: [T4.5-V4a]
+    requires_ack: true
+    artifacts:
+      - {path: results/selection/V4a.json, kind: git}
+      - {path: checkpoints/V4a, kind: external}
+  HO-16-V3b:
+    name: training-complete-V3b
+    producer: rayyan
+    consumers: [rija]
+    produced_by: [T4.5-V3b]
+    requires_ack: true
+    artifacts:
+      - {path: results/selection/V3b.json, kind: git}
+      - {path: checkpoints/V3b, kind: external}
+  HO-16-V4b:
+    name: training-complete-V4b
+    producer: rayyan
+    consumers: [rija]
+    produced_by: [T4.5-V4b]
+    requires_ack: true
+    artifacts:
+      - {path: results/selection/V4b.json, kind: git}
+      - {path: checkpoints/V4b, kind: external}
+
+  HO-18:
+    name: frozen-configs
+    producer: rija
+    consumers: [rayyan]
+    produced_by: [T4.6]
+    gate: GATE_D
+    requires_ack: true
+    artifacts:
+      - {path: frozen_configs.json, kind: git}
+    how_to_consume: "frozen_configs.json is final. Nothing about a frozen config may change; a change needs a revocation and a DECISIONS.md entry."
+
+  HO-19:
+    name: final-results-model-only
+    producer: rija
+    consumers: [rayyan, riya]
+    produced_by: [T5.5]
+    requires_ack: true
+    artifacts:
+      - {path: results/final/model_only, kind: git}
+
+  HO-20:
+    name: quantization-benchmark
+    producer: rayyan
+    consumers: [rija]
+    produced_by: [T6.5]
+    requires_ack: true
+    artifacts:
+      - {path: results/quant, kind: git}
+
+  HO-21:
+    name: final-results-system
+    producer: rija
+    consumers: [rayyan, riya]
+    produced_by: [T5.6, T6.4]
+    requires_ack: true
+    artifacts:
+      - {path: results/final/system, kind: git}
+
+  HO-22:
+    name: report-tables-and-figures
+    producer: rija
+    consumers: [rayyan, riya]
+    produced_by: [T5.3]
+    requires_ack: true
+    artifacts:
+      - {path: reports/tables, kind: git}
+      - {path: reports/figures, kind: git}
+    how_to_consume: "Every number in the report must come from these generated files."
+
+  HO-23:
+    name: error-analysis
+    producer: rija
+    consumers: []
+    produced_by: [T5.4, H18]
+    artifacts:
+      - {path: reports/audit/errors_summary.json, kind: git}

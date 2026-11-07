@@ -1,0 +1,9 @@
+# progress log: rayyan
+
+Append only your own entries (one per task step). Format:
+
+## <date> T<id> <state>
+- Files: ...
+- Commands run: ...
+- Tests: <passed/failed counts>
+- Open questions / next step: ...
