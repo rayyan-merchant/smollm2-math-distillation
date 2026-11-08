@@ -1,0 +1,16 @@
+{
+  "started_at": "2026-11-07T18:29:26.144325+00:00",
+  "source_commit": "f74feb4961b44268dbe0fef9446601d30df3b7b5",
+  "source_archive_sha256": "1b99471eca7b9ab1e00290cd6fe56de92f3b5942b95138a31786105155c8f320",
+  "student_smoke_revision": "a10cc1512eabd3dde888204e902eca88bddb4951",
+  "python_version": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]",
+  "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+  "status": "passed",
+  "completed_environments": [
+    "train",
+    "serve"
+  ],
+  "uv_version": "uv 0.13.7 (x86_64-unknown-linux-gnu)",
+  "finished_at": "2026-11-07T18:39:18.779321+00:00",
+  "elapsed_seconds": 592.635297162
+}
