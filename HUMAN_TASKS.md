@@ -18,7 +18,7 @@ Then, in this order: (1) clear what you owe others (publish, acknowledge, sign, 
 | Who | What |
 |---|---|
 | Each | Clone the repo, `scripts/coord/set_lead.sh <your-name>` (writes `.lead`, installs the ownership hook), run `pytest tests/coord -q` |
-| All three | Agree on the shared storage and put it in `configs/storage.yaml` (a PR, governance change) |
+| All three | Confirm access to the private `tinymath-data` dataset and `tinymath-checkpoints` model repositories in `configs/storage.yaml`; see `COORDINATION.md` section 8 (changes require a governance PR) |
 | Rayyan | Hugging Face access and token (environment variable only); GPU provider and budget ledger |
 | All three | Branch protection on `main`: PRs need one reviewer who is not the author; coordination files may be pushed directly |
 | All three | Start filling `DECISIONS.md`; all rows by Day 7 (11 Nov) |

@@ -94,7 +94,25 @@ Blockers can also name a handoff or gate (`--blocks HO-07`), e.g. when a consume
 
 ## 8. Shared storage for large artifacts
 
-Data, pools, checkpoints and prediction files are not in git. The team picks one place (for example a private Hugging Face dataset repo or a shared drive), puts its URI in `configs/storage.yaml` once, and uses the same relative paths as in the repo (`data/splits/...`, `data/pools/omi2/...`, `checkpoints/V2/...`). Producers upload after publishing; consumers download before acknowledging. Hashes in the handoff record prove the copies are identical.
+Data, pools, checkpoints and prediction files are not in git. Private Hugging Face repositories are configured in `configs/storage.yaml`:
+
+| Artifacts | Hub repository | Example remote path |
+|---|---|---|
+| Data, pools, predictions and other external artifacts | [tinymath-data](https://huggingface.co/datasets/tinymath-research/tinymath-data) (dataset) | `hf://datasets/tinymath-research/tinymath-data/data/splits/...` |
+| `checkpoints/` | [tinymath-checkpoints](https://huggingface.co/tinymath-research/tinymath-checkpoints) (model) | `hf://models/tinymath-research/tinymath-checkpoints/checkpoints/V2/...` |
+
+Preserve the full repository-relative path inside the selected Hub repository. `shared_storage_uri` is the default; `path_storage_uris` overrides it by directory prefix for handoff artifact locations. Team members need access to both private repositories and authenticate with `hf auth login` (`hf auth whoami` checks the account). Never commit tokens.
+
+Humans upload artifacts before publishing the handoff and consumers download before acknowledging. For example, from the repository root:
+
+```sh
+hf upload tinymath-research/tinymath-data data/splits data/splits --repo-type dataset
+hf upload tinymath-research/tinymath-checkpoints checkpoints/V2 checkpoints/V2 --repo-type model
+hf download tinymath-research/tinymath-data --repo-type dataset --include "data/splits/*" --local-dir .
+hf download tinymath-research/tinymath-checkpoints --repo-type model --include "checkpoints/V2/*" --local-dir .
+```
+
+Transfer only the artifacts intended for that handoff. Hashes in the handoff record prove the copies are identical; run `handoff.py verify HO-xx` before acknowledging. Repository creation does not establish that artifacts have been uploaded or that every team member has access.
 
 ## 9. Rhythm
 

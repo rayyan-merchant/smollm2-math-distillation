@@ -1,3 +1,5 @@
-# Where large artifacts (data, pools, checkpoints) travel between leads. Fill in once, by all three.
-# Example: a private Hugging Face dataset repo, or a shared drive folder. Agents never upload; humans do.
-shared_storage_uri: TBD
+# Private team storage. Preserve repository-relative paths inside each Hub repo.
+# Agents never upload; humans do. No tokens belong in this file.
+shared_storage_uri: hf://datasets/tinymath-research/tinymath-data
+path_storage_uris:
+  checkpoints: hf://models/tinymath-research/tinymath-checkpoints

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import os
+import importlib.util
 import shutil
 import subprocess
 import sys
@@ -11,6 +12,28 @@ import pytest
 import yaml
 
 REAL = Path(__file__).resolve().parents[2]
+
+
+@pytest.mark.parametrize("path,expected", [
+    ("data/splits/train.jsonl", "hf://datasets/team/data"),
+    ("results/predictions/run.jsonl", "hf://datasets/team/data"),
+    ("checkpoints/V2/seed0", "hf://models/team/checkpoints"),
+    ("checkpoints-old/file", "hf://datasets/team/data"),
+    ("checkpoints/V2/special/file", "hf://models/team/special"),
+])
+def test_storage_directory_routing(monkeypatch, path, expected):
+    monkeypatch.syspath_prepend(str(REAL / "scripts/coord"))
+    spec = importlib.util.spec_from_file_location("handoff_storage_test", REAL / "scripts/coord/handoff.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    monkeypatch.setattr(module.c, "load_yaml", lambda _: {
+        "shared_storage_uri": "hf://datasets/team/data/",
+        "path_storage_uris": {
+            "checkpoints": "hf://models/team/checkpoints",
+            "checkpoints/V2/special": "hf://models/team/special",
+        },
+    })
+    assert module.storage_uri(path) == expected
 
 FIX_TASKS = {
     "tasks": {

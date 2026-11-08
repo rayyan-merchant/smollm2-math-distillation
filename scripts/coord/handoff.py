@@ -53,10 +53,17 @@ def need_producer(r: dict, lead: str, hid: str) -> None:
         c.die(f"{hid} is produced by {r['producer']}; you are {lead}.", c.EXIT_NOT_YOURS)
 
 
-def storage_uri() -> str | None:
+def storage_uri(path: str = "") -> str | None:
     s = c.load_yaml("configs/storage.yaml") or {}
     u = s.get("shared_storage_uri")
-    return None if (not u or str(u).upper() == "TBD") else str(u)
+    # Most-specific directory override wins; match whole path components.
+    for prefix, uri in sorted(s.get("path_storage_uris", {}).items(),
+                              key=lambda item: len(item[0]), reverse=True):
+        prefix = prefix.rstrip("/")
+        if path == prefix or path.startswith(prefix + "/"):
+            u = uri
+            break
+    return None if (not u or str(u).upper() == "TBD") else str(u).rstrip("/")
 
 
 def cmd_create(hid: str, lead: str) -> None:
@@ -82,7 +89,8 @@ def cmd_create(hid: str, lead: str) -> None:
             if prob:
                 c.die(f"git artifact problem: {prob}")
         arts.append({"path": a["path"], "kind": a.get("kind", "git"), "sha256": d,
-                     "storage_uri": (f"{storage_uri()}/{a['path']}" if a.get("kind") == "external" and storage_uri() else None)})
+                     "storage_uri": (f"{storage_uri(a['path'])}/{a['path']}"
+                                     if a.get("kind") == "external" and storage_uri(a['path']) else None)})
     rc, head = c.git("rev-parse", "HEAD")
     meta = {
         "id": hid, "name": r["name"], "status": "DRAFT", "producer": r["producer"],
@@ -121,7 +129,7 @@ def cmd_publish(hid: str, lead: str) -> None:
         unmet = c.gate_unmet(r["gate"])
         if unmet:
             c.die("Gate not passed:\n  - " + "\n  - ".join(m for m, _ in unmet), c.EXIT_BLOCKED)
-    if any(a["kind"] == "external" for a in meta["artifacts"]) and not storage_uri():
+    if any(a["kind"] == "external" and not storage_uri(a["path"]) for a in meta["artifacts"]):
         c.die("External artifacts need a shared storage location. Fill configs/storage.yaml (shared_storage_uri) and upload them first.")
     body = (c.ROOT / c.handoff_path(hid)).read_text()
     if "(fill in" in body or "fill in)" in body:
