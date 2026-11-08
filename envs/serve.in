@@ -1,0 +1,11 @@
+# vLLM selects its own compatible torch/transformers dependencies.
+vllm
+math-verify
+sympy
+datasketch
+sentence-transformers
+pandas
+numpy
+pyyaml
+pytest
+ruff

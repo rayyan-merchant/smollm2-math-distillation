@@ -1,0 +1,16 @@
+# Discovery inputs. Exact versions are frozen only after Kaggle smoke tests pass.
+torch
+transformers
+trl
+datasets
+accelerate
+bitsandbytes
+mlflow
+math-verify
+sympy
+numpy
+pandas
+scikit-learn
+pyyaml
+pytest
+ruff

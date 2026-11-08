@@ -1,0 +1,21 @@
+id: T0.2
+status: done
+lead: rayyan
+by: rayyan
+started: '2026-11-07T16:53:27Z'
+updated: '2026-11-08T02:01:09Z'
+partial_note: 'Setup and smoke/freeze tooling implemented and CPU-tested. Rayyan must
+  run on Kaggle T4 (Linux, Python 3.11-3.14, Internet): python3 -m pip install uv;
+  bash setup_gpu.sh all --resolve --revision a10cc1512eabd3dde888204e902eca88bddb4951.
+  Full steps are in docs/environments.md. Save envs/train.txt, envs/serve.txt, both
+  metadata files and envs/reports/{train,serve}.json for review. Both real import
+  stacks and CUDA/vLLM generation remain unrun; do not claim Kaggle compatibility
+  or create HO-01 before these pass. Stop the Kaggle session/GPU when finished.'
+evidence: Private Kaggle notebook rayyannmerchant/tinymath-t02-environments v3 COMPLETE.
+  Both real Linux/Python 3.13.16 Tesla T4 environments passed required imports, CUDA
+  FP16 arithmetic and pip check; vLLM generated from pinned SmolLM2. Source f74feb4961b44268dbe0fef9446601d30df3b7b5
+  and archive verified. Train 147 and serve 218 package locks match reports, metadata
+  and input hashes. Genuine evidence in envs. 44 local tests and Ruff passed. Notebook
+  termination and engine shutdown confirmed. Nonfatal sitecustomize wrapt warning
+  documented; no benchmark or model-quality claim.
+finished: '2026-11-08T02:01:09Z'
