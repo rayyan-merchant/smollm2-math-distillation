@@ -1,0 +1,15 @@
+id: T1.1
+status: partial
+lead: rayyan
+by: rayyan
+started: '2026-11-08T02:21:28Z'
+updated: '2026-11-08T02:25:16Z'
+partial_note: 'Pinning implementation and live discovery complete: configs/revisions.yaml
+  has exact IDs/SHAs/UTC dates for all five specified repositories; metadata at each
+  pinned SHA verified. scripts/pin_revisions.py and envs/test_revisions.py: 16 focused
+  tests; combined suite 60 passed, Ruff passed. Human Rayyan must review the revision
+  config (H3 in TASKS.md) and another lead review/merge the PR. Rija must implement
+  the real data loader consuming configs/revisions.yaml and demonstrate missing-revision
+  rejection before any Hub request; that loader does not exist here and belongs to
+  Rija. Existing tests verify the revision guard with mocked requests, not real loader
+  integration. Do not finish T1.1 or draft HO-04 before acceptance and review.'

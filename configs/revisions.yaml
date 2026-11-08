@@ -1,0 +1,23 @@
+schema_version: 1
+models:
+  student:
+    id: HuggingFaceTB/SmolLM2-360M-Instruct
+    sha: a10cc1512eabd3dde888204e902eca88bddb4951
+    date: '2026-11-08T02:23:45.160208Z'
+  teacher:
+    id: Qwen/Qwen3-8B
+    sha: b968826d9c46dd6066d109eabc6255188de91218
+    date: '2026-11-08T02:23:45.160208Z'
+datasets:
+  gsm8k:
+    id: openai/gsm8k
+    sha: 740312add88f781978c0658806c59bc2815b9866
+    date: '2026-11-08T02:23:45.160208Z'
+  omi2:
+    id: nvidia/OpenMathInstruct-2
+    sha: 469216e3f46f4dacf476b382e192485ea51a143e
+    date: '2026-11-08T02:23:45.160208Z'
+  math500:
+    id: HuggingFaceH4/MATH-500
+    sha: 6e4ed1a2a79af7d8630a6b768ec859cb5af4d3be
+    date: '2026-11-08T02:23:45.160208Z'
