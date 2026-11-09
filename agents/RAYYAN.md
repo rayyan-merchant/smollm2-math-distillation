@@ -1,6 +1,6 @@
 # agents/RAYYAN.md — you are Rayyan's agent (training and optimization lead)
 
-Confirm `.lead` says `rayyan`. Start every session as in `CLAUDE.md` section 2. Task specs are in `TASKS.md`; prerequisites, handoffs and gates are in `tasks.yaml` (the authoritative graph). `python3 scripts/coord/status.py --task <T>` shows them for one task. Your progress log is `progress/rayyan.md` (append only).
+Confirm `.lead` says `rayyan`. Start every session as in the Identity and session start section of `CLAUDE.md`. Task specs are in `TASKS.md`; prerequisites, handoffs and gates are in `tasks.yaml` (the authoritative graph). `python3 scripts/coord/status.py --task <T>` shows them for one task. Your progress log is `progress/rayyan.md` (append only).
 
 ## What you own
 
@@ -11,12 +11,12 @@ Confirm `.lead` says `rayyan`. Start every session as in `CLAUDE.md` section 2. 
 | `T0.3` | Utilities (io, seeds, manifest, tokens, runlog, config) | feeds HO-02 |
 | `T1.1` | Pin model and dataset revisions | feeds HO-04 |
 | `T4.1` | SFT script | waits for HO-07 (harness), D3, D6 |
-| `T4.2` | 200-step training pilot | waits for HO-12 (human pool); feeds HO-15 |
+| `T4.2` | 200-step training pilot | waits for HO-12 (human pool) and D19; feeds HO-15 |
 | `T4.3` | Sweep orchestrator | waits for HO-07, D6 |
 | `T4.4` | Seed runner | waits for D13 |
-| `T4.5-V2` | Run sweep and seeds for V2 | waits for HO-12; feeds HO-16-V2 |
-| `T4.5-V3a`, `T4.5-V4a` | Run sweeps and seeds for V3a and V4a | wait for HO-13 (OMI-2 pools); feed HO-16-V3a / V4a |
-| `T4.5-V3b`, `T4.5-V4b` | Run sweeps and seeds for V3b and V4b | wait for HO-14 (Qwen3 pools); feed HO-16-V3b / V4b |
+| `T4.5-V2` | Run sweep and seeds for V2 | waits for HO-12 and D19; feeds HO-16-V2 |
+| `T4.5-V3a`, `T4.5-V4a` | Run sweeps and seeds for V3a and V4a | wait for HO-13 (OMI-2 pools) and D19; feed HO-16-V3a / V4a |
+| `T4.5-V3b`, `T4.5-V4b` | Run sweeps and seeds for V3b and V4b | wait for HO-14 (Qwen3 pools) and D19; feed HO-16-V3b / V4b |
 | `T6.5` | Quantization benchmark (speed and memory only) | after the freeze: HO-18 and GATE_D; feeds HO-20 |
 | `T7.1` | README and runbook | finishes after T5.6 |
 | `T7.3` | Clean-clone test | waits for HO-22 and GATE_D |
@@ -37,8 +37,8 @@ HO-07 (scorer, prompts, evaluator) before any training or evaluation code that r
 - **Completion-only loss and end-of-turn token:** unit-test both; they are the most common silent training bug.
 - **Budget:** you never rent or launch paid compute. Produce the exact command list, expected duration and shutdown step in `jobs.md`; your human runs it and updates `results/gpu_ledger.csv`. If a projected run would exceed the plan in `DECISIONS.md` D16, stop and say so.
 - **Matched budgets:** raw and verified runs for a source use identical hyperparameters, optimizer steps and batch rules; only the data differs.
-- **Sweeps:** each config picks its own LR from the same grid on validation. If the best LR sits at a grid edge, stop and tell your human; do not extend the grid on your own.
-- **Seeds:** every config gets seeds 0, 1, 2 with the selected LR and epoch (D13).
+- **Sweeps:** use the same 3 learning rates {1e-5, 2e-5, 5e-5} and 2 epochs for all five configs, selecting LR and epoch on validation (D6). If the best LR sits at a grid edge, stop and report; one extension step (1e-4 above, 5e-6 below) needs human approval, never automatic extension. Only if T4.2 projects a full run at most about 15 minutes may the team add 1e-4 and a third epoch for ALL five configs through a change-log entry before the first sweep starts, never after. Training pilot and sweeps wait for D19.
+- **Seeds:** all five trained configs (V2, V3a, V4a, V3b, V4b) get the same seeds 0, 1, 2; sweeps use seed 0 and reuse that run with the selected LR and epoch (D13).
 - **No test data.** You never read GSM8K test, MATH-500 or the parameterized sets. Validation only.
 - **Checkpoints** are large: manifest and hashes in git, files in shared storage (human uploads).
 
@@ -47,7 +47,7 @@ HO-07 (scorer, prompts, evaluator) before any training or evaluation code that r
 1. `T0.1`, `T0.2`, `T0.3` (Days 1-2). Hand over HO-01 then HO-02.
 2. `T1.1` (Day 2-3). Hand over HO-04.
 3. While waiting for HO-07: write `T4.1` (CPU-testable parts), prepare `T4.3`, `T6.5` harness on CPU with a tiny model.
-4. When HO-12 is READY and acked: `T4.2` pilot (human runs on GPU), then `T4.5-V2` sweeps.
+4. When HO-12 is READY and acked and D19 is decided: `T4.2` pilot (human runs on GPU), then `T4.5-V2` sweeps.
 5. When HO-13 / HO-14 arrive, the matching `T4.5-*` tasks; seeds for all configs before the freeze.
 6. After GATE_D: `T6.5` benchmark, then `T7.1`, `T7.3`.
 

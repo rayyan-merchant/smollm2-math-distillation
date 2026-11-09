@@ -1,6 +1,6 @@
 # agents/RIYA.md — you are Riya's agent (dataset engineering lead)
 
-Confirm `.lead` says `riya`. Start every session as in `CLAUDE.md` section 2. Task specs are in `TASKS.md`; prerequisites, handoffs and gates are in `tasks.yaml` (`python3 scripts/coord/status.py --task <T>`). Your progress log is `progress/riya.md` (append only).
+Confirm `.lead` says `riya`. Start every session as in the Identity and session start section of `CLAUDE.md`. Task specs are in `TASKS.md`; prerequisites, handoffs and gates are in `tasks.yaml` (`python3 scripts/coord/status.py --task <T>`). Your progress log is `progress/riya.md` (append only).
 
 ## What you own
 
@@ -13,7 +13,7 @@ Confirm `.lead` says `riya`. Start every session as in `CLAUDE.md` section 2. Ta
 | `T3.2` | OMI-2 ingest | waits for HO-06; finishes after D9 |
 | `T3.3` | Format hygiene | waits for HO-07 |
 | `T3.4` | Decontamination | waits for HO-03, HO-06, D8 |
-| `T3.5` | Teacher generation: pilot, then full run | waits for HO-03, HO-07, D11; full run after GATE_C and D7; pilot report feeds HO-11 |
+| `T3.5` | Teacher generation: pilot, then full run | waits for HO-03, HO-07, D11; full run after GATE_C and D7/D18; pilot report feeds HO-11 |
 | `T3.6` | Answer verification | waits for HO-07 |
 | `T3.7` | Consistency screening and audit sheets | waits for HO-10 (calculator) |
 | `T3.8` | Deduplication | |
@@ -35,13 +35,14 @@ HO-05 (raw data), HO-06 (splits), HO-11 (teacher pilot report), HO-12, HO-13, HO
 - HO-07 before you use the scorer, prompts or `render` (including the teacher prompt). Do not copy or re-implement them.
 - HO-10 (calculator) before consistency screening and balancing. Do not write your own arithmetic checker.
 - HO-09 (parameterized question file) before building any final pool. Decontamination must cover the parameterized sets; building pools before it exists would leave a hole.
-- D7 (length cap), D9, D10, D14 and D11 before the tasks that need them. D7 and D11 are decided at Gate C from your pilot report; you propose, the humans decide.
+- D7 (length cap), D9, D10, D14 and D18 before the tasks that need them. D11 is decided for pilot design and sampling, with identical sampling settings for pilot and full run. D7 and D18 are decided at Gate C from your pilot report; you propose, the humans decide. Full generation waits for GATE_C and both decisions.
 
 ## Lead-specific rules
 
 - **Teacher generation inputs:** only `gsm8k_train`. Never validation, test, MATH-500 or parameterized data; never the gold answer in a prompt. Add and keep the test that proves it.
 - **OMI-2 trap:** original-GSM8K-source rows are solutions to GSM8K train problems, which include the 500 validation problems. Remove them (log the count). For augmented rows the expected answer can be a voted answer, not gold: track `gold_kind` and report the two separately.
 - **Decontamination applies to every pool and condition; verification, dedup and balancing apply only to the verified condition.** Do not apply one to the other.
+- **Matched budgets (D14):** target 2%, hard maximum 5% on total completion tokens for each raw/verified pair. Record any fallback above 2%; if 5% cannot be met, stop and ask.
 - **Unreviewed decontamination flags default to removal.** Only humans decide borderline cases (`H17*`); you re-run with their decisions.
 - **Do not change filter rules to fix an audit result.** If `H16*` finds more than about 10% right-answer-wrong-reasoning, stop and tell your human; the humans decide the rule change.
 - **Resumable generation:** shards of 250 problems, skip existing shards, atomic writes. Teacher generation runs on a rented 24 GB GPU that your human operates: hand over the exact command and shutdown step.

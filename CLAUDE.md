@@ -14,7 +14,7 @@ TinyMath measures how much a 360M-parameter model (SmolLM2-360M-Instruct) improv
 | V1 | Structured step-by-step prompt | none |
 | V2 | SFT on human GSM8K solutions | GSM8K train split (6,973) |
 | V3a / V4a | Distillation from OpenMathInstruct-2: raw / answer-verified | about 5k GSM8K-type rows each, budget-matched |
-| V3b / V4b | Distillation from our own Qwen3-8B generations: raw / answer-verified | 2k-3k train problems, up to 2 candidates each, budget-matched |
+| V3b / V4b | Distillation from our own Qwen3-8B generations: raw / answer-verified | N from D18 (2,000-6,973 train problems), up to 2 candidates used each, budget-matched |
 | V6 | Best model + Python/SymPy solver-verifier loop (inference-time) | none |
 | Q | Best model, one 4-bit format | none |
 
@@ -115,11 +115,14 @@ Two separate Python environments (training and serving stacks conflict on torch 
 | Evaluation decoding | greedy, max_new_tokens 512, stop at EOS only |
 | Answer format | `\boxed{...}` or a clear 'The final answer is X' line |
 | Seeds | sweeps 0; final trained configs 0, 1, 2 |
-| Budget-match tolerance | 5% on total completion tokens |
+| Budget-match tolerance | Target 2%, hard maximum 5% on total completion tokens; record any fallback above 2%; stop and ask if 5% cannot be met (D14) |
 | Candidates per problem | cap 2, identical for raw and verified |
 | Statistics | Wilson 95%; paired bootstrap 10,000 resamples, seed 0 |
+| System prompt | A = SmolLM2 default (all core configs); B = math-specific prompt, validation ablation only (D3, D19) |
 
 ## 11. Prompts (verbatim; stored in `configs/prompts.yaml`; all prompts go through `eval/prompts.py::render`)
+
+The system prompt is a separate setting selected by `render(..., system=...)`. The student's system message is part of every training example, so changing it after training starts invalidates all trained configs.
 
 Zero-shot (also the training prompt and the teacher prompt):
 ```

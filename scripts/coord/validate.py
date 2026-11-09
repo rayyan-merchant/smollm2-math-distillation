@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Validate tasks.yaml, handoffs/registry.yaml and gates/gates.yaml: references exist, no deadlocks.
 
-A deadlock is a cycle in the graph whose nodes are (task, start|partial|done), handoffs and gates.
+A deadlock is a cycle in the graph whose nodes are (task, start|partial|done), handoffs, gates and decisions.
 Run in CI and after every change to a definition file. Exit 1 on any problem.
 """
 from __future__ import annotations
@@ -18,6 +18,7 @@ def main() -> int:
     tasks, reg, gates = c.tasks_def(), c.registry(), c.gates_def()
     probs: list[str] = []
     dec_ids = set(c.decisions_status())
+    decision_after = c.decision_after_def()
 
     def need_task(tok: str, where: str):
         tid, mode = c.parse_token(tok)
@@ -25,6 +26,12 @@ def main() -> int:
             probs.append(f"{where}: unknown task {tok}")
         if mode not in ("done", "partial"):
             probs.append(f"{where}: bad mode in {tok}")
+
+    for did, tokens in decision_after.items():
+        if did not in dec_ids:
+            probs.append(f"decision_after: unknown decision {did}")
+        for tok in tokens:
+            need_task(tok, f"decision_after {did}")
 
     allowed_keys = {"title", "lead", "support", "kind", "compute", "needs", "handoffs_in", "gates", "decisions", "after_partial"}
     for tid, t in tasks.items():
@@ -113,18 +120,21 @@ def main() -> int:
     def add(n, deps):
         graph.setdefault(n, set()).update(deps)
 
-    def deps_of(needs, handoffs, gate_ids):
+    def deps_of(needs, handoffs, gate_ids, decisions):
         d = {node_for(x) for x in needs}
         d |= {("handoff", h) for h in handoffs}
         d |= {("gate", g) for g in gate_ids}
+        d |= {("decision", did) for did in decisions}
         return d
 
     for tid in tasks:
         e = c.effective_task(tid)
-        add(("task", tid, "start"), deps_of(e["needs"], e["handoffs_in"], e["gates"]))
+        add(("task", tid, "start"), deps_of(e["needs"], e["handoffs_in"], e["gates"], e["decisions"]))
         add(("task", tid, "partial"), {("task", tid, "start")})
         ap = e["after_partial"]
-        add(("task", tid, "done"), {("task", tid, "partial")} | deps_of(ap["needs"], ap["handoffs"], ap["gates"]))
+        add(("task", tid, "done"), {("task", tid, "partial")} | deps_of(ap["needs"], ap["handoffs"], ap["gates"], ap["decisions"]))
+    for did in dec_ids:
+        add(("decision", did), {node_for(x) for x in decision_after.get(did, [])})
     # token 'T@done' and 'T@partial' map onto the nodes above ('done' is the default mode)
     for hid, r in reg.items():
         add(("handoff", hid), {node_for(x) for x in r.get("produced_by", [])} | ({("gate", r["gate"])} if r.get("gate") else set()))
@@ -159,7 +169,7 @@ def main() -> int:
         for p in probs:
             print("  -", p)
         return 1
-    print(f"definitions OK: {len(tasks)} tasks, {len(reg)} handoffs, {len(gates)} gates, no deadlocks")
+    print(f"definitions OK: {len(tasks)} tasks, {len(reg)} handoffs, {len(gates)} gates, {len(dec_ids)} decisions, no deadlocks")
     return 0
 
 

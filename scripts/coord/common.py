@@ -164,6 +164,11 @@ def defaults_def() -> dict:
     return d.get("defaults", {})
 
 
+def decision_after_def() -> dict:
+    d = load_yaml("tasks.yaml") or {}
+    return d.get("decision_after", {})
+
+
 def registry() -> dict:
     d = load_yaml("handoffs/registry.yaml") or {}
     return d.get("handoffs", {})
