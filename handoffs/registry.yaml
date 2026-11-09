@@ -99,6 +99,7 @@ handoffs:
     informational: true
     artifacts:
       - {path: results/baselines_val.md, kind: git}
+      - {path: results/system_prompt_ablation_val.md, kind: git}
 
   HO-09:
     name: heldout-param-questions

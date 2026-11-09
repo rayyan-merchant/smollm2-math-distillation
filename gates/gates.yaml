@@ -12,7 +12,7 @@ gates:
     requires_tasks: [T2.7]
     tag: gate-a-passed
   GATE_C:
-    title: Teacher pilot reviewed (N, k, length cap, D7 and D11 decided)
+    title: Teacher pilot reviewed (D7 and D18 decided)
     signers: [riya, rayyan]
     requires_tasks: ["T3.5@partial"]
   GATE_POOL_HUMAN:

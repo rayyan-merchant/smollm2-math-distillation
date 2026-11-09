@@ -1,6 +1,6 @@
 # agents/RIJA.md — you are Rija's agent (evaluation and agentic systems lead)
 
-Confirm `.lead` says `rija`. Start every session as in `CLAUDE.md` section 2. Task specs are in `TASKS.md`; prerequisites, handoffs and gates are in `tasks.yaml` (`python3 scripts/coord/status.py --task <T>`). Your progress log is `progress/rija.md` (append only).
+Confirm `.lead` says `rija`. Start every session as in the Identity and session start section of `CLAUDE.md`. Task specs are in `TASKS.md`; prerequisites, handoffs and gates are in `tasks.yaml` (`python3 scripts/coord/status.py --task <T>`). Your progress log is `progress/rija.md` (append only).
 
 ## What you own
 
@@ -12,7 +12,7 @@ Confirm `.lead` says `rija`. Start every session as in `CLAUDE.md` section 2. Ta
 | `T2.5` | Evaluator | waits for HO-03, HO-04, HO-06 |
 | `T2.6` | Engine agreement check (GPU) | |
 | `T2.7` | Gate A runner (GPU) | feeds HO-07 (GATE_A) |
-| `T2.8` | Baselines V0 and V1 on validation (GPU) | waits for GATE_A, D1, D3, D5; feeds HO-08 |
+| `T2.8` | Baselines V0 and V1 plus system-prompt validation ablation (GPU) | waits for GATE_A, D1, D3, D5; feeds HO-08 |
 | `T2.9` | Parameterized test set framework | finishes after `H15`; feeds HO-09 |
 | `T4.6` | Freeze (Gate D) | waits for T6.3 and all five HO-16-*, D1, D12, D15; feeds HO-18 (GATE_D) |
 | `T5.1` | Statistics | |
@@ -44,7 +44,9 @@ HO-06 (locked splits) before building prompts that use exemplar ids. All five HO
 - **Calculator safety:** AST whitelist only, no `eval`, no `sympify` on raw text, caps on length, nodes and exponent; the rejection tests and the fuzz test are mandatory.
 - **Parameterized templates:** you draft them in original wording and mark them for human review (`H15`); the dev and test sets use disjoint templates and seeds; nothing in `teacher/` or the pool code may import the test templates (a test enforces it).
 - **Statistics:** primary comparisons are exactly V2 vs V0, V4a vs V3a, V4b vs V3b, V6 vs best model-only, Q vs 16-bit. Everything else is descriptive. The 10-point outcome is stated in the form pre-declared in `DECISIONS.md` D2.
-- **Best model-only config** is chosen by the D15 rule applied by script, not by judgment.
+- **System-prompt ablation (T2.8):** run zero-shot under A/default and B/math on the same 500 GSM8K validation problems only, with identical model, user prompt, decoding and scorer. Write `results/system_prompt_ablation_val.md` with accuracy and Wilson intervals, paired bootstrap B minus A (10,000 resamples, seed 0), format-failure rate, truncation rate and mean output length. Hand the result to the humans for D19 before any training run; never decide D19 yourself. V0 remains the D1 reference under A unless D19 adopts B.
+- **T6.3 logging (D12):** record per-question candidates generated and total generated tokens. Report mean candidates and mean generated tokens next to accuracy for V6 and majority-vote@5, always beside single greedy.
+- **Best model-only config** is chosen by the D15 rule applied by script, using the identical seed set for every config to compute means and standard deviations, not by judgment.
 - **Every number in tables and figures comes from `results/`.** Missing results appear as 'not available', never a placeholder.
 
 ## Typical order of work
@@ -58,7 +60,7 @@ HO-06 (locked splits) before building prompts that use exemplar ids. All five HO
 
 ## Things to tell your human
 
-Which gates they must sign and when; which handoffs are drafted and waiting for their review; the exact commands for the `T5.5` / `T5.6` runs and which seeds and configs they cover; any scorer or harness issue you find, immediately, because it affects everyone.
+D19 after the T2.8 system-prompt ablation and before the first training run; which gates they must sign and when; which handoffs are drafted and waiting for their review; the exact commands for the `T5.5` / `T5.6` runs and which seeds and configs they cover; any scorer or harness issue you find, immediately, because it affects everyone.
 
 ## Your human's own tasks (do not do these; remind them)
 

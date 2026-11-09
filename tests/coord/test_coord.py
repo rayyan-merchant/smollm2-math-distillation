@@ -122,6 +122,45 @@ def test_validate_detects_cycle_and_bad_refs(tmp_path):
     assert code == 1 and "unknown handoff HO-NOPE" in out
 
 
+@pytest.mark.parametrize("phase,prerequisite,indirect", [
+    ("start", "P@partial", False),
+    ("finish", "P", False),
+    ("start", "Q@partial", True),
+])
+def test_validate_detects_decision_deadlock(tmp_path, phase, prerequisite, indirect):
+    # D1 is the prompt's symbolic X, using the existing D<number> row format.
+    p = {"title": "pilot", "lead": "rayyan", "kind": "agent"}
+    p.update({"decisions": ["D1"]} if phase == "start" else {"after_partial": {"decisions": ["D1"]}})
+    tasks = {"decision_after": {"D1": [prerequisite]}, "tasks": {"P": p}}
+    if indirect:
+        tasks["tasks"]["Q"] = {"title": "review", "lead": "rayyan", "kind": "human", "needs": ["P"]}
+    repo = make_repo(tmp_path, tasks=tasks, reg={}, gates={})
+    code, out = run(repo, "rayyan", "validate.py")
+    assert code == 1 and "DEADLOCK" in out and "decision:D1" in out, out
+
+
+@pytest.mark.parametrize("decision_after,message", [
+    ({"D99": ["A1"]}, "unknown decision D99"),
+    ({"D1": ["NOPE@partial"]}, "unknown task NOPE@partial"),
+    ({"D1": ["A1@started"]}, "bad mode in A1@started"),
+])
+def test_validate_rejects_bad_decision_prerequisites(tmp_path, decision_after, message):
+    tasks = yaml.safe_load(yaml.safe_dump(FIX_TASKS))
+    tasks["decision_after"] = decision_after
+    repo = make_repo(tmp_path, tasks=tasks)
+    code, out = run(repo, "rayyan", "validate.py")
+    assert code == 1 and message in out, out
+
+
+def test_validate_allows_decision_after_own_partial_for_finish(tmp_path):
+    tasks = {"decision_after": {"D1": ["P@partial"]}, "tasks": {
+        "P": {"title": "pilot", "lead": "rayyan", "kind": "agent", "after_partial": {"decisions": ["D1"]}},
+    }}
+    repo = make_repo(tmp_path, tasks=tasks, reg={}, gates={})
+    code, out = run(repo, "rayyan", "validate.py")
+    assert code == 0, out
+
+
 def test_blocked_until_handoff_ack_decision(repo):
     code, out = run(repo, "riya", "check_ready.py", "B1")
     assert code == 10 and "HO-X" in out and "D1" in out
@@ -328,14 +367,37 @@ import sys, re, yaml, subprocess
 sys.path.insert(0, "scripts/coord")
 import common as c
 
-# all decisions decided
-t = open("DECISIONS.md").read().replace("| TBD |", "| DECIDED |")
-open("DECISIONS.md", "w").write(t)
+# Start from undecided even if real rows have already been decided. Otherwise
+# existing decisions could conceal a circular dependency in the definitions.
+decision_after = c.decision_after_def()
+decisions = c.decisions_status()
+def write_decisions():
+    p = c.ROOT / "DECISIONS.md"
+    lines = p.read_text().splitlines(keepends=True)
+    for i, line in enumerate(lines):
+        if not line.startswith("| D"): continue
+        cells = line.split("|")
+        did = cells[1].strip()
+        if did in decisions:
+            cells[4] = " " + decisions[did] + " "
+            lines[i] = "|".join(cells)
+    p.write_text("".join(lines))
+for did in decisions:
+    decisions[did] = "TBD"
+write_decisions()
+for did in decisions:
+    if not decision_after.get(did): decisions[did] = "DECIDED"
+write_decisions()
 
 tasks, reg, gates = c.tasks_def(), c.registry(), c.gates_def()
 order = []
 for it in range(1000):
     progress = False
+    for did in decisions:
+        if decisions[did] != "DECIDED" and all(c.token_met(x)[0] for x in decision_after.get(did, [])):
+            decisions[did] = "DECIDED"
+            progress = True
+    if progress: write_decisions()
     for tid in tasks:
         st = c.task_state(tid)["status"]
         e = c.effective_task(tid)
@@ -368,6 +430,21 @@ print("UNDONE:", undone); print("OPEN GATES:", open_gates); print("STEPS:", len(
 print("FIRST:", order[:12])
 sys.exit(1 if undone or open_gates else 0)
 '''
+
+
+@pytest.mark.parametrize("finish_only", [False, True])
+def test_simulation_waits_for_decision_prerequisites(tmp_path, finish_only):
+    p = {"title": "pilot", "lead": "rayyan", "kind": "agent"}
+    p.update({"after_partial": {"decisions": ["D1"]}} if finish_only else {"decisions": ["D1"]})
+    tasks = {"decision_after": {"D1": ["P@partial"]}, "tasks": {"P": p}}
+    # A stale DECIDED row must not hide the circular start requirement.
+    repo = make_repo(tmp_path, tasks=tasks, reg={}, gates={}, dec=FIX_DEC.replace("TBD", "DECIDED"))
+    e = dict(os.environ, TINYMATH_SKIP_FETCH="1", TINYMATH_ROOT=str(repo))
+    r = subprocess.run([sys.executable, "-c", SIM], cwd=repo, capture_output=True, text=True, env=e)
+    assert r.returncode == (0 if finish_only else 1), r.stdout + r.stderr
+    assert ("| DECIDED |" if finish_only else "| TBD |") in (repo / "DECISIONS.md").read_text()
+    if finish_only:
+        assert "P(finish)" in r.stdout
 
 
 def test_full_pipeline_is_live(tmp_path):

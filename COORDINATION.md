@@ -10,9 +10,11 @@ Goal: nobody starts work on an input that does not exist yet, nobody silently wo
 | **Handoffs** | A task's output given to another lead, with sha256 of every artifact | `handoffs/registry.yaml` (definitions), `handoffs/HO-xx.md` (records) | Producer (agent drafts, human publishes); consumer's human acknowledges |
 | **Gates** | Explicit human sign-offs, some with git tags that lock artifacts | `gates/gates.yaml`, `gates/state/` | Signers' humans |
 | **Blockers** | A recorded reason someone cannot proceed; stops `check_ready` for the tasks it names | `blockers/BL-xxxx.md` | Whoever is blocked opens; the person waited on (or the opener) closes |
-| **Decisions** | The 17 pre-declared choices; TBD blocks every task that needs them | `DECISIONS.md` | All three humans |
+| **Decisions** | The 19 pre-declared choices; TBD blocks every task that needs them | `DECISIONS.md` | All three humans |
 
 Enforcement is by script, not by trust: `check_ready.py` refuses to let a task start or finish while any prerequisite, handoff, gate, decision or blocker is unmet; `check_ownership.py` (pre-commit hook) refuses commits to someone else's files; `validate.py` proves the graph has no deadlocks.
+
+Some decisions can only be made after a task produces its output. These prerequisites are declared in `tasks.yaml` under `decision_after`. `validate.py` includes decisions as graph nodes and rejects any graph where a task needs a decision that depends on that task's own output.
 
 ## 2. Who does what
 

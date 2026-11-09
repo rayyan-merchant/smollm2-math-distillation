@@ -24,7 +24,7 @@ python3 scripts/coord/check_ready.py --all
 
 ## 3. Together (Day 1)
 - Shared storage is configured in `configs/storage.yaml`: `tinymath-research/tinymath-data` (dataset) for data/pools/predictions and `tinymath-research/tinymath-checkpoints` (model) for `checkpoints/`. Confirm all three have access; see `COORDINATION.md` section 8 for transfer commands. Storage changes are governance changes: PR, all three approve, `TINYMATH_ALLOW_GOVERNANCE=1`.
-- Start filling `DECISIONS.md`; every row by Day 7.
+- Start filling `DECISIONS.md`; every row except the pilot-dependent ones (D7, D18 at Gate C; D9 after the OMI-2 notes; D19 after the T2.8 ablation) by Day 7.
 - Read `COORDINATION.md` and your own section of `HUMAN_TASKS.md`.
 
 ## 4. Starting your agent

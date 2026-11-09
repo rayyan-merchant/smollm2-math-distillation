@@ -11,6 +11,14 @@
 defaults:
   bootstrap_handoff: HO-01
 
+# Decisions that can only be made after something exists. validate.py adds these as graph edges,
+# so a task can never require a decision that itself depends on that task's output.
+decision_after:
+  D7:  ["T3.5@partial"]
+  D9:  ["T3.2@partial"]
+  D18: ["T3.5@partial"]
+  D19: [T2.8]
+
 tasks:
   # ---------------------------------------------------------------- Phase 0
   T0.1: {title: Repo scaffold, lead: rayyan, kind: agent, compute: cpu}
@@ -41,7 +49,7 @@ tasks:
   T3.2: {title: OpenMathInstruct-2 ingest, lead: riya, kind: agent, compute: cpu, needs: [T2.1], handoffs_in: [HO-06], after_partial: {decisions: [D9]}}
   T3.3: {title: Format hygiene, lead: riya, kind: agent, compute: cpu, handoffs_in: [HO-07]}
   T3.4: {title: Decontamination, lead: riya, kind: agent, compute: cpu, handoffs_in: [HO-03, HO-06], decisions: [D8]}
-  T3.5: {title: "Teacher generation (pilot, then full run)", lead: riya, support: [rayyan], kind: agent, compute: gpu, handoffs_in: [HO-03, HO-07], decisions: [D11], after_partial: {gates: [GATE_C], decisions: [D7]}}
+  T3.5: {title: "Teacher generation (pilot, then full run)", lead: riya, support: [rayyan], kind: agent, compute: gpu, handoffs_in: [HO-03, HO-07], decisions: [D11], after_partial: {gates: [GATE_C], decisions: [D7, D18]}}
   T3.6: {title: Answer verification, lead: riya, kind: agent, compute: cpu, needs: [T3.1, T3.2], handoffs_in: [HO-07]}
   T3.7: {title: Consistency screening and audit sheets, lead: riya, kind: agent, compute: cpu, needs: [T3.6], handoffs_in: [HO-10]}
   T3.8: {title: Deduplication, lead: riya, kind: agent, compute: cpu, needs: [T3.4]}
@@ -58,14 +66,14 @@ tasks:
 
   # ---------------------------------------------------------------- Phase 4
   T4.1: {title: SFT script, lead: rayyan, kind: agent, compute: gpu, needs: [T0.2], handoffs_in: [HO-02, HO-07], decisions: [D3, D6]}
-  T4.2: {title: Training pilot, lead: rayyan, kind: agent, compute: gpu, needs: [T4.1], handoffs_in: [HO-12]}
+  T4.2: {title: Training pilot, lead: rayyan, kind: agent, compute: gpu, needs: [T4.1], handoffs_in: [HO-12], decisions: [D19]}
   T4.3: {title: Sweep orchestrator, lead: rayyan, kind: agent, compute: gpu, needs: [T4.1], handoffs_in: [HO-07], decisions: [D6]}
   T4.4: {title: Seed runner, lead: rayyan, kind: agent, compute: gpu, needs: [T4.3], decisions: [D13]}
-  T4.5-V2: {title: "Run sweep and seeds: V2", lead: rayyan, kind: agent, compute: gpu, needs: [T4.2, T4.3, T4.4], handoffs_in: [HO-07, HO-12], decisions: [D6, D13]}
-  T4.5-V3a: {title: "Run sweep and seeds: V3a", lead: rayyan, kind: agent, compute: gpu, needs: [T4.2, T4.3, T4.4], handoffs_in: [HO-07, HO-13], decisions: [D6, D13]}
-  T4.5-V4a: {title: "Run sweep and seeds: V4a", lead: rayyan, kind: agent, compute: gpu, needs: [T4.2, T4.3, T4.4], handoffs_in: [HO-07, HO-13], decisions: [D6, D13]}
-  T4.5-V3b: {title: "Run sweep and seeds: V3b", lead: rayyan, kind: agent, compute: gpu, needs: [T4.2, T4.3, T4.4], handoffs_in: [HO-07, HO-14], decisions: [D6, D13]}
-  T4.5-V4b: {title: "Run sweep and seeds: V4b", lead: rayyan, kind: agent, compute: gpu, needs: [T4.2, T4.3, T4.4], handoffs_in: [HO-07, HO-14], decisions: [D6, D13]}
+  T4.5-V2: {title: "Run sweep and seeds: V2", lead: rayyan, kind: agent, compute: gpu, needs: [T4.2, T4.3, T4.4], handoffs_in: [HO-07, HO-12], decisions: [D6, D13, D19]}
+  T4.5-V3a: {title: "Run sweep and seeds: V3a", lead: rayyan, kind: agent, compute: gpu, needs: [T4.2, T4.3, T4.4], handoffs_in: [HO-07, HO-13], decisions: [D6, D13, D19]}
+  T4.5-V4a: {title: "Run sweep and seeds: V4a", lead: rayyan, kind: agent, compute: gpu, needs: [T4.2, T4.3, T4.4], handoffs_in: [HO-07, HO-13], decisions: [D6, D13, D19]}
+  T4.5-V3b: {title: "Run sweep and seeds: V3b", lead: rayyan, kind: agent, compute: gpu, needs: [T4.2, T4.3, T4.4], handoffs_in: [HO-07, HO-14], decisions: [D6, D13, D19]}
+  T4.5-V4b: {title: "Run sweep and seeds: V4b", lead: rayyan, kind: agent, compute: gpu, needs: [T4.2, T4.3, T4.4], handoffs_in: [HO-07, HO-14], decisions: [D6, D13, D19]}
   T4.6: {title: Freeze (Gate D), lead: rija, support: [rayyan], kind: agent, compute: cpu, needs: [T6.3], handoffs_in: [HO-16-V2, HO-16-V3a, HO-16-V4a, HO-16-V3b, HO-16-V4b], decisions: [D1, D12, D15]}
 
   # ---------------------------------------------------------------- Phase 5

@@ -21,7 +21,7 @@ Then, in this order: (1) clear what you owe others (publish, acknowledge, sign, 
 | All three | Confirm access to the private `tinymath-data` dataset and `tinymath-checkpoints` model repositories in `configs/storage.yaml`; see `COORDINATION.md` section 8 (changes require a governance PR) |
 | Rayyan | Hugging Face access and token (environment variable only); GPU provider and budget ledger |
 | All three | Branch protection on `main`: PRs need one reviewer who is not the author; coordination files may be pushed directly |
-| All three | Start filling `DECISIONS.md`; all rows by Day 7 (11 Nov) |
+| All three | Start filling `DECISIONS.md`; all rows except D7/D18 (Gate C), D9 (after OMI-2 notes), D19 (after T2.8 ablation, before training) by Day 7 (11 Nov) |
 
 ## Commands you use (humans only)
 
@@ -77,6 +77,7 @@ Then, in this order: (1) clear what you owe others (publish, acknowledge, sign, 
 | | Publish HO-03 early (everyone waits on it) and HO-07 after Gate A; publish HO-08, HO-09, HO-10, HO-18 | Week 1 onward | agent created drafts |
 | `H15` | Review the agent-drafted parameterized templates (approve, fix or reject each); a second person solves 20 random instances by hand | by 15 Nov | `T2.9` partial |
 | | Re-run Gate A yourself and read the scorer tests; sign GATE_A | Day 5 | `T2.7` done |
+| | Run the system-prompt ablation (T2.8) and, with the team, decide D19 before the first training run starts | after Gate A, before training | `T2.8` ablation report |
 | | Read your papers ([2] [3] [4] [14] [15] [16] [19] [22] plus [1] [7] [8] [18]) | by 9 Nov | |
 | `T5.5` | **Run the final evaluation for all model-only configs** (`scripts/final_eval.py`; V0, V1, V2, V3a, V4a, V3b, V4b, seeds 0, 1, 2; summaries to `results/final/model_only/`, predictions to shared storage). Only after the `freeze` tag. Run each config once; the lock refuses reruns | Week 3 | GATE_D passed, HO-18 acked |
 | `T5.6` | **Run the final evaluation for V6, Q and majority-vote@5** (`results/final/system/`) | Week 4 | `T5.5` done, `T6.3` done |
@@ -85,9 +86,9 @@ Then, in this order: (1) clear what you owe others (publish, acknowledge, sign, 
 | | Sign GATE_A, GATE_B, GATE_D, GATE_E, GATE_FINAL | when each opens | |
 | `H12-rija` | Write the report sections: evaluation, statistics, verifier | Weeks 3-4 | HO-22, HO-23 acked, `H18` done |
 
-## Decisions (all three; `DECISIONS.md`, by Day 7)
+## Decisions (all three; `DECISIONS.md`, timing below)
 
-D1 V0 reference for the +10 target · D2 how the 10-point outcome is stated · D3 system-prompt policy · D4 percent handling · D5 few-shot rule · D6 training hyperparameters · D7 length cap (decided at Gate C) · D8 decontamination thresholds · D9 OMI-2 subset and ratio · D10 candidates per problem · D11 teacher sampling and size (set at Gate C) · D12 verifier settings · D13 seeds · D14 matching tolerance · D15 best-model rule · D16 spending stop rules · D17 publishing policy. Agents will be blocked on every TBD row they need.
+D1 V0 reference for the +10 target · D2 how the 10-point outcome is stated · D3 system-prompt policy · D4 percent handling · D5 few-shot rule · D6 training hyperparameters · D7 length cap (decided at Gate C) · D8 decontamination thresholds · D9 OMI-2 subset and ratio · D10 candidates per problem · D11 teacher sampling settings and pilot design (decided now) · D12 verifier settings · D13 seeds · D14 matching tolerance · D15 best-model rule · D16 spending stop rules · D17 publishing policy · D18 full teacher generation N and k (Gate C, from the pilot report) · D19 adoption of system prompt B (after the T2.8 ablation, before any training run). Decided now: D1-D6, D8, D10-D17. Pilot-dependent: D7 and D18 at Gate C. D9 is decided after the OMI-2 notes; D19 after the T2.8 ablation and before any training run. Agents will be blocked on every TBD row they need.
 
 ## Spot checks you must do yourselves (an agent's tests prove only what it thought to test)
 
