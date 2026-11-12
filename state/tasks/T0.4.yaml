@@ -1,6 +1,15 @@
 id: T0.4
-status: in_progress
+status: partial
 lead: rija
 by: rija
 started: '2026-11-12T07:49:07Z'
-updated: '2026-11-12T07:49:07Z'
+updated: '2026-11-12T08:00:59Z'
+partial_note: 'Implementation and acceptance checks passed: 68 loader tests; full
+  suite 156 passed including live coordination simulations; Ruff passed for src/tests/envs
+  and pinning script; graph validation, generated docs and ownership checks passed.
+  Another lead must review and merge rija/T0.4-loaders. After merge Rija runs git
+  pull --rebase origin main, python3 scripts/coord/check_ready.py T0.4 --finish, python3
+  scripts/coord/task.py done T0.4 --evidence with verified merge/tests, then python3
+  scripts/coord/handoff.py create HO-03. BL-0001 now has real local-loader revision
+  guard coverage; Rayyan must review pins and complete T1.1. No real datasets or Hub
+  calls were used.'
