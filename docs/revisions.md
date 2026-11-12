@@ -1,11 +1,9 @@
 # Model and dataset revision pins (T1.1)
 
 `configs/revisions.yaml` records repository IDs, full commit SHAs and UTC discovery
-dates for the student, teacher, GSM8K, OpenMathInstruct-2 and MATH-500. These are
-repository metadata pins; no model weights, dataset rows or held-out content were
-downloaded. Human revision review (called H3 in the task specification) and the
-real dataset-loader integration check remain pending. T1.1 is partial; HO-04
-must wait until the acceptance checks and review are complete.
+dates for the student, teacher, GSM8K, OpenMathInstruct-2 and MATH-500. Discovery
+used repository metadata. Rayyan approved these pins on 2026-11-12 after the
+merged loader passed its revision integration tests.
 
 ## Commands
 
@@ -40,11 +38,10 @@ before any network/data request. A missing file, record, ID, date or full SHA
 raises; no fallback is supplied. The tests prove this guard prevents a mocked
 downstream request when a revision is missing or mutable.
 
-The real `src/tinymath/data/loaders.py` belongs to Rija and is not implemented in
-this checkout. Its owner must consume the pins and add an integration test that
-the real loader refuses missing revisions before issuing a Hub request. The
-mocked contract test does not establish that integration. Riya's future download
-and teacher scripts must also pass the configured revisions.
+The local split loader reads the configured source SHA before opening an export.
+Its integration tests verify that missing and mutable pins fail before data I/O
+and that the validated SHA reaches the local reader. Upstream Hub downloaders
+must pass the configured SHA as `revision=`. See [loaders.md](loaders.md).
 
 ## API discovery evidence
 

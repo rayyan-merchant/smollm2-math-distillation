@@ -1,9 +1,9 @@
 id: T1.1
-status: partial
+status: done
 lead: rayyan
 by: rayyan
 started: '2026-11-08T02:21:28Z'
-updated: '2026-11-08T02:25:16Z'
+updated: '2026-11-12T14:10:06Z'
 partial_note: 'Pinning implementation and live discovery complete: configs/revisions.yaml
   has exact IDs/SHAs/UTC dates for all five specified repositories; metadata at each
   pinned SHA verified. scripts/pin_revisions.py and envs/test_revisions.py: 16 focused
@@ -13,3 +13,9 @@ partial_note: 'Pinning implementation and live discovery complete: configs/revis
   rejection before any Hub request; that loader does not exist here and belongs to
   Rija. Existing tests verify the revision guard with mocked requests, not real loader
   integration. Do not finish T1.1 or draft HO-04 before acceptance and review.'
+evidence: 'Rayyan explicitly approved all five pins on 2026-11-12 (H3). PR #5 merged
+  the real local loader; BL-0001 closed at 5acc9c8. Offline pin validation passed
+  and 84 loader/revision tests passed, including rejection of missing or mutable pins
+  before data I/O and configured SHA forwarding. The five pinned SHAs were verified
+  through Hub metadata during discovery.'
+finished: '2026-11-12T14:10:06Z'

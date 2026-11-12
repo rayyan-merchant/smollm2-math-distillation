@@ -58,3 +58,7 @@ Append only your own entries (one per task step). Format:
 - Inspected actual huggingface-hub 2.4.0 model_info/dataset_info signatures, queried all five exact IDs, and verified metadata again at every pinned SHA. HuggingFaceH4/MATH-500 exists. Only metadata accessed; no weights or dataset rows downloaded.
 - Fresh verification: 16 focused pinning tests, combined 60 utility/environment/pinning tests passed; Ruff passed. Offline --check passed. Both published handoffs remain READY with every artifact hash matching. Existing config overwrite requires --refresh, and failed discovery preserves existing pins.
 - Acceptance still pending: human revision review (H3 named in TASKS.md) and real data-loader integration proving revision-less loads are refused. Rija owns the absent loader; a blocker records the required integration. Guard tests use a mocked downstream call and are not reported as real loader acceptance. T1.1 remains partial; HO-04 is not drafted or published.
+
+## 2026-11-12 T1.1 done
+- Rayyan approved the five existing revision pins (H3). BL-0001 is closed on main. The offline config check and 84 revision and merged loader tests passed. The loader validates the configured SHA before data I/O.
+- Marked T1.1 done through task.py, updated docs/revisions.md and prepared HO-04 as DRAFT for publication.
