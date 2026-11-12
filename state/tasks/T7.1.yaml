@@ -1,0 +1,11 @@
+id: T7.1
+status: partial
+lead: rayyan
+by: rayyan
+started: '2026-11-12T14:04:39Z'
+updated: '2026-11-12T14:05:59Z'
+partial_note: 'README and runbook draft covers current developer and Kaggle setup
+  commands, measured smoke reference and staged experiment sequence. Finalize after
+  T5.6 and the remaining experiment entry points land: replace planned rows with exact
+  checked commands, observed or pilot-based durations, output paths and shutdown instructions;
+  verify each experiment entry point with --help.'

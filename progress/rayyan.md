@@ -58,3 +58,8 @@ Append only your own entries (one per task step). Format:
 - Inspected actual huggingface-hub 2.4.0 model_info/dataset_info signatures, queried all five exact IDs, and verified metadata again at every pinned SHA. HuggingFaceH4/MATH-500 exists. Only metadata accessed; no weights or dataset rows downloaded.
 - Fresh verification: 16 focused pinning tests, combined 60 utility/environment/pinning tests passed; Ruff passed. Offline --check passed. Both published handoffs remain READY with every artifact hash matching. Existing config overwrite requires --refresh, and failed discovery preserves existing pins.
 - Acceptance still pending: human revision review (H3 named in TASKS.md) and real data-loader integration proving revision-less loads are refused. Rija owns the absent loader; a blocker records the required integration. Guard tests use a mocked downstream call and are not reported as real loader acceptance. T1.1 remains partial; HO-04 is not drafted or published.
+
+## 2026-11-12 T7.1 partial (README and runbook)
+- Started T7.1 from current main at 5acc9c8. Added README.md and jobs.md with the supported developer commands, Kaggle T4 setup, recorded smoke duration, expected output locations, shutdown and experiment order.
+- Ruff passed. Pin CLI and GPU setup help were checked. T7.1 finish readiness reports T5.6 still todo. Add and check the exact experiment commands and timings as their owning tasks deliver them.
+- T1.1 follow-up: BL-0001 is closed on main after Rija merged the loader and published HO-03. Fresh loader/revision verification passed all 84 tests and the offline pin check. Human pin review remains pending.
