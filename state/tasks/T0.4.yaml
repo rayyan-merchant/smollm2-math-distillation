@@ -1,9 +1,9 @@
 id: T0.4
-status: partial
+status: done
 lead: rija
 by: rija
 started: '2026-11-12T07:49:07Z'
-updated: '2026-11-12T08:00:59Z'
+updated: '2026-11-12T08:44:37Z'
 partial_note: 'Implementation and acceptance checks passed: 68 loader tests; full
   suite 156 passed including live coordination simulations; Ruff passed for src/tests/envs
   and pinning script; graph validation, generated docs and ownership checks passed.
@@ -13,3 +13,10 @@ partial_note: 'Implementation and acceptance checks passed: 68 loader tests; ful
   scripts/coord/handoff.py create HO-03. BL-0001 now has real local-loader revision
   guard coverage; Rayyan must review pins and complete T1.1. No real datasets or Hub
   calls were used.'
+evidence: 'PR #5 merged to main at e35382a; implementation unchanged from tested branch.
+  Fresh merged-code check: 84 tests passed (68 loader/access tests plus 16 revision
+  tests), Ruff passed. Prior unchanged full suite: 156 passed including coordination
+  simulations. Covers all six splits, both final opt-ins before I/O, question-only
+  export isolation, source access guards, and real local-loader missing/mutable revision
+  rejection before data access. No real held-out data, Hub downloads or GPU jobs used.'
+finished: '2026-11-12T08:44:37Z'

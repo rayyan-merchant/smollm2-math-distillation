@@ -38,3 +38,17 @@ Append only your own entries (one per task step). Format:
   HO-09 question-only ids prefixed `param_dev_` / `param_test_`. These conventions
   are documented for the upcoming producer implementations, not claimed as
   verified against nonexistent upstream exports.
+
+## 2026-11-12 T0.4 done; HO-03 draft
+- User reported PR approval; GitHub confirmed PR #5 merged at e35382a. Pulled
+  main and confirmed the loader, tests and documentation match the tested branch.
+- Fresh merged-code verification: 84 tests passed (68 loader/access tests plus
+  16 revision tests); Ruff passed. The unchanged full implementation previously
+  passed all 156 tests, including live coordination simulations.
+- Finish-readiness passed. Marked T0.4 done through task.py with merge and test
+  evidence, then created HO-03 through handoff.py and completed its body using
+  the coordination read/write helpers. Both recorded artifact hashes verify.
+- Next: Rija reviews and authorizes publishing HO-03; Riya then verifies and
+  acknowledges it before use. BL-0001's loader dependency is now implemented and
+  reviewed; closure awaits human confirmation. Rayyan's pin review and T1.1
+  completion remain separate. No real dataset, held-out answers or GPU job used.
