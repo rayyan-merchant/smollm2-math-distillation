@@ -1,0 +1,30 @@
+{
+  "fewshot_seed": 43,
+  "files": [
+    {
+      "path": "fewshot_ids.json",
+      "sha256": "57bd2617e75169ce485600fc02fa46a693550ca82ccdb05a132f3c905558c315",
+      "size": 112
+    },
+    {
+      "path": "gsm8k_test.jsonl",
+      "rows": 1319,
+      "sha256": "eb0507cd66b5ec1b2c72acc357f9eb0133352311c5f52d0beb1bc3941a7efde8",
+      "size": 799249
+    },
+    {
+      "path": "gsm8k_train.jsonl",
+      "rows": 6973,
+      "sha256": "4a52d24586f72fdf78dfd603636c10a8963536f425d466766d690055f6ed2582",
+      "size": 4165484
+    },
+    {
+      "path": "gsm8k_val.jsonl",
+      "rows": 500,
+      "sha256": "5f81808f2b2e8e4a2761791630137555dd6961354e2adea36e535ea16005ca4b",
+      "size": 294179
+    }
+  ],
+  "removed_train_ids": [],
+  "seed": 42
+}
