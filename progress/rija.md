@@ -62,3 +62,39 @@ Append only your own entries (one per task step). Format:
   evidence. Rayyan still owns pin review, T1.1 completion and HO-04 publication.
 - No code or test inputs changed; prior merged-code verification remains 84
   focused tests passed, with the unchanged full suite previously at 156 passed.
+
+## 2026-11-14 T2.4 partial (CPU scorer ready; real validation pending)
+- User directed starting T2.4. Pulled current main, confirmed Rija identity,
+  acknowledged bootstrap inputs and decided D4, checked readiness, and started
+  through task.py. Task start was pushed to main in 143675c. HO-04 acknowledgement
+  is still a separate human action; it does not block this task.
+- Files: `src/tinymath/eval/scorer.py`, `src/tinymath/eval/discover_scorer.py`,
+  `tests/test_scorer.py`, `docs/scorer.md`; branch `rija/T2.4-scorer`.
+- Implemented balanced last-box/marked-answer extraction, D4 normalization,
+  immutable extraction/item-score records, separate truncation/format flags,
+  Math-Verify comparison and a numeric fallback with relative tolerance 1e-6.
+  An optional benchmark argument preserves MATH-500 symbolic/percent behavior.
+- Ran actual installed API discovery with pinned math-verify 0.9.0,
+  latex2sympy2_extended 1.11.0 and SymPy 1.14.0 in temporary dependencies. Recorded
+  plain/boxed/fraction parses, percent semantics, scientific-notation parsing,
+  and tiny opposite-sign rounding behavior. Numeric guards/canonical fractions
+  protect GSM8K/param comparisons; MATH-500 preserves symbolic units and commas.
+  Discovery notes are separate so HO-01's hashed API notes remain unchanged.
+- Verification: initial complete suite including live coordination simulations
+  passed 242 tests with 2 real-validation cases explicitly skipped (211.19 s).
+  After three additional scorer regressions and MATH-500 normalization fixes,
+  final scorer plus test-isolation tests passed 157 (89 scorer, 68 isolation),
+  with 2 real-validation cases skipped. Final broad non-live suite passed 243,
+  with 2 real-validation skips and 2 unchanged live tests deselected (44.37 s).
+  Ruff passed for all src/tests/envs; graph validation and generated docs passed.
+- Synthetic conversion/mutation checks are not represented as real-data
+  acceptance. Two opt-in tests enforce a usable HO-06 before reading validation,
+  then check all 500 converted gold solutions and first-significant-digit
+  mutations. T3.1's converter is used when available; otherwise T2.4's explicitly
+  permitted local conversion fixture is used. No replacement split is created.
+- Marked partial and opened BL-0002 waiting on Riya's HO-06. After Rija verifies
+  and acknowledges locked splits, run `TINYMATH_SCORER_ACCEPTANCE=1 python -m pytest
+  tests/test_scorer.py -q` in the evaluation environment. Peer review/merge is also
+  pending; do not finish T2.4 or create HO-07 before all acceptance requirements.
+- No real benchmark questions/answers, model weights, GPU jobs or paid resources
+  were used. Published HO-01/HO-02 artifact hashes still verify.
