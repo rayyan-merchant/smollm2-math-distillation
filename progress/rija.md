@@ -124,3 +124,10 @@ Append only your own entries (one per task step). Format:
 - No real dataset contents, model weights, paid compute or GPU jobs were used.
   Source review confirms the new raw MATH-500 export matches the loader contract;
   this is not a claim that unprovided external artifacts were verified locally.
+
+## 2026-11-15 HO-04 acknowledged
+- Rija explicitly approved acknowledgement. Pulled current main and verified
+  `configs/revisions.yaml` against the published HO-04 hash, then recorded the
+  acknowledgement through handoff.py. No revision pins or source files changed.
+- This clears Rija's acknowledgement obligation for HO-04. Missing HO-06 and
+  scorer review/acceptance requirements remain separate and unchanged.
