@@ -131,3 +131,16 @@ Append only your own entries (one per task step). Format:
   acknowledgement through handoff.py. No revision pins or source files changed.
 - This clears Rija's acknowledgement obligation for HO-04. Missing HO-06 and
   scorer review/acceptance requirements remain separate and unchanged.
+
+## 2026-11-16 GATE_B signed by Rija (explicit authorization)
+- User explicitly requested pulling new code and recording Rija's Gate B sign-off.
+  Pulled main; it was current at 8e2f908. Reviewed the merged split-generation and
+  cross-split overlap-check source, T2.2 completion evidence and HO-06 draft.
+- Verified the two committed HO-06 artifact hashes; recorded counts are 6,973
+  train / 500 validation / 1,319 test, seeds 42/43, with five unique exemplar IDs.
+- Recorded Rija's signature through gate.py with an explicit evidence note. The
+  actual JSONL split exports are not present locally; no local dataset-content
+  check or complete external-directory hash verification is claimed.
+- Remaining: Rayyan's Gate B signature, the splits-locked tag, external artifact
+  transfer and Riya's HO-06 publication. Rija verifies the full handoff after
+  transfer before acknowledging or consuming it. No other signature was recorded.

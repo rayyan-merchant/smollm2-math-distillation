@@ -3,3 +3,12 @@ signed_by:
   riya:
     at: '2026-11-14T20:26:47Z'
     note: ''
+  rija:
+    at: '2026-11-15T20:39:33Z'
+    note: Rija explicitly authorized Gate B sign-off in this chat. Reviewed merged
+      T2.2 split-generation/overlap-check code and producer evidence; committed manifest
+      and few-shot hashes match HO-06; recorded counts 6973 train / 500 val / 1319
+      test, seeds 42/43, and five unique exemplars verified. Actual split JSONL files
+      are not present locally, so no local data-content or full external-directory
+      hash verification is claimed. Riya must transfer the unchanged files; Rija must
+      verify full HO-06 artifacts before acknowledgement/consumption.
