@@ -1,0 +1,33 @@
+{
+  "files": [
+    {
+      "path": "gsm8k_test.jsonl",
+      "rows": 1319,
+      "sha256": "51b901a6559b123df91167acbe3ed6d6d5d404ee6fa0773a4da19fd9d44c767a",
+      "size": 748933
+    },
+    {
+      "path": "gsm8k_train.jsonl",
+      "rows": 7473,
+      "sha256": "9556bf9d7dba73d7fcaaeff6ca814c71684db1d8e8d485d83ec62f1c428b888d",
+      "size": 4161937
+    },
+    {
+      "path": "math500.jsonl",
+      "rows": 500,
+      "sha256": "58330354aeb1ee0da2936cf904b98027355fd8d3c6981acf8e8b886059119d60",
+      "size": 140571
+    },
+    {
+      "path": "omi2.jsonl",
+      "rows": 129,
+      "sha256": "4434993454bb7a2b4d26711446dab1413490abf88c6a4c609f2bcc0eeb512f48",
+      "size": 102061
+    },
+    {
+      "path": "sources.json",
+      "sha256": "f18f84406e0e5632c0e66c3c8e25bf9834c7890005aeffadac63f87f06264302",
+      "size": 581
+    }
+  ]
+}
