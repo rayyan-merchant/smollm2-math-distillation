@@ -98,3 +98,29 @@ Append only your own entries (one per task step). Format:
   pending; do not finish T2.4 or create HO-07 before all acceptance requirements.
 - No real benchmark questions/answers, model weights, GPU jobs or paid resources
   were used. Published HO-01/HO-02 artifact hashes still verify.
+
+## 2026-11-15 repository review; T5.1 partial (verified, awaiting peer review)
+- Fetched current main and tags, then pulled b322871. Riya's raw discovery
+  implementation/manifest merged in PR #9; neither HO-05 nor HO-06 exists yet.
+  PR #7 (scorer) is still OPEN/DRAFT. BL-0001 is closed; BL-0002 remains open.
+- HO-04 is READY and its hash matches, but Rija acknowledgement is still a human
+  action pending authorization. D7, D9, D18 and D19 remain TBD. T2.3 and T2.4
+  cannot proceed without the real locked splits; no acceptance was bypassed.
+- User authorized continuing Rija's tasks. Selected independent READY T5.1,
+  started through task.py, and pushed its start record to main in 822d667.
+- Files: `src/tinymath/eval/stats.py`, `tests/test_stats.py`, `docs/statistics.md`;
+  branch `rija/T5.1-statistics`, implementation commit b3e3bd8 (before rebase).
+- Implemented Wilson intervals; paired a-minus-b percentile bootstrap with local
+  RNG and batched draws; complete-template resampling retaining unequal cluster
+  sizes; exact two-sided binary McNemar; and aligned per-item seed averaging.
+  Inputs are validated, and McNemar refuses fractional seed averages.
+- Verification: 64 focused statistics tests passed. Full repository plus pinning
+  tests: 220 passed with no skips (208.84 s), including live coordination tests.
+  Ruff for src/tests/envs, graph validation, generated docs, ownership and
+  whitespace checks passed. All acceptance cases in T5.1 were exercised.
+- Finish-readiness passed, but marked partial pending the required peer review
+  and merge. Another lead reviews/merges; Rija then pulls main, checks finish
+  readiness, and marks T5.1 done with reviewed merge/test evidence.
+- No real dataset contents, model weights, paid compute or GPU jobs were used.
+  Source review confirms the new raw MATH-500 export matches the loader contract;
+  this is not a claim that unprovided external artifacts were verified locally.
