@@ -144,3 +144,40 @@ Append only your own entries (one per task step). Format:
 - Remaining: Rayyan's Gate B signature, the splits-locked tag, external artifact
   transfer and Riya's HO-06 publication. Rija verifies the full handoff after
   transfer before acknowledging or consuming it. No other signature was recorded.
+
+## 2026-11-16 T2.3 partial; prompt fixtures and pinned tokenizer verified
+- Pulled updated governance through 0a04f96. T2.3 now permits template/fixture
+  work before finish handoffs; started the READY task through task.py and pushed
+  its start record in 3099573. HO-06 is still DRAFT, its external files are absent
+  locally, and BL-0002 remains open. Scorer PR #7 is still a draft. Statistics
+  PR #10 was marked ready for peer review; its reviewed merge remains pending.
+- Files: `configs/prompts.yaml`, `src/tinymath/eval/prompts.py`,
+  `src/tinymath/eval/make_golden.py`, `tests/golden_prompts.txt`,
+  `tests/test_prompts.py`, `docs/prompts.md`; branch `rija/T2.3-prompts`.
+- Loaded only the HO-04 pinned student tokenizer with Transformers 5.20.2 and
+  tokenizers 0.23.3 into an external temporary cache. Extracted default A by
+  comparing implicit and explicit rendered probes, then confirmed byte-identical
+  native behavior. No default-system literal was typed into the generator.
+- Implemented zero-shot, V1 and exactly-five-example message construction;
+  default/math selection; native template hashing; shared training/inference
+  rendering with prefix checks; and refusal to rewrite live HO-07 artifacts.
+  Generated 12 golden renders using three original synthetic fixture questions
+  and five explicitly synthetic exemplars. Real locked exemplars were not used.
+- Verification: real-tokenizer prompt suite passed 37 tests, with one explicitly
+  skipped locked-exemplar check. Generator --check passed against actual cached
+  tokenizer assets. Changed-file Ruff passed; graph/docs checks passed. Full
+  suite: 192 passed, 1 skipped, 1 existing failure in the source-access guard due
+  to Riya's merged data/splits.py. Full Ruff also reports I001 and E501 in that
+  existing file. No guard or producer source was changed to hide these failures.
+- Marked T2.3 partial. BL-0003 requests a human governance ownership entry for
+  the specified scripts/make_golden.py wrapper; the generator itself is runnable
+  as an owned library/CLI module. BL-0004 requests Riya resolve the source-access
+  contract conflict and existing lint findings. Finishing still requires peer
+  review, usable HO-06, and the opt-in locked-exemplar acceptance test.
+- User requested checking GitHub before pushing new Rija work. Fetched all tags
+  and confirmed Rayyan Merchant already pushed annotated `splits-locked`, tag
+  object 134dd460 at commit 96ca6953. The remote Gate B record contains all three
+  signatures. Corrected the earlier local-only missing-tag report. No duplicate
+  tag was created; the gate tag is no longer a missing prerequisite.
+- No model weights, real dataset contents, GPU jobs or paid resources were used.
+  Published HO-01 API notes and utility artifacts remain unchanged.

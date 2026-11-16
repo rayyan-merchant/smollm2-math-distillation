@@ -1,6 +1,17 @@
 id: T2.3
-status: in_progress
+status: partial
 lead: rija
 by: rija
 started: '2026-11-16T17:55:37Z'
-updated: '2026-11-16T17:55:37Z'
+updated: '2026-11-16T18:09:39Z'
+partial_note: 'Prompt renderer, script-extracted pinned default system, fixture goldens
+  and training-prefix checks implemented. Real pinned tokenizer checks: 37 passed,
+  1 locked-exemplar check pending. Full suite: 192 passed, 1 skipped, 1 existing failure
+  in tests/test_no_test_access.py because Riya-owned src/tinymath/data/splits.py directly
+  references gsm8k_test.jsonl. Changed-file Ruff passed; full lint also has two pre-existing
+  Riya split-module findings. Finish requires: peer review/merge; HO-06 published,
+  transferred, verified and acknowledged; TINYMATH_PROMPT_TOKENIZER_CHECK=1 TINYMATH_PROMPT_EXEMPLARS_CHECK=1
+  python -m pytest tests/test_prompts.py -q; and a governance ownership entry for
+  scripts/make_golden.py so the prescribed thin wrapper can be added. Generator is
+  runnable as python -m tinymath.eval.make_golden --check. No real dataset contents
+  or model weights used; existing guards were not relaxed.'
