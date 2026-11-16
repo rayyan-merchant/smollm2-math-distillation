@@ -75,6 +75,8 @@ Some decisions can only be made after a task produces its output. These prerequi
 | HO-22 | Rija | Rayyan, Riya | Report tables and figures | |
 | HO-23 | Rija | (own report) | Error analysis | |
 
+Work may start before a finish prerequisite listed in `after_partial` is ready. Use fixtures or draft text while waiting, and record the missing checks with `task.py partial`. Run real jobs only when their required inputs and decisions are available. `task.py done` checks finish prerequisites even when invoked directly from `in_progress`. Publish only the artifacts permitted by each handoff’s producing-task requirements.
+
 ## 5. Gates (authoritative list: `gates/gates.yaml`; view with `gate.py status`)
 
 A gate passes only when every signer has signed (`gate.py sign GATE_X`, refused until its prerequisite tasks are done) and its tag, if any, exists (`gate.py tag GATE_X`, then `git push origin <tag>`; consumers `git fetch --tags`). Tags are the locks: `splits-locked`, `gate-a-passed`, `pool-human-frozen`, `pool-omi2-frozen`, `pool-qwen3-frozen`, `pools-frozen`, `freeze`, `final`.

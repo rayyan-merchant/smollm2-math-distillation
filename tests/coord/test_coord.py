@@ -229,6 +229,9 @@ def test_blocker_blocks_until_closed(repo):
 def test_partial_flow_gate_external_handoff(repo):
     # B2 partial -> H1 can start -> B2 cannot finish before H1 done
     assert run(repo, "riya", "task.py", "start", "B2")[0] == 0
+    code, out = run(repo, "riya", "task.py", "done", "B2", "--evidence", "Fixture only")
+    assert code == 10 and "H1" in out
+    assert run(repo, "riya", "handoff.py", "create", "HO-G")[0] != 0
     assert run(repo, "riya", "task.py", "partial", "B2")[0] != 0                  # note required
     assert run(repo, "riya", "task.py", "partial", "B2", "--note", "draft built; human review H1 next")[0] == 0
     assert run(repo, "riya", "check_ready.py", "H1")[0] == 0
