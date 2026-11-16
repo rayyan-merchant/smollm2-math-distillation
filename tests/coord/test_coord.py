@@ -240,15 +240,19 @@ def test_partial_flow_gate_external_handoff(repo):
     assert run(repo, "riya", "task.py", "start", "H1")[0] == 0
     assert run(repo, "riya", "task.py", "done", "H1", "--evidence", "reviewed")[0] == 0
     assert run(repo, "riya", "task.py", "done", "B2", "--evidence", "ok")[0] == 0
-    # gate: rija cannot sign for a gate she is not... she is a signer; riya too. Sign, tag.
+    # One eligible signature is enough, and the required tag still blocks the task.
     assert run(repo, "rayyan", "gate.py", "sign", "GATE_X")[0] == 12            # not a signer
-    assert run(repo, "riya", "gate.py", "sign", "GATE_X")[0] == 0
+    assert run(repo, "riya", "gate.py", "tag", "GATE_X")[0] == 10
+    assert run(repo, "riya", "gate.py", "sign", "GATE_X", "--note", "Verified fixture")[0] == 0
     code, out = run(repo, "rija", "check_ready.py", "C1")
-    assert code == 10 and "GATE_X" in out and "HO-G" in out
-    assert run(repo, "rija", "gate.py", "sign", "GATE_X")[0] == 0
-    code, out = run(repo, "rija", "check_ready.py", "C1")
-    assert "tag 'gx' is missing" in out
+    assert code == 10 and "tag 'gx' is missing" in out and "HO-G" in out
+    assert "SIGN GATE_X" not in run(repo, "rija", "status.py", "--owe")[1]
     assert run(repo, "riya", "gate.py", "tag", "GATE_X")[0] == 0
+    annotation = subprocess.check_output(
+        ["git", "for-each-ref", "--format=%(contents:subject)", "refs/tags/gx"],
+        cwd=repo, text=True,
+    )
+    assert "signed by riya)" in annotation
     # external handoff needs storage and an existing artifact
     (repo / "data").mkdir(); (repo / "data/big.bin").write_bytes(b"0" * 100)
     code, out = run(repo, "riya", "handoff.py", "create", "HO-G"); assert code == 0, out
