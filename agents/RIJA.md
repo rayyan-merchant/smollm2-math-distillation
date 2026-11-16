@@ -16,7 +16,7 @@ Confirm `.lead` says `rija`. Start every session as in the Identity and session 
 | `T2.9` | Parameterized test set framework | finishes after `H15`; feeds HO-09 |
 | `T4.6` | Freeze (Gate D) | waits for T6.3 and all five HO-16-*, D1, D12, D15; feeds HO-18 (GATE_D) |
 | `T5.1` | Statistics | |
-| `T5.2` | Final evaluation with lock (code only; never run on real data) | waits for HO-03, HO-05 |
+| `T5.2` | Final evaluation with lock (code only; never run on real data) | code and fixture tests need HO-03; the final run needs HO-05 |
 | `T5.3` | Tables and figures | finishes after HO-19, HO-20, HO-21; feeds HO-22 |
 | `T5.4` | Error-analysis sampler | finishes after HO-19; feeds HO-23 with `H18` |
 | `T6.1` | Safe calculator (build early) | feeds HO-10 |

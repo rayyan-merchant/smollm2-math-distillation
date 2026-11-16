@@ -10,14 +10,14 @@ Confirm `.lead` says `rayyan`. Start every session as in the Identity and sessio
 | `T0.2` | Environments (vLLM smoke test needs a GPU) | feeds HO-01 |
 | `T0.3` | Utilities (io, seeds, manifest, tokens, runlog, config) | feeds HO-02 |
 | `T1.1` | Pin model and dataset revisions | feeds HO-04 |
-| `T4.1` | SFT script | waits for HO-07 (harness), D3, D6 |
+| `T4.1` | SFT script | fixture work can start early; completion needs HO-07 and D19 |
 | `T4.2` | 200-step training pilot | waits for HO-12 (human pool) and D19; feeds HO-15 |
 | `T4.3` | Sweep orchestrator | waits for HO-07, D6 |
 | `T4.4` | Seed runner | waits for D13 |
 | `T4.5-V2` | Run sweep and seeds for V2 | waits for HO-12 and D19; feeds HO-16-V2 |
 | `T4.5-V3a`, `T4.5-V4a` | Run sweeps and seeds for V3a and V4a | wait for HO-13 (OMI-2 pools) and D19; feed HO-16-V3a / V4a |
 | `T4.5-V3b`, `T4.5-V4b` | Run sweeps and seeds for V3b and V4b | wait for HO-14 (Qwen3 pools) and D19; feed HO-16-V3b / V4b |
-| `T6.5` | Quantization benchmark (speed and memory only) | after the freeze: HO-18 and GATE_D; feeds HO-20 |
+| `T6.5` | Quantization benchmark (speed and memory only) | fixture work can start early; real comparison needs HO-07, HO-18 and GATE_D; feeds HO-20 |
 | `T7.1` | README and runbook | finishes after T5.6 |
 | `T7.3` | Clean-clone test | waits for HO-22 and GATE_D |
 
@@ -25,7 +25,7 @@ Optional after GATE_E: X1, X3, X4, X6.
 
 ## What you give to others (producer duties)
 
-HO-01 and HO-02 first: everyone else is blocked on them, so they are your first two deliverables. Then HO-04 (revisions), HO-15 (compute estimate), HO-16-* (one per trained config), HO-20 (quantization benchmark). After each producing task is done: `handoff.py create HO-xx`, fill the body, push, tell your human to publish. For HO-16-*, the body must list the chosen LR and epoch, validation accuracy with interval for every (lr, epoch), seed mean and standard deviation, and total GPU-hours.
+Deliver HO-01 and HO-02 first for teammates whose tasks use the environment or shared utilities. Then HO-04 (revisions), HO-15 (compute estimate), HO-16-* (one per trained config), HO-20 (quantization benchmark). After each producing task is done: `handoff.py create HO-xx`, fill the body, push, tell your human to publish. For HO-16-*, the body must list the chosen LR and epoch, validation accuracy with interval for every (lr, epoch), seed mean and standard deviation, and total GPU-hours.
 
 ## What you wait for (never substitute)
 
@@ -46,10 +46,10 @@ HO-07 (scorer, prompts, evaluator) before any training or evaluation code that r
 
 1. `T0.1`, `T0.2`, `T0.3` (Days 1-2). Hand over HO-01 then HO-02.
 2. `T1.1` (Day 2-3). Hand over HO-04.
-3. While waiting for HO-07: write `T4.1` (CPU-testable parts), prepare `T4.3`, `T6.5` harness on CPU with a tiny model.
+3. While waiting for HO-07, develop the fixture-tested parts of `T4.1` and `T6.5`. Start `T4.3` when its prerequisites pass.
 4. When HO-12 is READY and acked and D19 is decided: `T4.2` pilot (human runs on GPU), then `T4.5-V2` sweeps.
 5. When HO-13 / HO-14 arrive, the matching `T4.5-*` tasks; seeds for all configs before the freeze.
-6. After GATE_D: `T6.5` benchmark, then `T7.1`, `T7.3`.
+6. Draft `T7.1` and the `T7.3` script early. Run the real benchmark and clean-clone check only after their finish prerequisites pass.
 
 ## Things to tell your human
 

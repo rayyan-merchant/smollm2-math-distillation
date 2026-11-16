@@ -63,7 +63,7 @@ Dependency spine: T0.* -> T2.1 -> T2.2 -> T2.3/T2.4 -> T2.5 -> T2.7 (Gate A) -> 
 - Accept: file written; a test confirms loaders refuse to run without a revision. HUMAN review (H3).
 
 ### T1.2 Licence raw material (CPU, needs network)
-- Coordination: lead **riya** | needs handoffs: HO-01, HO-04
+- Coordination: lead **riya** | needs handoffs: HO-04
 - Do: `scripts/fetch_license_info.py` saves each dataset/model card's licence field and README text to `docs/licenses_raw/`. Do not interpret or decide. `LICENSES.md` is human-owned (H2).
 - Accept: files saved; no claims about publishability made by the agent.
 
@@ -72,7 +72,7 @@ Dependency spine: T0.* -> T2.1 -> T2.2 -> T2.3/T2.4 -> T2.5 -> T2.7 (Gate A) -> 
 ## PHASE 2 — Data, splits, evaluation harness, baselines
 
 ### T2.1 Download and discovery (CPU, needs network)
-- Coordination: lead **riya** | needs handoffs: HO-01, HO-02, HO-04 | feeds handoff: HO-05
+- Coordination: lead **riya** | needs handoffs: HO-02, HO-04 | feeds handoff: HO-05
 - Do: `scripts/download_data.py`.
   1. GSM8K `main` config: assert 7,473 train, 1,319 test.
   2. MATH-500: assert 500 rows; record field names.
@@ -81,7 +81,7 @@ Dependency spine: T0.* -> T2.1 -> T2.2 -> T2.3/T2.4 -> T2.5 -> T2.7 (Gate A) -> 
 - Accept: assertions pass; `docs/api_notes.md` lists the real OMI-2 splits, columns and source values; if any of these differ from the assumptions (fields `problem`, `generated_solution`, `expected_answer`, `problem_source`), stop and report.
 
 ### T2.2 Splits — Gate B (CPU)
-- Coordination: lead **riya** (support: rija) | needs tasks: T2.1 | needs handoffs: HO-01, HO-02, HO-03 | needs decisions: D5 | feeds handoff: HO-06
+- Coordination: lead **riya** (support: rija) | needs tasks: T2.1 | needs handoffs: HO-02, HO-03 | needs decisions: D5 | feeds handoff: HO-06
 - Do: `scripts/make_splits.py --seed 42` and `data/splits.py`.
   - Assign ids from original index: `gsm8k_train_{i}`, `gsm8k_test_{i}`.
   - `rng = random.Random(42)`; shuffle indices 0..7472; first 500 -> `gsm8k_val.jsonl`; remaining 6,973 (sorted) -> `gsm8k_train.jsonl`; official test -> `gsm8k_test.jsonl`. Record fields: `id, question, solution, gold_answer` (`gold_answer` = text after `####`, commas removed).
@@ -91,13 +91,13 @@ Dependency spine: T0.* -> T2.1 -> T2.2 -> T2.3/T2.4 -> T2.5 -> T2.7 (Gate A) -> 
 - Accept tests: sizes 500 / 6,973 (or fewer only if duplicates were removed, then logged) / 1,319; no id overlap; no normalized-text overlap between splits; re-running gives byte-identical files. Gate: GATE_B (all three sign), then handoff HO-06.
 
 ### T2.3 Prompts (CPU)
-- Coordination: lead **rija** | needs handoffs: HO-01, HO-02, HO-06 | needs decisions: D3, D5 | feeds handoff: HO-07
+- Coordination: lead **rija** | needs handoffs: HO-02 | needs decisions: D3, D5 | to finish also needs: handoffs HO-04, HO-06 | feeds handoff: HO-07
 - Files: `configs/prompts.yaml`, `eval/prompts.py`, `scripts/make_golden.py`, `tests/golden_prompts.txt`, `tests/test_prompts.py`.
 - Spec: templates from the Prompts section of `CLAUDE.md` (`zero_shot`, `v1`). `configs/prompts.yaml` stores `system_prompts.default` (A) and `system_prompts.math` (B). Extract A by script from the pinned tokenizer's chat template, never type it by hand: render a conversation without a system message and with the extracted default explicitly supplied, confirm they match, and record the template behavior in `docs/api_notes.md`. B is exactly: "You are a mathematical reasoning assistant. Solve each problem carefully using logical, step-by-step reasoning. Verify your arithmetic and provide the final numerical answer in the requested format." `build_messages(prompt_id: str, question: str, fewshot: list[dict] | None, system='default') -> list[dict]` accepts only `'default'` or `'math'`. `render(tokenizer, messages, system='default') -> str` uses `tokenizer.apply_chat_template(messages, add_generation_prompt=True, tokenize=False)` with the selected system setting. Training uses the same `render` (with the completion appended) so training and evaluation prompts cannot diverge. D3 selects A for all core configurations unless the humans adopt B through D19.
-- Accept: golden tests cover zero-shot, 5-shot and V1 under `default`, and zero-shot under `math`, for 3 fixed questions in `tests/golden_prompts.txt`. Tests confirm training rendering equals evaluation rendering for the same system setting, the training-data renderer (T4.1) calls `render`, and `math` differs from `default` only in the system message.
+- Accept: golden tests cover zero-shot, 5-shot and V1 under `default`, and zero-shot under `math`, for 3 fixed questions in `tests/golden_prompts.txt`. Tests confirm that `math` differs from `default` only in the system message. Template code and fixture tests can start early. Before finishing, verify the pinned tokenizer from HO-04 and the five locked exemplars from HO-06. The training renderer integration is checked in T4.1.
 
 ### T2.4 Scorer (CPU)
-- Coordination: lead **rija** | needs handoffs: HO-01, HO-02 | needs decisions: D4 | feeds handoff: HO-07
+- Coordination: lead **rija** | needs handoffs: HO-02 | needs decisions: D4 | feeds handoff: HO-07
 - Files: `eval/scorer.py`, `tests/test_scorer.py`.
 - Spec:
   - `extract_answer(text) -> Extraction(answer: str | None, method: 'boxed' | 'marked' | 'none')`. Take the LAST `\boxed{...}` with balanced-brace parsing (nested braces OK). Else the last match of a clear 'final answer is X' pattern (case-insensitive). Else `none`. No fallback to the last number in the text.
@@ -115,23 +115,23 @@ Dependency spine: T0.* -> T2.1 -> T2.2 -> T2.3/T2.4 -> T2.5 -> T2.7 (Gate A) -> 
 - Accept: with a mock `generate_fn` the pipeline runs end to end on 20 val items on CPU; test confirms test splits are refused; `(GPU)` run of 20 val items with the real base model succeeds with both engines (else `PARTIAL - needs GPU`).
 
 ### T2.6 Engine agreement (GPU)
-- Coordination: lead **rija** | needs tasks: T2.5 | needs handoffs: HO-01 | feeds handoff: HO-07
+- Coordination: lead **rija** | needs tasks: T2.5 | feeds handoff: HO-07
 - Do: `scripts/check_engine_agreement.py`: run 100 fixed val items with vLLM and HF greedy; report the share of identical extracted answers.
 - Accept: prints agreement; fails if below 0.97 and writes the disagreeing ids for inspection (do not tune around it; report).
 
 ### T2.7 Gate A runner (CPU + GPU)
-- Coordination: lead **rija** | needs tasks: T2.4, T2.5, T2.6 | needs handoffs: HO-01, HO-06 | feeds handoff: HO-07
+- Coordination: lead **rija** | needs tasks: T2.4, T2.5, T2.6 | needs handoffs: HO-06 | feeds handoff: HO-07
 - Do: `scripts/gate_a.py` runs: scorer tests; gold-solution test (100% on val); digit-mutation test (0%); engine agreement >= 0.97. Writes `reports/gate_a.json` with each check and its result.
 - Accept: file written. Gate: GATE_A (Rija and Riya sign), then handoff HO-07. No baseline number counts until Gate A passes.
 
 ### T2.8 Baselines V0 and V1 on validation (GPU)
-- Coordination: lead **rija** | needs tasks: T2.7 | needs handoffs: HO-01 | needs gates: GATE_A | needs decisions: D1, D3, D5 | feeds handoff: HO-08
+- Coordination: lead **rija** | needs tasks: T2.7 | needs gates: GATE_A | needs decisions: D1, D3, D5 | feeds handoff: HO-08
 - Do: `scripts/run_baselines_val.py` evaluates the base model on val with zero-shot, 5-shot and V1; writes `results/baselines_val.md` (accuracy with Wilson CI, format-failure rate, truncation rate, mean tokens). Applies the D1 rule to name the V0 reference (stop if D1 is `TBD`). Note in the output that the model card's 7.43% five-shot number used different prompts and decoding, so a different number is not by itself an error; a gap above about 10 points means re-check template and extraction first.
 - System-prompt ablation (D3): run zero-shot on the same 500 GSM8K validation problems under `default` (A) and `math` (B), with identical student, user prompt, decoding and scorer. Write `results/system_prompt_ablation_val.md` with accuracy and Wilson intervals, the paired bootstrap accuracy difference B minus A (10,000 resamples, seed 0), format-failure rate, truncation rate and mean output length. Validation only; never test data. This auxiliary ablation is separate from the V0 reference and the +10 point target: V0 stays the D1 reference under A unless D19 favors B. Hand the result to the humans for D19; do not decide it. If they adopt B, follow D19: change-log entry, update D3, regenerate golden prompts, rerun V0 and V1 under B and recompute D1; A becomes the auxiliary ablation.
 - Accept: baseline and ablation tables written; each run has a RunLog.
 
 ### T2.9 Parameterized test set framework (CPU)
-- Coordination: lead **rija** (support: riya) | needs tasks: T2.4 | needs handoffs: HO-01, HO-02 | to finish also needs: tasks H15 | feeds handoff: HO-09
+- Coordination: lead **rija** (support: riya) | needs handoffs: HO-02 | to finish also needs: tasks H15 | feeds handoff: HO-09
 - Files: `data/param/framework.py`, `data/param/templates_dev/*.py`, `data/param/templates_test/*.py`, `scripts/make_param_set.py`, `tests/test_param.py`.
 - Spec: `Template` dataclass: `template_id, topic, steps, text, sampler(rng) -> dict, solve(slots) -> Fraction, check(slots) -> Fraction` (`check` recomputes the answer by a different method). `generate(templates, n_per_template, seed_base, split) -> list[dict]` with fields `id, question, gold_answer, template_id, topic, steps`. Constraints: answers positive, integer or at most 2 decimals; no duplicate instances; dev and test use disjoint templates AND disjoint seeds. Topics: rates, percent, ratios, unit conversion, multi-item purchase, time. Target: test about 200 instances (30-40 templates x 5-6), dev about 50 (about 10 templates).
 - Authoring: draft the templates in original wording (do not paraphrase GSM8K problems). Put `# HUMAN-REVIEW REQUIRED` at the top of every template file. A human approves each (H15).
@@ -146,25 +146,25 @@ Dependency spine: T0.* -> T2.1 -> T2.2 -> T2.3/T2.4 -> T2.5 -> T2.7 (Gate A) -> 
 Pool definitions: **raw** = after hygiene and decontamination, no correctness check. **verified** = raw steps plus answer verification, consistency screening, dedup and balancing. Hygiene and decontamination apply to every pool and condition.
 
 ### T3.1 Human pool conversion (CPU)
-- Coordination: lead **riya** | needs handoffs: HO-01, HO-02, HO-06
+- Coordination: lead **riya** | needs handoffs: HO-02, HO-06
 - Files: `data/gsm8k_convert.py`, tests.
 - Spec: `convert_solution(solution: str) -> str`: remove calculator spans with regex `<<[^>]*>>`; replace the `#### N` line with `The final answer is \boxed{N}.`; keep line breaks. `convert_solution_annotated(solution)` keeps the `<<...>>` spans (only for optional extensions). Build `data/pools/human_train.jsonl` (6,973 rows; schema in the Data schemas section of `CLAUDE.md`) and `human_train_annotated.jsonl`.
 - Accept: for every example the extracted answer of the converted solution equals the gold answer; no `<<` remains in the plain version.
 
 ### T3.2 OpenMathInstruct-2 ingest (CPU)
-- Coordination: lead **riya** | needs tasks: T2.1 | needs handoffs: HO-01, HO-06 | to finish also needs: decisions D9
+- Coordination: lead **riya** | needs tasks: T2.1 | needs handoffs: HO-06 | to finish also needs: decisions D9
 - Do: `data/omi2.py`: load the chosen subset, keep GSM8K-type rows via `problem_source`, map to the pool schema (`source='omi2'`, `meta.problem_source`, `meta.expected_answer`, `meta.gold_kind` = `gold` for original GSM8K-source rows, `voted` for augmented rows). Write `docs/omi2_notes.md` with a summary of the dataset card (what the release says it filtered). State flow: ingest, write the notes, mark `partial`. The humans then decide D9 (subset split and original:augmented ratio) from `docs/omi2_notes.md`; only after D9 is DECIDED do you sample and mark the task done.
 - Hard requirement: remove every row whose problem is one of the 500 validation problems (original-GSM8K-source rows are solutions to GSM8K train problems, which includes validation). Log the count.
 - Accept: counts per `problem_source` and `gold_kind` written to `reports/omi2_stats.json`; test confirms zero validation problems remain.
 
 ### T3.3 Format hygiene (CPU)
-- Coordination: lead **riya** | needs handoffs: HO-01, HO-07
+- Coordination: lead **riya** | needs handoffs: HO-07
 - Files: `data/hygiene.py`, tests.
 - Spec: `hygiene(record, cap_tokens) -> tuple[bool, str]` with reasons: `empty`, `no_answer`, `multiple_boxed` (more than one distinct final answers), `leaked_tags` (`<think>`, `<|im_start|>`, `assistant:`), `loop` (the same line 3 or more times, or the same 8-gram 5 or more times; thresholds in config), `language_switch` (non-ASCII letter ratio above a configured value, ignoring math symbols), `too_long` (student-token count above `cap_tokens`). Cap comes from D7 (`TBD` until the pilot; support `--cap-from-percentile 90` for exploration but do not freeze on it).
 - Accept: tests with one positive and one negative example per reason.
 
 ### T3.4 Decontamination (CPU)
-- Coordination: lead **riya** | needs handoffs: HO-01, HO-03, HO-06 | needs decisions: D8
+- Coordination: lead **riya** | needs handoffs: HO-03, HO-06 | needs decisions: D8
 - Files: `decontam/normalize.py`, `ngram.py`, `minhash.py`, `embed.py`, `run.py`, `scripts/decontam.py`, tests.
 - Spec: held-out sets via `load_heldout_questions()` (question text only): val (500), test (1,319), MATH-500, param dev and test.
   1. Exact match on normalized text (lowercase, strip punctuation and whitespace, keep numbers).
@@ -189,44 +189,44 @@ Pool definitions: **raw** = after hygiene and decontamination, no correctness ch
 - Accept (CPU): dry run with SmolLM2-360M as a stand-in "teacher" on 5 problems produces valid shards; an interrupted run resumes without redoing finished shards; test confirms the input is train-only. `(GPU)` pilot and full run by a human. Gate: GATE_C after the pilot report.
 
 ### T3.6 Answer verification (CPU)
-- Coordination: lead **riya** | needs tasks: T3.1, T3.2 | needs handoffs: HO-01, HO-07
+- Coordination: lead **riya** | needs tasks: T3.1, T3.2 | needs handoffs: HO-07
 - Do: `data/verify.py`: `verify_pool(pool) -> pool` sets `verified` using the same scorer as evaluation (never a separate comparison). Gold sources: GSM8K gold for the Qwen pool and original-GSM8K OMI-2 rows; OMI-2 `expected_answer` for augmented rows (mark `gold_kind='voted'`). For the Qwen verified set, among correct candidates keep a random one (not the shortest), subject to the candidates-per-problem cap (D10).
 - Accept: tests on handcrafted candidates; pass rate reported per difficulty bucket (T3.9).
 
 ### T3.7 Consistency screening and audit sheets (CPU)
-- Coordination: lead **riya** | needs tasks: T3.6 | needs handoffs: HO-01, HO-10
+- Coordination: lead **riya** | needs tasks: T3.6 | needs handoffs: HO-10
 - Do: `data/consistency.py` flags: a stated equation that is wrong (via calculator), a final answer that appears nowhere in the working, repeated lines or loops, language switch. `scripts/make_audit_sheet.py` writes `reports/audit/{pool}.csv` with 105 random verified examples per pool (columns: id, problem, solution, labeler, label, notes; labelers assigned in blocks of 35) and `scripts/audit_summary.py` computes label rates per pool from the filled sheet.
 - Accept: tests on synthetic bad examples; sheets generated; summary script runs on a fake filled sheet. HUMAN: labeling (H16).
 
 ### T3.8 Deduplication (CPU)
-- Coordination: lead **riya** | needs tasks: T3.4 | needs handoffs: HO-01
+- Coordination: lead **riya** | needs tasks: T3.4
 - Do: `data/dedup.py`: within-pool dedup (verified branch only) using the same exact, MinHash and embedding methods; keep one random member per cluster (seeded). Log removals per method.
 - Accept: synthetic duplicate clusters collapse to one member; deterministic with a fixed seed.
 
 ### T3.9 Balancing (CPU)
-- Coordination: lead **riya** | needs tasks: T3.6 | needs handoffs: HO-01, HO-10
+- Coordination: lead **riya** | needs tasks: T3.6 | needs handoffs: HO-10
 - Do: `data/balance.py`: bucket by `problem_source` type (original/augmented), number of calculation steps (1-2, 3-4, 5+; count with `calculator.extract_equations`, falling back to lines containing digits and `=`), and completion-length tercile computed on the pre-verification pool. `balance_to(reference_pool, candidate_pool, n, seed)` samples the verified set to match the reference bucket proportions as closely as possible. Report both distributions and correct rate per bucket to `reports/pool_buckets.json`.
 - Accept: proportions match within a configured tolerance when supply allows; report written.
 
 ### T3.10 Budget matching (CPU)
-- Coordination: lead **riya** | needs tasks: T3.8, T3.9 | needs handoffs: HO-01 | needs decisions: D14
+- Coordination: lead **riya** | needs tasks: T3.8, T3.9 | needs decisions: D14
 - Do: `data/match_budget.py`: `match(verified, raw_pool, n, tol=0.02, hard_max=0.05, seed=0) -> (verified_set, raw_set, report)`. Fix N as the largest size both can supply; draw the verified set (balanced); draw the raw set by stratified random sampling on length bucket to match N and total completion tokens; swap examples within the same length stratum until total tokens differ by at most the 2% target `tol` (D14). If 2% cannot be reached, accept up to the hard maximum 5% and record the achieved value; if 5% cannot be reached, stop and ask. Report: N, unique problem count, total and mean completion tokens, tolerance achieved, for both sets. Also list problems present in both sets (diagnostic).
 - Accept: target `abs(raw_tokens - ver_tokens) / ver_tokens <= 0.02`; any fallback is recorded and never exceeds `hard_max=0.05`; stop and ask if the hard maximum cannot be met; deterministic; report written.
 
 ### T3.11 Build the human pool (CPU)
-- Coordination: lead **riya** | needs tasks: T3.1, T3.3, T3.4 | needs handoffs: HO-01, HO-09 | needs decisions: D7 | to finish also needs: tasks H17h | feeds handoff: HO-12
+- Coordination: lead **riya** | needs tasks: T3.1, T3.3, T3.4 | needs handoffs: HO-09 | needs decisions: D7 | to finish also needs: tasks H17h | feeds handoff: HO-12
 - Do: `scripts/build_pools.py --source human`: ingest -> normalize -> hygiene -> decontam -> export `data/pools/human/` with `MANIFEST.json`, a rejection waterfall, a dataset card at `reports/pools/human_card.md` (counts, unique problems, token statistics) and rows in `reports/pool_waterfall.csv`. Generic pipeline order for all pools (this task defines it): ingest -> normalize -> hygiene -> decontam -> [raw: random sample | verified: verify -> consistency -> dedup -> balance] -> budget match -> export. Candidates per problem capped by D10 in both conditions.
 - State flow: after the first build, mark `partial` (review queue and report written). A human reviews decontamination flags (H17h); the agent re-runs the build to apply `review_decisions.csv`, then marks done.
 - Accept: pool passes schema validation; decontam flags against validation and test are zero after review decisions; manifests and card written. Gate: GATE_POOL_HUMAN, then handoff HO-12.
 
 ### T3.12 Build the OMI-2 pools: V3a raw and V4a verified (CPU)
-- Coordination: lead **riya** | needs tasks: T3.2, T3.3, T3.4, T3.6, T3.7, T3.8, T3.9, T3.10 | needs handoffs: HO-01, HO-09 | needs decisions: D7, D9, D10, D14 | to finish also needs: tasks H16o, H17o | feeds handoff: HO-13
+- Coordination: lead **riya** | needs tasks: T3.2, T3.3, T3.4, T3.6, T3.7, T3.8, T3.9, T3.10 | needs handoffs: HO-09 | needs decisions: D7, D9, D10, D14 | to finish also needs: tasks H16o, H17o | feeds handoff: HO-13
 - Do: `scripts/build_pools.py --source omi2` with the pipeline from T3.11, using D9 (subset and original:augmented ratio), D10 and D14. Outputs `data/pools/omi2/` (raw and verified sets, budget-matched to target 2%, hard maximum 5% on total completion tokens under D14; record a fallback above 2%, and stop and ask if 5% cannot be met), card `reports/pools/omi2_card.md`, audit sheet from T3.7, waterfall rows, bucket distributions.
 - State flow: first build, then mark `partial`. Humans fill the audit sheet (H16o) and decide decontamination flags (H17o). Re-run to apply them; if the audit shows more than about 10% 'right answer, wrong reasoning', stop and ask before changing any filter rule. Then mark done.
 - Accept: five conditions per T3.11 plus matched pair report meets tolerance; zero validation problems remain. Gate: GATE_POOL_OMI2, then handoff HO-13.
 
 ### T3.13 Build the Qwen3 pools: V3b raw and V4b verified (CPU)
-- Coordination: lead **riya** | needs tasks: T3.5, T3.3, T3.4, T3.6, T3.7, T3.8, T3.9, T3.10 | needs handoffs: HO-01, HO-09 | needs decisions: D7, D10, D14 | to finish also needs: tasks H16q, H17q | feeds handoff: HO-14
+- Coordination: lead **riya** | needs tasks: T3.5, T3.3, T3.4, T3.6, T3.7, T3.8, T3.9, T3.10 | needs handoffs: HO-09 | needs decisions: D7, D10, D14 | to finish also needs: tasks H16q, H17q | feeds handoff: HO-14
 - Do: `scripts/build_pools.py --source qwen3` from the shards produced by the full run in T3.5, same pipeline and rules as T3.12. Outputs `data/pools/qwen3/`, card `reports/pools/qwen3_card.md`.
 - State flow and acceptance: identical to T3.12 with H16q and H17q. Gate: GATE_POOL_QWEN3, then handoff HO-14. Tag `pools-frozen` (GATE_POOLS) once all three pool gates have passed.
 
@@ -235,11 +235,11 @@ Pool definitions: **raw** = after hygiene and decontamination, no correctness ch
 ## PHASE 4 — Training
 
 ### T4.1 SFT script (CPU logic tests; GPU run)
-- Coordination: lead **rayyan** | needs tasks: T0.2 | needs handoffs: HO-02, HO-07 | needs decisions: D3, D6
+- Coordination: lead **rayyan** | needs tasks: T0.2 | needs handoffs: HO-02 | needs decisions: D3, D6 | to finish also needs: handoffs HO-07; decisions D19
 - Files: `train/sft.py`, `scripts/train_sft.py`, `configs/train/*.yaml`, `tests/test_sft.py`.
 - Spec: model at the pinned revision; full fine-tuning (LoRA only if memory forces it, rank 64, alpha 128, all linear layers, and say so in the run log); bf16 where supported, otherwise fp32 weights with fp16 mixed precision. Data: conversational prompt/completion pairs rendered via `eval/prompts.py::render`, loss on completion tokens only, end-of-turn token after the completion so the model learns to stop; padding, no packing; max length from D6 with an assertion that no completion is truncated. Optimizer and schedule from D6 (AdamW, cosine schedule, warmup ratio 0.03, gradient clipping 1.0, weight decay 0.01, effective batch 32 sequences via gradient accumulation, max length 1024). Default grid {1e-5, 2e-5, 5e-5}, 2 epochs, checkpoint every epoch and epoch chosen on validation, identical for all five configs. At an edge, stop and report: a human may approve one extension step (1e-4 above, 5e-6 below); never extend automatically. Only if T4.2 projects a full run at most about 15 minutes may the team add 1e-4 and a third epoch for ALL five configs through a change-log entry before the first sweep, never after (D6). Use TRL's SFT trainer only if prompt/completion with completion-only loss works at the pinned version (discovery script first); otherwise a minimal custom collator with label masking. Save a checkpoint at the end of each epoch (safetensors + tokenizer + data manifest hash + config). Write a `RunLog` (trained tokens = completion tokens x epochs; GPU-hours = wall time x GPUs).
 - Tests: prompt tokens have label -100 and completion tokens do not; the end-of-turn token is present at the end of the completion; training rendering equals evaluation rendering for the same question; a 10-example overfit run reaches near-zero loss `(GPU)`.
-- Accept: tests pass; a 20-step dry run works on whatever hardware is available. Code and mock tests may proceed, but real training checks, including the overfit run and training dry run, wait until D19 is DECIDED.
+- Accept: tests pass; a 20-step dry run works on whatever hardware is available. Develop and test masking and collation on synthetic fixtures while HO-07 is pending. Before finishing, use the real shared renderer from HO-07 and verify matching training and evaluation rendering. Run the overfit and dry-run checks only after HO-07 is usable and D19 is DECIDED.
 
 ### T4.2 Training pilot (GPU)
 - Coordination: lead **rayyan** | needs tasks: T4.1 | needs handoffs: HO-12 | needs decisions: D19 | feeds handoff: HO-15
@@ -263,7 +263,7 @@ Pool definitions: **raw** = after hygiene and decontamination, no correctness ch
 - Accept: sweep and seed runs complete and logged for that config; selection file validates; checkpoint hashes recorded; validation table written. Then create the handoff `HO-16-X`.
 
 ### T4.6 Freeze (CPU) — Gate D
-- Coordination: lead **rija** (support: rayyan) | needs tasks: T6.3 | needs handoffs: HO-01, HO-16-V2, HO-16-V3a, HO-16-V4a, HO-16-V3b, HO-16-V4b | needs decisions: D1, D12, D15 | feeds handoff: HO-18
+- Coordination: lead **rija** (support: rayyan) | needs tasks: T6.3 | needs handoffs: HO-16-V2, HO-16-V3a, HO-16-V4a, HO-16-V3b, HO-16-V4b | needs decisions: D1, D12, D15 | feeds handoff: HO-18
 - Do: `scripts/freeze.py`: builds `frozen_configs.json` listing, for every config that will appear in the final table: `config_id`, checkpoint path and sha256, prompt id, decoding settings, scorer version (git commit), seeds, verifier settings and sampling temperature for V6, quantization format for Q. Prints a human-readable diff and requires `--confirm`.
 - Inputs: the five `HO-16-*` selection files and the tuned V6 settings from T6.3; the best model-only config comes from D15's rule, applied by script: highest mean GSM8K validation accuracy across the identical seed set at the selected LR and epoch; if the top two are within 0.5 points, choose lower seed standard deviation. Compute mean and sd over the same seeds for every config; optional extensions are excluded unless frozen before Gate D.
 - Accept: file validates against a schema; refuses without `--confirm`. Gate: GATE_D (all three sign; then `gate.py tag GATE_D`), then handoff HO-18.
@@ -273,37 +273,37 @@ Pool definitions: **raw** = after hygiene and decontamination, no correctness ch
 ## PHASE 5 — Evaluation and statistics
 
 ### T5.1 Statistics (CPU)
-- Coordination: lead **rija** | needs handoffs: HO-01, HO-02
+- Coordination: lead **rija** | needs handoffs: HO-02
 - Files: `eval/stats.py`, `tests/test_stats.py`.
 - Spec: `wilson_ci(k, n, z=1.96)`; `paired_bootstrap(a, b, n_boot=10000, seed=0, clusters=None) -> (mean_diff, (lo, hi))` over per-item scores in [0,1] (cluster version resamples cluster ids, for `template_id`); `mcnemar_exact(a, b) -> p_value` on the discordant pairs; `seed_average(scores_by_seed) -> per-item mean`.
 - Accept: identical arrays give diff 0 and CI [0, 0]; all-ones vs all-zeros gives diff 1 with CI [1, 1]; Wilson matches a known reference value; cluster bootstrap on a hand-built example behaves as expected; deterministic for a fixed seed.
 
 ### T5.2 Final evaluation with lock (CPU logic; GPU run)
-- Coordination: lead **rija** | needs tasks: T5.1 | needs handoffs: HO-01, HO-03, HO-05
+- Coordination: lead **rija** | needs tasks: T5.1 | needs handoffs: HO-03
 - Files: `eval/final_eval.py`, `scripts/final_eval.py`.
 - Spec: refuses to run unless `frozen_configs.json` exists and its git tag `freeze` is present, the config is listed, the checkpoint sha256 matches, and no result file exists for it (it writes a lock file per config). Evaluates GSM8K test, MATH-500 and the parameterized test once each, per seed. Uses `load_split(..., final=True)` with `TINYMATH_FINAL=1` set by the script. A rerun is refused with a message that explains the incident procedure (record in `DECISIONS.md`, fix, rerun everything affected).
-- Accept: tests with a mock generator: first run succeeds, second is refused; a modified checkpoint hash is refused; missing tag is refused. The agent never executes this on real data; the runs are tasks T5.5 and T5.6, done by a human.
+- Accept: tests with a mock generator: first run succeeds, second is refused; a modified checkpoint hash is refused; missing tag is refused. Finish this code task using fixtures once its lock tests pass. Real data is used only for T5.5 and T5.6, by a human after the freeze. Verify the raw data through HO-05 before T5.5.
 
 ### T5.3 Tables and figures (CPU)
-- Coordination: lead **rija** | needs tasks: T5.1 | needs handoffs: HO-01 | to finish also needs: handoffs HO-19, HO-20, HO-21 | feeds handoff: HO-22
+- Coordination: lead **rija** | needs tasks: T5.1 | to finish also needs: handoffs HO-19, HO-20, HO-21 | feeds handoff: HO-22
 - Files: `analysis/tables.py`, `analysis/figures.py`, `scripts/make_tables.py`.
 - Spec: generate from `results/` only: Table 1 main results (every config, three benchmarks, intervals, seed sd); Table 2 paired differences for the five primary comparisons (pp with 95% CI and McNemar p); Table 3 pool statistics and waterfalls; Table 4 GPU-hours and cost per stage vs budget (from `results/gpu_ledger.csv` and run logs); Table 5 V6 vs greedy vs majority-vote@5; Table 6 16-bit vs 4-bit. Figures: accuracy with intervals; val vs test; error categories; accuracy vs output tokens. Emit Markdown and CSV. Also state the D2 10-point outcome from the GSM8K test paired bootstrap (10,000 resamples, seed 0) of seed-averaged per-item correctness of the D15 best model-only config minus the D1 reference: reached if the lower bound is >= 10 points; reached in point estimate only if the estimate is >= 10 and the lower bound < 10; not reached if the estimate < 10. Always report the per-seed range alongside it.
 - State flow: build and test on fixtures, mark `partial`; when HO-19, HO-20 and HO-21 are READY, generate the real tables and mark done; then handoff HO-22.
 - Accept: runs on fixture data; every number is traceable to a results file; missing results produce an explicit 'not available' cell, never a placeholder number.
 
 ### T5.4 Error-analysis sampler (CPU)
-- Coordination: lead **rija** | needs tasks: T5.1 | needs handoffs: HO-01 | to finish also needs: handoffs HO-19 | feeds handoff: HO-23
+- Coordination: lead **rija** | needs tasks: T5.1 | to finish also needs: handoffs HO-19 | feeds handoff: HO-23
 - Do: `analysis/error_sample.py`: from the best model's test predictions, sample 100 errors (50 GSM8K test, 25 parameterized, 25 MATH-500), seeded; write `reports/audit/errors.csv` with columns for two independent labelers and the categories: arithmetic slip, misread quantity, wrong operation or setup, missing step, invented number, scorer or extraction error, truncation or looping, format failure. Script to compute agreement and category counts, and a V0-vs-best comparison on the same questions; parameterized breakdown by template. A scorer-error label triggers a note to fix the scorer first.
 - State flow: build and test on fixtures, mark `partial`; when HO-19 is READY, sample the real errors and write the labeling sheet. Humans label (H18). Then summarize into `reports/audit/errors_summary.json` and mark done; handoff HO-23.
 - Accept: runs on fixtures.
 
 ### T5.5 Run final evaluation: model-only configs (human, GPU)
-- Coordination: lead **rija** | needs tasks: T5.2 | needs handoffs: HO-01, HO-18 | needs gates: GATE_D | feeds handoff: HO-19
+- Coordination: lead **rija** | needs tasks: T5.2 | needs handoffs: HO-05, HO-18 | needs gates: GATE_D | feeds handoff: HO-19
 - Do (human, Rija): after the `freeze` tag, run `scripts/final_eval.py` for V0 (zero-shot and 5-shot), V1, and V2, V3a, V4a, V3b, V4b with seeds 0, 1, 2. Summaries go to `results/final/model_only/` (small, committed); predictions go to shared storage. Agents prepare the command list but never run it on real data.
 - Accept: every frozen model-only config has exactly one result; lock files exist; then handoff HO-19.
 
 ### T5.6 Run final evaluation: V6 and Q (human, GPU)
-- Coordination: lead **rija** | needs tasks: T5.5, T6.3 | needs handoffs: HO-01, HO-18 | needs gates: GATE_D | feeds handoff: HO-21
+- Coordination: lead **rija** | needs tasks: T5.5, T6.3 | needs handoffs: HO-18 | needs gates: GATE_D | feeds handoff: HO-21
 - Do (human, Rija): run `scripts/final_eval.py` for the frozen V6 (solver-verifier) and Q (4-bit) configs, plus the tool-free majority-vote@5 baseline. Outputs to `results/final/system/`.
 - Accept: each config has exactly one result. Then T6.4 finishes the verifier analysis and handoff HO-21 is created.
 
@@ -312,7 +312,7 @@ Pool definitions: **raw** = after hygiene and decontamination, no correctness ch
 ## PHASE 6 — Solver-verifier and quantization
 
 ### T6.1 Safe calculator (CPU) — build early
-- Coordination: lead **rija** | needs handoffs: HO-01, HO-02 | feeds handoff: HO-10
+- Coordination: lead **rija** | needs handoffs: HO-02 | feeds handoff: HO-10
 - Files: `agent/calculator.py`, `tests/test_calculator.py`.
 - Spec: parse with Python's `ast` and a whitelist evaluator. Allowed nodes: `Expression`, `BinOp` (Add, Sub, Mult, Div, Pow), `UnaryOp` (UAdd, USub), numeric `Constant`. Reject everything else (names, calls, attributes, subscripts, lambdas, comprehensions). Exact arithmetic with `fractions.Fraction`/SymPy `Rational`. Caps: expression length (for example 200 chars), node count (for example 100), exponent magnitude (for example 10). Never `eval` or `sympify` raw text.
   - `normalize_expr(text) -> str`: strip `$` and thousands commas; `\times`, `\cdot`, `×` -> `*`; `\div`, `÷` -> `/`; `\frac{a}{b}` -> `(a)/(b)`; `^` -> `**`; explicit percent handling.
@@ -323,7 +323,7 @@ Pool definitions: **raw** = after hygiene and decontamination, no correctness ch
 - Accept: tests that must pass: `2*(3+4)` = 14; `1/3 + 1/6` = 1/2 exactly; `\frac{3}{4}*8` = 6; percent cases; and these must be REJECTED without executing anything: `__import__('os').system('x')`, `open('f')`, `a+1`, `(1).__class__`, `9**9**9`, a 10,000-character string, `lambda: 1`, `[1,2][0]`. Fuzz test with random strings never raises an unhandled exception and never hangs (timeout).
 
 ### T6.2 Verifier (CPU)
-- Coordination: lead **rija** | needs tasks: T6.1 | needs handoffs: HO-01, HO-03, HO-07
+- Coordination: lead **rija** | needs tasks: T6.1 | needs handoffs: HO-03, HO-07
 - Files: `agent/verifier.py`, `tests/test_verifier.py`.
 - Spec: `verify(question: str, solution: str, *, enabled: frozenset[str]) -> VerifierResult(passed: bool, checks: dict[str, CheckResult], final_answer: str | None)`. No parameter for a gold answer. Checks:
   - C1 arithmetic: every extracted equation is `ok` (unparsable equations are ignored, bad ones fail).
@@ -335,7 +335,7 @@ Pool definitions: **raw** = after hygiene and decontamination, no correctness ch
 - Accept: tests with handcrafted passing and failing solutions per check; the static test from T0.4 (no gold/data imports under `agent/`) passes.
 
 ### T6.3 Solver-verifier loop and baselines (CPU logic; GPU run)
-- Coordination: lead **rija** | needs tasks: T6.2 | needs handoffs: HO-01, HO-07 | needs decisions: D12 | to finish also needs: handoffs HO-16-V2, HO-16-V3a, HO-16-V4a, HO-16-V3b, HO-16-V4b; decisions D15
+- Coordination: lead **rija** | needs tasks: T6.2 | needs handoffs: HO-07 | needs decisions: D12 | to finish also needs: handoffs HO-16-V2, HO-16-V3a, HO-16-V4a, HO-16-V3b, HO-16-V4b; decisions D15
 - Files: `agent/loop.py`, `scripts/run_v6.py`, `tests/test_loop.py`.
 - Spec: `solve_batch(questions, generate_fn, cfg) -> list[SolveResult(answer, n_candidates, checks, trace, total_tokens)]`.
   1. Candidate 1 greedy from the frozen best model.
@@ -349,14 +349,15 @@ Pool definitions: **raw** = after hygiene and decontamination, no correctness ch
 - Accept: tests with a scripted mock generator covering: first candidate passes; second passes; none passes (fallback each way); ties; budget never exceeds 5 candidates; no gold access (static test). `(GPU)` run on val and the dev param set for tuning T and the checks.
 
 ### T6.4 Verifier analysis (CPU)
-- Coordination: lead **rija** | needs tasks: T6.3 | needs handoffs: HO-01 | to finish also needs: tasks T5.6 | feeds handoff: HO-21
+- Coordination: lead **rija** | needs tasks: T6.3 | to finish also needs: tasks T5.6 | feeds handoff: HO-21
 - Do: `analysis/verifier_eval.py`: using gold (analysis only), compute the verifier's precision and recall as an error detector, share solved on the first try, share flagged, mean candidates used and total generated tokens, and paired comparisons V6 vs greedy and V6 vs majority-vote@5 (via `stats.py`). Also list examples where the verifier passed a wrong answer (for the report and demo).
 - State flow: build on fixtures, mark `partial`; after T5.6 has produced V6 final results, run on them and mark done.
 - Accept: runs on fixtures; outputs saved under `results/`.
 
 ### T6.5 Quantization benchmark (GPU)
-- Coordination: lead **rayyan** | needs handoffs: HO-07 | to finish also needs: handoffs HO-18; gates GATE_D | feeds handoff: HO-20
+- Coordination: lead **rayyan** | to finish also needs: handoffs HO-07, HO-18; gates GATE_D | feeds handoff: HO-20
 - Files: `quant/bench.py`, `scripts/run_quant.py`.
+- Develop the benchmark with fixtures. Run the real comparison only after HO-07 and HO-18 are usable and Gate D passes.
 - Spec: one method for the core. Primary: bitsandbytes NF4 via `BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type='nf4', bnb_4bit_compute_dtype=torch.bfloat16)` (fp16 on GPUs without bf16; confirm API at the pinned version first). Alternative only if time allows: GGUF Q4_K_M via llama.cpp.
   - Accuracy: measured by Rija in T5.6 through `final_eval` (frozen config `Q`), not by you; this task measures speed, memory, load time and size only.
   - Speed and memory: same GPU, nothing else running; 200 fixed val prompts; greedy, 512 tokens; 10 warm-up requests; `torch.cuda.synchronize()` around timing; batch sizes 1 and 16; per-request p50 and p95 latency; generated tokens per second (total new tokens over wall time); peak memory (`torch.cuda.max_memory_allocated`, or process peak from `nvidia-smi` for engines outside PyTorch); load time; size on disk; 3 repetitions, report the median. Compare HF 16-bit vs HF 4-bit (same engine), with vLLM 16-bit as a separately labeled reference.
@@ -374,17 +375,18 @@ Pool definitions: **raw** = after hygiene and decontamination, no correctness ch
 - Accept: every command in the README exists and runs with `--help`.
 
 ### T7.2 Demo notebook (CPU/GPU)
-- Coordination: lead **rija** | needs tasks: T6.3 | needs handoffs: HO-01, HO-18 | to finish also needs: handoffs HO-21
+- Coordination: lead **rija** | needs tasks: T6.3 | needs handoffs: HO-18 | to finish also needs: handoffs HO-21
 - Do: `notebooks/demo.ipynb` builder script: loads the frozen best checkpoint and the verifier; five curated questions (two solved, two where the verifier catches an error and resampling fixes it, one where arithmetic passes but the reading is wrong); shows candidates and per-check results; fixed seeds; includes a note that the model is experimental and not for high-stakes use. Curated examples come from `results/` (T6.4), never typed by hand.
 - Accept: notebook executes top to bottom on a free GPU or CPU with the checkpoint present.
 
 ### T7.3 Clean-clone test (CPU/GPU)
-- Coordination: lead **rayyan** | needs tasks: T7.1 | needs handoffs: HO-22 | needs gates: GATE_D
+- Coordination: lead **rayyan** | needs tasks: T0.1 | to finish also needs: tasks T7.1; handoffs HO-22; gates GATE_D
+- Develop the script with fixtures before the final inputs are ready. Run the final check only after T7.1, HO-22 and Gate D are ready.
 - Do: `scripts/clean_clone_test.sh`: clone to a temp dir, create envs from frozen files, run `make test`, regenerate splits and compare manifest hashes, reproduce the V0 validation number, and run a 200-step training pilot; compare against recorded results within noise.
 - Accept: script exits 0 on a fresh machine; any mismatch is reported, not hidden. HUMAN: tag `final` (H10).
 
 ### T7.4 Report number integrity (CPU)
-- Coordination: lead **rija** | needs tasks: T5.3 | needs handoffs: HO-01, HO-22
+- Coordination: lead **rija** | needs tasks: T5.3 | needs handoffs: HO-22
 - Do: `scripts/check_report_numbers.py`: given the report's Markdown tables (or the generated table files), verify each number appears in `results/` and is not hand-typed; list mismatches.
 - Accept: flags a deliberately altered number in a fixture.
 
