@@ -1,0 +1,28 @@
+schema_version: 1
+model_id: HuggingFaceTB/SmolLM2-360M-Instruct
+model_revision: a10cc1512eabd3dde888204e902eca88bddb4951
+chat_template_sha256: 872be49dbb638044ad01b60388f48d469ff2980e5f0dccdc22ec907db54d0788
+system_prompts:
+  default: You are a helpful AI assistant named SmolLM, trained by Hugging Face
+  math: You are a mathematical reasoning assistant. Solve each problem carefully using
+    logical, step-by-step reasoning. Verify your arithmetic and provide the final
+    numerical answer in the requested format.
+templates:
+  zero_shot: 'Solve the following math problem. Reason step by step, then give the
+    final numerical answer in the form \boxed{answer}.
+
+
+    Problem: {question}'
+  v1: 'Solve the problem below.
+
+    1. List the known quantities.
+
+    2. Work through the calculation one step at a time, with each calculation on its
+    own line.
+
+    3. Check your arithmetic.
+
+    4. End with exactly one line: The final answer is \boxed{answer}
+
+
+    Problem: {question}'
