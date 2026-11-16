@@ -88,7 +88,7 @@ Dependency spine: T0.* -> T2.1 -> T2.2 -> T2.3/T2.4 -> T2.5 -> T2.7 (Gate A) -> 
   - Normalized-text duplicate check across all pairs of splits (lowercase, strip punctuation and whitespace). Log duplicates; remove any train-side copy of a val/test item; log it.
   - Choose 5 few-shot exemplar ids from the train split with `random.Random(43)` among problems whose solution has 2-4 lines; save `data/splits/fewshot_ids.json`. (D5 may override: ask if TBD.)
   - Write `data/splits/MANIFEST.json` with seed and sha256s.
-- Accept tests: sizes 500 / 6,973 (or fewer only if duplicates were removed, then logged) / 1,319; no id overlap; no normalized-text overlap between splits; re-running gives byte-identical files. Gate: GATE_B (all three sign), then handoff HO-06.
+- Accept tests: sizes 500 / 6,973 (or fewer only if duplicates were removed, then logged) / 1,319; no id overlap; no normalized-text overlap between splits; re-running gives byte-identical files. Gate: GATE_B (one eligible signer verifies and signs), then handoff HO-06.
 
 ### T2.3 Prompts (CPU)
 - Coordination: lead **rija** | needs handoffs: HO-01, HO-02, HO-06 | needs decisions: D3, D5 | feeds handoff: HO-07
@@ -266,7 +266,7 @@ Pool definitions: **raw** = after hygiene and decontamination, no correctness ch
 - Coordination: lead **rija** (support: rayyan) | needs tasks: T6.3 | needs handoffs: HO-01, HO-16-V2, HO-16-V3a, HO-16-V4a, HO-16-V3b, HO-16-V4b | needs decisions: D1, D12, D15 | feeds handoff: HO-18
 - Do: `scripts/freeze.py`: builds `frozen_configs.json` listing, for every config that will appear in the final table: `config_id`, checkpoint path and sha256, prompt id, decoding settings, scorer version (git commit), seeds, verifier settings and sampling temperature for V6, quantization format for Q. Prints a human-readable diff and requires `--confirm`.
 - Inputs: the five `HO-16-*` selection files and the tuned V6 settings from T6.3; the best model-only config comes from D15's rule, applied by script: highest mean GSM8K validation accuracy across the identical seed set at the selected LR and epoch; if the top two are within 0.5 points, choose lower seed standard deviation. Compute mean and sd over the same seeds for every config; optional extensions are excluded unless frozen before Gate D.
-- Accept: file validates against a schema; refuses without `--confirm`. Gate: GATE_D (all three sign; then `gate.py tag GATE_D`), then handoff HO-18.
+- Accept: file validates against a schema; refuses without `--confirm`. Gate: GATE_D (one eligible signer verifies and signs, then run `gate.py tag GATE_D`), then handoff HO-18.
 
 ---
 

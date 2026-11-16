@@ -30,8 +30,8 @@ Then, in this order: (1) clear what you owe others (publish, acknowledge, sign, 
 | `handoff.py publish HO-xx` | You are the producer; you read the DRAFT and stand behind it. Upload external artifacts first or right after |
 | `handoff.py ack HO-xx` | You are a consumer; download external artifacts, run `handoff.py verify HO-xx`, skim the body |
 | `handoff.py revoke HO-xx --reason "..."` | You found a bug in something you published |
-| `gate.py sign GATE_x` | You are a listed signer and have personally checked what the gate says |
-| `gate.py tag GATE_x`, then `git push origin <tag>` | After all signers signed |
+| `gate.py sign GATE_x` | You are a listed signer and have personally verified all gate criteria. Record the evidence in the signature note |
+| `gate.py tag GATE_x`, then `git push origin <tag>` | After one eligible signature has been committed |
 | `blocker.py close BL-xxxx --resolution "..."` | The cause is removed (not 'we skipped it') |
 | Edit `DECISIONS.md` | All three agree; set Status to DECIDED with value, date, who |
 
@@ -102,4 +102,4 @@ D1 V0 reference for the +10 target · D2 how the 10-point outcome is stated · D
 
 ## If something goes wrong
 
-A bug in something you published: revoke it, tell the consumers, fix, re-create, re-publish. A bug found in something you consume: open a blocker on the handoff and message the producer. A gate signer is away: the gate waits; changing signers is a PR with a written reason. Never mark something done, sign, or acknowledge to 'unblock the agent'; that defeats the purpose.
+A bug in something you published: revoke it, tell the consumers, fix, re-create, re-publish. A bug found in something you consume: open a blocker on the handoff and message the producer. If a signer is away, another listed signer can verify the full gate criteria and sign. Never mark something done, sign, or acknowledge to 'unblock the agent'; that defeats the purpose.

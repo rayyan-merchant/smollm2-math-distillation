@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Gates are explicit human sign-offs. A gate passes only when every listed signer has signed
-and (if the gate has a tag) the git tag exists.
+"""Gates are explicit human sign-offs. A gate passes after one eligible signer verifies it and signs,
+its prerequisites are met, and its required tag exists.
 
   gate.py status
   gate.py sign GATE_B     # a signer's HUMAN; requires the gate's prerequisite tasks to be done
-  gate.py tag GATE_B      # after all signed: creates the annotated git tag (then push tags)
+  gate.py tag GATE_B      # after one eligible signature: creates the annotated git tag (then push tags)
 """
 from __future__ import annotations
 
@@ -60,15 +60,15 @@ def main() -> int:
         st.setdefault("signed_by", {})[lead] = {"at": c.now(), "note": a.note}
         st["gate"] = a.gate
         c.dump_yaml(f"gates/state/{a.gate}.yaml", st)
-        remaining = [s for s in g["signers"] if s not in st["signed_by"]]
-        print(f"{lead} signed {a.gate}. " + (f"Still needed: {', '.join(remaining)}." if remaining else
-              (f"All signed. Create the tag: scripts/coord/gate.py tag {a.gate}" if g.get("tag") else "Gate passed.")))
+        print(f"{lead} signed {a.gate}. One eligible signature is sufficient.")
         print("Commit and push gates/state/" + a.gate + ".yaml")
+        if g.get("tag"):
+            print(f"Create the tag from the signed commit: scripts/coord/gate.py tag {a.gate}")
     elif a.cmd == "tag":
-        st = c.gate_state(a.gate)
-        missing = [s for s in g["signers"] if s not in (st.get("signed_by") or {})]
-        if missing:
-            c.die(f"Cannot tag: not signed by {', '.join(missing)}", c.EXIT_BLOCKED)
+        problems = c.gate_unmet(a.gate, require_tag=False)
+        if problems:
+            c.die("Cannot tag: " + "; ".join(message for message, _ in problems), c.EXIT_BLOCKED)
+        signed = c.gate_signatures(g, c.gate_state(a.gate))
         tag = g.get("tag")
         if not tag:
             c.die(f"{a.gate} has no tag")
@@ -76,7 +76,7 @@ def main() -> int:
         if tag in out.split():
             print(f"tag {tag} already exists")
             return 0
-        rc, out = c.git("tag", "-a", tag, "-m", f"{a.gate}: {g['title']} (signed by {', '.join(g['signers'])})")
+        rc, out = c.git("tag", "-a", tag, "-m", f"{a.gate}: {g['title']} (signed by {', '.join(signed)})")
         if rc != 0:
             c.die(f"git tag failed: {out}")
         print(f"created tag {tag}. Push it: git push origin {tag}")

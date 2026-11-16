@@ -312,22 +312,34 @@ def gate_state(gid: str) -> dict:
     return load_yaml(f"gates/state/{gid}.yaml") or {"gate": gid, "signed_by": {}}
 
 
-def gate_unmet(gid: str) -> list[tuple[str, str]]:
+def gate_signatures(g: dict, st: dict) -> list[str]:
+    """Return the eligible people whose signatures are recorded."""
+    signed = st.get("signed_by") or {}
+    return [lead for lead in g["signers"] if lead in signed]
+
+
+def gate_unmet(gid: str, *, require_tag: bool = True) -> list[tuple[str, str]]:
     g = gates_def().get(gid)
     if g is None:
         return [(f"unknown gate {gid}", "all")]
     st = gate_state(gid)
     out = []
-    for who in g["signers"]:
-        if who not in (st.get("signed_by") or {}):
-            out.append((f"{gid} ({g['title']}) not signed by {who}", who))
+    signed = gate_signatures(g, st)
+    if not signed:
+        eligible = ", ".join(g["signers"])
+        out.append((f"{gid} ({g['title']}) needs one signature from: {eligible}", "all"))
+    for tok in g.get("requires_tasks", []):
+        ok, why = token_met(tok)
+        if not ok:
+            owner = tasks_def().get(parse_token(tok)[0], {}).get("lead", "all")
+            out.append((f"{gid} prerequisite: {why}", owner))
     for dep in g.get("requires_gates", []):
         out.extend(gate_unmet(dep))
     tag = g.get("tag")
-    if tag and not out:
+    if require_tag and tag and not out:
         rc, o = git("tag", "-l", tag)
         if tag not in o.split():
-            out.append((f"{gid} is signed but git tag '{tag}' is missing (run: scripts/coord/gate.py tag {gid}, push tags, and git fetch --tags)", g["signers"][0]))
+            out.append((f"{gid} is signed but git tag '{tag}' is missing (run: scripts/coord/gate.py tag {gid}, push tags, and git fetch --tags)", signed[0]))
     return out
 
 

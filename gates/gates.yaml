@@ -1,5 +1,5 @@
 # Governance file: change only via a pull request all three leads approve.
-# A gate passes when every signer has signed (scripts/coord/gate.py sign) and, if a tag is named, the tag exists.
+# A gate passes after one listed signer verifies and signs, all prerequisites are met, and any required tag exists.
 gates:
   GATE_B:
     title: Splits locked

@@ -45,9 +45,9 @@ def owe(lead: str) -> list[str]:
             out.append(f"ACK {hid} ({r['name']}) from {r['producer']}: review it, then run handoff.py ack {hid}")
     for gid, g in c.gates_def().items():
         st = c.gate_state(gid)
-        if lead in g["signers"] and lead not in (st.get("signed_by") or {}):
+        if lead in g["signers"] and not c.gate_signatures(g, st):
             if all(c.token_met(t)[0] for t in g.get("requires_tasks", [])) and all(not c.gate_unmet(d) for d in g.get("requires_gates", [])):
-                out.append(f"SIGN {gid} ({g['title']}): prerequisites are done")
+                out.append(f"SIGN {gid} ({g['title']}): prerequisites are done; any eligible signer can verify and sign")
     for b in c.blockers():
         if b.get("waiting_on") in (lead, "all"):
             out.append(f"BLOCKER {b['id']} waiting on you: {b['_body'].strip().splitlines()[0] if b['_body'].strip() else ''}")

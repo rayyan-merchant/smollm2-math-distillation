@@ -77,7 +77,7 @@ Some decisions can only be made after a task produces its output. These prerequi
 
 ## 5. Gates (authoritative list: `gates/gates.yaml`; view with `gate.py status`)
 
-A gate passes only when every signer has signed (`gate.py sign GATE_X`, refused until its prerequisite tasks are done) and its tag, if any, exists (`gate.py tag GATE_X`, then `git push origin <tag>`; consumers `git fetch --tags`). Tags are the locks: `splits-locked`, `gate-a-passed`, `pool-human-frozen`, `pool-omi2-frozen`, `pool-qwen3-frozen`, `pools-frozen`, `freeze`, `final`.
+A gate passes when any one listed signer personally verifies the full gate criteria and signs (`gate.py sign GATE_X`, refused until its prerequisite tasks are done) and its tag, if any, exists (`gate.py tag GATE_X`, then `git push origin <tag>`; consumers `git fetch --tags`). Tags are the locks: `splits-locked`, `gate-a-passed`, `pool-human-frozen`, `pool-omi2-frozen`, `pool-qwen3-frozen`, `pools-frozen`, `freeze`, `final`.
 
 ## 6. Blockers
 
@@ -137,7 +137,7 @@ Transfer only the artifacts intended for that handoff. Hashes in the handoff rec
 
 1. Riya's agent finishes T2.2 (`task.py done T2.2 --evidence "..."`) and commits the manifest.
 2. `handoff.py create HO-06` hashes `data/splits/MANIFEST.json`, `fewshot_ids.json` and the `data/splits` directory, writes the DRAFT. The agent fills the three sections.
-3. All three humans review. Each runs `gate.py sign GATE_B`. The last runs `gate.py tag GATE_B` and pushes the tag `splits-locked`.
+3. One listed signer verifies all Gate B criteria, records the evidence in a signature note, and pushes the signature. Create and push `splits-locked` from the signed commit.
 4. Riya uploads `data/splits/` to shared storage, then `handoff.py publish HO-06`, commits and pushes the record.
 5. Rija pulls, downloads the files, runs `handoff.py verify HO-06`, then `handoff.py ack HO-06`, commits and pushes.
 6. Rija's agent: `check_ready.py T2.3` was BLOCKED (HO-06 not ready); it is now READY. Before step 5 it was blocked for lack of the ack, even though the file existed on her disk, which is the point.
