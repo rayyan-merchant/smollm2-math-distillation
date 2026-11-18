@@ -1,6 +1,15 @@
 id: T6.1
-status: in_progress
+status: partial
 lead: rija
 by: rija
 started: '2026-11-18T13:42:45Z'
-updated: '2026-11-18T13:42:45Z'
+updated: '2026-11-18T13:48:50Z'
+partial_note: 'CPU implementation and all calculator acceptance checks complete: 86
+  focused tests pass, including exact fractions, percentage precedence, required malicious-input
+  rejection, independent rational comparisons, and 3000 seeded random inputs plus
+  dense maximum-length equation text under a 15-second subprocess timeout. Changed-file
+  Ruff passes. Integration (excluding unchanged coordination simulations): 395 passed,
+  11 skipped, 1 existing failure from Riya-owned splits.py (BL-0004). Another lead
+  must review and merge rija/T6.1-calculator; then Rija reruns focused tests and check_ready.py
+  T6.1 --finish, marks done with evidence, and creates HO-10 draft. Rija separately
+  authorizes publication after review. No data or GPU used.'
