@@ -196,6 +196,26 @@ def test_synthetic_conversion_and_digit_mutation(solution):
     assert not score_item(r"\boxed{" + _mutate(gold) + "}", gold, "stop").correct
 
 
+def _source_solution(row):
+    """Restore the source conversion API's marker from the locked split schema.
+
+    HO-06 stores reasoning in solution and the answer separately in gold_answer.
+    This adapter uses both fields from the same verified row, never raw data.
+    """
+    gold = gsm8k_gold("#### " + row["gold_answer"])
+    return row["solution"].rstrip() + "\n#### " + gold
+
+
+def test_locked_schema_adapter_preserves_working_and_separate_answer():
+    row = {"solution": "2+3=<<2+3=5>>5\n", "gold_answer": "5"}
+    source = _source_solution(row)
+    assert source == "2+3=<<2+3=5>>5\n#### 5"
+    assert gsm8k_gold(source) == row["gold_answer"]
+    converted = _convert_gold(source)
+    assert "<<" not in converted
+    assert score_item(converted, row["gold_answer"], "stop").correct
+
+
 def _validation_rows():
     """Require the real split's usable handoff; never create substitute data."""
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts/coord"))
@@ -222,6 +242,7 @@ def test_real_validation_acceptance(mutate):
             raise
         convert_solution = _convert_gold
     for row in rows:
-        gold = gsm8k_gold(row["solution"])
-        output = r"\boxed{" + _mutate(gold) + "}" if mutate else convert_solution(row["solution"])
+        source = _source_solution(row)
+        gold = gsm8k_gold(source)
+        output = r"\boxed{" + _mutate(gold) + "}" if mutate else convert_solution(source)
         assert score_item(output, gold, "stop").correct is (not mutate), row["id"]
