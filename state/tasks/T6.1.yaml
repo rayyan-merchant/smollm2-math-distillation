@@ -1,9 +1,9 @@
 id: T6.1
-status: partial
+status: done
 lead: rija
 by: rija
 started: '2026-11-18T13:42:45Z'
-updated: '2026-11-18T13:48:50Z'
+updated: '2026-11-18T19:32:29Z'
 partial_note: 'CPU implementation and all calculator acceptance checks complete: 86
   focused tests pass, including exact fractions, percentage precedence, required malicious-input
   rejection, independent rational comparisons, and 3000 seeded random inputs plus
@@ -13,3 +13,8 @@ partial_note: 'CPU implementation and all calculator acceptance checks complete:
   must review and merge rija/T6.1-calculator; then Rija reruns focused tests and check_ready.py
   T6.1 --finish, marks done with evidence, and creates HO-10 draft. Rija separately
   authorizes publication after review. No data or GPU used.'
+evidence: 'Merged PR #14 (e26c47b). All 86 calculator tests passed after merge, including
+  exact arithmetic, percentage handling, all mandated malicious-input rejection examples,
+  independent random rational checks and bounded fuzz subprocess. Combined acceptance
+  run 308 passed; Ruff passed.'
+finished: '2026-11-18T19:32:29Z'

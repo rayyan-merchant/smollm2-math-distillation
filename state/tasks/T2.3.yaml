@@ -1,9 +1,9 @@
 id: T2.3
-status: partial
+status: done
 lead: rija
 by: rija
 started: '2026-11-16T17:55:37Z'
-updated: '2026-11-18T18:52:29Z'
+updated: '2026-11-18T19:32:27Z'
 partial_note: 'All prompt acceptance checks now pass: 38 prompt tests with real pinned
   tokenizer and actual locked exemplar IDs, no prompt skips; scripts/make_golden.py
   --check passes. Full tests plus envs/test_revisions.py: 355 passed, 2 intentionally
@@ -13,3 +13,8 @@ partial_note: 'All prompt acceptance checks now pass: 38 prompt tests with real 
   require another lead review/merge. After merge Rija reruns prompt checks and check_ready.py
   T2.3 --finish, then task.py done with evidence. Training integration remains T4.1
   responsibility.'
+evidence: 'Merged PR #16 (4e14520) completes the prescribed CLI. Post-merge real pinned
+  tokenizer and locked exemplar checks: all 38 prompt tests passed, no skips, within
+  308-test combined run. Prior CLI --check confirms all 12 goldens; full lint passes.
+  All required handoffs verified; BL-0003/BL-0004 closed.'
+finished: '2026-11-18T19:32:27Z'
