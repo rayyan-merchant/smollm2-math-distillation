@@ -1,0 +1,225 @@
+# TinyMath golden prompts: synthetic fixture questions/exemplars only.
+=== default/zero_shot/0 ===
+<|im_start|>system
+You are a helpful AI assistant named SmolLM, trained by Hugging Face<|im_end|>
+<|im_start|>user
+Solve the following math problem. Reason step by step, then give the final numerical answer in the form \boxed{answer}.
+
+Problem: What is 2 + 3?<|im_end|>
+<|im_start|>assistant
+
+=== default/five_shot/0 ===
+<|im_start|>system
+You are a helpful AI assistant named SmolLM, trained by Hugging Face<|im_end|>
+<|im_start|>user
+Solve the following math problem. Reason step by step, then give the final numerical answer in the form \boxed{answer}.
+
+Problem: What is 1 + 2?<|im_end|>
+<|im_start|>assistant
+1 + 2 = 3.
+The final answer is \boxed{3}.<|im_end|>
+<|im_start|>user
+Solve the following math problem. Reason step by step, then give the final numerical answer in the form \boxed{answer}.
+
+Problem: What is 7 - 3?<|im_end|>
+<|im_start|>assistant
+7 - 3 = 4.
+The final answer is \boxed{4}.<|im_end|>
+<|im_start|>user
+Solve the following math problem. Reason step by step, then give the final numerical answer in the form \boxed{answer}.
+
+Problem: What is 2 times 4?<|im_end|>
+<|im_start|>assistant
+2 * 4 = 8.
+The final answer is \boxed{8}.<|im_end|>
+<|im_start|>user
+Solve the following math problem. Reason step by step, then give the final numerical answer in the form \boxed{answer}.
+
+Problem: What is 12 divided by 3?<|im_end|>
+<|im_start|>assistant
+12 / 3 = 4.
+The final answer is \boxed{4}.<|im_end|>
+<|im_start|>user
+Solve the following math problem. Reason step by step, then give the final numerical answer in the form \boxed{answer}.
+
+Problem: What is 3 + 5?<|im_end|>
+<|im_start|>assistant
+3 + 5 = 8.
+The final answer is \boxed{8}.<|im_end|>
+<|im_start|>user
+Solve the following math problem. Reason step by step, then give the final numerical answer in the form \boxed{answer}.
+
+Problem: What is 2 + 3?<|im_end|>
+<|im_start|>assistant
+
+=== default/v1/0 ===
+<|im_start|>system
+You are a helpful AI assistant named SmolLM, trained by Hugging Face<|im_end|>
+<|im_start|>user
+Solve the problem below.
+1. List the known quantities.
+2. Work through the calculation one step at a time, with each calculation on its own line.
+3. Check your arithmetic.
+4. End with exactly one line: The final answer is \boxed{answer}
+
+Problem: What is 2 + 3?<|im_end|>
+<|im_start|>assistant
+
+=== math/zero_shot/0 ===
+<|im_start|>system
+You are a mathematical reasoning assistant. Solve each problem carefully using logical, step-by-step reasoning. Verify your arithmetic and provide the final numerical answer in the requested format.<|im_end|>
+<|im_start|>user
+Solve the following math problem. Reason step by step, then give the final numerical answer in the form \boxed{answer}.
+
+Problem: What is 2 + 3?<|im_end|>
+<|im_start|>assistant
+
+=== default/zero_shot/1 ===
+<|im_start|>system
+You are a helpful AI assistant named SmolLM, trained by Hugging Face<|im_end|>
+<|im_start|>user
+Solve the following math problem. Reason step by step, then give the final numerical answer in the form \boxed{answer}.
+
+Problem: A box holds 4 rows of 3 beads. How many beads are there?<|im_end|>
+<|im_start|>assistant
+
+=== default/five_shot/1 ===
+<|im_start|>system
+You are a helpful AI assistant named SmolLM, trained by Hugging Face<|im_end|>
+<|im_start|>user
+Solve the following math problem. Reason step by step, then give the final numerical answer in the form \boxed{answer}.
+
+Problem: What is 1 + 2?<|im_end|>
+<|im_start|>assistant
+1 + 2 = 3.
+The final answer is \boxed{3}.<|im_end|>
+<|im_start|>user
+Solve the following math problem. Reason step by step, then give the final numerical answer in the form \boxed{answer}.
+
+Problem: What is 7 - 3?<|im_end|>
+<|im_start|>assistant
+7 - 3 = 4.
+The final answer is \boxed{4}.<|im_end|>
+<|im_start|>user
+Solve the following math problem. Reason step by step, then give the final numerical answer in the form \boxed{answer}.
+
+Problem: What is 2 times 4?<|im_end|>
+<|im_start|>assistant
+2 * 4 = 8.
+The final answer is \boxed{8}.<|im_end|>
+<|im_start|>user
+Solve the following math problem. Reason step by step, then give the final numerical answer in the form \boxed{answer}.
+
+Problem: What is 12 divided by 3?<|im_end|>
+<|im_start|>assistant
+12 / 3 = 4.
+The final answer is \boxed{4}.<|im_end|>
+<|im_start|>user
+Solve the following math problem. Reason step by step, then give the final numerical answer in the form \boxed{answer}.
+
+Problem: What is 3 + 5?<|im_end|>
+<|im_start|>assistant
+3 + 5 = 8.
+The final answer is \boxed{8}.<|im_end|>
+<|im_start|>user
+Solve the following math problem. Reason step by step, then give the final numerical answer in the form \boxed{answer}.
+
+Problem: A box holds 4 rows of 3 beads. How many beads are there?<|im_end|>
+<|im_start|>assistant
+
+=== default/v1/1 ===
+<|im_start|>system
+You are a helpful AI assistant named SmolLM, trained by Hugging Face<|im_end|>
+<|im_start|>user
+Solve the problem below.
+1. List the known quantities.
+2. Work through the calculation one step at a time, with each calculation on its own line.
+3. Check your arithmetic.
+4. End with exactly one line: The final answer is \boxed{answer}
+
+Problem: A box holds 4 rows of 3 beads. How many beads are there?<|im_end|>
+<|im_start|>assistant
+
+=== math/zero_shot/1 ===
+<|im_start|>system
+You are a mathematical reasoning assistant. Solve each problem carefully using logical, step-by-step reasoning. Verify your arithmetic and provide the final numerical answer in the requested format.<|im_end|>
+<|im_start|>user
+Solve the following math problem. Reason step by step, then give the final numerical answer in the form \boxed{answer}.
+
+Problem: A box holds 4 rows of 3 beads. How many beads are there?<|im_end|>
+<|im_start|>assistant
+
+=== default/zero_shot/2 ===
+<|im_start|>system
+You are a helpful AI assistant named SmolLM, trained by Hugging Face<|im_end|>
+<|im_start|>user
+Solve the following math problem. Reason step by step, then give the final numerical answer in the form \boxed{answer}.
+
+Problem: Half of 18 is how much?<|im_end|>
+<|im_start|>assistant
+
+=== default/five_shot/2 ===
+<|im_start|>system
+You are a helpful AI assistant named SmolLM, trained by Hugging Face<|im_end|>
+<|im_start|>user
+Solve the following math problem. Reason step by step, then give the final numerical answer in the form \boxed{answer}.
+
+Problem: What is 1 + 2?<|im_end|>
+<|im_start|>assistant
+1 + 2 = 3.
+The final answer is \boxed{3}.<|im_end|>
+<|im_start|>user
+Solve the following math problem. Reason step by step, then give the final numerical answer in the form \boxed{answer}.
+
+Problem: What is 7 - 3?<|im_end|>
+<|im_start|>assistant
+7 - 3 = 4.
+The final answer is \boxed{4}.<|im_end|>
+<|im_start|>user
+Solve the following math problem. Reason step by step, then give the final numerical answer in the form \boxed{answer}.
+
+Problem: What is 2 times 4?<|im_end|>
+<|im_start|>assistant
+2 * 4 = 8.
+The final answer is \boxed{8}.<|im_end|>
+<|im_start|>user
+Solve the following math problem. Reason step by step, then give the final numerical answer in the form \boxed{answer}.
+
+Problem: What is 12 divided by 3?<|im_end|>
+<|im_start|>assistant
+12 / 3 = 4.
+The final answer is \boxed{4}.<|im_end|>
+<|im_start|>user
+Solve the following math problem. Reason step by step, then give the final numerical answer in the form \boxed{answer}.
+
+Problem: What is 3 + 5?<|im_end|>
+<|im_start|>assistant
+3 + 5 = 8.
+The final answer is \boxed{8}.<|im_end|>
+<|im_start|>user
+Solve the following math problem. Reason step by step, then give the final numerical answer in the form \boxed{answer}.
+
+Problem: Half of 18 is how much?<|im_end|>
+<|im_start|>assistant
+
+=== default/v1/2 ===
+<|im_start|>system
+You are a helpful AI assistant named SmolLM, trained by Hugging Face<|im_end|>
+<|im_start|>user
+Solve the problem below.
+1. List the known quantities.
+2. Work through the calculation one step at a time, with each calculation on its own line.
+3. Check your arithmetic.
+4. End with exactly one line: The final answer is \boxed{answer}
+
+Problem: Half of 18 is how much?<|im_end|>
+<|im_start|>assistant
+
+=== math/zero_shot/2 ===
+<|im_start|>system
+You are a mathematical reasoning assistant. Solve each problem carefully using logical, step-by-step reasoning. Verify your arithmetic and provide the final numerical answer in the requested format.<|im_end|>
+<|im_start|>user
+Solve the following math problem. Reason step by step, then give the final numerical answer in the form \boxed{answer}.
+
+Problem: Half of 18 is how much?<|im_end|>
+<|im_start|>assistant
