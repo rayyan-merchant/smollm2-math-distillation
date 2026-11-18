@@ -1,0 +1,14 @@
+id: T3.2
+status: partial
+lead: riya
+by: riya
+started: '2026-11-18T20:29:46Z'
+updated: '2026-11-18T20:45:50Z'
+partial_note: 'D9 is TBD. Riya, Rija and Rayyan must record the chosen OMI-2 subset
+  and fixed original-to-augmented ratio in DECISIONS.md. Current evidence is a 10000-row
+  prefix of the first train_1M shard, not a final selected pool. After D9, Riya must
+  ingest the chosen subset and implement its seeded ratio selection before completion.
+  Discovery replay: python -m tinymath.data.omi2 --subset train_1M --max-rows 10000.
+  Acceptance: TINYMATH_OMI2_ACCEPTANCE=1 python -m pytest tests/data/test_omi2.py
+  tests/test_no_test_access.py -q. Before done, run python scripts/coord/check_ready.py
+  T3.2 --finish.'

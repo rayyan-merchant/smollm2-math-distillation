@@ -1,0 +1,61 @@
+{
+  "dataset_id": "nvidia/OpenMathInstruct-2",
+  "dataset_revision": "469216e3f46f4dacf476b382e192485ea51a143e",
+  "excluded_non_gsm8k": 8502,
+  "export": {
+    "path": "data/pools/omi2_ingest_discovery.jsonl",
+    "rows": 1489,
+    "sha256": "91d25b5137cb4ca820c59502dc6431a31765bb5cbca58249154fe28558dbafb2",
+    "size": 2083080
+  },
+  "gsm8k_candidate_counts": {
+    "augmented_gsm8k": 1369,
+    "gsm8k": 129
+  },
+  "kept_gold_kind_counts": {
+    "gold": 120,
+    "voted": 1369
+  },
+  "kept_problem_source_counts": {
+    "augmented_gsm8k": 1369,
+    "gsm8k": 120
+  },
+  "kept_rows": 1489,
+  "observed_problem_source_counts": {
+    "augmented_gsm8k": 1369,
+    "augmented_math": 8372,
+    "gsm8k": 129,
+    "math": 130
+  },
+  "observed_schema": {
+    "expected_answer": "string",
+    "generated_solution": "string",
+    "problem": "string",
+    "problem_source": "string"
+  },
+  "removed_unique_validation_questions": 9,
+  "removed_unmatched_original_rows": 0,
+  "removed_validation_counts": {
+    "gsm8k": 9
+  },
+  "removed_validation_rows": 9,
+  "rows_examined": 10000,
+  "schema_version": 1,
+  "scope": {
+    "complete_subset": false,
+    "final_D9_sample": false,
+    "kind": "discovery_prefix",
+    "requested_max_rows": 10000,
+    "shard": "data/train_1M-00000-of-00003.parquet",
+    "shard_rows": 333334,
+    "subset": "train_1M",
+    "subset_shards": 3
+  },
+  "student_revision": "a10cc1512eabd3dde888204e902eca88bddb4951",
+  "total_completion_tokens": 266343,
+  "unique_kept_problems": 1482,
+  "unique_kept_problems_by_gold_kind": {
+    "gold": 120,
+    "voted": 1362
+  }
+}
