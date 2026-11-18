@@ -1,9 +1,11 @@
 """Build and validate the deterministic GSM8K splits."""
 
-from itertools import combinations
 import json
 import random
 import re
+import subprocess
+from itertools import combinations
+from pathlib import Path
 
 from tinymath.utils.io import atomic_write_text, read_jsonl, write_jsonl
 from tinymath.utils.manifest import write_manifest
@@ -27,6 +29,17 @@ def convert(rows, split):
 
 
 def run(raw, out, seed):
+    raw = Path(raw)
+    out = Path(out)
+    lock = subprocess.run(
+        ["git", "-C", str(Path(__file__).resolve().parents[3]),
+         "tag", "--list", "splits-locked"],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    if lock.stdout.strip():
+        raise PermissionError("Splits are locked; download and verify HO-06 instead")
     train = list(convert(read_jsonl(raw / "gsm8k_train.jsonl"), "train"))
     test = list(convert(read_jsonl(raw / "gsm8k_test.jsonl"), "test"))
     if (len(train), len(test)) != (7473, 1319):
@@ -70,4 +83,7 @@ def run(raw, out, seed):
     metadata = json.loads(manifest.read_text(encoding="utf-8"))
     metadata.update({"seed": seed, "fewshot_seed": 43, "removed_train_ids": removed})
     atomic_write_text(manifest, json.dumps(metadata, sort_keys=True, indent=2) + "\n")
-    print(f"train={len(kept)} val={len(val)} test={len(test)} removed={len(removed)} fewshot={len(fewshot)}")
+    print(
+        f"train={len(kept)} val={len(val)} test={len(test)} "
+        f"removed={len(removed)} fewshot={len(fewshot)}"
+    )

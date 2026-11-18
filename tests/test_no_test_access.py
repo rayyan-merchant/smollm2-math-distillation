@@ -195,7 +195,12 @@ def source_access_violations(source_root):
     for path in sorted(source_root.rglob("*.py")):
         relative = path.relative_to(source_root).as_posix()
         source = path.read_text(encoding="utf-8")
-        if relative not in allowed and prohibited.search(source):
+        guarded_source = source
+        if relative == "tinymath/data/splits.py":
+            # CLAUDE.md permits raw GSM8K export preparation before the split lock.
+            # Other held-out sources and final=True remain prohibited here.
+            guarded_source = guarded_source.replace("gsm8k_test.jsonl", "")
+        if relative not in allowed and prohibited.search(guarded_source):
             violations.append(f"{relative}: direct held-out filename or final access")
         if relative.startswith("tinymath/agent/"):
             for node in ast.walk(ast.parse(source)):
@@ -217,6 +222,19 @@ def source_access_violations(source_root):
 
 def test_source_cannot_bypass_the_test_loader():
     assert source_access_violations(ROOT / "src") == []
+
+
+@pytest.mark.parametrize("source,permitted", [
+    ('PATH = "gsm8k_test.jsonl"', True),
+    ('PATH = "math500.jsonl"', False),
+    ('PATH = "param_test.jsonl"', False),
+    ('load_split("gsm8k_test", final=True)', False),
+])
+def test_preparation_exception_is_limited_to_gsm8k_export(tmp_path, source, permitted):
+    path = tmp_path / "tinymath/data/splits.py"
+    path.parent.mkdir(parents=True)
+    path.write_text(source)
+    assert (source_access_violations(tmp_path) == []) == permitted
 
 
 @pytest.mark.parametrize("source", [

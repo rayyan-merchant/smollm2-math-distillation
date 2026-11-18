@@ -5,7 +5,6 @@ from pathlib import Path
 
 from tinymath.data.splits import run
 
-
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--raw", type=Path, default=Path("data/raw"))
