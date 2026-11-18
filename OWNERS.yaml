@@ -121,6 +121,7 @@ owners:
   - scripts/gate_a.py
   - scripts/run_baselines_val.py
   - scripts/make_param_set.py
+  - scripts/make_golden.py
   - scripts/final_eval.py
   - scripts/freeze.py
   - scripts/run_v6.py
