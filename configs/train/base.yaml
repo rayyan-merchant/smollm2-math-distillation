@@ -1,0 +1,13 @@
+schema_version: 1
+config_id: V2
+data_path: data/pools/human/human_train.jsonl
+pool_binding: null
+system: default
+learning_rate: 0.00002
+epochs: 2
+max_length: 1024
+micro_batch_size: 1
+effective_batch_size: 32
+warmup_ratio: 0.03
+weight_decay: 0.01
+max_grad_norm: 1.0
