@@ -181,3 +181,8 @@ Append only your own entries (one per task step). Format:
   tag was created; the gate tag is no longer a missing prerequisite.
 - No model weights, real dataset contents, GPU jobs or paid resources were used.
   Published HO-01 API notes and utility artifacts remain unchanged.
+
+
+## 2026-11-18 — HO-06 verified and acknowledged
+
+Fetched origin/main and tags (cb2cca4). With Rija’s explicit authorization, downloaded only HO-06 data/splits artifacts from private shared storage into staging. All five file hashes/sizes and the external directory digest dc0b3de377411ea6d6f31e8e087daf054e85f63bc25d30781b3240258385aa2f matched; existing tracked locked files were byte-identical and unchanged. Installed missing local split files, ran `python3.12 scripts/coord/handoff.py verify HO-06` (all three artifact hashes match), and `python3.12 scripts/coord/handoff.py ack HO-06`. No held-out contents were inspected or evaluated. T2.3 remains blocked by BL-0003 (human ownership governance) and BL-0004 (producer source-access/lint issue); peer review of PRs #7, #10, #13 remains pending. BL-0002 is not closed by this acknowledgement: scorer real-data acceptance and review remain outstanding.
