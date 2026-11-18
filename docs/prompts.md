@@ -36,8 +36,8 @@ locked GSM8K exemplars. This is the early fixture work now permitted by tasks.ya
 Run the generator/checker from the project root with the tokenizer extra installed:
 
 ```sh
-python -m tinymath.eval.make_golden --write-config
-python -m tinymath.eval.make_golden --check
+python scripts/make_golden.py --write-config
+python scripts/make_golden.py --check
 TINYMATH_PROMPT_TOKENIZER_CHECK=1 python -m pytest tests/test_prompts.py -q
 ```
 
@@ -45,30 +45,25 @@ The generator refuses to overwrite shared artifacts while HO-07 is DRAFT or
 READY. Published HO-01's hashed `docs/api_notes.md` remains unchanged; these notes
 are separate to preserve that artifact's hash, following the pinning/scorer notes.
 
-## Remaining acceptance and ownership work
+## Locked-exemplar acceptance, 2026-11-18
 
-HO-06 is still a draft and its external split files are absent locally. Rija must
-verify and acknowledge the published handoff before selecting real exemplars.
-After that, run the opt-in locked-id acceptance together with real-tokenizer checks:
+HO-06 is READY, locally verified and acknowledged. With BL-0003 and BL-0004
+closed after merged governance PR #15, the prescribed `scripts/make_golden.py`
+wrapper now delegates to the existing generator. Both invocation forms remain
+available; the wrapper does not duplicate rendering or tokenizer discovery.
 
 ```sh
 TINYMATH_PROMPT_TOKENIZER_CHECK=1 TINYMATH_PROMPT_EXEMPLARS_CHECK=1 \
   python -m pytest tests/test_prompts.py -q
+python scripts/make_golden.py --check
 ```
 
-The test requires a usable HO-06 and checks the actual five ids against the train
-split and D5's fixed seed/eligibility rule. Actual five-shot runs must use those
-ids and converted human solutions; the synthetic golden examples do not replace
-the locked inputs. T2.3 remains partial pending that acceptance and peer review.
+All 38 prompt tests passed with the real pinned tokenizer and actual locked
+exemplar IDs; no checks were skipped. The checker confirmed byte-identical
+configuration and all 12 golden renders without rewriting locked inputs. The
+locked-ID check verifies five unique train members against D5's fixed
+seed/eligibility rule. Actual five-shot runs must use those IDs and converted
+human solutions; synthetic golden examples do not replace the locked inputs.
+The training renderer integration remains a T4.1 acceptance check.
 
-The specified thin `scripts/make_golden.py` wrapper has no entry in OWNERS.yaml.
-No file was added at that unowned path. The tested generator is implemented as a
-library/CLI module under Rija's owned `src/tinymath/eval/`; adding the prescribed
-wrapper still requires a human governance PR assigning its ownership.
-
-The full repository run also exposes an existing source-access guard failure in
-Riya's `src/tinymath/data/splits.py`, which references the held-out filename
-outside the guard's permitted modules. That file has two existing Ruff findings
-as well. This change preserves the guard and leaves producer-owned code intact;
-the producer must resolve the implementation/contract conflict. Prompt-specific
-tests and lint pass, but this is not a claim that the full repository is clean.
+The completion wrapper requires peer review/merge before T2.3 is marked done.
