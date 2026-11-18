@@ -56,22 +56,27 @@ These notes are separate from `docs/api_notes.md` because that file is a hashed
 artifact of published HO-01; changing it would invalidate the bootstrap handoff.
 No published handoff artifact is modified by this task.
 
-## Acceptance status and next command
+## Real-validation acceptance, 2026-11-18
 
-Synthetic conversion/mutation tests exercise the T3.1-compatible local conversion
-fixture allowed by T2.4. They do not establish acceptance on the 500 real validation
-solutions. Both real-validation acceptance cases are explicitly opt-in and remain
-pending until HO-06 is READY, acknowledged by Rija, and its artifact hashes match.
-The opt-in tests fail if that handoff is unusable; they never generate substitutes.
-
-In the project's installed evaluation environment, after HO-06 becomes usable:
+HO-06 is READY, acknowledged by Rija, and all artifact hashes match. The
+opt-in acceptance tests require that usable handoff and never create substitute
+validation rows. Run them in the installed evaluation environment with:
 
 ```sh
 TINYMATH_SCORER_ACCEPTANCE=1 python -m pytest tests/test_scorer.py -q
 ```
 
-This runs both acceptance checks over all 500 validation solutions: converted
-gold solutions all score correct; first-significant-digit mutations all score
-incorrect. It uses Riya's real `convert_solution` when T3.1 exists, otherwise the
-explicitly permitted local conversion fixture. T2.4 remains partial until these
-checks and peer review pass. HO-07 cannot be produced by this task alone.
+All **92 scorer tests passed**, with both real-validation checks enabled:
+all 500 converted validation gold solutions scored correct; all 500
+first-significant-digit mutations scored incorrect. T3.1 is not implemented yet,
+so this run uses the T3.1-compatible local conversion fixture explicitly permitted
+by T2.4. When Riya's `convert_solution` exists, the test imports it instead.
+
+The locked split stores reasoning in `solution` and the numerical answer in
+`gold_answer`. The acceptance test reconstructs the converter's original
+`reasoning + "\n#### " + answer` input from those two fields of the same verified
+row. It never reads raw exports or changes the locked split. A synthetic regression
+covers this schema adapter and removal of calculator spans.
+
+The core scorer was merged in PR #7. T2.4 remains partial pending peer review/merge
+of this acceptance-test adapter. HO-07 also needs the remaining harness tasks.
