@@ -1,0 +1,227 @@
+"""Synthetic scorer checks plus explicit, gated real-validation acceptance."""
+
+import importlib
+import os
+import re
+import sys
+from pathlib import Path
+from unittest.mock import Mock
+
+import pytest
+
+from tinymath.eval.scorer import (
+    Extraction,
+    extract_answer,
+    gsm8k_gold,
+    is_correct,
+    normalize_answer,
+    score_item,
+)
+
+
+@pytest.mark.parametrize("output,gold,correct", [
+    (r"\boxed{1,000}", "1000", True),
+    (r"\boxed{$5.00}", "5", True),
+    (r"\boxed{5.0}", "5", True),
+    (r"\boxed{50%}", "50", True),
+    (r"\boxed{50%}", "0.5", False),
+    (r"\boxed{25\%}", "25", True),
+    (r"\boxed{\frac{1}{2}}", "0.5", True),
+    (r"\boxed{-18}", "-18", True),
+    (r"\boxed{-18}", "18", False),
+    (r"\boxed{18 dollars}", "18", True),
+    (r"\boxed{17} then \boxed{18}", "18", True),
+    (r"\boxed{18} then \boxed{17}", "18", False),
+    (r"\boxed{\frac{3}{4}}", "0.75", True),
+    (r"\boxed{**18**}", "18", True),
+    ("The final answer is 18.", "18", True),
+    ("THE FINAL ANSWER IS -18.", "-18", True),
+    ("The final answer is $5.00$.", "5", True),
+    ("2 + 3 = 5", "5", False),
+    (r"\boxed{123456789012345678901234567890}", "123456789012345678901234567890", True),
+    (r"\boxed{ 18 }", "18", True),
+    (r"\boxed{18}.", "18", True),
+    (r"\boxed{18.0}", "18", True),
+    (r"\boxed{0.50}", "0.5", True),
+    (r"\boxed{0.5}", r"\frac{1}{2}", True),
+    (r"Reasoning before \boxed{18} text after", "18", True),
+    ("", "18", False),
+    (None, "18", False),
+    (r"\boxed{\dfrac{1}{2}}", "0.5", True),
+    (r"\boxed{\tfrac{1}{2}}", "0.5", True),
+    (r"\boxed{1/2}", "0.5", True),
+    (r"\boxed{1,000,000}", "1000000", True),
+    (r"\boxed{18 \text{dollars}}", "18", True),
+    (r"\boxed{\frac{\frac{1}{2}}{3}}", "1/6", True),
+    (r"\boxed{1e20}", "100000000000000000000", True),
+    (r"\boxed{-0.0000001}", "0.0000001", False),
+    (r"\boxed{1/0}", "1", False),
+    (r"\boxed{not 18}", "18", False),
+    (r"\boxed{18 or 19}", "18", False),
+    (r"\boxed{NaN}", "0", False),
+    (r"\boxed{inf}", "0", False),
+    (r"\boxed{18} then \boxed{}", "18", False),
+    ("The final answer is 17.\nThe final answer is 18.", "18", True),
+    ("The final answer is 18.\nThe final answer is ", "18", False),
+    (r"\boxed{0}", "0", True),
+    (r"\boxed{1}", "0", False),
+    (r"\boxed{2+3}", "5", False),
+    (r"\boxed{5%0}", "50", False),
+])
+def test_scoring_cases(output, gold, correct):
+    assert score_item(output, gold, "stop").correct is correct
+
+
+@pytest.mark.parametrize("output,expected", [
+    (r"\boxed{\frac{3}{4}}", Extraction(r"\frac{3}{4}", "boxed")),
+    (r"\boxed{4} \boxed{5}", Extraction("5", "boxed")),
+    (r"\boxed{4} The final answer is 5.", Extraction("4", "boxed")),
+    ("The final answer is **18**.", Extraction("**18**", "marked")),
+    ("The final answer is 5.00. Done.", Extraction("5.00", "marked")),
+    ("The final answer is\n2+3=5", Extraction(None, "marked")),
+    ("We computed 18.", Extraction(None, "none")),
+    (r"\boxed{\frac{1}{2}", Extraction(None, "none")),
+    (None, Extraction(None, "none")),
+])
+def test_extraction_preserves_method_and_balanced_content(output, expected):
+    assert extract_answer(output) == expected
+
+
+@pytest.mark.parametrize("value,expected", [
+    (" **$1,000.00$** dollars. ", "1000.00"),
+    (r"\dfrac{1}{2}", r"\frac{1}{2}"),
+    (r"\tfrac{1}{2}", r"\frac{1}{2}"),
+    ("50%", "50"), (r"25\%", "25"), ("−18", "-18"),
+])
+def test_normalization(value, expected):
+    assert normalize_answer(value) == expected
+
+
+@pytest.mark.parametrize("benchmark", ["gsm8k", "param"])
+def test_d4_percent_policy(benchmark):
+    assert is_correct("50%", "50", benchmark=benchmark)
+    assert not is_correct("50%", "0.5", benchmark=benchmark)
+
+
+@pytest.mark.parametrize("pred,gold", [
+    ("50%", "0.5"), ("50%", "50"), ("x+1", "1+x"),
+    ("2 x", "2*x"), ("(1,000)", "(1,0)"),
+])
+def test_math500_follows_installed_math_verify(pred, gold):
+    from math_verify import LatexExtractionConfig, parse, verify
+
+    options = {"extraction_config": [LatexExtractionConfig(boxed_match_priority=0)],
+               "fallback_mode": "no_fallback", "extraction_mode": "first_match"}
+    expected = verify(parse(r"\boxed{" + gold + "}", **options),
+                      parse(r"\boxed{" + pred + "}", **options))
+    assert is_correct(pred, gold, benchmark="math500") is expected
+    assert normalize_answer("50%", benchmark="math500") == "50%"
+
+
+@pytest.mark.parametrize("finish,output,correct,format_failure,truncated", [
+    ("length", "2+3=", False, True, True),
+    ("length", r"\boxed{5}", True, False, True),
+    ("stop", r"\boxed{4}", False, False, False),
+    ("stop", r"\boxed{}", False, True, False),
+    ("stop", r"\boxed{$}", False, True, False),
+    ("stop", None, False, True, False),
+])
+def test_format_failure_and_truncation_are_separate(
+    finish, output, correct, format_failure, truncated,
+):
+    item = score_item(output, "5", finish)
+    assert (item.correct, item.format_failure, item.truncated) == (
+        correct, format_failure, truncated,
+    )
+
+
+def test_numeric_fallback_on_parse_failure(monkeypatch):
+    import math_verify
+
+    monkeypatch.setattr(
+        math_verify, "parse", Mock(side_effect=ValueError("synthetic parser failure")),
+    )
+    assert is_correct("1/2", "0.5")
+    assert not is_correct("-0.5", "0.5")
+
+
+def test_numeric_fallback_on_unparsed_values(monkeypatch):
+    import math_verify
+
+    monkeypatch.setattr(math_verify, "parse", lambda *args, **kwargs: [])
+    assert is_correct("1.0000005", "1")
+    assert not is_correct("1.00001", "1")
+
+
+@pytest.mark.parametrize("solution,expected", [
+    ("Some working\n#### 1,000", "1000"),
+    ("Some working\n#### -18", "-18"),
+    ("#### 0.5", "0.5"),
+])
+def test_gsm8k_gold(solution, expected):
+    assert gsm8k_gold(solution) == expected
+
+
+@pytest.mark.parametrize("solution", ["working only 18", "####   ", None])
+def test_invalid_gold_requires_explicit_marker(solution):
+    with pytest.raises(ValueError):
+        gsm8k_gold(solution)
+
+
+def _convert_gold(solution):
+    """T2.4's permitted local conversion fixture, until Riya's T3.1 exists."""
+    cleaned = re.sub(r"<<[^>]*>>", "", solution)
+    return (
+        cleaned.rsplit("####", 1)[0]
+        + "The final answer is \\boxed{" + gsm8k_gold(solution) + "}."
+    )
+
+
+def _mutate(answer):
+    # Change the first nonzero digit, avoiding differences hidden by relative tolerance.
+    index = next((i for i, char in enumerate(answer) if char in "123456789"), None)
+    if index is None:
+        index = next(i for i, char in enumerate(answer) if char.isdigit())
+    digit = "1" if answer[index] != "1" else "2"
+    return answer[:index] + digit + answer[index + 1:]
+
+
+@pytest.mark.parametrize("solution", [
+    "2+3=<<2+3=5>>5\n#### 5", "#### -18", "#### 0.5", "#### 1,000",
+    "#### 0", "#### 123456789012345678901234567890",
+])
+def test_synthetic_conversion_and_digit_mutation(solution):
+    gold = gsm8k_gold(solution)
+    assert score_item(_convert_gold(solution), gold, "stop").correct
+    assert not score_item(r"\boxed{" + _mutate(gold) + "}", gold, "stop").correct
+
+
+def _validation_rows():
+    """Require the real split's usable handoff; never create substitute data."""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts/coord"))
+    coordination = importlib.import_module("common")
+    unmet = coordination.handoff_unmet("HO-06", "rija")
+    if unmet:
+        pytest.fail("Real validation acceptance requires HO-06: " + "; ".join(x[0] for x in unmet))
+    from tinymath.data.loaders import load_split
+
+    rows = load_split("gsm8k_val")
+    assert len(rows) == 500
+    return rows
+
+
+@pytest.mark.skipif(os.environ.get("TINYMATH_SCORER_ACCEPTANCE") != "1",
+                    reason="Explicit real-validation run required after HO-06 is usable")
+@pytest.mark.parametrize("mutate", [False, True])
+def test_real_validation_acceptance(mutate):
+    rows = _validation_rows()
+    try:
+        from tinymath.data.gsm8k_convert import convert_solution
+    except ModuleNotFoundError as error:
+        if error.name != "tinymath.data.gsm8k_convert":
+            raise
+        convert_solution = _convert_gold
+    for row in rows:
+        gold = gsm8k_gold(row["solution"])
+        output = r"\boxed{" + _mutate(gold) + "}" if mutate else convert_solution(row["solution"])
+        assert score_item(output, gold, "stop").correct is (not mutate), row["id"]
