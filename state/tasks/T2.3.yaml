@@ -3,15 +3,13 @@ status: partial
 lead: rija
 by: rija
 started: '2026-11-16T17:55:37Z'
-updated: '2026-11-16T18:09:39Z'
-partial_note: 'Prompt renderer, script-extracted pinned default system, fixture goldens
-  and training-prefix checks implemented. Real pinned tokenizer checks: 37 passed,
-  1 locked-exemplar check pending. Full suite: 192 passed, 1 skipped, 1 existing failure
-  in tests/test_no_test_access.py because Riya-owned src/tinymath/data/splits.py directly
-  references gsm8k_test.jsonl. Changed-file Ruff passed; full lint also has two pre-existing
-  Riya split-module findings. Finish requires: peer review/merge; HO-06 published,
-  transferred, verified and acknowledged; TINYMATH_PROMPT_TOKENIZER_CHECK=1 TINYMATH_PROMPT_EXEMPLARS_CHECK=1
-  python -m pytest tests/test_prompts.py -q; and a governance ownership entry for
-  scripts/make_golden.py so the prescribed thin wrapper can be added. Generator is
-  runnable as python -m tinymath.eval.make_golden --check. No real dataset contents
-  or model weights used; existing guards were not relaxed.'
+updated: '2026-11-18T18:52:29Z'
+partial_note: 'All prompt acceptance checks now pass: 38 prompt tests with real pinned
+  tokenizer and actual locked exemplar IDs, no prompt skips; scripts/make_golden.py
+  --check passes. Full tests plus envs/test_revisions.py: 355 passed, 2 intentionally
+  opt-in scorer validation cases skipped in 180.73 seconds. Full selected source/tests
+  lint, graph validation, generated task docs, diff checks pass. Original implementation
+  merged PR #13. Remaining thin CLI and updated notes on rija/T2.3-prompt-completion
+  require another lead review/merge. After merge Rija reruns prompt checks and check_ready.py
+  T2.3 --finish, then task.py done with evidence. Training integration remains T4.1
+  responsibility.'
