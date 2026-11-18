@@ -3,14 +3,14 @@ status: partial
 lead: rija
 by: rija
 started: '2026-11-14T13:01:54Z'
-updated: '2026-11-14T13:11:59Z'
-partial_note: 'Scorer, discovery module and tests implemented. Latest scorer tests:
-  89 passed, 2 real-validation cases pending; final broad non-live suite: 243 passed,
-  2 skipped, 2 deselected; earlier full suite including unchanged live coordination
-  simulations: 242 passed, 2 skipped, before three final scorer regressions were added.
-  Ruff passed. Another lead must review/merge rija/T2.4-scorer. Riya must publish
-  HO-06; Rija verifies and acknowledges it, then runs TINYMATH_SCORER_ACCEPTANCE=1
-  python -m pytest tests/test_scorer.py -q in the installed evaluation environment.
-  Require all 500 converted validation golds correct and all first-significant-digit
-  mutations wrong before task.py done. No substitute data, benchmark evaluation or
-  GPU jobs used.'
+updated: '2026-11-18T18:54:07Z'
+partial_note: 'HO-06 verified and acknowledged; original scorer merged PR #7; BL-0002
+  closed with explicit Rija approval. Fixed acceptance-only schema adapter to rebuild
+  converter input from the same locked row solution/gold_answer fields. All 92 scorer
+  tests pass with TINYMATH_SCORER_ACCEPTANCE=1: all 500 converted validation solutions
+  correct and all 500 first-significant-digit mutations incorrect, using the explicitly
+  permitted local conversion fixture until T3.1 exists. Integration with real prompt
+  and scorer checks: 330 passed, no skips (excluding unchanged coordination tests;
+  prior full run 355 passed, 2 opt-in scorer skips). Ruff and diff checks pass. Another
+  lead reviews/merges rija/T2.4-validation-acceptance, then Rija reruns scorer acceptance/check_ready.py
+  T2.4 --finish and marks done. No scorer behavior or locked artifacts changed.'
