@@ -1,0 +1,29 @@
+{
+  "counts": {
+    "human_train.jsonl": {
+      "rows": 6973,
+      "total_completion_tokens": 698856
+    },
+    "human_train_annotated.jsonl": {
+      "rows": 6973,
+      "total_completion_tokens": 919257
+    }
+  },
+  "dataset_revision": "740312add88f781978c0658806c59bc2815b9866",
+  "files": [
+    {
+      "path": "human_train.jsonl",
+      "rows": 6973,
+      "sha256": "c4c8041600302ea7ede9b2e52997926b47d9643b641ec477d53ad7f21fd98af1",
+      "size": 5977195
+    },
+    {
+      "path": "human_train_annotated.jsonl",
+      "rows": 6973,
+      "sha256": "96110b76db7fa281c8bca5c22ecb210a14be1f15c66929cdeb6303c700c4ab23",
+      "size": 6251427
+    }
+  ],
+  "split": "gsm8k_train",
+  "student_revision": "a10cc1512eabd3dde888204e902eca88bddb4951"
+}
