@@ -36,21 +36,8 @@ def test_unknown_git_lock_state_fails_closed(tmp_path, monkeypatch):
     reader.assert_not_called()
 
 
-def test_existing_output_is_preserved_before_raw_io(tmp_path, monkeypatch):
-    monkeypatch.setattr(splits.subprocess, "run", Mock(return_value=Mock(stdout="")))
-    reader = Mock()
-    monkeypatch.setattr(splits, "read_jsonl", reader)
-    output = tmp_path / "out"
-    output.mkdir()
-    sentinel = output / "MANIFEST.json"
-    sentinel.write_bytes(b"unchanged")
-    with pytest.raises(FileExistsError, match="empty output"):
-        splits.run(tmp_path / "raw", output, 42)
-    reader.assert_not_called()
-    assert sentinel.read_bytes() == b"unchanged"
-
-
-def test_prelock_synthetic_exports_are_deterministic(tmp_path, monkeypatch):
+@pytest.mark.parametrize("same_directory", [False, True])
+def test_prelock_synthetic_exports_are_deterministic(tmp_path, monkeypatch, same_directory):
     monkeypatch.setattr(splits.subprocess, "run", Mock(return_value=Mock(stdout="")))
 
     def synthetic_rows(path):
@@ -63,10 +50,11 @@ def test_prelock_synthetic_exports_are_deterministic(tmp_path, monkeypatch):
 
     monkeypatch.setattr(splits, "read_jsonl", synthetic_rows)
     first = tmp_path / "first"
-    second = tmp_path / "second"
+    second = first if same_directory else tmp_path / "second"
     splits.run(tmp_path / "raw", first, 42)
+    initial = {path.name: path.read_bytes() for path in first.iterdir()}
     splits.run(tmp_path / "raw", second, 42)
-    assert {path.name: path.read_bytes() for path in first.iterdir()} == {
+    assert initial == {
         path.name: path.read_bytes() for path in second.iterdir()
     }
     assert len((first / "gsm8k_train.jsonl").read_text().splitlines()) == 6973

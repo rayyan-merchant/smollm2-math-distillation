@@ -40,8 +40,6 @@ def run(raw, out, seed):
     )
     if lock.stdout.strip():
         raise PermissionError("Splits are locked; download and verify HO-06 instead")
-    if out.exists() and any(out.iterdir()):
-        raise FileExistsError("Split preparation requires an empty output directory")
     train = list(convert(read_jsonl(raw / "gsm8k_train.jsonl"), "train"))
     test = list(convert(read_jsonl(raw / "gsm8k_test.jsonl"), "test"))
     if (len(train), len(test)) != (7473, 1319):
