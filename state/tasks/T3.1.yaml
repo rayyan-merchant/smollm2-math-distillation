@@ -1,0 +1,12 @@
+id: T3.1
+status: done
+lead: riya
+by: riya
+started: '2026-11-18T18:54:13Z'
+updated: '2026-11-18T19:01:37Z'
+evidence: 96 conversion/split/isolation tests passed including real training exports;
+  6973 rows per variant, every gold and pinned token count matched; totals 698856
+  plain and 919257 annotated; byte-identical repeat exports and manifest; 89 existing
+  scorer tests passed with 2 unrelated real-validation checks skipped; Ruff and HO-02/HO-06
+  verification passed.
+finished: '2026-11-18T19:01:37Z'
