@@ -1,0 +1,11 @@
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+ModuleNotFoundError: No module named 'wrapt'
+{
+  "package": "transformers",
+  "version": "5.22.2",
+  "signatures": {
+    "from_pretrained": "(*model_args, **kwargs)",
+    "generate": "(self: 'GenerativePreTrainedModel', inputs: torch.Tensor | None = None, generation_config: transformers.generation.configuration_utils.GenerationConfig | None = None, logits_processor: transformers.generation.logits_process.LogitsProcessorList | None = None, stopping_criteria: transformers.generation.stopping_criteria.StoppingCriteriaList | None = None, prefix_allowed_tokens_fn: collections.abc.Callable[[int, torch.Tensor], list[int]] | None = None, synced_gpus: bool | None = None, assistant_model: Optional[ForwardRef('PreTrainedModel')] = None, streamer: Optional[ForwardRef('BaseStreamer')] = None, negative_prompt_ids: torch.Tensor | None = None, negative_prompt_attention_mask: torch.Tensor | None = None, custom_generate: str | collections.abc.Callable | None = None, **kwargs) -> transformers.generation.utils.GenerateDecoderOnlyOutput | transformers.generation.utils.GenerateEncoderDecoderOutput | transformers.generation.utils.GenerateBeamDecoderOnlyOutput | transformers.generation.utils.GenerateBeamEncoderDecoderOutput | torch.LongTensor",
+    "GenerationConfig": "(**kwargs)"
+  }
+}

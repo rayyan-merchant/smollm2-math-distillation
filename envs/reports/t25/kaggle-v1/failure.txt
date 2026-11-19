@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "/kaggle/src/script.py", line 141, in main
+    run(["bash", str(repo / "setup_gpu.sh"), mode, "--revision", revision,
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+         "--env-root", str(TEMP / "environments")], f"{engine}-setup.log", cwd=repo)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/kaggle/src/script.py", line 42, in run
+    raise subprocess.CalledProcessError(code, command)
+subprocess.CalledProcessError: Command '['bash', '/kaggle/temp/tinymath-t25/repo/setup_gpu.sh', 'train', '--revision', 'a10cc1512eabd3dde888204e902eca88bddb4951', '--env-root', '/kaggle/temp/tinymath-t25/environments']' returned non-zero exit status 1.
