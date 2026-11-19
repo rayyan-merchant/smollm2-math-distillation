@@ -62,3 +62,9 @@ Append only your own entries (one per task step). Format:
 ## 2026-11-12 T1.1 done
 - Rayyan approved the five existing revision pins (H3). BL-0001 is closed on main. The offline config check and 84 revision and merged loader tests passed. The loader validates the configured SHA before data I/O.
 - Marked T1.1 done through task.py, updated docs/revisions.md and prepared HO-04 as DRAFT for publication.
+
+## 2026-11-19 T2.5 Kaggle acceptance preparation (pending data-staging approval)
+- Rayyan authorized running both real evaluator acceptance modes on free Kaggle T4. Prepared a private bounded worker using exact main source b6000291c351584a1137245d0055e5bec320e149 and locked train/serve environments. The read-only readiness guard uses Rija's task-owner role; executor receipt identifies Rayyan. No task state or signature is changed by the worker.
+- Downloaded the five unchanged HO-06 files into .cache for opaque byte/hash checks. Individual file hashes and the Linux-order whole-directory digest match HO-06 (dc0b3de377411ea6d6f31e8e087daf054e85f63bc25d30781b3240258385aa2f). No test content was parsed. Source bundle and payload checks bind the full input.
+- Kaggle OAuth works. Last observed free GPU quota: 1.55 hours. The initial submission failed before creating a job because the 2.59 MB embedded source exceeded Kaggle's 1 MB limit. Prepared a small worker that reads four private CPU-output chunks instead, with two-minute CPU helper bounds and a one-hour GPU bound.
+- Automatic approval review rejected the CPU input staging because transferring the full train/validation/test split bundle into four private helper notebooks goes beyond the explicitly authorized 20-item evaluation. Explicit user approval of this broader private transfer is required. No helper or GPU acceptance job was launched. Worker compiles and Ruff passes; actual HF/vLLM acceptance is still unrun.

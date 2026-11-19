@@ -1,10 +1,9 @@
 """Private, bounded T2.5 GPU acceptance worker with small saved receipts.
 
-The staging builder prepends SOURCE_COMMIT, PAYLOAD_SHA256 and PAYLOAD_B64.
+The staging builder prepends SOURCE_COMMIT, PAYLOAD_SHA256 and PART_COUNT.
 Payloads contain committed source and the unchanged private HO-06 split export.
 """
 
-import base64
 import datetime as dt
 import hashlib
 import io
@@ -46,7 +45,12 @@ def run(command, name, *, cwd=None, timeout=1200):
 
 
 def unpack():
-    payload = base64.b64decode(PAYLOAD_B64)  # noqa: F821
+    parts = sorted(Path("/kaggle/input").rglob("tinymath-t25-part-*.bin"), key=lambda p: p.name)
+    if [p.name for p in parts] != [
+        f"tinymath-t25-part-{i:03d}.bin" for i in range(PART_COUNT)  # noqa: F821
+    ]:
+        raise RuntimeError("private input chunks are missing or duplicated")
+    payload = b"".join(path.read_bytes() for path in parts)
     if hashlib.sha256(payload).hexdigest() != PAYLOAD_SHA256:  # noqa: F821
         raise RuntimeError("payload SHA256 mismatch")
     with tarfile.open(fileobj=io.BytesIO(payload), mode="r:gz") as archive:
