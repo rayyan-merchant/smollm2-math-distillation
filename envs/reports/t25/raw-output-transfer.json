@@ -1,0 +1,11 @@
+{
+  "repository": "tinymath-research/tinymath-data",
+  "private": true,
+  "revision": "5f272073d0b147dd0b214ce67f5f952e435f35a9",
+  "previous_revision": "cef2faaef1f94538538acfb0d49c8909c1a4d021",
+  "path": "results/predictions/t25-kaggle-v2.zip",
+  "sha256": "7e48c8b9a4333dc5c0cc414b9769000f3ef6566caca5964ed7bd3722b1af2e7a",
+  "bytes": 14184,
+  "roundtrip_sha256_verified": true,
+  "commit_url": "https://huggingface.co/datasets/tinymath-research/tinymath-data/commit/5f272073d0b147dd0b214ce67f5f952e435f35a9"
+}

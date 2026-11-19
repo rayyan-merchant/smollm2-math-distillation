@@ -20,3 +20,27 @@ Version 1 failed before evaluation: bootstrap uv 0.13.9 leaked through PYTHONPAT
 Kaggle reported COMPLETE for version 2 and ERROR for the terminated version 1; all four CPU preparation jobs also reported COMPLETE. Version 2 teardown logs record engine shutdown. No active GPU job remains from this acceptance. Free GPU quota after the run was 1.40 hours. `results/gpu_ledger.csv` records the two workers' measured wall time and zero free-tier cost; these durations exclude provider startup/cleanup and are not billed GPU-time measurements or a full account history.
 
 Next: Rija can review this evidence and finish T2.5 under the tracker rules, then perform T2.6's separate 100-item agreement check and T2.7/Gate A. Do not infer agreement from matching missing extractions or treat this smoke test as a baseline. No scorer, prompt or threshold was changed to improve these observed results.
+
+## Raw output transfer for BL-0006 (2026-11-20)
+
+The format failures are unresolved. With Rayyan's explicit approval, the exact two original prediction files and their matching summaries/manifests are now available to the team in the existing **private** Hugging Face dataset. Kaggle notebook sharing is no longer needed for this transfer.
+
+- Repository: `tinymath-research/tinymath-data` (dataset, private).
+- Immutable revision: `5f272073d0b147dd0b214ce67f5f952e435f35a9`.
+- File: `results/predictions/t25-kaggle-v2.zip` (14,184 bytes).
+- Archive SHA256: `7e48c8b9a4333dc5c0cc414b9769000f3ef6566caca5964ed7bd3722b1af2e7a`.
+- HF prediction SHA256: `6bd8cd8c5bf0cf32eaf9f76bba2a6b693428fcea2be365dd4d15503aad1d418b`.
+- vLLM prediction SHA256: `1c1717491c9ff9bc1bcf0d961efc14a70cc68f3e4570d3d5f93e4c837692680c`.
+
+Download using a Hugging Face account with access to the team dataset:
+
+```powershell
+hf download tinymath-research/tinymath-data results/predictions/t25-kaggle-v2.zip --type dataset --revision 5f272073d0b147dd0b214ce67f5f952e435f35a9 --local-dir .cache/t25-raw-evidence
+Get-FileHash .cache/t25-raw-evidence/results/predictions/t25-kaggle-v2.zip -Algorithm SHA256
+# Compare with the archive SHA256 above before extracting.
+Expand-Archive -LiteralPath .cache/t25-raw-evidence/results/predictions/t25-kaggle-v2.zip -DestinationPath .cache/t25-raw-evidence/extracted
+```
+
+The archive contains `hf/` and `vllm/`, each with `predictions.jsonl`, `summary.json` and the original `MANIFEST.json`, plus `TRANSFER.json` listing all six file hashes/sizes. Validate both prediction hashes against the values above, their summaries and original manifests. Each original manifest also names `checkpoint.json`; that file is deliberately excluded from this six-file request. Nothing was regenerated or rescored. There are no raw splits, test outputs, weights or credentials in this archive.
+
+Rayyan downloaded the uploaded archive at the immutable revision, checked its byte hash, and reverified every original file. Upload privacy remained enabled; only this archive was added to shared storage. The upload receipt is `envs/reports/t25/raw-output-transfer.json`. Rija must verify access and inspect the generated text before selecting a repair. BL-0006 stays open pending consumer verification; T2.5, Gate A and downstream acceptance are unchanged.
