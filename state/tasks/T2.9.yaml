@@ -1,6 +1,19 @@
 id: T2.9
-status: in_progress
+status: partial
 lead: rija
 by: rija
 started: '2026-11-19T13:54:20Z'
-updated: '2026-11-19T13:54:20Z'
+updated: '2026-11-19T14:08:34Z'
+partial_note: 'Generic framework/CLI/docs and synthetic tests are ready for peer review
+  on rija/T2.9-param-framework. Actual benchmark source stays local and Git-excluded:
+  10 dev and 34 test drafts, all HUMAN-REVIEW REQUIRED; independent solve/check agreement
+  on 44000 samples; deterministic in-memory 50 dev/204 test instances. All 42 focused
+  tests pass with private check enabled; full suite 551 passed, 1 producer real-export
+  opt-in skipped. Ruff, graph/docs, privacy/isolation/diff checks pass. Human H15:
+  review all local templates/sources and have a second person solve the 20 questions
+  in data/param/review/2026-11-19/twenty_questions.csv; record actual H15 evidence
+  with SHA256 of review_manifest.json. Review digest/source/seed must match before
+  python scripts/make_param_set.py --review-manifest data/param/review/2026-11-19/review_manifest.json
+  can export. After reviewed export acceptance and framework peer merge, finish T2.9
+  and draft question-only HO-09. No final gold datasets, HO-09 draft, storage upload
+  or evaluation was produced.'

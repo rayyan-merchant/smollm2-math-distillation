@@ -3,16 +3,13 @@ status: partial
 lead: rija
 by: rija
 started: '2026-11-18T19:32:58Z'
-updated: '2026-11-18T19:45:19Z'
-partial_note: 'CPU evaluator and adapters implemented with 46 focused tests. Full
-  suite including coordination simulations: 488 passed before two final GPU metadata
-  regressions; latest integration excluding unchanged coordination tests: 462 passed,
-  no skips, with real prompt and scorer acceptance enabled. Lint, graph and generated-doc
-  checks pass. Another lead must review/merge rija/T2.5-evaluator. Human GPU acceptance:
-  in env-train run python -m tinymath.eval.discover_evaluator --engine hf then python
-  scripts/run_eval.py --config configs/eval/base_val20_hf.yaml; in env-serve run discovery
-  --engine vllm then python scripts/run_eval.py --config configs/eval/base_val20_vllm.yaml.
-  Both runs must succeed on the same first 20 locked validation items before task.py
-  done. No model weights or GPU inference ran locally. Five-shot additionally requires
-  Riya’s T3.1 converter; no substitute is implemented. See docs/evaluator.md for evidence,
-  retry rules and API discovery.'
+updated: '2026-11-19T14:08:39Z'
+partial_note: 'Evaluator PR #19 is approved/merged at a69b3fe; producer T3.1 converter
+  is merged, and Riya acknowledged HO-03/HO-10. Rechecked scorer/evaluator/converter
+  integration: 157 passed, 1 producer real-export opt-in skipped; real 500-val scorer
+  acceptance now uses the actual producer converter. Full current suite 551 passed,
+  1 same skip with all Rija opt-ins enabled. Only remaining T2.5 acceptance is human
+  GPU work: env-train discovery --engine hf then python scripts/run_eval.py --config
+  configs/eval/base_val20_hf.yaml; env-serve discovery --engine vllm then python scripts/run_eval.py
+  --config configs/eval/base_val20_vllm.yaml. Record actual outputs from both 20-item
+  runs before task.py done. No GPU job or weights loaded by agent.'
