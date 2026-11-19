@@ -1,0 +1,377 @@
+"""Synthetic CPU pipeline acceptance and engine adapter contracts, without weights."""
+
+import contextlib
+import json
+import shutil
+import sys
+from dataclasses import replace
+from types import ModuleType, SimpleNamespace
+from unittest.mock import Mock
+
+import numpy as np
+import pytest
+
+from tinymath.eval import evaluator, generation
+from tinymath.utils.config import load_yaml
+from tinymath.utils.io import read_jsonl, sha256_file, write_jsonl
+from tinymath.utils.manifest import write_manifest
+from tinymath.utils.tokens import STUDENT_ID
+
+
+class Tokenizer:
+    pad_token_id = None
+    eos_token = '<eos>'
+    eos_token_id = 99
+
+    def apply_chat_template(self, messages, *, add_generation_prompt, tokenize):
+        assert not tokenize
+        assert add_generation_prompt
+        return ''.join(f"<{m['role']}>{m['content']}\n" for m in messages) + '<assistant>'
+
+    def decode(self, ids, *, skip_special_tokens):
+        assert skip_special_tokens
+        return ','.join(str(i) for i in ids if i != 99)
+
+
+@pytest.fixture
+def repository(tmp_path, monkeypatch):
+    root = evaluator.ROOT
+    (tmp_path / 'configs').mkdir()
+    for name in ('revisions.yaml', 'prompts.yaml'):
+        shutil.copyfile(root / 'configs' / name, tmp_path / 'configs' / name)
+    split = tmp_path / 'data/splits'
+    split.mkdir(parents=True)
+    rows = [{'id': f'fixture_val_{i}', 'question': f'What is {i}+1?',
+             'solution': f'{i}+1={i+1}', 'gold_answer': str(i+1)} for i in range(20)]
+    write_jsonl(split / 'gsm8k_val.jsonl', rows)
+    write_manifest(split)
+    monkeypatch.setenv('TINYMATH_ROOT', str(tmp_path))
+    # Avoid touching host RNGs in tests; assert the pipeline requests the shared API.
+    monkeypatch.setattr(evaluator, 'set_all_seeds', Mock())
+    monkeypatch.setattr(evaluator, 'get_student_tokenizer',
+                        Mock(side_effect=AssertionError('must use injected tokenizer')))
+    return tmp_path
+
+
+def config(**changes):
+    values = dict(run_id='fixture_eval_lr0_s0', config_id='fixture', model_path=STUDENT_ID,
+                  revision='a10cc1512eabd3dde888204e902eca88bddb4951',
+                  prompt_id='zero_shot', split='gsm8k_val', n_fewshot=0,
+                  engine='hf', batch_size=6, n_items=20)
+    values.update(changes)
+    return evaluator.EvalConfig(**values)
+
+
+def correct_generator():
+    offset = 0
+
+    def generate(texts, params):
+        nonlocal offset
+        assert params == {'temperature': 0.0, 'max_new_tokens': 512, 'seed': 0}
+        assert all(text.endswith('<assistant>') for text in texts)
+        result = [evaluator.GenResult(r'\boxed{' + str(i+1) + '}', 'stop', 8)
+                  for i in range(offset, offset + len(texts))]
+        offset += len(texts)
+        return result
+    return generate
+
+
+def test_twenty_item_cpu_acceptance_and_all_evidence(repository):
+    cfg = config()
+    pred, summary_path = evaluator.run_eval(cfg, correct_generator(), tokenizer=Tokenizer())
+    predictions = list(read_jsonl(pred))
+    summary = json.loads(summary_path.read_text())
+    assert len(predictions) == summary['n'] == 20
+    assert summary['accuracy'] == 1.0
+    assert summary['ci95'][0] > .8 and summary['ci95'][1] == 1
+    assert summary['format_failure_rate'] == summary['truncation_rate'] == 0
+    assert summary['mean_output_tokens'] == summary['median_output_tokens'] == 8
+    assert summary['p95_output_tokens'] == 8
+    assert all(p['correct'] and len(p['prompt_hash']) == 64 for p in predictions)
+    assert all(p['gold'] == str(i+1) for i, p in enumerate(predictions))
+    assert summary['data_manifest_hash'] == sha256_file(repository / 'data/splits/MANIFEST.json')
+    assert summary['provenance']['generation_mode'] == 'injected'
+    assert summary['wall_time_s'] >= 0
+    run_log = repository / 'results/runs' / f'{cfg.run_id}.json'
+    assert json.loads(run_log.read_text())['source_sample_count'] == 20
+    assert (repository / 'results/results.csv').exists()
+    manifest = json.loads((summary_path.parent / 'MANIFEST.json').read_text())
+    for entry in manifest['files']:
+        assert sha256_file(summary_path.parent / entry['path']) == entry['sha256']
+    assert not list(summary_path.parent.glob('*.lock'))
+    evaluator.set_all_seeds.assert_called_once_with(0)
+
+
+@pytest.mark.parametrize('split', ['gsm8k_test', 'math500', 'param_test', '../gsm8k_val'])
+def test_test_splits_refused_before_any_io(repository, monkeypatch, split):
+    loader = Mock(side_effect=AssertionError('must not open data'))
+    monkeypatch.setattr(evaluator, 'load_split', loader)
+    with pytest.raises(PermissionError):
+        evaluator.run_eval(config(split=split), correct_generator(), tokenizer=Tokenizer())
+    loader.assert_not_called()
+    assert not (repository / 'results').exists()
+
+
+@pytest.mark.parametrize('change', [
+    {'run_id': '../escape'}, {'run_id': ''}, {'config_id': 'bad/id'},
+    {'revision': 'main'}, {'engine': 'unknown'}, {'batch_size': 0},
+    {'n_items': -1}, {'seed': True}, {'seed': -1}, {'n_fewshot': True},
+    {'n_fewshot': 1}, {'n_fewshot': 5, 'prompt_id': 'v1'},
+    {'temperature': .2}, {'temperature': True}, {'max_new_tokens': 128},
+    {'prompt_id': 'other'}, {'system': 'other'},
+])
+def test_invalid_configs_rejected(change):
+    with pytest.raises((ValueError, PermissionError)):
+        config(**change)
+
+
+def test_summary_distinguishes_wrong_format_and_truncated(repository):
+    def generate(texts, params):
+        return [evaluator.GenResult('no answer', 'length', 512),
+                evaluator.GenResult(r'\boxed{999}', 'stop', 5)]
+    pred, summary_path = evaluator.run_eval(config(n_items=2), generate, tokenizer=Tokenizer())
+    rows = list(read_jsonl(pred))
+    summary = json.loads(summary_path.read_text())
+    assert summary['accuracy'] == 0
+    assert summary['format_failure_rate'] == summary['truncation_rate'] == .5
+    assert rows[0]['extracted_answer'] is None and rows[0]['truncated']
+    assert not rows[1]['format_failure'] and not rows[1]['truncated']
+
+
+@pytest.mark.parametrize('results', [
+    [], [evaluator.GenResult('', 'stop', 1)] * 3,
+    ['not a record'], [evaluator.GenResult('x', 'other', 1)],
+    [evaluator.GenResult('x', 'stop', -1)], [evaluator.GenResult('x', 'stop', True)],
+    [evaluator.GenResult('x', 'length', 1)], [evaluator.GenResult('x', 'stop', 513)],
+])
+def test_bad_generator_contract_never_writes_predictions(repository, results):
+    with pytest.raises(ValueError):
+        evaluator.run_eval(config(n_items=1), lambda *_: results, tokenizer=Tokenizer())
+    assert not list((repository / 'results').rglob('predictions.jsonl'))
+    assert not list((repository / 'results').rglob('*.lock'))
+
+
+def test_completed_run_is_idempotent_and_does_not_generate_again(repository):
+    cfg = config()
+    first = evaluator.run_eval(cfg, correct_generator(), tokenizer=Tokenizer())
+    before = [path.read_bytes() for path in first]
+    never = Mock(side_effect=AssertionError('completed run must not generate'))
+    assert evaluator.run_eval(cfg, never, tokenizer=Tokenizer()) == first
+    assert before == [path.read_bytes() for path in first]
+    never.assert_not_called()
+    assert len((repository / 'results/results.csv').read_text().splitlines()) == 2
+
+
+def test_incompatible_reuse_and_modified_predictions_are_refused(repository):
+    cfg = config()
+    pred, _ = evaluator.run_eval(cfg, correct_generator(), tokenizer=Tokenizer())
+    with pytest.raises(ValueError, match='provenance'):
+        evaluator.run_eval(replace(cfg, n_items=1), correct_generator(), tokenizer=Tokenizer())
+    pred.write_text('{}\n')
+    with pytest.raises(ValueError, match='modified'):
+        evaluator.run_eval(cfg, correct_generator(), tokenizer=Tokenizer())
+
+
+def test_failed_second_batch_resumes_only_completed_batches(repository):
+    cfg = config(batch_size=5)
+    first_batch = correct_generator()
+    calls = 0
+
+    def interrupted(texts, params):
+        nonlocal calls
+        calls += 1
+        if calls == 2:
+            raise RuntimeError('synthetic interruption')
+        return first_batch(texts, params)
+    with pytest.raises(RuntimeError, match='interruption'):
+        evaluator.run_eval(cfg, interrupted, tokenizer=Tokenizer())
+    checkpoint = json.loads(next((repository / 'results').rglob('checkpoint.json')).read_text())
+    assert len(checkpoint['predictions']) == 5
+    generated = []
+
+    def resume(texts, params):
+        start = 5 + len(generated)
+        generated.extend(texts)
+        return [evaluator.GenResult(r'\boxed{' + str(i+1) + '}', 'stop', 8)
+                for i in range(start, start + len(texts))]
+    _, summary = evaluator.run_eval(cfg, resume, tokenizer=Tokenizer())
+    assert len(generated) == 15
+    assert json.loads(summary.read_text())['accuracy'] == 1
+
+
+def test_concurrent_or_uncleared_lock_fails_closed(repository):
+    directory = repository / 'results/predictions'
+    directory.mkdir(parents=True)
+    (directory / f'.{config().run_id}.lock').touch()
+    with pytest.raises(RuntimeError, match='lock'):
+        evaluator.run_eval(config(), correct_generator(), tokenizer=Tokenizer())
+
+
+def test_split_hash_mismatch_fails_before_generation(repository):
+    with (repository / 'data/splits/gsm8k_val.jsonl').open('a') as stream:
+        stream.write('\n')
+    never = Mock()
+    with pytest.raises(ValueError, match='manifest'):
+        evaluator.run_eval(config(), never, tokenizer=Tokenizer())
+    never.assert_not_called()
+
+
+def test_five_shot_uses_locked_order_and_producer_conversion(repository, monkeypatch):
+    train = [{'id': f'train_{i}', 'question': f'Example {i}?',
+              'solution': f'{i}+1={i+1}', 'gold_answer': str(i+1)} for i in range(5)]
+    directory = repository / 'data/splits'
+    write_jsonl(directory / 'gsm8k_train.jsonl', train)
+    ids = [f'train_{i}' for i in (4, 2, 0, 3, 1)]
+    (directory / 'fewshot_ids.json').write_text(json.dumps(ids))
+    write_manifest(directory)
+    producer = ModuleType('tinymath.data.gsm8k_convert')
+    producer.convert_solution = Mock(side_effect=lambda source: 'CONVERTED ' + source)
+    monkeypatch.setitem(sys.modules, producer.__name__, producer)
+    examples = evaluator._fewshot(repository)
+    assert [e['id'] for e in examples] == ids
+    assert all('CONVERTED' in e['solution'] for e in examples)
+    assert all('#### ' in call.args[0] for call in producer.convert_solution.call_args_list)
+    seen = []
+
+    def generate(texts, params):
+        seen.extend(texts)
+        return [evaluator.GenResult(r'\boxed{1}', 'stop', 4)]
+    evaluator.run_eval(config(n_items=1, n_fewshot=5), generate, tokenizer=Tokenizer())
+    assert seen[0].count('<assistant>') == 6
+    positions = [seen[0].index('Example ' + i.rsplit('_', 1)[1]) for i in ids]
+    assert positions == sorted(positions)
+
+
+def test_five_shot_missing_producer_is_an_explicit_block(repository, monkeypatch):
+    monkeypatch.setitem(sys.modules, 'tinymath.data.gsm8k_convert', None)
+    with pytest.raises(RuntimeError, match='T3.1'):
+        evaluator._fewshot(repository)
+
+
+def test_hf_results_exclude_padded_prompt_and_padding_after_eos():
+    sequences = np.array([[0, 1, 2, 10, 99, 99], [0, 4, 5, 20, 21, 22]])
+    results = generation._hf_results(sequences, 3, [99], Tokenizer(), 3)
+    assert results == [evaluator.GenResult('10', 'stop', 2),
+                       evaluator.GenResult('20,21,22', 'length', 3)]
+    with pytest.raises(ValueError):
+        generation._hf_results(np.array([[1, 2]]), 1, [99], Tokenizer(), 3)
+
+
+def test_vllm_adapter_pins_both_revisions_and_eos_only(monkeypatch):
+    module = ModuleType('vllm')
+    llm = Mock()
+    llm.generate.return_value = [SimpleNamespace(outputs=[SimpleNamespace(
+        text='answer', finish_reason='stop', token_ids=[1, 2, 99],
+    )])]
+    module.LLM = Mock(return_value=llm)
+    module.SamplingParams = Mock(side_effect=lambda **kwargs: kwargs)
+    monkeypatch.setitem(sys.modules, 'vllm', module)
+    generate = generation.make_generator(config(engine='vllm'), Tokenizer(),
+                                          tokenizer_revision=config().revision)
+    assert generate(['prompt'], {'seed': 0, 'max_new_tokens': 512}) == [
+        evaluator.GenResult('answer', 'stop', 3),
+    ]
+    assert module.LLM.call_args.kwargs['revision'] == config().revision
+    assert module.LLM.call_args.kwargs['tokenizer_revision'] == config().revision
+    assert module.LLM.call_args.kwargs['generation_config'] == 'vllm'
+    assert module.LLM.call_args.kwargs['dtype'] == 'float16'
+    params = module.SamplingParams.call_args.kwargs
+    assert params['temperature'] == 0 and params['max_tokens'] == 512
+    assert params['stop'] is None and params['stop_token_ids'] is None
+    assert params['ignore_eos'] is False
+    assert llm.generate.call_args.kwargs['tokenization_kwargs'] == {'add_special_tokens': False}
+
+
+def test_hf_adapter_uses_left_padding_greedy_and_fresh_generation_settings(monkeypatch):
+    torch = ModuleType('torch')
+    torch.cuda = SimpleNamespace(is_available=lambda: True)
+    torch.float16 = 'float16'
+    torch.inference_mode = contextlib.nullcontext
+    transformers = ModuleType('transformers')
+    model = Mock(device='cuda:0', generation_config=SimpleNamespace(eos_token_id=[99]))
+    model.generate.return_value = np.array([[1, 2, 10, 99]])
+    transformers.AutoModelForCausalLM = SimpleNamespace(from_pretrained=Mock(return_value=model))
+    transformers.GenerationConfig = Mock(side_effect=lambda **kwargs: kwargs)
+    monkeypatch.setitem(sys.modules, 'torch', torch)
+    monkeypatch.setitem(sys.modules, 'transformers', transformers)
+
+    class Batch(dict):
+        def to(self, device):
+            assert device == 'cuda:0'
+            return self
+
+    class BatchTokenizer(Tokenizer):
+        def __call__(self, texts, **kwargs):
+            assert kwargs == dict(padding=True, truncation=False,
+                                  add_special_tokens=False, return_tensors='pt')
+            return Batch(input_ids=np.array([[1, 2]]), attention_mask=np.array([[1, 1]]))
+    tokenizer = BatchTokenizer()
+    generate = generation.make_generator(config(), tokenizer, tokenizer_revision=config().revision)
+    assert generate(['prompt'], {'max_new_tokens': 512}) == [
+        evaluator.GenResult('10', 'stop', 2),
+    ]
+    assert tokenizer.padding_side == 'left' and tokenizer.pad_token == tokenizer.eos_token
+    assert transformers.GenerationConfig.call_args.kwargs == dict(
+        do_sample=False, num_beams=1, num_return_sequences=1,
+        max_new_tokens=512, eos_token_id=[99], pad_token_id=None,
+    )
+
+
+def test_example_configs_use_distinct_run_ids_and_identical_twenty_items():
+    configs = [evaluator.EvalConfig(**load_yaml(evaluator.ROOT / 'configs/eval' / name))
+               for name in ('base_val20_hf.yaml', 'base_val20_vllm.yaml')]
+    assert configs[0].run_id != configs[1].run_id
+    assert configs[0].n_items == configs[1].n_items == 20
+    assert configs[0].split == configs[1].split == 'gsm8k_val'
+
+
+def test_current_item_answer_never_enters_generation_prompt(repository):
+    path = repository / 'data/splits/gsm8k_val.jsonl'
+    rows = list(read_jsonl(path))
+    rows[0]['gold_answer'] = '987654321'
+    write_jsonl(path, rows)
+    write_manifest(path.parent)
+    seen = []
+
+    def generate(texts, params):
+        seen.extend(texts)
+        return [evaluator.GenResult(r'\boxed{1}', 'stop', 4)]
+    evaluator.run_eval(config(n_items=1), generate, tokenizer=Tokenizer())
+    assert '987654321' not in seen[0]
+
+
+def test_base_and_tokenizer_pin_mismatch_fail_before_generation(repository):
+    never = Mock()
+    with pytest.raises(ValueError, match='revision'):
+        evaluator.run_eval(config(revision='f'*40), never, tokenizer=Tokenizer())
+    path = repository / 'configs/prompts.yaml'
+    settings = load_yaml(path)
+    settings['model_revision'] = 'f'*40
+    import yaml
+    path.write_text(yaml.safe_dump(settings))
+    with pytest.raises(ValueError, match='tokenizer pin'):
+        evaluator.run_eval(config(), never, tokenizer=Tokenizer())
+    never.assert_not_called()
+
+
+def test_real_engine_contract_records_single_gpu_wall_hours(repository, monkeypatch):
+    torch = ModuleType('torch')
+    torch.cuda = SimpleNamespace(is_available=lambda: True,
+                                 get_device_name=lambda index: 'fixture GPU')
+    monkeypatch.setitem(sys.modules, 'torch', torch)
+    monkeypatch.setattr(generation, 'make_generator', Mock(return_value=correct_generator()))
+    _, summary = evaluator.run_eval(config(), tokenizer=Tokenizer())
+    record = json.loads(summary.read_text())['run_log']
+    assert record['gpu_type'] == 'fixture GPU'
+    assert record['gpu_hours'] == record['wall_time_s'] / 3600
+
+
+def test_real_engine_no_gpu_fails_before_loading_weights(repository, monkeypatch):
+    torch = ModuleType('torch')
+    torch.cuda = SimpleNamespace(is_available=lambda: False)
+    monkeypatch.setitem(sys.modules, 'torch', torch)
+    never = Mock(side_effect=AssertionError('no model construction'))
+    monkeypatch.setattr(generation, 'make_generator', never)
+    with pytest.raises(RuntimeError, match='CUDA GPU'):
+        evaluator.run_eval(config(), tokenizer=Tokenizer())
+    never.assert_not_called()
