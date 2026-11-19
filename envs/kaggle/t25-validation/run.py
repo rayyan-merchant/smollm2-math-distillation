@@ -27,6 +27,13 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def use_bootstrap_tools(tools):
+    # uv's native executable needs PATH only. Exposing its distribution through
+    # PYTHONPATH would shadow the target environment's independently pinned uv.
+    os.environ["PATH"] = str(tools / "bin") + os.pathsep + os.environ["PATH"]
+    os.environ.pop("PYTHONPATH", None)
+
+
 def run(command, name, *, cwd=None, timeout=1200):
     with (OUTPUT / name).open("w", encoding="utf-8") as stream:
         process = subprocess.Popen(
@@ -131,8 +138,7 @@ def main():
         run(["nvidia-smi"], "nvidia-smi.txt")
         tools = TEMP / "tools"
         run([sys.executable, "-m", "pip", "install", "--target", str(tools), "uv"], "tools.log")
-        os.environ["PATH"] = str(tools / "bin") + os.pathsep + os.environ["PATH"]
-        os.environ["PYTHONPATH"] = str(tools)
+        use_bootstrap_tools(tools)
         revision = "a10cc1512eabd3dde888204e902eca88bddb4951"
         for engine, mode in [("hf", "train"), ("vllm", "serve")]:
             run(["bash", str(repo / "setup_gpu.sh"), mode, "--revision", revision,
