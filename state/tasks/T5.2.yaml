@@ -1,6 +1,18 @@
 id: T5.2
-status: in_progress
+status: partial
 lead: rija
 by: rija
 started: '2026-11-20T13:32:30Z'
-updated: '2026-11-20T13:32:30Z'
+updated: '2026-11-20T13:45:40Z'
+partial_note: Final-evaluation code/CLI and freeze schema contract implemented on
+  rija/T5.2-final-lock. All 70 evaluator tests pass, including 24 new final-lock tests
+  using separate temporary Git roots and synthetic data only. Full suite 533 passed,
+  1 producer real-export opt-in skipped; Ruff, graph/generated-doc/diff checks pass
+  and HO-03 verifies. Tests prove first-run success then rerun refusal, each seed
+  once, checkpoint/tag/config/source/data guards, failed-attempt retention, no overwrite,
+  concurrent lock refusal, symbolic MATH-500 dispatch, frozen custom-driver settings
+  and real-task gate dispatch. Another lead must review/merge this branch; after merge
+  Rija reruns fixture checks and check_ready.py T5.2 --finish, then marks this code
+  task done. No real freeze, test answers or GPU/final runs used. Actual final execution
+  remains human T5.5/T5.6 after HO-05/HO-18/Gate D. See docs/final_evaluation.md;
+  the agent must never run real final evaluation.
