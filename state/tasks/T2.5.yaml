@@ -3,13 +3,19 @@ status: partial
 lead: rija
 by: rija
 started: '2026-11-18T19:32:58Z'
-updated: '2026-11-19T14:08:39Z'
-partial_note: 'Evaluator PR #19 is approved/merged at a69b3fe; producer T3.1 converter
-  is merged, and Riya acknowledged HO-03/HO-10. Rechecked scorer/evaluator/converter
-  integration: 157 passed, 1 producer real-export opt-in skipped; real 500-val scorer
-  acceptance now uses the actual producer converter. Full current suite 551 passed,
-  1 same skip with all Rija opt-ins enabled. Only remaining T2.5 acceptance is human
-  GPU work: env-train discovery --engine hf then python scripts/run_eval.py --config
-  configs/eval/base_val20_hf.yaml; env-serve discovery --engine vllm then python scripts/run_eval.py
-  --config configs/eval/base_val20_vllm.yaml. Record actual outputs from both 20-item
-  runs before task.py done. No GPU job or weights loaded by agent.'
+updated: '2026-11-20T13:14:37Z'
+partial_note: 'PR #22 raw evidence received from pinned private HF revision 5f272073d0b147dd0b214ce67f5f952e435f35a9;
+  archive and all six file hashes/sizes, original available manifest entries, immutable
+  evaluated source, 20 IDs/gold/prompt hashes and all 40 saved scores/summary metrics
+  verify. BL-0006 receipt condition closed per Rayyan instruction after consumer verification.
+  None of 40 outputs has a box/required marker; model uses alternate prose labels,
+  so unchanged strict scorer reproduces 0/20 and 20/20 format failures per engine.
+  No parser defect or proven quality fix found. New aggregate audit/tool and unchanged-policy
+  regressions: 58 evaluator tests pass; broad integration excluding unchanged coordination
+  tests 493 passed, 1 producer opt-in skipped. Branch rija/T2.5-format-diagnosis needs
+  peer review. Human Rayyan can run the two predeclared-variant probes documented
+  in docs/t25_format_diagnosis.md on GPU: configs/eval/format_probe_v1_hf.yaml and
+  format_probe_five_shot_hf.yaml, preserving old receipts. They are unexecuted diagnostics,
+  not baseline replacements or Gate A evidence. T2.5 remains partial pending human
+  acceptance and the user-requested measured remediation; no model quality improvement
+  is claimed.'
