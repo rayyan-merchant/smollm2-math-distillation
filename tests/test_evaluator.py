@@ -613,3 +613,296 @@ def test_kaggle_results_score_only_after_receipt_hashes_and_ids_verify(tmp_path)
     raw.write_text(raw.read_text()+'\n')
     with pytest.raises(ValueError, match='prediction bytes'):
         verify_and_score(output, stage, local, terminal_status='COMPLETE')
+
+
+# T5.2 tests below create separate synthetic Git roots. They never invoke the
+# final evaluator against this project's real data or its real Git tags.
+def _final_git(root, *args):
+    import subprocess
+    return subprocess.check_output(['git', '-C', str(root), *args], text=True).strip()
+
+
+@pytest.fixture
+def final_repository(tmp_path, monkeypatch):
+    import hashlib
+
+    from tinymath.eval import final_eval
+
+    for relative in final_eval.CRITICAL_SOURCES:
+        path = tmp_path / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes((final_eval.ROOT / relative).read_bytes())
+    (tmp_path / 'configs').mkdir()
+    for name in ('prompts.yaml', 'revisions.yaml'):
+        shutil.copyfile(final_eval.ROOT / 'configs' / name, tmp_path / 'configs' / name)
+    checkpoint = tmp_path / 'checkpoints/fixture/seed0'
+    checkpoint.mkdir(parents=True)
+    (checkpoint / 'weights.bin').write_bytes(b'SYNTHETIC FIXTURE, NOT MODEL WEIGHTS')
+    datasets = {}
+    for name, (relative, _) in final_eval.DATASETS.items():
+        path = tmp_path / relative
+        rows = [{'id': f'fixture_{name}_{i}', 'question': f'Synthetic {name} question {i}?',
+                 'gold_answer': '5', 'solution': 'Synthetic reasoning.'} for i in range(2)]
+        write_jsonl(path, rows)
+        datasets[name] = {'path': relative, 'sha256': hashlib.sha256(path.read_bytes()).hexdigest(),
+                          'rows': len(rows)}
+    _final_git(tmp_path, 'init', '-q')
+    _final_git(tmp_path, 'config', 'user.name', 'Synthetic fixture')
+    _final_git(tmp_path, 'config', 'user.email', 'fixture@example.invalid')
+    _final_git(tmp_path, 'add', 'src', 'configs')
+    _final_git(tmp_path, 'commit', '-qm', 'Synthetic source fixture')
+    source_commit = _final_git(tmp_path, 'rev-parse', 'HEAD')
+    cfg = {
+        'config_id': 'fixture', 'kind': 'model_only', 'revision': config().revision,
+        'prompt_id': 'zero_shot', 'system': 'default', 'n_fewshot': 0,
+        'scorer_commit': source_commit, 'prompt_config_sha256': sha256_file(
+            tmp_path/'configs/prompts.yaml'), 'seeds': [0, 1],
+        'checkpoints': {str(seed): {'path': 'checkpoints/fixture/seed0',
+                                  'sha256': final_eval.checkpoint_digest(checkpoint)}
+                        for seed in (0, 1)},
+        'decoding': {'engine': 'hf', 'batch_size': 2, 'max_new_tokens': 512,
+                     'temperature': 0.0, 'stop': 'eos'},
+    }
+    plan = {'schema_version': 1, 'tokenizer_revision': config().revision,
+            'datasets': datasets, 'configs': [cfg]}
+    _final_refreeze(tmp_path, plan)
+    monkeypatch.setenv('TINYMATH_ROOT', str(tmp_path))
+    monkeypatch.setenv('TINYMATH_FINAL', '1')
+    monkeypatch.setattr(final_eval, 'set_all_seeds', Mock())
+    reader = Mock(wraps=final_eval.load_split)
+    monkeypatch.setattr(final_eval, 'load_split', reader)
+    return tmp_path, plan, reader
+
+
+def _final_refreeze(root, plan):
+    (root/'frozen_configs.json').write_text(json.dumps(plan, sort_keys=True, indent=2)+'\n')
+    _final_git(root, 'add', 'frozen_configs.json')
+    _final_git(root, 'commit', '--allow-empty', '-qm', 'Synthetic frozen plan')
+    _final_git(root, 'tag', '-f', 'freeze')
+
+
+def _final_generator(prompts, params):
+    from tinymath.eval.evaluator import GenResult
+    assert params['max_new_tokens'] == 512
+    assert params['stop'] == 'eos'
+    assert params['frozen_config']['config_id'] == 'fixture'
+    assert all('gold_answer' not in text for text in prompts)
+    return [GenResult(r'\boxed{5}', 'stop', 5) for _ in prompts]
+
+
+def test_final_first_fixture_run_succeeds_second_is_permanently_refused(final_repository):
+    from tinymath.eval import final_eval
+    root, _, reader = final_repository
+    directory, summary_path = final_eval.run_final(
+        'fixture', 0, root=root, tokenizer=Tokenizer(), generate_fn=_final_generator,
+    )
+    summary = json.loads(summary_path.read_text())
+    assert summary['phase'] == 'final'
+    assert set(summary['datasets']) == {'gsm8k_test', 'math500', 'param_test'}
+    assert all(s['n'] == 2 and s['accuracy'] == 1 for s in summary['datasets'].values())
+    assert reader.call_count == 3
+    assert all(call.kwargs == {'final': True} for call in reader.call_args_list)
+    assert (directory/'MANIFEST.json').exists()
+    journal = root/'results/final/model_only/.locks/fixture.lock.json'
+    assert json.loads(journal.read_text())['attempts']['0']['status'] == 'complete'
+    reader.reset_mock()
+    with pytest.raises(final_eval.FinalEvalIncident, match='DECISIONS.md'):
+        final_eval.run_final('fixture', 0, root=root, tokenizer=Tokenizer(),
+                             generate_fn=_final_generator)
+    reader.assert_not_called()
+
+
+def test_final_each_frozen_seed_can_run_once(final_repository):
+    from tinymath.eval import final_eval
+    root, _, _ = final_repository
+    for seed in (0, 1):
+        final_eval.run_final('fixture', seed, root=root, tokenizer=Tokenizer(),
+                             generate_fn=_final_generator)
+    journal = json.loads((root/'results/final/model_only/.locks/fixture.lock.json').read_text())
+    assert set(journal['attempts']) == {'0', '1'}
+    assert len(list((root/'results/runs').glob('*.json'))) == 2
+
+
+@pytest.mark.parametrize('failure', ['missing_tag', 'missing_plan', 'edited_plan',
+                                     'checkpoint', 'prompt', 'source', 'dataset',
+                                     'unlisted_config', 'unlisted_seed', 'missing_optin'])
+def test_final_guards_refuse_before_gold_io(final_repository, monkeypatch, failure):
+    from tinymath.eval import final_eval
+    root, _, reader = final_repository
+    identifier, seed = 'fixture', 0
+    if failure == 'missing_tag':
+        _final_git(root, 'tag', '-d', 'freeze')
+    elif failure == 'missing_plan':
+        (root/'frozen_configs.json').unlink()
+    elif failure == 'edited_plan':
+        with (root/'frozen_configs.json').open('a') as stream:
+            stream.write(' ')
+    elif failure == 'checkpoint':
+        (root/'checkpoints/fixture/seed0/weights.bin').write_bytes(b'modified synthetic bytes')
+    elif failure == 'prompt':
+        with (root/'configs/prompts.yaml').open('a') as stream:
+            stream.write('\n')
+    elif failure == 'source':
+        with (root/'src/tinymath/eval/scorer.py').open('a') as stream:
+            stream.write('\n')
+    elif failure == 'dataset':
+        with (root/'data/raw/math500.jsonl').open('a') as stream:
+            stream.write('\n')
+    elif failure == 'unlisted_config':
+        identifier = 'not_frozen'
+    elif failure == 'unlisted_seed':
+        seed = 2
+    elif failure == 'missing_optin':
+        monkeypatch.delenv('TINYMATH_FINAL')
+    with pytest.raises(final_eval.FinalEvalRefused):
+        final_eval.run_final(identifier, seed, root=root, tokenizer=Tokenizer(),
+                             generate_fn=_final_generator)
+    reader.assert_not_called()
+    assert not list((root/'results').rglob('*.jsonl'))
+
+
+def test_final_failed_attempt_remains_consumed_and_blocks_other_seeds(final_repository):
+    from tinymath.eval import final_eval
+    root, _, reader = final_repository
+    calls = 0
+
+    def interrupted(prompts, params):
+        nonlocal calls
+        calls += 1
+        if calls == 2:
+            raise RuntimeError('synthetic interrupted generation')
+        return _final_generator(prompts, params)
+    with pytest.raises(RuntimeError, match='synthetic interrupted'):
+        final_eval.run_final('fixture', 0, root=root, tokenizer=Tokenizer(),
+                             generate_fn=interrupted)
+    journal = json.loads((root/'results/final/model_only/.locks/fixture.lock.json').read_text())
+    assert journal['attempts']['0']['status'] == 'failed'
+    reader.reset_mock()
+    for seed in (0, 1):
+        with pytest.raises(final_eval.FinalEvalIncident, match='DECISIONS.md'):
+            final_eval.run_final('fixture', seed, root=root, tokenizer=Tokenizer(),
+                                 generate_fn=_final_generator)
+    reader.assert_not_called()
+
+
+def test_final_existing_or_concurrent_evidence_cannot_be_overwritten(final_repository):
+    from tinymath.eval import final_eval
+    root, _, reader = final_repository
+    output = root/'results/final/model_only/fixture/seed_0'
+    output.mkdir(parents=True)
+    evidence = output/'prior.txt'
+    evidence.write_text('Preserve synthetic prior evidence')
+    with pytest.raises(final_eval.FinalEvalIncident):
+        final_eval.run_final('fixture', 0, root=root, tokenizer=Tokenizer(),
+                             generate_fn=_final_generator)
+    assert evidence.read_text() == 'Preserve synthetic prior evidence'
+    reader.assert_not_called()
+    guard = root/'results/final/model_only/.locks/fixture.guard'
+    guard.touch()
+    with pytest.raises(final_eval.FinalEvalIncident, match='Concurrent'):
+        final_eval.run_final('fixture', 1, root=root, tokenizer=Tokenizer(),
+                             generate_fn=_final_generator)
+    assert guard.exists()
+    reader.assert_not_called()
+
+
+def test_final_input_change_during_generation_fails_and_retains_attempt(final_repository):
+    from tinymath.eval import final_eval
+    root, _, _ = final_repository
+
+    def modifies_checkpoint(prompts, params):
+        (root/'checkpoints/fixture/seed0/weights.bin').write_bytes(b'changed during synthetic run')
+        return _final_generator(prompts, params)
+    with pytest.raises(final_eval.FinalEvalRefused, match='checkpoint hash'):
+        final_eval.run_final('fixture', 0, root=root, tokenizer=Tokenizer(),
+                             generate_fn=modifies_checkpoint)
+    journal = json.loads((root/'results/final/model_only/.locks/fixture.lock.json').read_text())
+    assert journal['attempts']['0']['status'] == 'failed'
+
+
+def test_final_symlinked_checkpoint_is_refused(final_repository):
+    from tinymath.eval import final_eval
+    root, _, reader = final_repository
+    original = root/'checkpoints/fixture/seed0/weights.bin'
+    original.rename(original.with_name('original.bin'))
+    original.symlink_to(original.with_name('original.bin'))
+    with pytest.raises(final_eval.FinalEvalRefused, match='symlink'):
+        final_eval.run_final('fixture', 0, root=root, tokenizer=Tokenizer(),
+                             generate_fn=_final_generator)
+    reader.assert_not_called()
+
+
+def test_final_fixture_root_cannot_load_real_model(final_repository):
+    from tinymath.eval import final_eval
+    root, _, reader = final_repository
+    with pytest.raises(final_eval.FinalEvalRefused, match='injected'):
+        final_eval.run_final('fixture', 0, root=root, tokenizer=Tokenizer())
+    reader.assert_not_called()
+
+
+def test_final_math500_uses_symbolic_scoring(final_repository):
+    from tinymath.eval import final_eval
+    root, plan, _ = final_repository
+    path = root/'data/raw/math500.jsonl'
+    records = [{'id': f'fixture_math_{i}', 'question': 'Synthetic MATH_SYMBOLIC: simplify 1+x.',
+                'gold_answer': '1+x'} for i in range(2)]
+    write_jsonl(path, records)
+    plan['datasets']['math500']['sha256'] = sha256_file(path)
+    _final_refreeze(root, plan)
+
+    def generate(prompts, params):
+        return [evaluator.GenResult(r'\boxed{x+1}' if 'MATH_SYMBOLIC' in p else r'\boxed{5}',
+                                    'stop', 5) for p in prompts]
+    _, summary = final_eval.run_final('fixture', 0, root=root, tokenizer=Tokenizer(),
+                                      generate_fn=generate)
+    assert json.loads(summary.read_text())['datasets']['math500']['accuracy'] == 1
+
+
+def test_final_custom_driver_receives_frozen_system_settings(final_repository):
+    from tinymath.eval import final_eval
+    root, plan, _ = final_repository
+    cfg = plan['configs'][0]
+    cfg.update(kind='system', verifier={'checks': ['C1'], 'max_candidates': 5})
+    cfg['decoding']['temperature'] = .7
+    _final_refreeze(root, plan)
+    seen = []
+
+    def generate(prompts, params):
+        seen.append(params['frozen_config']['verifier']['checks'][:])
+        params['frozen_config']['verifier']['checks'].append('MUTATION')
+        return _final_generator(prompts, params)
+    _, summary_path = final_eval.run_final('fixture', 0, root=root, tokenizer=Tokenizer(),
+                                           generate_fn=generate)
+    summary = json.loads(summary_path.read_text())
+    assert all(checks == ['C1'] for checks in seen)
+    assert summary['frozen_config']['verifier']['checks'] == ['C1']
+    assert summary['generation_mode'] == 'fixture_injected'
+    assert 'system' in str(summary_path)
+
+
+@pytest.mark.parametrize('kind,status', [('model_only', 0), ('system', 0),
+                                        ('model_only', 10), ('model_only', 20)])
+def test_final_real_gate_dispatch_does_not_treat_done_as_permission(monkeypatch, kind, status):
+    from tinymath.eval import final_eval
+    torch = ModuleType('torch')
+    torch.cuda = SimpleNamespace(is_available=lambda: True,
+                                 get_device_name=lambda _: 'synthetic GPU metadata')
+    monkeypatch.setitem(sys.modules, 'torch', torch)
+    check = Mock(return_value=SimpleNamespace(returncode=status))
+    monkeypatch.setattr(final_eval.subprocess, 'run', check)
+    if status:
+        with pytest.raises(final_eval.FinalEvalRefused, match='readiness'):
+            final_eval._human_ready({'kind': kind})
+    else:
+        assert final_eval._human_ready({'kind': kind}) == 'synthetic GPU metadata'
+    assert check.call_args.args[0][-1] == ('T5.5' if kind == 'model_only' else 'T5.6')
+
+
+def test_final_loader_root_mismatch_refuses_without_io(final_repository, monkeypatch):
+    from tinymath.eval import final_eval
+    root, _, reader = final_repository
+    monkeypatch.delenv('TINYMATH_ROOT')
+    with pytest.raises(final_eval.FinalEvalRefused, match='loader root'):
+        final_eval.run_final('fixture', 0, root=root, tokenizer=Tokenizer(),
+                             generate_fn=_final_generator)
+    reader.assert_not_called()

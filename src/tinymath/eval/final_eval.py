@@ -1,0 +1,543 @@
+"""Human-run final evaluation with immutable freeze checks and permanent attempts.
+
+Coding-agent tests use explicit, separate synthetic Git repositories and injected
+backends. Never run this module against the real held-out data as an agent.
+"""
+
+import copy
+import hashlib
+import json
+import math
+import os
+import re
+import subprocess
+import sys
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+from types import SimpleNamespace
+
+import numpy as np
+
+from tinymath.data.loaders import load_split
+from tinymath.eval.evaluator import _fewshot, _validate_results, _versions
+from tinymath.eval.prompts import build_messages, render
+from tinymath.eval.scorer import score_item
+from tinymath.eval.stats import wilson_ci
+from tinymath.utils.config import config_hash, load_yaml
+from tinymath.utils.io import atomic_write_text, sha256_file, write_jsonl
+from tinymath.utils.manifest import write_manifest
+from tinymath.utils.runlog import RunLog
+from tinymath.utils.seeds import set_all_seeds
+from tinymath.utils.tokens import get_student_tokenizer
+
+ROOT = Path(__file__).resolve().parents[3]
+DATASETS = {
+    "gsm8k_test": ("data/splits/gsm8k_test.jsonl", "gsm8k"),
+    "math500": ("data/raw/math500.jsonl", "math500"),
+    "param_test": ("data/param/param_test.jsonl", "param"),
+}
+CRITICAL_SOURCES = (
+    "src/tinymath/eval/final_eval.py",
+    "src/tinymath/eval/scorer.py",
+    "src/tinymath/eval/prompts.py",
+    "src/tinymath/eval/generation.py",
+    "src/tinymath/eval/evaluator.py",
+    "src/tinymath/data/loaders.py",
+    "src/tinymath/eval/stats.py",
+    "src/tinymath/utils/io.py",
+    "src/tinymath/utils/runlog.py",
+    "src/tinymath/utils/tokens.py",
+    "src/tinymath/utils/config.py",
+    "src/tinymath/utils/seeds.py",
+)
+INCIDENT = (
+    " Record an incident in DECISIONS.md through human review, fix the cause, "
+    "and rerun every affected configuration under the reviewed incident plan. "
+    "Do not delete attempt locks or overwrite results to enable a rerun."
+)
+
+
+class FinalEvalRefused(PermissionError):
+    """A frozen-input or authorization check failed before generation."""
+
+
+class FinalEvalIncident(RuntimeError):
+    """A previous/concurrent/failed attempt makes this run unsafe to repeat."""
+
+
+def _require(condition: bool, message: str) -> None:
+    if not condition:
+        raise FinalEvalRefused(message)
+
+
+def _git(root: Path, *args: str) -> str:
+    result = subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True)
+    if result.returncode:
+        raise FinalEvalRefused("Git freeze/source verification failed")
+    return result.stdout.strip()
+
+
+def _blob(root: Path, commit: str, relative: str) -> bytes:
+    result = subprocess.run(
+        ["git", "-C", str(root), "show", f"{commit}:{relative}"], capture_output=True
+    )
+    _require(result.returncode == 0, f"missing frozen Git artifact: {relative}")
+    return result.stdout
+
+
+def _safe_path(root: Path, relative: str, prefix: str) -> Path:
+    _require(isinstance(relative, str), "artifact path must be a string")
+    path = Path(relative)
+    _require(
+        not path.is_absolute()
+        and ".." not in path.parts
+        and path.parts
+        and path.parts[0] == prefix,
+        "artifact path escapes its declared directory",
+    )
+    current = root
+    for part in path.parts:
+        current = current / part
+        _require(not current.is_symlink(), "symlinked frozen input refused")
+    _require(current.resolve().is_relative_to(root.resolve()), "artifact path escapes repository")
+    return current
+
+
+def checkpoint_digest(path: Path) -> str:
+    """Same portable directory digest convention as coordination handoffs."""
+    _require(path.exists() and not path.is_symlink(), "checkpoint missing or symlinked")
+    if path.is_file():
+        return sha256_file(path)
+    entries = sorted(path.rglob("*"))
+    _require(not any(p.is_symlink() for p in entries), "checkpoint contains symlinks")
+    files = [p for p in entries if p.is_file()]
+    _require(bool(files), "checkpoint directory is empty")
+    digest = hashlib.sha256()
+    for item in files:
+        digest.update(item.relative_to(path).as_posix().encode())
+        digest.update(sha256_file(item).encode())
+    return digest.hexdigest()
+
+
+def validate_frozen_document(plan: dict) -> None:
+    """Schema shared with the future T4.6 freeze builder; no gold data is opened."""
+    _require(
+        type(plan.get("schema_version")) is int and plan["schema_version"] == 1,
+        "unsupported frozen schema version",
+    )
+    _require(
+        bool(re.fullmatch(r"[a-f0-9]{40}", plan.get("tokenizer_revision", ""))),
+        "tokenizer must have a pinned revision",
+    )
+    datasets = plan.get("datasets", {})
+    _require(set(datasets) == set(DATASETS), "freeze must list all three final benchmarks")
+    for name, (relative, _) in DATASETS.items():
+        entry = datasets[name]
+        _require(entry.get("path") == relative, "unexpected frozen dataset path")
+        _require(
+            bool(re.fullmatch(r"[a-f0-9]{64}", entry.get("sha256", ""))), "dataset SHA256 required"
+        )
+        _require(type(entry.get("rows")) is int and entry["rows"] > 0, "dataset row count required")
+    configs = plan.get("configs")
+    _require(isinstance(configs, list) and bool(configs), "frozen configs must be a nonempty list")
+    ids = []
+    for cfg in configs:
+        _require(isinstance(cfg, dict), "config must be an object")
+        identifier = cfg.get("config_id", "")
+        _require(
+            bool(re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,149}", identifier)),
+            "unsafe config identifier",
+        )
+        ids.append(identifier)
+        _require(cfg.get("kind") in ("model_only", "system", "quantized"), "unknown config kind")
+        _require(
+            cfg.get("prompt_id") in ("zero_shot", "v1")
+            and cfg.get("system") in ("default", "math"),
+            "unknown frozen prompt",
+        )
+        _require(
+            type(cfg.get("n_fewshot")) is int and cfg["n_fewshot"] in (0, 5),
+            "frozen few-shot count must be 0 or 5",
+        )
+        _require(
+            not cfg["n_fewshot"] or cfg["prompt_id"] == "zero_shot", "invalid five-shot prompt"
+        )
+        _require(
+            bool(re.fullmatch(r"[a-f0-9]{40}", cfg.get("revision", ""))), "model revision required"
+        )
+        _require(
+            bool(re.fullmatch(r"[a-f0-9]{40}", cfg.get("scorer_commit", ""))),
+            "scorer commit required",
+        )
+        _require(
+            bool(re.fullmatch(r"[a-f0-9]{64}", cfg.get("prompt_config_sha256", ""))),
+            "prompt config hash required",
+        )
+        seeds = cfg.get("seeds")
+        _require(
+            isinstance(seeds, list)
+            and bool(seeds)
+            and all(type(s) is int and 0 <= s < 2**32 for s in seeds)
+            and len(set(seeds)) == len(seeds),
+            "invalid frozen seeds",
+        )
+        checkpoints = cfg.get("checkpoints", {})
+        _require(set(checkpoints) == {str(seed) for seed in seeds}, "checkpoint seeds differ")
+        for item in checkpoints.values():
+            _require(
+                isinstance(item.get("path"), str)
+                and bool(re.fullmatch(r"[a-f0-9]{64}", item.get("sha256", ""))),
+                "checkpoint path/hash required",
+            )
+        decoding = cfg.get("decoding", {})
+        _require(
+            set(decoding) == {"engine", "batch_size", "max_new_tokens", "temperature", "stop"},
+            "decoding settings must be explicit",
+        )
+        _require(
+            decoding["engine"] in ("hf", "vllm") and decoding["stop"] == "eos",
+            "unsupported engine or stopping policy",
+        )
+        _require(
+            type(decoding["max_new_tokens"]) is int and decoding["max_new_tokens"] == 512,
+            "frozen output cap must be 512",
+        )
+        _require(
+            type(decoding["batch_size"]) is int and decoding["batch_size"] > 0,
+            "batch size must be positive",
+        )
+        temperature = decoding["temperature"]
+        _require(
+            type(temperature) in (int, float) and math.isfinite(temperature),
+            "temperature must be finite",
+        )
+        _require(
+            cfg["kind"] == "system" or temperature == 0, "model-only evaluation must be greedy"
+        )
+        if cfg["kind"] == "system":
+            _require(
+                isinstance(cfg.get("verifier"), dict)
+                and bool(cfg["verifier"])
+                and temperature >= 0,
+                "system verifier/settings must be frozen",
+            )
+        if cfg["kind"] == "quantized":
+            _require(
+                isinstance(cfg.get("quantization"), str) and bool(cfg["quantization"]),
+                "quantization format must be frozen",
+            )
+    _require(len(set(ids)) == len(ids), "duplicate frozen config identifiers")
+
+
+def _verified_config(root: Path, config_id: str, seed: int) -> tuple:
+    frozen = root / "frozen_configs.json"
+    _require(
+        frozen.is_file() and not frozen.is_symlink(), "frozen_configs.json missing or symlinked"
+    )
+    freeze_commit = _git(root, "rev-parse", "--verify", "refs/tags/freeze^{commit}")
+    _git(root, "merge-base", "--is-ancestor", freeze_commit, "HEAD")
+    _require(
+        frozen.read_bytes() == _blob(root, freeze_commit, "frozen_configs.json"),
+        "frozen config bytes differ from the freeze tag",
+    )
+    for source in CRITICAL_SOURCES:
+        _require(
+            (root / source).read_bytes() == _blob(root, freeze_commit, source),
+            f"critical evaluation source changed after freeze: {source}",
+        )
+    plan = json.loads(frozen.read_text())
+    validate_frozen_document(plan)
+    _require(
+        plan["tokenizer_revision"]
+        == load_yaml(root / "configs/revisions.yaml")["models"]["student"]["sha"],
+        "tokenizer revision differs from shared pin",
+    )
+    matches = [cfg for cfg in plan["configs"] if cfg["config_id"] == config_id]
+    _require(len(matches) == 1, "config is not listed in the frozen plan")
+    cfg = matches[0]
+    _require(type(seed) is int and seed in cfg["seeds"], "seed is not frozen for this config")
+    _git(root, "merge-base", "--is-ancestor", cfg["scorer_commit"], freeze_commit)
+    _require(
+        (root / "src/tinymath/eval/scorer.py").read_bytes()
+        == _blob(root, cfg["scorer_commit"], "src/tinymath/eval/scorer.py"),
+        "scorer differs from its frozen version",
+    )
+    _require(
+        sha256_file(root / "configs/prompts.yaml") == cfg["prompt_config_sha256"],
+        "prompt configuration differs from freeze",
+    )
+    checkpoint = _safe_path(root, cfg["checkpoints"][str(seed)]["path"], "checkpoints")
+    _require(
+        checkpoint_digest(checkpoint) == cfg["checkpoints"][str(seed)]["sha256"],
+        "checkpoint hash differs from freeze",
+    )
+    return plan, cfg, checkpoint, sha256_file(frozen), freeze_commit
+
+
+def _write_json(path: Path, value: dict) -> None:
+    atomic_write_text(path, json.dumps(value, sort_keys=True, indent=2, allow_nan=False) + "\n")
+
+
+def _human_ready(cfg: dict) -> str:
+    task = "T5.5" if cfg["kind"] == "model_only" else "T5.6"
+    status = subprocess.run([sys.executable, str(ROOT / "scripts/coord/check_ready.py"), task])
+    _require(status.returncode == 0, "human final task/gate/handoff readiness is not satisfied")
+    import torch
+
+    _require(torch.cuda.is_available(), "real final execution requires a human-provided CUDA GPU")
+    return torch.cuda.get_device_name(0)
+
+
+def run_final(
+    config_id: str, seed: int, *, generate_fn=None, tokenizer=None, root: Path | None = None
+) -> tuple[Path, Path]:
+    """One permanent config/seed attempt over all benchmarks; never auto-resume.
+
+    Non-project roots require both explicit generation and tokenizer injection.
+    The real project root always enforces the human final-run readiness gate,
+    including HO-05/HO-18 and Gate D, even when a trusted custom driver is passed.
+    """
+    root = ROOT if root is None else Path(root).resolve()
+    _require(os.environ.get("TINYMATH_FINAL") == "1", "final-run environment opt-in missing")
+    _require(
+        Path(os.environ.get("TINYMATH_ROOT", ROOT)).resolve() == root.resolve(),
+        "loader root and freeze root differ",
+    )
+    real = root.resolve() == ROOT.resolve()
+    if not real:
+        _require(
+            generate_fn is not None and tokenizer is not None,
+            "fixture roots require injected generation and tokenizer",
+        )
+    plan, cfg, checkpoint, frozen_hash, freeze_commit = _verified_config(root, config_id, seed)
+    gpu_type = _human_ready(cfg) if real else None
+    if generate_fn is None:
+        _require(
+            cfg["kind"] == "model_only",
+            "V6/Q require their reviewed custom execution driver and frozen settings",
+        )
+    for entry in plan["datasets"].values():
+        path = _safe_path(root, entry["path"], "data")
+        _require(
+            path.is_file() and sha256_file(path) == entry["sha256"], "frozen dataset hash differs"
+        )
+    group = "model_only" if cfg["kind"] == "model_only" else "system"
+    locks = _safe_path(root, f"results/final/{group}/.locks", "results")
+    locks.mkdir(parents=True, exist_ok=True)
+    guard, journal_path = locks / f"{config_id}.guard", locks / f"{config_id}.lock.json"
+    output = _safe_path(root, f"results/final/{group}/{config_id}/seed_{seed}", "results")
+    _require(not journal_path.is_symlink(), "symlinked attempt journal refused")
+    try:
+        descriptor = os.open(guard, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+    except FileExistsError as error:
+        raise FinalEvalIncident("Concurrent or crash-left final lock exists." + INCIDENT) from error
+    os.close(descriptor)
+    try:
+        journal = {"frozen_configs_sha256": frozen_hash, "attempts": {}}
+        if journal_path.exists():
+            journal = json.loads(journal_path.read_text())
+            if journal.get("frozen_configs_sha256") != frozen_hash:
+                raise FinalEvalIncident(
+                    "Existing final lock belongs to a different freeze." + INCIDENT
+                )
+        if (
+            str(seed) in journal["attempts"]
+            or any(a.get("status") != "complete" for a in journal["attempts"].values())
+            or (output.exists() and any(output.rglob("*")))
+        ):
+            raise FinalEvalIncident(
+                "Final attempt/results already exist; rerun refused." + INCIDENT
+            )
+        attempt = {
+            "status": "started",
+            "seed": seed,
+            "freeze_commit": freeze_commit,
+            "started_at": datetime.now(timezone.utc).isoformat(),
+        }
+        journal["attempts"][str(seed)] = attempt
+        _write_json(journal_path, journal)
+        try:
+            paths = _evaluate(
+                root,
+                plan,
+                cfg,
+                seed,
+                checkpoint,
+                output,
+                frozen_hash,
+                freeze_commit,
+                generate_fn,
+                tokenizer,
+                gpu_type,
+            )
+            attempt.update(status="complete", finished_at=datetime.now(timezone.utc).isoformat())
+            _write_json(journal_path, journal)
+            return paths
+        except BaseException as error:
+            attempt.update(status="failed", error_type=type(error).__name__)
+            _write_json(journal_path, journal)
+            raise
+    finally:
+        guard.unlink()
+
+
+def _evaluate(
+    root,
+    plan,
+    cfg,
+    seed,
+    checkpoint,
+    output,
+    frozen_hash,
+    freeze_commit,
+    generate_fn,
+    tokenizer,
+    gpu_type,
+):
+    custom_generation = generate_fn is not None
+    started = time.perf_counter()
+    set_all_seeds(seed)
+    if tokenizer is None:
+        tokenizer = get_student_tokenizer(plan["tokenizer_revision"])
+    exemplars = _fewshot(root) if cfg["n_fewshot"] else None
+    if generate_fn is None:
+        from tinymath.eval.generation import make_generator
+
+        generate_fn = make_generator(
+            SimpleNamespace(
+                engine=cfg["decoding"]["engine"],
+                model_path=str(checkpoint),
+                revision=cfg["revision"],
+                seed=seed,
+            ),
+            tokenizer,
+            tokenizer_revision=plan["tokenizer_revision"],
+        )
+    predictions, summaries = [], {}
+    for split, (_, benchmark) in DATASETS.items():
+        path = _safe_path(root, plan["datasets"][split]["path"], "data")
+        _require(
+            sha256_file(path) == plan["datasets"][split]["sha256"], "dataset changed before read"
+        )
+        rows = load_split(split, final=True)
+        _require(
+            sha256_file(path) == plan["datasets"][split]["sha256"], "dataset changed during read"
+        )
+        _require(len(rows) == plan["datasets"][split]["rows"], "final dataset row count differs")
+        items = []
+        for start in range(0, len(rows), cfg["decoding"]["batch_size"]):
+            batch = rows[start : start + cfg["decoding"]["batch_size"]]
+            prompts = [
+                render(
+                    tokenizer,
+                    build_messages(
+                        cfg["prompt_id"],
+                        row["question"],
+                        exemplars,
+                        cfg["system"],
+                    ),
+                    cfg["system"],
+                )
+                for row in batch
+            ]
+            params = {
+                **copy.deepcopy(cfg["decoding"]),
+                "seed": seed,
+                "frozen_config": copy.deepcopy(cfg),
+                "checkpoint_path": str(checkpoint),
+            }
+            before = time.perf_counter()
+            results = generate_fn(prompts, params)
+            latency = (time.perf_counter() - before) / len(batch)
+            _validate_results(results, len(batch), cfg["decoding"]["max_new_tokens"])
+            for row, prompt, result in zip(batch, prompts, results):
+                score = score_item(
+                    result.text, row["gold_answer"], result.finish_reason, benchmark=benchmark
+                )
+                items.append(
+                    {
+                        "id": row["id"],
+                        "benchmark": split,
+                        "config_id": cfg["config_id"],
+                        "seed": seed,
+                        "raw_output": result.text,
+                        "gold": row["gold_answer"],
+                        "extracted_answer": score.extracted.answer,
+                        "correct": score.correct,
+                        "format_failure": score.format_failure,
+                        "truncated": score.truncated,
+                        "n_output_tokens": result.n_tokens,
+                        "finish_reason": result.finish_reason,
+                        "prompt_hash": hashlib.sha256(prompt.encode()).hexdigest(),
+                        "latency_s": latency,
+                    }
+                )
+        write_jsonl(output / f"{split}.jsonl", items)
+        n, correct = len(items), sum(item["correct"] for item in items)
+        summaries[split] = {
+            "n": n,
+            "accuracy": correct / n,
+            "ci95": wilson_ci(correct, n),
+            "format_failure_rate": sum(item["format_failure"] for item in items) / n,
+            "truncation_rate": sum(item["truncated"] for item in items) / n,
+            "mean_output_tokens": float(np.mean([item["n_output_tokens"] for item in items])),
+            "median_output_tokens": float(np.median([item["n_output_tokens"] for item in items])),
+            "p95_output_tokens": float(
+                np.quantile([item["n_output_tokens"] for item in items], 0.95)
+            ),
+            "data_sha256": plan["datasets"][split]["sha256"],
+            "predictions_sha256": sha256_file(output / f"{split}.jsonl"),
+        }
+        predictions.extend(items)
+    # Detect input changes during generation before declaring the attempt complete.
+    _verified_config(root, cfg["config_id"], seed)
+    for entry in plan["datasets"].values():
+        _require(
+            sha256_file(root / entry["path"]) == entry["sha256"], "dataset changed during final run"
+        )
+    wall = time.perf_counter() - started
+    run_id = f"final_{cfg['config_id']}_s{seed}"
+    run_log = RunLog(
+        config_id=cfg["config_id"],
+        run_id=run_id,
+        seed=seed,
+        git_commit=_git(root, "rev-parse", "HEAD"),
+        library_versions=_versions(),
+        model_revisions={"model": cfg["revision"], "tokenizer": plan["tokenizer_revision"]},
+        dataset_revisions={name: item["sha256"] for name, item in plan["datasets"].items()},
+        data_manifest_hash=config_hash(plan["datasets"]),
+        source_sample_count=len(predictions),
+        unique_problem_count=len({(p["benchmark"], p["id"]) for p in predictions}),
+        batch_size=cfg["decoding"]["batch_size"],
+        max_length=cfg["decoding"]["max_new_tokens"],
+        wall_time_s=wall,
+        gpu_type=gpu_type,
+        gpu_hours=wall / 3600 if gpu_type is not None else None,
+        output_dir=str(output.relative_to(root)),
+    )
+    summary = {
+        "phase": "final",
+        "config_id": cfg["config_id"],
+        "seed": seed,
+        "frozen_configs_sha256": frozen_hash,
+        "freeze_commit": freeze_commit,
+        "scorer_commit": cfg["scorer_commit"],
+        "frozen_config": cfg,
+        "checkpoint_sha256": cfg["checkpoints"][str(seed)]["sha256"],
+        "data_manifest_hash": config_hash(plan["datasets"]),
+        "data_manifest_hash_kind": "canonical_frozen_datasets_map",
+        "datasets": summaries,
+        "wall_time_s": wall,
+        "generation_mode": (
+            "fixture_injected"
+            if gpu_type is None
+            else "custom"
+            if custom_generation
+            else cfg["decoding"]["engine"]
+        ),
+    }
+    _write_json(output / "summary.json", summary)
+    run_log.write(root)
+    write_manifest(output)
+    return output, output / "summary.json"
