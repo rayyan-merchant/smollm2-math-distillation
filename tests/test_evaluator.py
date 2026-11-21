@@ -375,3 +375,73 @@ def test_real_engine_no_gpu_fails_before_loading_weights(repository, monkeypatch
     with pytest.raises(RuntimeError, match='CUDA GPU'):
         evaluator.run_eval(config(), tokenizer=Tokenizer())
     never.assert_not_called()
+
+
+def _kaggle_probe_fixture():
+    import hashlib
+
+    from tinymath.eval.kaggle_probe_task import token_digest
+
+    requests = []
+    for variant, prompt, nshot in [('v1', 'v1', 0), ('five_shot', 'zero_shot', 5)]:
+        cfg = dict(config().__dict__)
+        cfg.update(run_id=f'format_probe_{variant}_hf_lr0_s0', prompt_id=prompt, n_fewshot=nshot)
+        items = [{'id': f'fixture_{i}', 'prompt': f'Synthetic prompt {i}',
+                  'prompt_sha256': hashlib.sha256(f'Synthetic prompt {i}'.encode()).hexdigest(),
+                  'token_ids_sha256': token_digest([i])} for i in range(20)]
+        requests.append({'variant': variant, 'config': cfg, 'items': items})
+    return {'requests': requests}
+
+
+def test_kaggle_generation_payload_accepts_only_approved_prompts_and_no_gold():
+    from tinymath.eval.kaggle_probe_task import validate_payload
+
+    payload = _kaggle_probe_fixture()
+    validate_payload(payload)
+    payload['requests'][0]['items'][0]['gold_answer'] = 'must never leave scoring side'
+    with pytest.raises(ValueError, match='only rendered prompts'):
+        validate_payload(payload)
+
+
+@pytest.mark.parametrize('change', ['temperature', 'count', 'prompt_bytes'])
+def test_kaggle_generation_payload_refuses_drift(change):
+    from tinymath.eval.kaggle_probe_task import validate_payload
+
+    payload = _kaggle_probe_fixture()
+    if change == 'temperature':
+        payload['requests'][0]['config']['temperature'] = .5
+    elif change == 'count':
+        payload['requests'][0]['items'].pop()
+    else:
+        payload['requests'][0]['items'][0]['prompt'] = 'Changed bytes'
+    with pytest.raises(ValueError):
+        validate_payload(payload)
+
+
+def test_kaggle_bootstrap_preserves_locked_environment(tmp_path, monkeypatch):
+    from tinymath.eval.kaggle_probe_worker import use_bootstrap_tools
+
+    monkeypatch.setenv('PATH', '/original/bin')
+    monkeypatch.setenv('PYTHONPATH', '/bootstrap/packages')
+    use_bootstrap_tools(tmp_path)
+    import os
+    assert os.environ['PATH'] == f'{tmp_path}/bin:/original/bin'
+    assert 'PYTHONPATH' not in os.environ
+
+
+def test_kaggle_sealed_package_refuses_hash_drift_and_path_escape(tmp_path):
+    import hashlib
+    import io
+    import zipfile
+
+    from tinymath.eval.kaggle_probe_worker import unpack
+
+    stream = io.BytesIO()
+    with zipfile.ZipFile(stream, 'w') as archive:
+        archive.writestr('../escape', 'must not write')
+    payload = stream.getvalue()
+    with pytest.raises(ValueError, match='hash'):
+        unpack(payload, 'wrong', tmp_path/'output')
+    with pytest.raises(ValueError, match='unsafe'):
+        unpack(payload, hashlib.sha256(payload).hexdigest(), tmp_path/'output')
+    assert not (tmp_path/'escape').exists()
