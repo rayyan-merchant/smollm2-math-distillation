@@ -262,3 +262,38 @@ def test_final_export_is_idempotent_and_does_not_overwrite_changed_data(tmp_path
 def test_missing_human_review_state_fails_closed(tmp_path):
     with pytest.raises(PermissionError, match='H15'):
         cli_module().require_review(tmp_path, tmp_path / 'absent.json', [], 0)
+
+
+def test_external_private_root_binds_actual_imported_framework(tmp_path, monkeypatch):
+    cli = cli_module()
+    private = tmp_path / "external"
+    private.mkdir()
+    # A decoy under --private-root must not stand in for the imported runtime.
+    (private / "framework.py").write_text("# unused external framework\n")
+    runtime = tmp_path / "imported_framework.py"
+    runtime.write_text("# actual framework version 1\n")
+    monkeypatch.setattr(cli.framework_module, "__file__", str(runtime))
+    sources = cli.source_records(private)
+    assert sources == [{
+        "path": "runtime/tinymath/data/param/framework.py",
+        "sha256": hashlib.sha256(runtime.read_bytes()).hexdigest(),
+    }]
+    review = tmp_path / "review.json"
+    review.write_text(json.dumps({"sources": sources, "seed": 0}))
+    state = tmp_path / "state/tasks/H15.yaml"
+    state.parent.mkdir(parents=True)
+    state.write_text(yaml.safe_dump({
+        "status": "done", "evidence": hashlib.sha256(review.read_bytes()).hexdigest(),
+    }))
+    cli.require_review(tmp_path, review, cli.source_records(private), 0)
+    runtime.write_text("# actual framework version 2\n")
+    with pytest.raises(PermissionError, match="changed"):
+        cli.require_review(tmp_path, review, cli.source_records(private), 0)
+
+
+def test_default_private_root_hashes_imported_framework():
+    cli = cli_module()
+    runtime = Path(cli.framework_module.__file__)
+    sources = cli.source_records(runtime.parent)
+    assert {"path": "runtime/tinymath/data/param/framework.py",
+            "sha256": hashlib.sha256(runtime.read_bytes()).hexdigest()} in sources

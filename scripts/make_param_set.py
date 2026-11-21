@@ -10,6 +10,7 @@ import random
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from tinymath.data.param import framework as framework_module
 from tinymath.data.param.framework import (
     assert_private_isolation,
     check_partition,
@@ -27,9 +28,6 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def source_records(private_root: Path) -> list[dict[str, str]]:
     paths = [*private_root.glob("templates_dev/*.py"), *private_root.glob("templates_test/*.py")]
-    framework = private_root / "framework.py"
-    if framework.exists():
-        paths.append(framework)
     support = private_root / "private_support.py"
     if support.exists():
         paths.append(support)
@@ -39,6 +37,11 @@ def source_records(private_root: Path) -> list[dict[str, str]]:
             "sha256": hashlib.sha256(p.read_bytes()).hexdigest(),
         }
         for p in sorted(paths)
+    ] + [
+        {
+            "path": "runtime/tinymath/data/param/framework.py",
+            "sha256": hashlib.sha256(Path(framework_module.__file__).read_bytes()).hexdigest(),
+        }
     ]
 
 
