@@ -1,0 +1,21 @@
+id: T4.1
+status: partial
+lead: rayyan
+by: rayyan
+started: '2026-11-18T19:31:30Z'
+updated: '2026-11-18T19:51:45Z'
+partial_note: 'CPU SFT implementation verified: 38 focused tests including actual
+  pinned tokenizer/default+math; selected regressions 170 passed, full source/tests/envs
+  and CLI Ruff passed. CLI help/config check passed; real execution refuses missing
+  HO-07 and D19 before data/model/output access. Added bounded final-only acceptance
+  checkpoints, selected D3 prompt enforcement, explicit config/file/card/variant pool
+  binding, source hashes and resume/checkpoint checks. Native Trainer/GPU execution
+  remains unverified. After peer review/merge, usable acknowledged HO-07 and a decided
+  D19, run on one visible Kaggle T4: python scripts/train_sft.py --mode dry-run --out
+  checkpoints/t41-dry-run (20 steps); python scripts/train_sft.py --mode overfit --out
+  checkpoints/t41-overfit (10 synthetic examples, bounded 200 steps). Inspect the
+  actual loss history for the near-zero-loss requirement. Full training additionally
+  needs its pool handoff and pool_binding filled from the reviewed pool card. Keep
+  partial until real acceptance passes. See docs/sft.md.'
+reopened_reason: Apply peer-review fixes to the acceptance checkpoint schedule, selected
+  system policy, pool variant binding and source provenance before draft delivery.
