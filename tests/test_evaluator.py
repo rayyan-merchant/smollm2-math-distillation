@@ -906,3 +906,102 @@ def test_final_loader_root_mismatch_refuses_without_io(final_repository, monkeyp
         final_eval.run_final('fixture', 0, root=root, tokenizer=Tokenizer(),
                              generate_fn=_final_generator)
     reader.assert_not_called()
+
+
+@pytest.fixture
+def five_shot_final_repository(final_repository):
+    from tinymath.eval import final_eval
+    root, plan, reader = final_repository
+    training = root / 'data/splits/gsm8k_train.jsonl'
+    rows = [{'id': f'exemplar_{i}', 'question': f'Synthetic example {i}: 2+3?',
+             'solution': '2+3=5', 'gold_answer': '5'} for i in range(6)]
+    write_jsonl(training, rows)
+    (root / 'data/splits/fewshot_ids.json').write_text(json.dumps([r['id'] for r in rows[:5]]))
+    plan['configs'][0]['n_fewshot'] = 5
+    plan['fewshot_inputs'] = {
+        name: {'path': relative, 'sha256': sha256_file(root / relative)}
+        for name, relative in final_eval.FEWSHOT_INPUTS.items()
+    }
+    _final_refreeze(root, plan)
+    return root, plan, reader
+
+
+@pytest.mark.parametrize('changed', ['ids', 'training', 'converter', 'missing_pins', 'symlink'])
+def test_final_five_shot_changes_refused_before_gold_or_generation(
+    five_shot_final_repository, changed,
+):
+    from tinymath.eval import final_eval
+    root, plan, reader = five_shot_final_repository
+    if changed == 'ids':
+        # Still five valid train IDs: replacement used to pass every guard.
+        (root / final_eval.FEWSHOT_INPUTS['ids']).write_text(
+            json.dumps([f'exemplar_{i}' for i in range(1, 6)]))
+    elif changed == 'training':
+        path = root / final_eval.FEWSHOT_INPUTS['training']
+        rows = list(read_jsonl(path))
+        rows[0]['question'] = 'Replaced synthetic exemplar?'
+        write_jsonl(path, rows)
+    elif changed == 'converter':
+        with (root / final_eval.FEWSHOT_INPUTS['converter']).open('a') as stream:
+            stream.write('\n# changed converter\n')
+    elif changed == 'missing_pins':
+        del plan['fewshot_inputs']
+        _final_refreeze(root, plan)
+    else:
+        path = root / final_eval.FEWSHOT_INPUTS['ids']
+        original = path.with_suffix('.original')
+        path.rename(original)
+        path.symlink_to(original)
+    generate = Mock(side_effect=AssertionError('generation must not begin'))
+    with pytest.raises(final_eval.FinalEvalRefused):
+        final_eval.run_final('fixture', 0, root=root, tokenizer=Tokenizer(), generate_fn=generate)
+    reader.assert_not_called()
+    generate.assert_not_called()
+    assert not (root / 'results/final/model_only/.locks/fixture.lock.json').exists()
+
+
+def test_final_frozen_five_shot_success_records_inputs(five_shot_final_repository):
+    from tinymath.eval import final_eval
+    root, plan, _ = five_shot_final_repository
+    observed = []
+    def generate(prompts, params):
+        observed.extend(prompts)
+        return _final_generator(prompts, params)
+    _, summary = final_eval.run_final('fixture', 0, root=root, tokenizer=Tokenizer(),
+                                      generate_fn=generate)
+    assert all(all(f'Synthetic example {i}' in p for i in range(5)) for p in observed)
+    assert json.loads(summary.read_text())['fewshot_inputs'] == plan['fewshot_inputs']
+
+
+def test_final_five_shot_change_during_run_retains_failed_attempt(five_shot_final_repository):
+    from tinymath.eval import final_eval
+    root, _, _ = five_shot_final_repository
+    def generate(prompts, params):
+        (root / final_eval.FEWSHOT_INPUTS['ids']).write_text(
+            json.dumps([f'exemplar_{i}' for i in range(1, 6)]))
+        return _final_generator(prompts, params)
+    with pytest.raises(final_eval.FinalEvalRefused, match='five-shot input'):
+        final_eval.run_final('fixture', 0, root=root, tokenizer=Tokenizer(), generate_fn=generate)
+    journal = json.loads((root / 'results/final/model_only/.locks/fixture.lock.json').read_text())
+    assert journal['attempts']['0']['status'] == 'failed'
+
+
+def test_final_exemplar_change_during_loading_refuses_before_test_read(
+    five_shot_final_repository, monkeypatch,
+):
+    from tinymath.eval import final_eval
+    root, _, reader = five_shot_final_repository
+    original = final_eval._fewshot
+    def changing_load(path):
+        examples = original(path)
+        with (root / final_eval.FEWSHOT_INPUTS['training']).open('a') as stream:
+            stream.write('\n')
+        return examples
+    monkeypatch.setattr(final_eval, '_fewshot', changing_load)
+    generate = Mock()
+    with pytest.raises(final_eval.FinalEvalRefused, match='five-shot input'):
+        final_eval.run_final('fixture', 0, root=root, tokenizer=Tokenizer(), generate_fn=generate)
+    reader.assert_not_called()
+    generate.assert_not_called()
+    journal = json.loads((root / 'results/final/model_only/.locks/fixture.lock.json').read_text())
+    assert journal['attempts']['0']['status'] == 'failed'

@@ -54,6 +54,14 @@ Version 1 has these required top-level fields:
 | `tokenizer_revision` | Full student SHA matching the shared revision pin |
 | `datasets` | Exactly `gsm8k_test`, `math500`, `param_test`; each has its fixed local path, byte SHA256 and positive row count |
 | `configs` | Nonempty list with unique safe `config_id` values |
+| `fewshot_inputs` | Required when any config uses five shots; exactly `ids`, `training`, `converter`, each with fixed `path` and byte `sha256` |
+
+Five-shot pins cover `data/splits/fewshot_ids.json`,
+`data/splits/gsm8k_train.jsonl`, and `src/tinymath/data/gsm8k_convert.py`.
+The converter is also critical Git-frozen source. These inputs are checked before
+any held-out read or generation, before/after loading exemplars, and before
+completion. Changes during execution leave a permanently failed attempt. The
+summary records these pins. A five-shot plan without them is refused.
 
 Each config supplies `kind` (`model_only`, `system`, `quantized`), `revision`,
 `prompt_id`, `system`, `n_fewshot`, `scorer_commit`, `prompt_config_sha256`, `seeds`,
@@ -107,3 +115,13 @@ checks were enabled. Ruff, coordination validation, generated task-document and
 diff checks passed; HO-03 still verifies. Only the CLI help path was invoked.
 No real frozen document/tag, held-out answer access or final model run occurred.
 Peer review/merge remains before recording T5.2 done.
+
+## Peer-review correction, 2026-11-22
+
+Riya reproduced replacement of five-shot exemplars after freeze. The frozen
+contract now requires the ID-file, complete training-export and converter hashes
+for every plan containing a five-shot config. Converter source also matches the
+freeze tag. Eight new synthetic cases cover successful five-shot execution,
+missing pins, changed IDs/training/converter, symlinks, changes while loading
+exemplars and changes during generation. All 78 evaluator tests and Ruff pass;
+HO-03 and HO-06 hashes still verify. No real final evaluation was run.

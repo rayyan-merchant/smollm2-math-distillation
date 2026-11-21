@@ -37,6 +37,11 @@ DATASETS = {
     "math500": ("data/raw/math500.jsonl", "math500"),
     "param_test": ("data/param/param_test.jsonl", "param"),
 }
+FEWSHOT_INPUTS = {
+    "ids": "data/splits/fewshot_ids.json",
+    "training": "data/splits/gsm8k_train.jsonl",
+    "converter": "src/tinymath/data/gsm8k_convert.py",
+}
 CRITICAL_SOURCES = (
     "src/tinymath/eval/final_eval.py",
     "src/tinymath/eval/scorer.py",
@@ -44,6 +49,7 @@ CRITICAL_SOURCES = (
     "src/tinymath/eval/generation.py",
     "src/tinymath/eval/evaluator.py",
     "src/tinymath/data/loaders.py",
+    "src/tinymath/data/gsm8k_convert.py",
     "src/tinymath/eval/stats.py",
     "src/tinymath/utils/io.py",
     "src/tinymath/utils/runlog.py",
@@ -228,6 +234,26 @@ def validate_frozen_document(plan: dict) -> None:
                 "quantization format must be frozen",
             )
     _require(len(set(ids)) == len(ids), "duplicate frozen config identifiers")
+    if any(cfg["n_fewshot"] for cfg in configs):
+        inputs = plan.get("fewshot_inputs", {})
+        _require(set(inputs) == set(FEWSHOT_INPUTS), "five-shot input pins required")
+        for name, relative in FEWSHOT_INPUTS.items():
+            entry = inputs[name]
+            _require(isinstance(entry, dict), "invalid five-shot input pin")
+            _require(entry.get("path") == relative, "unexpected five-shot input path")
+            _require(
+                bool(re.fullmatch(r"[a-f0-9]{64}", entry.get("sha256", ""))),
+                "five-shot input SHA256 required",
+            )
+
+
+def _verify_fewshot_inputs(root: Path, plan: dict) -> None:
+    for name, relative in FEWSHOT_INPUTS.items():
+        path = _safe_path(root, relative, Path(relative).parts[0])
+        _require(
+            path.is_file() and sha256_file(path) == plan["fewshot_inputs"][name]["sha256"],
+            f"five-shot input differs from freeze: {name}",
+        )
 
 
 def _verified_config(root: Path, config_id: str, seed: int) -> tuple:
@@ -267,6 +293,8 @@ def _verified_config(root: Path, config_id: str, seed: int) -> tuple:
         sha256_file(root / "configs/prompts.yaml") == cfg["prompt_config_sha256"],
         "prompt configuration differs from freeze",
     )
+    if cfg["n_fewshot"]:
+        _verify_fewshot_inputs(root, plan)
     checkpoint = _safe_path(root, cfg["checkpoints"][str(seed)]["path"], "checkpoints")
     _require(
         checkpoint_digest(checkpoint) == cfg["checkpoints"][str(seed)]["sha256"],
@@ -400,7 +428,11 @@ def _evaluate(
     set_all_seeds(seed)
     if tokenizer is None:
         tokenizer = get_student_tokenizer(plan["tokenizer_revision"])
-    exemplars = _fewshot(root) if cfg["n_fewshot"] else None
+    exemplars = None
+    if cfg["n_fewshot"]:
+        _verify_fewshot_inputs(root, plan)
+        exemplars = _fewshot(root)
+        _verify_fewshot_inputs(root, plan)
     if generate_fn is None:
         from tinymath.eval.generation import make_generator
 
@@ -524,6 +556,7 @@ def _evaluate(
         "freeze_commit": freeze_commit,
         "scorer_commit": cfg["scorer_commit"],
         "frozen_config": cfg,
+        "fewshot_inputs": plan["fewshot_inputs"] if cfg["n_fewshot"] else None,
         "checkpoint_sha256": cfg["checkpoints"][str(seed)]["sha256"],
         "data_manifest_hash": config_hash(plan["datasets"]),
         "data_manifest_hash_kind": "canonical_frozen_datasets_map",
