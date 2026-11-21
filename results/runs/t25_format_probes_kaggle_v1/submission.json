@@ -1,0 +1,32 @@
+{
+  "phase": "T2.5_format_diagnostic",
+  "submission": {
+    "kernel": "syedarijaali/tinymath-t25-format-probes",
+    "private": true,
+    "worker_bytes": 86422,
+    "payload_bytes": 60228,
+    "payload_sha256": "248c27abe71a681e489ae127bc27a7741cc5009b8c3c577d97126698726a7e39",
+    "worker_sha256": "0a56405c71934f572b0c8727a6b2b6bf9fc964821cfbf64da2db7c8cf7895f84",
+    "source_commit": "2875f4762ddeace423212f9c32ece079419f6796",
+    "config_source_commit": "ff0e94af76f65b1e78dc861a3528f1c74bb7eb17",
+    "validation_items_per_probe": 20,
+    "probe_count": 2,
+    "no_validation_gold_or_test_files": true,
+    "timeout_seconds": 1800,
+    "submitted_version": 1,
+    "api_submission_succeeded": true
+  },
+  "last_observation": {
+    "at": "2026-11-21T15:02:50.317927+00:00",
+    "status": "KernelWorkerStatus.QUEUED",
+    "failure_message": ""
+  },
+  "metrics_available": false,
+  "formal_T2_6_acceptance": false,
+  "notes": [
+    "Approved private API-only job; maximum execution runtime 1800 seconds.",
+    "No validation gold or held-out test files uploaded.",
+    "Queued is not execution acceptance; no model results are claimed.",
+    "Remote generated text is to be downloaded privately and scored locally only after successful completion."
+  ]
+}
