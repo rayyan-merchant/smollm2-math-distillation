@@ -375,3 +375,118 @@ def test_real_engine_no_gpu_fails_before_loading_weights(repository, monkeypatch
     with pytest.raises(RuntimeError, match='CUDA GPU'):
         evaluator.run_eval(config(), tokenizer=Tokenizer())
     never.assert_not_called()
+
+
+def _format_audit_fixture(tmp_path, *, missing=True, bad_metric=False, bad_prompt=False):
+    import hashlib
+    import zipfile
+
+    from tinymath.eval.audit_validation import audit_bundle
+    from tinymath.eval.scorer import score_item
+
+    rows = [{'id': f'fixture_{i}', 'question': f'Fixture question {i}?',
+             'gold_answer': '5'} for i in range(20)]
+    prompts = {r['id']: 'fixture_prompt_hash' for r in rows}
+    members = {}
+    for engine in ('hf', 'vllm'):
+        predictions = []
+        for row in rows:
+            text = 'Final numerical answer: 5' if missing else r'\boxed{5}'
+            scored = score_item(text, '5', 'stop')
+            predictions.append({
+                'id': row['id'], 'gold': '5', 'prompt_hash': 'wrong' if bad_prompt
+                else prompts[row['id']], 'raw_output': text, 'finish_reason': 'stop',
+                'correct': scored.correct, 'format_failure': scored.format_failure,
+                'truncated': scored.truncated, 'extracted_answer': scored.extracted.answer,
+                'n_output_tokens': 8,
+            })
+        prediction_bytes = ('\n'.join(json.dumps(r) for r in predictions)+'\n').encode()
+        digest = hashlib.sha256(prediction_bytes).hexdigest()
+        summary = {
+            'n': 20, 'accuracy': .5 if bad_metric else float(not missing),
+            'format_failure_rate': float(missing), 'truncation_rate': 0,
+            'mean_output_tokens': 8, 'median_output_tokens': 8, 'p95_output_tokens': 8,
+            'predictions_sha256': digest,
+            'provenance': {'generation_mode': engine, 'git_commit': 'f'*40,
+                           'config': {'split': 'gsm8k_val', 'prompt_id': 'zero_shot',
+                                      'system': 'default', 'n_fewshot': 0,
+                                      'temperature': 0, 'max_new_tokens': 512, 'n_items': 20}},
+        }
+        summary_bytes = json.dumps(summary).encode()
+        members[f'{engine}/predictions.jsonl'] = prediction_bytes
+        members[f'{engine}/summary.json'] = summary_bytes
+        manifest = {'files': [
+            {'path': 'predictions.jsonl', 'sha256': digest},
+            {'path': 'summary.json', 'sha256': hashlib.sha256(summary_bytes).hexdigest()},
+            {'path': 'checkpoint.json', 'sha256': 'deliberately not transferred'},
+        ]}
+        members[f'{engine}/MANIFEST.json'] = json.dumps(manifest).encode()
+    transfer = {'evaluated_commit': 'f'*40, 'files': [
+        {'path': path, 'size': len(data), 'sha256': hashlib.sha256(data).hexdigest()}
+        for path, data in members.items()
+    ]}
+    members['TRANSFER.json'] = json.dumps(transfer).encode()
+    archive = tmp_path / 'fixture.zip'
+    with zipfile.ZipFile(archive, 'w') as package:
+        for name, data in members.items():
+            package.writestr(name, data)
+    archive_digest = hashlib.sha256(archive.read_bytes()).hexdigest()
+    return archive, archive_digest, rows, prompts, audit_bundle
+
+
+def test_format_audit_does_not_turn_two_missing_answers_into_engine_agreement(tmp_path):
+    archive, digest, rows, prompts, audit = _format_audit_fixture(tmp_path)
+    report = audit(archive, digest, validation_rows=rows, prompt_hashes=prompts)
+    assert report['engines']['hf']['accuracy'] == 0
+    assert report['engines']['hf']['format_failure_rate'] == 1
+    assert report['engines']['hf']['outputs_with_final_numerical_label'] == 20
+    assert report['cross_engine_diagnostics']['items_with_two_present_extractions'] == 0
+    assert report['cross_engine_diagnostics']['agreement_on_present_extractions'] is None
+    assert report['cross_engine_diagnostics']['is_T2_6_acceptance'] is False
+
+
+def test_format_audit_accepts_valid_boxed_answers_with_unchanged_policy(tmp_path):
+    archive, digest, rows, prompts, audit = _format_audit_fixture(tmp_path, missing=False)
+    report = audit(archive, digest, validation_rows=rows, prompt_hashes=prompts)
+    assert report['engines']['hf']['accuracy'] == 1
+    assert report['cross_engine_diagnostics']['items_with_two_present_extractions'] == 20
+    assert report['cross_engine_diagnostics']['agreement_on_present_extractions'] == 1
+
+
+@pytest.mark.parametrize('options,expected', [
+    ({'bad_metric': True}, 'metric'), ({'bad_prompt': True}, 'prompt hash'),
+])
+def test_format_audit_refuses_metrics_or_prompt_inconsistencies(tmp_path, options, expected):
+    archive, digest, rows, prompts, audit = _format_audit_fixture(tmp_path, **options)
+    with pytest.raises(ValueError, match=expected):
+        audit(archive, digest, validation_rows=rows, prompt_hashes=prompts)
+
+
+def test_format_audit_requires_the_expected_archive_digest(tmp_path):
+    archive, _, rows, prompts, audit = _format_audit_fixture(tmp_path)
+    with pytest.raises(ValueError, match='archive SHA256'):
+        audit(archive, 'wrong', validation_rows=rows, prompt_hashes=prompts)
+
+
+@pytest.mark.parametrize('text,format_failure', [
+    ('Final numerical answer: 5', True),
+    ('Final numerical answer: The synthetic total is 5.', True),
+    ('Answer: 5', True), ('The final answer is 5.', False), (r'\boxed{5}', False),
+])
+def test_format_diagnosis_preserves_predeclared_extraction_contract(text, format_failure):
+    from tinymath.eval.scorer import score_item
+
+    assert score_item(text, '5', 'stop').format_failure is format_failure
+
+
+@pytest.mark.parametrize('variant,prompt,nshot', [('v1', 'v1', 0),
+                                                ('five_shot', 'zero_shot', 5)])
+def test_format_probe_configs_use_only_predeclared_variants(variant, prompt, nshot):
+    cfg = evaluator.EvalConfig(**load_yaml(
+        evaluator.ROOT / f'configs/eval/format_probe_{variant}_hf.yaml',
+    ))
+    assert cfg.prompt_id == prompt and cfg.n_fewshot == nshot
+    assert cfg.system == 'default' and cfg.split == 'gsm8k_val'
+    assert cfg.max_new_tokens == 512 and cfg.temperature == 0 and cfg.n_items == 20
+    assert cfg.run_id.startswith('format_probe_')
+    assert cfg.run_id != 'smoke_hf_lr0_s0'

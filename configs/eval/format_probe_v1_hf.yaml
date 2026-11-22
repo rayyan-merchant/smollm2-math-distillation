@@ -1,0 +1,14 @@
+run_id: format_probe_v1_hf_lr0_s0
+config_id: format_probe_v1_hf
+model_path: HuggingFaceTB/SmolLM2-360M-Instruct
+revision: a10cc1512eabd3dde888204e902eca88bddb4951
+prompt_id: v1
+split: gsm8k_val
+n_fewshot: 0
+max_new_tokens: 512
+temperature: 0.0
+engine: hf
+batch_size: 4
+n_items: 20
+seed: 0
+system: default

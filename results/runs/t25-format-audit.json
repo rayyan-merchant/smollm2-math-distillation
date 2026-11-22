@@ -1,0 +1,53 @@
+{
+  "archive_sha256": "7e48c8b9a4333dc5c0cc414b9769000f3ef6566caca5964ed7bd3722b1af2e7a",
+  "cross_engine_diagnostics": {
+    "agreement_on_present_extractions": null,
+    "identical_raw_text_items": 19,
+    "is_T2_6_acceptance": false,
+    "items_with_two_present_extractions": 0
+  },
+  "engines": {
+    "hf": {
+      "accuracy": 0.0,
+      "format_failure_rate": 1.0,
+      "mean_output_tokens": 245.4,
+      "median_output_tokens": 209.0,
+      "n": 20,
+      "nonempty_outputs": 20,
+      "original_manifest_files_verified": [
+        "predictions.jsonl",
+        "summary.json"
+      ],
+      "outputs_with_box_command": 0,
+      "outputs_with_final_numerical_label": 14,
+      "p95_output_tokens": 378.0500000000001,
+      "prediction_sha256": "6bd8cd8c5bf0cf32eaf9f76bba2a6b693428fcea2be365dd4d15503aad1d418b",
+      "truncation_rate": 0.05
+    },
+    "vllm": {
+      "accuracy": 0.0,
+      "format_failure_rate": 1.0,
+      "mean_output_tokens": 253.15,
+      "median_output_tokens": 209.0,
+      "n": 20,
+      "nonempty_outputs": 20,
+      "original_manifest_files_verified": [
+        "predictions.jsonl",
+        "summary.json"
+      ],
+      "outputs_with_box_command": 0,
+      "outputs_with_final_numerical_label": 15,
+      "p95_output_tokens": 503.45,
+      "prediction_sha256": "1c1717491c9ff9bc1bcf0d961efc14a70cc68f3e4570d3d5f93e4c837692680c",
+      "truncation_rate": 0.05
+    }
+  },
+  "immutable_source_and_validation_verified": true,
+  "limitations": [
+    "Twenty-item validation diagnosis, not T2.6 or a baseline.",
+    "Original checkpoint files are not part of this transfer.",
+    "No model inference or revised extraction policy was used."
+  ],
+  "original_scores_preserved": true,
+  "source_commit": "b6000291c351584a1137245d0055e5bec320e149"
+}
