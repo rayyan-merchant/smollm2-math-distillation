@@ -1,0 +1,37 @@
+{
+  "status": "passed",
+  "notebook": "rayyannmerchant/tinymath-t25-evaluator",
+  "version": 2,
+  "worker_commit": "23f6db88f116652725a6bf2e87be641db08afec9",
+  "source_commit": "b6000291c351584a1137245d0055e5bec320e149",
+  "worker_sha256": "19f4100685570150b884eb9978e1313eb49bdc1263bcff267f3728f659e83247",
+  "payload_sha256": "c4352e89b4fae9b9b6dbff41ad70027ff93743581d825bbbf90918d432641fe9",
+  "checks": [
+    "both real engines, same first 20 validation IDs",
+    "receipt, worker and source provenance",
+    "HO-06 manifest, source and private payload hashes",
+    "exact input and frozen requirements hashes",
+    "observed package versions match each lock",
+    "prediction, summary and original output manifest hashes",
+    "summary metrics recomputed from predictions",
+    "native RunLog equality"
+  ],
+  "prediction_files": {
+    "hf": {
+      "local_path": "results/predictions/smoke_hf_lr0_s0/predictions.jsonl",
+      "sha256": "6bd8cd8c5bf0cf32eaf9f76bba2a6b693428fcea2be365dd4d15503aad1d418b"
+    },
+    "vllm": {
+      "local_path": "results/predictions/smoke_vllm_lr0_s0/predictions.jsonl",
+      "sha256": "1c1717491c9ff9bc1bcf0d961efc14a70cc68f3e4570d3d5f93e4c837692680c"
+    }
+  },
+  "provider_terminal_status": "COMPLETE",
+  "remaining_free_gpu_hours": 1.4,
+  "limitations": [
+    "20-item execution acceptance only",
+    "0/20 correct and 20/20 format failures for both engines",
+    "T2.6 agreement, Gate A and baselines have not been accepted",
+    "task state remains with Rija"
+  ]
+}

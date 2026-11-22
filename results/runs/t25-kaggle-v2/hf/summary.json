@@ -1,0 +1,99 @@
+{
+  "accuracy": 0.0,
+  "ci95": [
+    0.0,
+    0.16113012549493322
+  ],
+  "config_hash": "7a0c281491a3dc70e8348ef275fa55560f66f96f11340b18fa149051f3d7a2e7",
+  "context_hash": "7b5228dca1831cc8fd5de1c43c4d1c366c02abecd31e2d0d3c96507f4c2ee21c",
+  "data_manifest_hash": "e979fd4d78229d054d548ba8c575e9f94e224d8859849b291d17e8e887bf2182",
+  "format_failure_rate": 1.0,
+  "latency_definition": "batch generation wall time divided by batch item count",
+  "mean_output_tokens": 245.4,
+  "median_output_tokens": 209.0,
+  "n": 20,
+  "p95_output_tokens": 378.0500000000001,
+  "predictions_sha256": "6bd8cd8c5bf0cf32eaf9f76bba2a6b693428fcea2be365dd4d15503aad1d418b",
+  "provenance": {
+    "config": {
+      "batch_size": 4,
+      "config_id": "smoke_hf",
+      "engine": "hf",
+      "max_new_tokens": 512,
+      "model_path": "HuggingFaceTB/SmolLM2-360M-Instruct",
+      "n_fewshot": 0,
+      "n_items": 20,
+      "prompt_id": "zero_shot",
+      "revision": "a10cc1512eabd3dde888204e902eca88bddb4951",
+      "run_id": "smoke_hf_lr0_s0",
+      "seed": 0,
+      "split": "gsm8k_val",
+      "system": "default",
+      "temperature": 0.0
+    },
+    "data_manifest_hash": "e979fd4d78229d054d548ba8c575e9f94e224d8859849b291d17e8e887bf2182",
+    "dataset_revisions": {
+      "gsm8k": "740312add88f781978c0658806c59bc2815b9866",
+      "math500": "6e4ed1a2a79af7d8630a6b768ec859cb5af4d3be",
+      "omi2": "469216e3f46f4dacf476b382e192485ea51a143e"
+    },
+    "generation_mode": "hf",
+    "git_commit": "b6000291c351584a1137245d0055e5bec320e149",
+    "gpu_type": "Tesla T4",
+    "library_versions": {
+      "math-verify": "0.9.0",
+      "numpy": "2.5.4",
+      "torch": "2.15.0+cu132",
+      "transformers": "5.22.2"
+    },
+    "model_revisions": {
+      "model": "a10cc1512eabd3dde888204e902eca88bddb4951",
+      "tokenizer": "a10cc1512eabd3dde888204e902eca88bddb4951"
+    },
+    "prompt_config_hash": "393d931a3480b0efb88c8eab571db747a0aa057757fdaf6118c3eb3419c5dd0a",
+    "source_hashes": {
+      "evaluator.py": "ca7c4eaa77b1c758411598f54f4bccd635abc76692cea9e0c9227b517d8df9f7",
+      "generation.py": "32236fe4041a001f6fa4d5c42196d1fe11b452c0b130a8efbba74c8a63ae0a6d"
+    }
+  },
+  "run_log": {
+    "batch_size": 4,
+    "config_id": "smoke_hf",
+    "data_manifest_hash": "e979fd4d78229d054d548ba8c575e9f94e224d8859849b291d17e8e887bf2182",
+    "dataset_revisions": {
+      "gsm8k": "740312add88f781978c0658806c59bc2815b9866",
+      "math500": "6e4ed1a2a79af7d8630a6b768ec859cb5af4d3be",
+      "omi2": "469216e3f46f4dacf476b382e192485ea51a143e"
+    },
+    "epochs": null,
+    "git_commit": "b6000291c351584a1137245d0055e5bec320e149",
+    "gpu_hours": 0.019989906403888886,
+    "gpu_type": "Tesla T4",
+    "library_versions": {
+      "math-verify": "0.9.0",
+      "numpy": "2.5.4",
+      "torch": "2.15.0+cu132",
+      "transformers": "5.22.2"
+    },
+    "lr": null,
+    "max_length": 512,
+    "model_revisions": {
+      "model": "a10cc1512eabd3dde888204e902eca88bddb4951",
+      "tokenizer": "a10cc1512eabd3dde888204e902eca88bddb4951"
+    },
+    "output_dir": "results/predictions/smoke_hf_lr0_s0",
+    "run_id": "smoke_hf_lr0_s0",
+    "seed": 0,
+    "source_sample_count": 20,
+    "trained_tokens": null,
+    "unique_problem_count": 20,
+    "validation_metrics": [
+      {
+        "accuracy": 0.0
+      }
+    ],
+    "wall_time_s": 71.963663054
+  },
+  "truncation_rate": 0.05,
+  "wall_time_s": 71.963663054
+}

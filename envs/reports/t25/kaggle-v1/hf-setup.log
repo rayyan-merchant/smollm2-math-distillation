@@ -1,0 +1,264 @@
+warning: The `--system` flag has no effect, `uv venv` always ignores virtual environments when finding a Python interpreter; did you mean `--no-managed-python`?
+Using CPython 3.13.16 interpreter at: /usr/bin/python3
+Creating virtual environment with seed packages at: /kaggle/temp/tinymath-t25/environments/env-train
+ + pip==26.3
+Activate with: source /kaggle/temp/tinymath-t25/environments/env-train/bin/activate
+Using Python 3.13.16 environment at: /kaggle/temp/tinymath-t25/environments/env-train
+Resolved 147 packages in 796ms
+Downloading cryptography (4.5MiB)
+Downloading kiwisolver (1.4MiB)
+Downloading cuda-bindings (8.0MiB)
+Downloading triton (272.4MiB)
+Downloading aiohttp (1.8MiB)
+Downloading mlflow-skinny (4.2MiB)
+Downloading hf-xet (4.1MiB)
+Downloading pygments (1.2MiB)
+Downloading tokenizers (3.2MiB)
+Downloading nvidia-cufile (1.3MiB)
+Downloading nvidia-cuda-cccl (3.9MiB)
+Downloading mlflow-tracing (2.0MiB)
+Downloading networkx (2.0MiB)
+Downloading fonttools (5.2MiB)
+Downloading pillow (6.8MiB)
+Downloading nvidia-nvjitlink (44.5MiB)
+Downloading uv (16.4MiB)
+Downloading nvidia-cudnn-cu13 (495.1MiB)
+Downloading bitsandbytes (41.1MiB)
+Downloading mlflow (12.0MiB)
+Downloading pydantic-core (2.2MiB)
+Downloading pyarrow (52.5MiB)
+Downloading sympy (6.0MiB)
+Downloading nvidia-cufft (208.1MiB)
+Downloading nvidia-cusparse (144.0MiB)
+Downloading ruff (10.1MiB)
+Downloading matplotlib (9.4MiB)
+Downloading nvidia-nvshmem-cu13 (129.1MiB)
+Downloading transformers (12.4MiB)
+Downloading nvidia-nccl-cu13 (206.0MiB)
+Downloading pandas (11.4MiB)
+Downloading nvidia-cuda-runtime (2.2MiB)
+Downloading nvidia-cusolver (217.4MiB)
+Downloading nvidia-cuda-cupti (11.4MiB)
+Downloading numpy (15.9MiB)
+Downloading nvidia-cublas (386.1MiB)
+Downloading nvidia-cuda-nvrtc (44.8MiB)
+Downloading torch (514.2MiB)
+Downloading scipy (33.7MiB)
+Downloading nvidia-cusparselt-cu13 (162.3MiB)
+Downloading scikit-learn (8.7MiB)
+Downloading databricks-sdk (1.1MiB)
+Downloading sqlalchemy (4.4MiB)
+ Downloaded databricks-sdk
+ Downloaded pygments
+ Downloaded kiwisolver
+ Downloaded nvidia-cufile
+ Downloaded aiohttp
+ Downloaded networkx
+ Downloaded mlflow-tracing
+ Downloaded pydantic-core
+ Downloaded nvidia-cuda-runtime
+ Downloaded tokenizers
+ Downloaded nvidia-cuda-cccl
+ Downloaded hf-xet
+ Downloaded mlflow-skinny
+ Downloaded cryptography
+ Downloaded sqlalchemy
+ Downloaded fonttools
+ Downloaded sympy
+ Downloaded pillow
+ Downloaded cuda-bindings
+ Downloaded scikit-learn
+ Downloaded ruff
+ Downloaded matplotlib
+ Downloaded nvidia-cuda-cupti
+ Downloaded pandas
+ Downloaded mlflow
+ Downloaded transformers
+ Downloaded numpy
+ Downloaded uv
+ Downloaded scipy
+ Downloaded triton
+ Downloaded bitsandbytes
+ Downloaded nvidia-nvjitlink
+ Downloaded nvidia-cuda-nvrtc
+ Downloaded pyarrow
+ Downloaded torch
+ Downloaded nvidia-nvshmem-cu13
+ Downloaded nvidia-cusparse
+ Downloaded nvidia-cusparselt-cu13
+ Downloaded nvidia-nccl-cu13
+ Downloaded nvidia-cufft
+ Downloaded nvidia-cusolver
+ Downloaded nvidia-cublas
+ Downloaded nvidia-cudnn-cu13
+Prepared 146 packages in 35.82s
+Installed 146 packages in 700ms
+ + accelerate==1.15.0
+ + aiohappyeyeballs==2.7.1
+ + aiohttp==3.14.5
+ + aiosignal==1.4.0
+ + alembic==1.20.1
+ + annotated-doc==0.0.5
+ + annotated-types==0.8.0
+ + antlr4-python3-runtime==4.13.2
+ + anyio==4.16.0
+ + attrs==26.1.0
+ + bitsandbytes==0.50.2
+ + blinker==1.9.0
+ + cachetools==7.3.0
+ + certifi==2026.10.23
+ + cffi==2.1.1
+ + charset-normalizer==3.5.2
+ + click==8.5.1
+ + cloudpickle==3.1.2
+ + contourpy==1.4.0
+ + cryptography==50.0.2
+ + cuda-bindings==13.5.0
+ + cuda-pathfinder==1.8.6
+ + cuda-toolkit==13.2.2
+ + cycler==0.12.1
+ + databricks-sdk==0.162.0
+ + datasets==5.1.0
+ + dill==0.4.1
+ + docker==7.2.0
+ + fastapi==0.162.2
+ + filelock==4.2.9
+ + flask==3.1.3
+ + flask-cors==6.0.5
+ + fonttools==4.68.0
+ + frozenlist==1.8.0
+ + fsspec==2026.7.0
+ + gitdb==4.0.12
+ + gitpython==3.2.1
+ + google-auth==2.62.1
+ + graphene==3.4.3
+ + graphql-core==3.2.14
+ + graphql-relay==3.2.0
+ + gunicorn==26.2.0
+ + h11==0.16.0
+ + hf-xet==1.8.0
+ + httpcore2==2.16.0
+ + httpx2==2.16.0
+ + huey==3.5.4
+ + huggingface-hub==2.4.0
+ + idna==3.20
+ + importlib-metadata==10.1.0
+ + iniconfig==2.3.1
+ + itsdangerous==2.2.0
+ + jinja2==3.1.6
+ + joblib==1.6.0
+ + kiwisolver==1.5.1
+ + latex2sympy2-extended==1.11.0
+ + mako==1.4.3
+ + markdown-it-py==4.2.0
+ + markupsafe==3.0.4
+ + math-verify==0.9.0
+ + matplotlib==3.11.2
+ + mdurl==0.1.2
+ + mlflow==3.18.0
+ + mlflow-skinny==3.18.0
+ + mlflow-tracing==3.18.0
+ + mpmath==1.3.0
+ + multidict==7.2.1
+ + multiprocess==0.70.19
+ + narwhals==2.28.0
+ + networkx==3.7
+ + numpy==2.5.4
+ + nvidia-cublas==13.4.1.3
+ + nvidia-cuda-cccl==13.3.5.0.6
+ + nvidia-cuda-cupti==13.2.86
+ + nvidia-cuda-nvrtc==13.2.86
+ + nvidia-cuda-runtime==13.2.86
+ + nvidia-cudnn-cu13==9.26.0.51
+ + nvidia-cufft==12.2.0.57
+ + nvidia-cufile==1.17.1.22
+ + nvidia-cusolver==12.2.0.11
+ + nvidia-cusparse==12.7.10.12
+ + nvidia-cusparselt-cu13==0.8.1
+ + nvidia-nccl-cu13==2.30.7
+ + nvidia-nvjitlink==13.5.37
+ + nvidia-nvshmem-cu13==3.7.2
+ + nvidia-nvtx==13.2.86
+ + opentelemetry-api==1.45.2
+ + opentelemetry-proto==1.45.2
+ + opentelemetry-sdk==1.45.2
+ + opentelemetry-semantic-conventions==0.66b2
+ + packaging==26.3
+ + pandas==3.1.1
+ + pillow==13.0.0
+ + pluggy==1.7.0
+ + prettytable==3.18.0
+ + propcache==0.5.4
+ + protobuf==7.36.2
+ + psutil==7.2.2
+ + pyarrow==26.0.1
+ + pyasn1==0.6.5
+ + pyasn1-modules==0.4.2
+ + pycparser==3.12
+ + pydantic==2.14.3
+ + pydantic-core==2.50.4
+ + pygments==2.21.0
+ + pyparsing==3.3.3
+ + pytest==9.2.0
+ + python-dateutil==2.9.0.post0
+ + python-dotenv==1.2.4
+ + python-multipart==0.0.33
+ + pyyaml==6.0.3
+ + regex==2026.11.7
+ + requests==2.34.2
+ + rich==15.0.0
+ + ruff==0.17.4
+ + safetensors==0.8.0
+ + scikit-learn==1.9.1
+ + scipy==1.18.1
+ + setuptools==84.2.1
+ + shellingham==1.5.4
+ + six==1.17.0
+ + skops==0.16.0
+ + smmap==5.0.3
+ + sqlalchemy==2.1.8
+ + sqlparse==0.6.1
+ + starlette==1.10.0
+ + sympy==1.14.0
+ + threadpoolctl==3.8.0
+ + tokenizers==0.23.3
+ + torch==2.15.0+cu132
+ + tqdm==4.70.1
+ + transformers==5.22.2
+ + triton==3.9.0
+ + trl==1.17.1
+ + truststore==0.10.5
+ + typer==0.28.0
+ + typing-extensions==4.16.0
+ + typing-inspection==0.4.5
+ + urllib3==2.8.0
+ + uv==0.13.7
+ + uvicorn==0.54.0
+ + wcwidth==0.9.4
+ + werkzeug==3.1.9
+ + xxhash==4.0.2
+ + yarl==1.25.1
+ + zipp==4.1.2
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+ModuleNotFoundError: No module named 'wrapt'
+Obtaining file:///kaggle/temp/tinymath-t25/repo
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Checking if build backend supports build_editable: started
+  Checking if build backend supports build_editable: finished with status 'done'
+  Getting requirements to build editable: started
+  Getting requirements to build editable: finished with status 'done'
+  Preparing editable metadata (pyproject.toml): started
+  Preparing editable metadata (pyproject.toml): finished with status 'done'
+Building wheels for collected packages: tinymath
+  Building editable for tinymath (pyproject.toml): started
+  Building editable for tinymath (pyproject.toml): finished with status 'done'
+  Created wheel for tinymath: filename=tinymath-0.1.0-0.editable-py3-none-any.whl size=1330 sha256=bde14586643d11263923c501bdc9087bb435623926e1759f6076fa54f6fe9813
+  Stored in directory: /tmp/pip-ephem-wheel-cache-vbrc2kx1/wheels/c3/28/83/d9fdb8cf8b852a91c2a932ff5aa4dc7b3d9f2d7489cebcbe8e
+Successfully built tinymath
+Installing collected packages: tinymath
+Successfully installed tinymath-0.1.0
+Error in sitecustomize; set PYTHONVERBOSE for traceback:
+ModuleNotFoundError: No module named 'wrapt'
+No broken requirements found.
+Installed packages differ from the lock; use a fresh --env-root

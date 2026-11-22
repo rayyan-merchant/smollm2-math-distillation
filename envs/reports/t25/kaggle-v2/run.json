@@ -1,0 +1,76 @@
+{
+  "source_commit": "b6000291c351584a1137245d0055e5bec320e149",
+  "payload_sha256": "c4352e89b4fae9b9b6dbff41ad70027ff93743581d825bbbf90918d432641fe9",
+  "worker_sha256": "19f4100685570150b884eb9978e1313eb49bdc1263bcff267f3728f659e83247",
+  "started_at": "2026-11-19T14:54:42.963659+00:00",
+  "executor": "rayyan",
+  "readiness_role": "rija (task owner)",
+  "python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]",
+  "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+  "status": "passed",
+  "completed_engines": {
+    "hf": {
+      "run_id": "smoke_hf_lr0_s0",
+      "n": 20,
+      "ids": [
+        "gsm8k_train_1458",
+        "gsm8k_train_3620",
+        "gsm8k_train_6312",
+        "gsm8k_train_4833",
+        "gsm8k_train_5032",
+        "gsm8k_train_1914",
+        "gsm8k_train_1258",
+        "gsm8k_train_5173",
+        "gsm8k_train_3457",
+        "gsm8k_train_3341",
+        "gsm8k_train_1740",
+        "gsm8k_train_1770",
+        "gsm8k_train_6698",
+        "gsm8k_train_4207",
+        "gsm8k_train_7373",
+        "gsm8k_train_5862",
+        "gsm8k_train_3248",
+        "gsm8k_train_5189",
+        "gsm8k_train_4307",
+        "gsm8k_train_4225"
+      ],
+      "predictions_sha256": "6bd8cd8c5bf0cf32eaf9f76bba2a6b693428fcea2be365dd4d15503aad1d418b",
+      "summary_sha256": "ffe86030c63e6673a22d667391f5baabb49b23228f80b1437c61ad5a64ee2a45"
+    },
+    "vllm": {
+      "run_id": "smoke_vllm_lr0_s0",
+      "n": 20,
+      "ids": [
+        "gsm8k_train_1458",
+        "gsm8k_train_3620",
+        "gsm8k_train_6312",
+        "gsm8k_train_4833",
+        "gsm8k_train_5032",
+        "gsm8k_train_1914",
+        "gsm8k_train_1258",
+        "gsm8k_train_5173",
+        "gsm8k_train_3457",
+        "gsm8k_train_3341",
+        "gsm8k_train_1740",
+        "gsm8k_train_1770",
+        "gsm8k_train_6698",
+        "gsm8k_train_4207",
+        "gsm8k_train_7373",
+        "gsm8k_train_5862",
+        "gsm8k_train_3248",
+        "gsm8k_train_5189",
+        "gsm8k_train_4307",
+        "gsm8k_train_4225"
+      ],
+      "predictions_sha256": "1c1717491c9ff9bc1bcf0d961efc14a70cc68f3e4570d3d5f93e4c837692680c",
+      "summary_sha256": "3ef2fb9caa92cac494358210679b61fc870e614e9e6466f4ba262856a59e3651"
+    }
+  },
+  "split_source": {
+    "repository": "tinymath-research/tinymath-data",
+    "revision": "cef2faaef1f94538538acfb0d49c8909c1a4d021",
+    "splits_sha256": "dc0b3de377411ea6d6f31e8e087daf054e85f63bc25d30781b3240258385aa2f"
+  },
+  "finished_at": "2026-11-19T15:02:16.513999+00:00",
+  "elapsed_seconds": 453.55380134399996
+}

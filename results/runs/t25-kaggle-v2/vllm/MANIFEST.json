@@ -1,0 +1,20 @@
+{
+  "files": [
+    {
+      "path": "checkpoint.json",
+      "sha256": "15023cad04608809309c2870c3b83ba6c8e0581599727a9021bd9d8d071ecb60",
+      "size": 25851
+    },
+    {
+      "path": "predictions.jsonl",
+      "rows": 20,
+      "sha256": "1c1717491c9ff9bc1bcf0d961efc14a70cc68f3e4570d3d5f93e4c837692680c",
+      "size": 23923
+    },
+    {
+      "path": "summary.json",
+      "sha256": "3ef2fb9caa92cac494358210679b61fc870e614e9e6466f4ba262856a59e3651",
+      "size": 3451
+    }
+  ]
+}
