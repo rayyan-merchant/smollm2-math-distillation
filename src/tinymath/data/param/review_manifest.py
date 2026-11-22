@@ -256,6 +256,22 @@ def safe_path(base: Path, relative: str) -> Path:
     return current
 
 
+def normalize_packet_directory(root: Path, packet: Path) -> Path:
+    """Resolve a root-relative output and reject unsafe paths before any write."""
+    root = root.resolve()
+    packet = Path(packet)
+    if packet.is_absolute():
+        try:
+            relative = packet.relative_to(root)
+        except ValueError as error:
+            raise ReviewRefused("Packet directory is outside the repository") from error
+    else:
+        relative = packet
+    if not relative.parts:
+        raise ReviewRefused("Packet directory must not be the repository root")
+    return safe_path(root, relative.as_posix())
+
+
 def verify_review_manifest(
     root: Path, manifest_path: Path, *, seed: int = 0, private_root: Path | None = None
 ) -> dict:
@@ -353,6 +369,8 @@ def verify_review_manifest(
 
 def complete_manifest(root: Path, packet: Path, *, seed: int = 0, private_root=None) -> dict:
     """Bind already-written sheets; write canonical manifest only after isolation."""
+    root = root.resolve()
+    packet = normalize_packet_directory(root, packet)
     private = private_root or root / "src/tinymath/data/param"
     doc = build_review_manifest(
         root,
@@ -497,6 +515,8 @@ def supplementary_rows(private: Path, settings: PacketSettings, random_ids):
 
 def finish_review_packet(root: Path, packet: Path, seed: int, *, private_root=None):
     """CLI integration after the unchanged random-sheet sampling loop."""
+    root = root.resolve()
+    packet = normalize_packet_directory(root, packet)
     private = private_root or root / "src/tinymath/data/param"
     settings = read_cli_settings(root, seed)
     random_rows = list(

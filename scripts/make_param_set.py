@@ -77,6 +77,9 @@ def require_review(
 
 
 def review_packet(path: Path, sources, dev, test, rows, seed: int, private_root=None) -> None:
+    from tinymath.data.param.review_manifest import normalize_packet_directory
+
+    path = normalize_packet_directory(ROOT, path)
     path.mkdir(parents=True, exist_ok=False)
     buffer = io.StringIO(newline="")
     writer = csv.DictWriter(

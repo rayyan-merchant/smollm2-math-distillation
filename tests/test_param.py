@@ -476,17 +476,23 @@ def v2_review_fixture(tmp_path):
     private.mkdir(parents=True)
     (private / "private_support.py").write_text("# Synthetic source fixture\n")
     topics = sorted(TOPICS)
-    for split, subset in (("dev", topics[:3]), ("test", topics[3:])):
+    for split, subset in (("dev", [topics[i % 6] for i in range(10)]),
+                          ("test", [topics[i % 6] for i in range(34)])):
         directory = private / f"templates_{split}"
         directory.mkdir()
         source = "# HUMAN-REVIEW REQUIRED\nfrom fractions import Fraction\n"
-        source += "from tinymath.data.param.framework import Template\nTEMPLATES = [\n"
+        source += (
+            "from tinymath.data.param.framework import Template\n"
+            "def draft(identifier, topic, kind, text):\n"
+            "    return Template(identifier, topic, 1, text, "
+            "lambda rng: {\"n\": rng.randint(2, 100000)}, "
+            "lambda s: Fraction(s[\"n\"]), lambda s: Fraction(s[\"n\"]))\n"
+            "TEMPLATES = [\n"
+        )
         for index, topic in enumerate(subset):
             source += (
-                f'Template("{split}_fixture_{index}", "{topic}", 1, '
-                f'"Synthetic {split} group {index}: {{n}}?", '
-                'lambda rng: {"n": rng.randint(2, 100000)}, '
-                'lambda s: Fraction(s["n"]), lambda s: Fraction(s["n"])),\n'
+                f'draft("{split}_fixture_{index}", "{topic}", "prod", '
+                f'"Synthetic {split} group {index}: {{n}}?"),\n'
             )
         (directory / "catalog.py").write_text(source + "]\n")
     settings = binding.read_cli_settings(root, 0)
@@ -578,7 +584,14 @@ def test_v2_verifier_refuses_every_binding_tamper(v2_review_fixture, tamper):
     elif tamper == "symlink":
         other = packet / "original.csv"
         file.rename(other)
-        file.symlink_to(other)
+        try:
+            file.symlink_to(other)
+        except OSError as error:
+            if os.name == "nt" and (
+                getattr(error, "winerror", None) == 1314 or error.errno in (1, 13)
+            ):
+                pytest.skip("Windows symlink creation privilege is unavailable")
+            raise
     elif tamper == "sheet_byte":
         file.write_bytes(file.read_bytes() + b" ")
     elif tamper == "sheet_row":
@@ -637,3 +650,52 @@ def test_local_completed_private_review_packet_if_available():
     if not packet.exists():
         pytest.skip("Local review packet is not generated yet")
     verify_review_manifest(ROOT, packet)
+
+
+def test_documented_relative_review_packet_cli(v2_review_fixture):
+    import subprocess
+    import sys
+
+    root, _, _, binding = v2_review_fixture
+    relative = Path("data/param/review/relative_cli")
+    env = {**os.environ, "PYTHONPATH": str(ROOT / "src"), "PYTHONDONTWRITEBYTECODE": "1"}
+    result = subprocess.run(
+        [
+            sys.executable,
+            "scripts/make_param_set.py",
+            "--seed",
+            "0",
+            "--review-packet",
+            relative.as_posix(),
+        ],
+        cwd=root,
+        env=env,
+        capture_output=True,
+        text=True,
+    )
+    if result.returncode:
+        pytest.fail("Documented relative packet command failed", pytrace=False)
+    binding.verify_review_manifest(root, root / relative / "review_manifest.json")
+    assert {p.name for p in (root / relative).iterdir()} == {
+        "review_manifest.json",
+        "twenty_questions.csv",
+        "supplementary_NON_RANDOM.csv",
+    }
+
+
+def test_packet_path_rejected_before_any_write(tmp_path):
+    from tinymath.data.param.review_manifest import ReviewRefused
+
+    cli = cli_module()
+    cli.ROOT = tmp_path
+    with pytest.raises(ReviewRefused):
+        cli.review_packet(Path("../outside"), [], [], [], [], 0)
+    assert not (tmp_path.parent / "outside").exists()
+
+
+def test_relative_and_absolute_packet_paths_normalize_identically(tmp_path):
+    from tinymath.data.param.review_manifest import normalize_packet_directory
+
+    relative = Path("data/param/review/check")
+    assert normalize_packet_directory(tmp_path, relative) == tmp_path / relative
+    assert normalize_packet_directory(tmp_path, tmp_path / relative) == tmp_path / relative
