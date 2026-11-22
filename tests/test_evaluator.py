@@ -1005,3 +1005,69 @@ def test_final_exemplar_change_during_loading_refuses_before_test_read(
     generate.assert_not_called()
     journal = json.loads((root / 'results/final/model_only/.locks/fixture.lock.json').read_text())
     assert journal['attempts']['0']['status'] == 'failed'
+@pytest.mark.parametrize("missing,passed", [(0, True), (3, True), (4, False), (100, False)])
+def test_engine_agreement_missing_pairs_never_agree(missing, passed):
+    from tinymath.eval.engine_agreement import compare_rows
+
+    items = [{"id": f"fixture_{i}", "prompt_sha256": "fixture"} for i in range(100)]
+    rows = [{"id": row["id"], "prompt_hash": "fixture",
+             "raw_output": "No final marker" if i < missing else r"\boxed{12}"}
+            for i, row in enumerate(items)]
+    report = compare_rows(items, rows, rows)
+    assert report["agreeing"] == 100 - missing
+    assert report["passed"] is passed
+    assert len(report["disagreeing_ids"]) == missing
+    assert len(report["missing_extraction_ids"]["hf"]) == missing
+
+
+@pytest.mark.parametrize("tamper", ["order", "duplicate", "prompt", "count"])
+def test_engine_agreement_rejects_mismatched_inputs(tamper):
+    from tinymath.eval.engine_agreement import compare_rows
+
+    items = [{"id": f"fixture_{i}", "prompt_sha256": "fixture"} for i in range(100)]
+    rows = [{"id": r["id"], "prompt_hash": "fixture", "raw_output": r"\boxed{12}"}
+            for r in items]
+    other = [dict(r) for r in rows]
+    if tamper == "order":
+        other.reverse()
+    elif tamper == "duplicate":
+        other[1] = dict(other[0])
+    elif tamper == "prompt":
+        other[1]["prompt_hash"] = "changed"
+    else:
+        other.pop()
+    with pytest.raises(ValueError):
+        compare_rows(items, rows, other)
+
+
+def test_engine_agreement_receipt_binds_predictions_and_config(tmp_path):
+    import hashlib
+    from dataclasses import asdict, replace
+
+    from tinymath.eval.engine_agreement import compare_outputs, digest_json
+    from tinymath.eval.evaluator import EvalConfig
+
+    cfg = EvalConfig("agreement_fixture", "agreement", "HuggingFaceTB/SmolLM2-360M-Instruct",
+                     "a" * 40, "zero_shot", "gsm8k_val", 0, engine="hf", n_items=100)
+    prompt = "Synthetic fixture prompt"
+    request = {"source_commit": "b" * 40, "config": asdict(cfg), "source_hashes": {},
+               "items": [{"id": f"fixture_{i}", "prompt": prompt,
+                          "prompt_sha256": hashlib.sha256(prompt.encode()).hexdigest(),
+                          "token_ids_sha256": "fixture"} for i in range(100)]}
+    for engine in ("hf", "vllm"):
+        directory = tmp_path / engine
+        directory.mkdir()
+        records = [{"id": r["id"], "prompt_hash": r["prompt_sha256"],
+                    "raw_output": r"\boxed{12}"} for r in request["items"]]
+        path = directory / "predictions.jsonl"
+        path.write_text("".join(json.dumps(r) + "\n" for r in records))
+        receipt = {"status": "passed", "engine": engine, "n": 100,
+                   "config": asdict(replace(cfg, engine=engine)),
+                   "request_sha256": digest_json(request),
+                   "predictions_sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
+        (directory / "receipt.json").write_text(json.dumps(receipt))
+    assert compare_outputs(request, tmp_path / "hf", tmp_path / "vllm")["passed"]
+    path = tmp_path / "hf/predictions.jsonl"
+    path.write_bytes(path.read_bytes() + b" ")
+    with pytest.raises(ValueError, match="hash"):
+        compare_outputs(request, tmp_path / "hf", tmp_path / "vllm")
