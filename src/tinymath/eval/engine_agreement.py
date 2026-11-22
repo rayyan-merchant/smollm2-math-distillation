@@ -3,6 +3,7 @@
 import hashlib
 import importlib.metadata
 import json
+import os
 import platform
 import time
 from dataclasses import asdict, replace
@@ -39,8 +40,17 @@ def validate_request(request):
     return cfg
 
 
+def configure_engine_process(engine):
+    """CUDA workers must spawn; fork can inherit an initialized CUDA driver."""
+    if engine not in ("hf", "vllm"):
+        raise ValueError("Unknown generation engine")
+    if engine == "vllm":
+        os.environ["VLLM_WORKER_MULTIPROC_METHOD"] = "spawn"
+
+
 def generate_engine(request, engine, output):
     """Run one real engine without receiving validation answers or test data."""
+    configure_engine_process(engine)
     import torch
 
     from tinymath.eval.generation import make_generator

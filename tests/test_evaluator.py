@@ -1040,6 +1040,20 @@ def test_engine_agreement_rejects_mismatched_inputs(tamper):
         compare_rows(items, rows, other)
 
 
+def test_engine_agreement_vllm_uses_cuda_safe_spawn(monkeypatch):
+    import os
+
+    from tinymath.eval.engine_agreement import configure_engine_process
+
+    monkeypatch.setenv("VLLM_WORKER_MULTIPROC_METHOD", "fork")
+    configure_engine_process("hf")
+    assert os.environ["VLLM_WORKER_MULTIPROC_METHOD"] == "fork"
+    configure_engine_process("vllm")
+    assert os.environ["VLLM_WORKER_MULTIPROC_METHOD"] == "spawn"
+    with pytest.raises(ValueError):
+        configure_engine_process("unknown")
+
+
 def test_engine_agreement_receipt_binds_predictions_and_config(tmp_path):
     import hashlib
     from dataclasses import asdict, replace

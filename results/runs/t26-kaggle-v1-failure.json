@@ -1,0 +1,18 @@
+{
+  "agreement": null,
+  "failure": "vLLM core startup: Cannot re-initialize CUDA in forked subprocess; use spawn",
+  "hf_completed_items": 100,
+  "hf_predictions_sha256": "cc5fd9fb528a74f35c1c9cf844383a71351716a0af02620aa2693c3a8d74a0c7",
+  "no_prompt_scorer_or_threshold_change": true,
+  "notebook": "syedarijaali/tinymath-t26-engine-agreement",
+  "payload_sha256": "cc5f4887e102702dd26b74e051583326efbc1a256c11197c7f5a753d12c3dd36",
+  "remedy": "Explicit spawn before vLLM initialization; preserve version 1 and rerun both engines with unchanged inputs and generation settings",
+  "request_sha256": "5c9a9a881fa57310a17e99a64ab609ed63e25cfeebe8f1d7fd0be50546e5b9f2",
+  "source_commit": "17230564c45cd84166066c41377367c5a9140d83",
+  "status": "execution_failed",
+  "threshold": 0.97,
+  "version": 1,
+  "vllm_completed_items": 0,
+  "worker_elapsed_seconds": 627.161958003,
+  "worker_sha256": "be242b419451f5fa7689db08f366fb816fa0c473551c4be5f0eba2be552f9ec2"
+}
