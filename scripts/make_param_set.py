@@ -19,7 +19,7 @@ from tinymath.data.param.framework import (
     question_only,
     validate_templates,
 )
-from tinymath.utils.config import config_hash, load_yaml
+from tinymath.utils.config import load_yaml
 from tinymath.utils.io import atomic_write_text, write_jsonl
 from tinymath.utils.manifest import write_manifest
 
@@ -50,6 +50,7 @@ def require_review(
     review_path: Path,
     sources: list[dict[str, str]],
     seed: int,
+    private_root: Path | None = None,
 ) -> None:
     state_path = root / "state/tasks/H15.yaml"
     if not state_path.exists():
@@ -61,27 +62,22 @@ def require_review(
     digest = hashlib.sha256(encoded).hexdigest()
     if digest not in state.get("evidence", ""):
         raise PermissionError("H15 evidence must identify the exact private review manifest SHA256")
+    document = json.loads(encoded)
+    if document.get("schema_version") == 2:
+        from tinymath.data.param.review_manifest import verify_review_manifest
+
+        verify_review_manifest(root, review_path, seed=seed, private_root=private_root)
+        return
+    if document.get("schema_version", 1) != 1:
+        raise PermissionError("Unsupported review schema")
     if json.loads(encoded).get("seed") != seed:
         raise PermissionError("export seed differs from the reviewed draft")
     if json.loads(encoded)["sources"] != sources:
         raise PermissionError("private templates changed since human review")
 
 
-def review_packet(path: Path, sources, dev, test, rows, seed: int) -> None:
+def review_packet(path: Path, sources, dev, test, rows, seed: int, private_root=None) -> None:
     path.mkdir(parents=True, exist_ok=False)
-    payload = {
-        "sources": sources,
-        "source_digest": config_hash({"sources": sources}),
-        "templates": [
-            {"template_id": t.template_id, "topic": t.topic, "steps": t.steps, "text": t.text}
-            for t in [*dev, *test]
-        ],
-        "seed": seed,
-    }
-    atomic_write_text(
-        path / "review_manifest.json",
-        json.dumps(payload, sort_keys=True, indent=2) + "\n",
-    )
     buffer = io.StringIO(newline="")
     writer = csv.DictWriter(
         buffer, fieldnames=["id", "question", "labeler_1_answer", "labeler_2_answer", "notes"]
@@ -90,10 +86,10 @@ def review_packet(path: Path, sources, dev, test, rows, seed: int) -> None:
     for row in random.Random(seed).sample(rows, 20):
         writer.writerow({"id": row["id"], "question": row["question"]})
     atomic_write_text(path / "twenty_questions.csv", buffer.getvalue())
-    # Gold is deliberately absent from the hand-solving sheet and all console output.
-    print("Private review packet created; review all templates and solve the 20 sampled questions.")
-    digest = hashlib.sha256((path / "review_manifest.json").read_bytes()).hexdigest()
-    print("Review manifest SHA256:", digest)
+    from tinymath.data.param.review_manifest import finish_review_packet
+
+    finish_review_packet(ROOT, path, seed, private_root=private_root)
+    print("Private review packet created; human H15 review is still required.")
 
 
 def main() -> None:
@@ -103,15 +99,42 @@ def main() -> None:
     parser.add_argument("--seed", type=int, default=0)
     actions = parser.add_mutually_exclusive_group()
     actions.add_argument("--check", action="store_true")
+    actions.add_argument("--manifest-only", type=Path)
     actions.add_argument("--review-packet", type=Path)
     parser.add_argument("--review-manifest", type=Path)
+    parser.add_argument("--packet-dir", type=str)
     args = parser.parse_args()
+    if args.manifest_only is not None:
+        from tinymath.data.param.review_manifest import (
+            build_review_manifest,
+            canonical_bytes,
+            read_cli_settings,
+        )
+
+        if not args.packet_dir:
+            parser.error("--manifest-only requires an explicit --packet-dir")
+        settings = read_cli_settings(ROOT, args.seed)
+        payload = build_review_manifest(
+            ROOT,
+            args.private_root,
+            settings,
+            packet_directory=args.packet_dir,
+        )
+        if args.manifest_only.exists():
+            raise FileExistsError("preserve prior review metadata; use a fresh output path")
+        args.manifest_only.parent.mkdir(parents=True, exist_ok=True)
+        assert_private_isolation(ROOT / "src/tinymath")
+        args.manifest_only.write_bytes(canonical_bytes(payload))
+        print("Manifest-only metadata saved; no question sheets written.")
+        return
     assert_private_isolation(ROOT / "src/tinymath")
     sources = source_records(args.private_root)
     if not args.check and args.review_packet is None:
         if args.review_manifest is None:
             parser.error("final export requires --review-manifest and completed H15")
-        require_review(ROOT, args.review_manifest, sources, args.seed)
+        require_review(
+            ROOT, args.review_manifest, sources, args.seed, private_root=args.private_root
+        )
         handoff = ROOT / "handoffs/HO-09.md"
         if handoff.exists():
             metadata = load_yaml_frontmatter(handoff)
@@ -127,7 +150,15 @@ def main() -> None:
     test_rows = generate(test, 6, args.seed, "test")
     questions = question_only([*dev_rows, *test_rows])
     if args.review_packet is not None:
-        review_packet(args.review_packet, sources, dev, test, questions, args.seed)
+        review_packet(
+            args.review_packet,
+            sources,
+            dev,
+            test,
+            questions,
+            args.seed,
+            private_root=args.private_root,
+        )
     elif not args.check:
         args.out.mkdir(parents=True, exist_ok=True)
         outputs = {
