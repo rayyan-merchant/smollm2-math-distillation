@@ -1,9 +1,9 @@
 id: T2.5
-status: partial
+status: done
 lead: rija
 by: rija
 started: '2026-11-18T19:32:58Z'
-updated: '2026-11-20T13:14:37Z'
+updated: '2026-11-22T18:38:55Z'
 partial_note: 'PR #22 raw evidence received from pinned private HF revision 5f272073d0b147dd0b214ce67f5f952e435f35a9;
   archive and all six file hashes/sizes, original available manifest entries, immutable
   evaluated source, 20 IDs/gold/prompt hashes and all 40 saved scores/summary metrics
@@ -19,3 +19,16 @@ partial_note: 'PR #22 raw evidence received from pinned private HF revision 5f27
   not baseline replacements or Gate A evidence. T2.5 remains partial pending human
   acceptance and the user-requested measured remediation; no model quality improvement
   is claimed.'
+evidence: 'User explicitly requested finalization and T2.6 execution on 2026-11-22,
+  after peer merge of PRs #22/#23/#25. All 98 current evaluator tests pass; HO-03,
+  HO-04 and HO-06 artifact hashes verify; finish readiness passes. Real Kaggle version-2
+  HF and vLLM runs both completed the same first 20 locked validation items with nonempty
+  outputs and verified provenance/locks/receipts; original execution receipt envs/reports/t25/kaggle-v2/verification.json.
+  Each scored 0/20 with 20/20 format failures and one truncation; this is execution
+  acceptance, not quality or engine agreement. Merged local audit reproduces all 40
+  scores. Approved later HF V1 and five-shot probes completed and verified in results/runs/t25_format_probes_kaggle_v1/verified_results.json:
+  V1 0/20 correct, 4/20 format failures; five-shot 2/20 correct, 2/20 format failures.
+  No scorer, canonical prompt, decoding cap or acceptance threshold changed. Raw outputs
+  stay private/ignored; no missing extraction counts as agreement. T2.6 100-item agreement,
+  T2.7/Gate A and T2.8 full baselines remain separate and unaccepted.'
+finished: '2026-11-22T18:38:55Z'
