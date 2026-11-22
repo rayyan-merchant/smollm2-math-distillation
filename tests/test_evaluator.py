@@ -490,3 +490,126 @@ def test_format_probe_configs_use_only_predeclared_variants(variant, prompt, nsh
     assert cfg.max_new_tokens == 512 and cfg.temperature == 0 and cfg.n_items == 20
     assert cfg.run_id.startswith('format_probe_')
     assert cfg.run_id != 'smoke_hf_lr0_s0'
+
+
+def _kaggle_probe_fixture():
+    import hashlib
+
+    from tinymath.eval.kaggle_probe_task import token_digest
+
+    requests = []
+    for variant, prompt, nshot in [('v1', 'v1', 0), ('five_shot', 'zero_shot', 5)]:
+        cfg = dict(config().__dict__)
+        cfg.update(run_id=f'format_probe_{variant}_hf_lr0_s0', prompt_id=prompt, n_fewshot=nshot)
+        items = [{'id': f'fixture_{i}', 'prompt': f'Synthetic prompt {i}',
+                  'prompt_sha256': hashlib.sha256(f'Synthetic prompt {i}'.encode()).hexdigest(),
+                  'token_ids_sha256': token_digest([i])} for i in range(20)]
+        requests.append({'variant': variant, 'config': cfg, 'items': items})
+    return {'requests': requests}
+
+
+def test_kaggle_generation_payload_accepts_only_approved_prompts_and_no_gold():
+    from tinymath.eval.kaggle_probe_task import validate_payload
+
+    payload = _kaggle_probe_fixture()
+    validate_payload(payload)
+    payload['requests'][0]['items'][0]['gold_answer'] = 'must never leave scoring side'
+    with pytest.raises(ValueError, match='only rendered prompts'):
+        validate_payload(payload)
+
+
+@pytest.mark.parametrize('change', ['temperature', 'count', 'prompt_bytes'])
+def test_kaggle_generation_payload_refuses_drift(change):
+    from tinymath.eval.kaggle_probe_task import validate_payload
+
+    payload = _kaggle_probe_fixture()
+    if change == 'temperature':
+        payload['requests'][0]['config']['temperature'] = .5
+    elif change == 'count':
+        payload['requests'][0]['items'].pop()
+    else:
+        payload['requests'][0]['items'][0]['prompt'] = 'Changed bytes'
+    with pytest.raises(ValueError):
+        validate_payload(payload)
+
+
+def test_kaggle_bootstrap_preserves_locked_environment(tmp_path, monkeypatch):
+    from tinymath.eval.kaggle_probe_worker import use_bootstrap_tools
+
+    monkeypatch.setenv('PATH', '/original/bin')
+    monkeypatch.setenv('PYTHONPATH', '/bootstrap/packages')
+    use_bootstrap_tools(tmp_path)
+    import os
+    assert os.environ['PATH'] == f'{tmp_path}/bin:/original/bin'
+    assert 'PYTHONPATH' not in os.environ
+
+
+def test_kaggle_sealed_package_refuses_hash_drift_and_path_escape(tmp_path):
+    import hashlib
+    import io
+    import zipfile
+
+    from tinymath.eval.kaggle_probe_worker import unpack
+
+    stream = io.BytesIO()
+    with zipfile.ZipFile(stream, 'w') as archive:
+        archive.writestr('../escape', 'must not write')
+    payload = stream.getvalue()
+    with pytest.raises(ValueError, match='hash'):
+        unpack(payload, 'wrong', tmp_path/'output')
+    with pytest.raises(ValueError, match='unsafe'):
+        unpack(payload, hashlib.sha256(payload).hexdigest(), tmp_path/'output')
+    assert not (tmp_path/'escape').exists()
+
+
+def test_kaggle_result_acceptance_requires_exact_terminal_complete(tmp_path):
+    from tinymath.eval.kaggle_probe_results import verify_and_score
+
+    for status in ('QUEUED', 'RUNNING', 'INCOMPLETE', 'ERROR'):
+        with pytest.raises(ValueError, match='completed'):
+            verify_and_score(tmp_path, tmp_path, [], terminal_status=status)
+
+
+def test_kaggle_results_score_only_after_receipt_hashes_and_ids_verify(tmp_path):
+    import zipfile
+
+    from tinymath.eval.kaggle_probe_results import verify_and_score
+
+    stage, output = tmp_path/'stage', tmp_path/'output'
+    stage.mkdir()
+    output.mkdir()
+    payload = _kaggle_probe_fixture()
+    payload.update(source_commit='a'*40, config_source_commit='b'*40)
+    (stage/'request.json').write_text(json.dumps(payload))
+    with zipfile.ZipFile(stage/'payload.zip', 'w') as archive:
+        archive.writestr('repo/envs/train.txt', 'torch==fixture\n')
+    submission = dict(worker_sha256='worker', payload_sha256=sha256_file(stage/'payload.zip'),
+                      source_commit='a'*40, config_source_commit='b'*40,
+                      kernel='fixture/private', submitted_version=1)
+    (stage/'submission.json').write_text(json.dumps(submission))
+    receipt = dict(status='passed', worker_sha256='worker',
+                   payload_sha256=submission['payload_sha256'], elapsed_seconds=1)
+    (output/'receipt.json').write_text(json.dumps(receipt))
+    generation = dict(status='passed', input_sha256=sha256_file(stage/'request.json'),
+                      source_commit='a'*40, config_source_commit='b'*40, gpu_type='fixture T4',
+                      library_versions={'torch':'fixture'}, probes={})
+    for request in payload['requests']:
+        variant = request['variant']
+        file = output/variant/'predictions.jsonl'
+        rows = [dict(id=item['id'], prompt_hash=item['prompt_sha256'], raw_output=r'\boxed{5}',
+                     finish_reason='stop', n_output_tokens=5, latency_s=.1)
+                for item in request['items']]
+        write_jsonl(file, rows)
+        generation['probes'][variant] = dict(
+            predictions_sha256=sha256_file(file), n=20, truncated=0, generation_seconds=1,
+            run_id=request['config']['run_id'], config=request['config'])
+    (output/'generation.json').write_text(json.dumps(generation))
+    local = [dict(id=f'fixture_{i}', gold_answer='5') for i in range(20)]
+    report, predictions = verify_and_score(output, stage, local, terminal_status='COMPLETE')
+    assert report['probes']['v1']['correct'] == 20
+    assert report['validation_gold_uploaded'] is False
+    assert predictions['v1'][0]['gold'] == '5'
+    raw = output/'v1/predictions.jsonl'
+    raw.write_text(raw.read_text()+'\n')
+    with pytest.raises(ValueError, match='prediction bytes'):
+        verify_and_score(output, stage, local, terminal_status='COMPLETE')
