@@ -1,0 +1,17 @@
+id: H15
+status: done
+lead: rija
+by: rija
+evidence: |
+  The reviewed manifest SHA256 is d06bd7f5b731f6f935ac370abd91bd379f986a2d2aaba8898dfe5710d48f3a52.
+  Rayyan's random sheet has 20/20 answers matching gold, and his supplementary sheet has 6/6 matching gold. Both sheets' id and question columns are identical to their packet originals.
+  Riya supplied 20 random-sheet answers via WhatsApp rather than a file. Compared in the current random-sheet row order, all 20/20 match gold, with zero failing IDs. No Riya supplementary answers were supplied or measured.
+  Riya's independence statement, as supplied by the user, was "solved before rayyan".
+  The user read all 44 templates.
+  Rayyan authored the template review. As stated by the user, the solver descriptions match the intended math, all six topics are covered, and IDs and wording are distinct.
+  Known limitations: test_t12 uses "allowance" and then "add cups", which is slightly unclear.
+  The benchmark mainly tests familiar problem types with new wording and numbers: all 10 dev solver kinds also appear in test, 15 of 34 test templates share a kind with a dev template, and 18 of 34 test templates have 1 to 2 steps.
+  Two random-sheet rows were reworded versus the original draft: param_test_000016 and param_test_000144.
+  The sessions b=2 boundary had no instance in the 254 rows. Supplementary rows came from few templates.
+  Platform fields are informational and are not strictly verified.
+  Six pre-existing Ruff findings remain in scripts/download_data.py: I001 line 3; E501 lines 94, 101, 102, 112, 120.
