@@ -1,0 +1,43 @@
+{
+  "available_before_quality_filters": {
+    "augmented_gsm8k": {
+      "rows": 138547,
+      "rows_after_two_per_problem_cap": 138454,
+      "unique_problems": 73590
+    },
+    "gsm8k": {
+      "rows": 13776,
+      "rows_after_two_per_problem_cap": 13776,
+      "unique_problems": 6930
+    }
+  },
+  "coverage_only": true,
+  "dataset_id": "nvidia/OpenMathInstruct-2",
+  "dataset_revision": "469216e3f46f4dacf476b382e192485ea51a143e",
+  "input_by_problem_source": {
+    "augmented_gsm8k": 138547,
+    "augmented_math": 831985,
+    "gsm8k": 14764,
+    "math": 14704
+  },
+  "input_rows": 1000000,
+  "limits": [
+    "Prefix coverage is not a random sample",
+    "Only validation removal applied; no answer, length or decontamination filters",
+    "Counts do not guarantee final verified-pool size"
+  ],
+  "preview_only": true,
+  "provenance_sha256": {
+    "configs/revisions.yaml": "f13cb66ecbba67b4e049043ad8ef5a69819388f997da6d2b044d598655e62d25",
+    "data/splits/MANIFEST.json": "e979fd4d78229d054d548ba8c575e9f94e224d8859849b291d17e8e887bf2182",
+    "data/splits/gsm8k_train.jsonl": "4a52d24586f72fdf78dfd603636c10a8963536f425d466766d690055f6ed2582",
+    "data/splits/gsm8k_val.jsonl": "5f81808f2b2e8e4a2761791630137555dd6961354e2adea36e535ea16005ca4b"
+  },
+  "selection_decision": "D9 pending; coverage audit only, no final sampling",
+  "source_row_limit": 1000000,
+  "split": "train_1M",
+  "student_revision": "a10cc1512eabd3dde888204e902eca88bddb4951",
+  "validation_removed_by_source": {
+    "gsm8k": 988
+  }
+}

@@ -66,3 +66,39 @@ Append only your own entries (one per task step). Format:
 - Source and aggregate-only evidence committed locally. Automatic approval review
   rejected pushing the branch because destination-specific approval for GitHub
   source-code egress was missing; no push or PR was performed.
+
+## 2026-11-24 T3.2 — shutdown fixed; D9 proposal ready
+
+- User explicitly requested the fix and authorized future implementation on both
+  Rija's and Riya's behalf. This task remains Riya-owned; no human decision,
+  signoff, acknowledgement or Rayyan approval is inferred from that authorization.
+  Pulled current main successfully before work. BL-0009 still correctly blocks
+  final sampling and completion pending D9; diagnostic work was explicitly requested.
+- Reproduced the native hang with a ten-row public stream. Native samples locate
+  the main thread in libarrow.2600 ThreadPool::Shutdown during static destruction.
+  Explicit iterator closure alone and disabling prebuffer in the Dataset scanner
+  both still hung; stopped only the three identified task-owned controls.
+- Replaced the scanner path with revision-pinned HfApi shard discovery,
+  HfFileSystem handles and synchronous ParquetFile batches. No background
+  prebuffer, no threaded column decoding; readers close on row limits and errors.
+  No dependency locks, prompts, scorer or generation settings changed.
+- A time-bounded live 10,000-row CLI regression exited 0 in 52.24 seconds and
+  preserved the original export SHA256 exactly. Evidence:
+  results/runs/t32-shutdown-verification-20261124.json and
+  results/runs/t32-shutdown-fixed-preview-20261124.json. Original evidence remains.
+- Added question/source-only coverage auditing. The full pinned train_1M audit
+  exited 0 after reading 1,000,000 rows. Original source: 14,764 solution rows,
+  988 validation matches removed, 13,776 rows remaining over 6,930 training
+  questions; the cap of two retains all 13,776. Source/coverage aggregates are in
+  results/runs/t32-omi2-train1M-coverage-20261124.json. These are counts before
+  downstream quality/length/answer/decontamination/deduplication filters.
+- Exact proposed D9 value and evidence in docs/omi2_d9_proposal.md: pinned
+  train_1M, 100:0 original:augmented in both raw and verified pools, with no
+  automatic augmentation if too few candidates survive later filters. D9 remains
+  TBD until the required specific team approval and governance PR.
+- Verification: 41 focused ingestion tests pass; full CPU suite 707 passed,
+  16 existing opt-in/private-input skips, five live-named tests deselected.
+  Full Ruff, graph validation and generated-document checks pass. Cleanup tests
+  cover limit completion, early close, malformed input and projected coverage.
+- Updated task state through reopen/partial tracker commands with this evidence.
+  No final sampling, gold/test access, GPU use, uploads, remote push or PR.

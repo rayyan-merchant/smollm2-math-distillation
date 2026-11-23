@@ -87,9 +87,63 @@ cannot supply the planned roughly 5,000-row original-only pool. Its prefix bias
 does not justify selecting an augmented ratio. D9 needs an explicit team choice
 and, if necessary, broader source coverage before final sampling.
 
-Runtime limitation: both real attempts left their Python process alive after
-printing the exception or completed report. The exact task-owned processes were
-terminated after export verification. The cause has not been established;
-streaming shutdown needs investigation before larger unattended runs. The saved
-counts and independently verified export remain valid, but this preview does not
-establish clean process teardown.
+The initial implementation left its Python processes alive after reporting.
+Those original runs did not establish clean teardown. The investigation and
+replacement reader are described below; original output evidence is preserved.
+
+## Shutdown investigation and synchronous reader
+
+A native sample of the hanging process places its main thread in
+`libarrow.2600`'s `ThreadPool::Shutdown` during C++ static destruction. Explicitly
+closing the dataset iterator did not fix the live hang. A second control disabled
+Parquet prebuffering in the Dataset scanner and also hung. These controls rule
+out claiming either change alone solved this environment's issue.
+
+The replacement lists shard paths at the pinned revision with `HfApi`, then
+opens each through `HfFileSystem`. It uses
+`ParquetFile(pre_buffer=False).iter_batches(use_threads=False)` and explicitly
+closes batch iterators, Parquet readers and file handles on row-limit completion
+or error. The outer CLI closes its stream when record validation fails as well.
+Shard ordering, source row IDs, mapping, exclusions and token counting are
+unchanged. No library locks or model-generation code are changed.
+
+The interfaces were checked against the installed Hugging Face Hub signatures,
+the installed Arrow API and the [Arrow ParquetFile documentation](https://arrow.apache.org/docs/python/generated/pyarrow.parquet.ParquetFile.html).
+[Arrow issue 48137](https://github.com/apache/arrow/issues/48137) describes a
+similar native shutdown stack; that similarity is not proof of its exact cause
+on this machine. This fix avoids the observed scanner path rather than claiming
+an upstream library repair.
+
+Live verification is recorded in
+`results/runs/t32-shutdown-verification-20261124.json`: the replacement CLI
+processed the same 10,000 source rows, exited normally with code 0 within the
+180-second check, and produced exactly the original JSONL SHA256. The new
+aggregate is `results/runs/t32-shutdown-fixed-preview-20261124.json`. The original
+export, aggregate and manifest were not replaced. This verifies
+the tested reader path on the local environment, not every platform/library
+combination. The CPU suite passed 707 tests with 16 existing opt-in/private-input
+checks skipped and five live-named tests deselected; scoped and full Ruff passed.
+
+## D9 coverage audit
+
+```sh
+python -m tinymath.data.omi2 --split train_1M --limit 1000000 \
+  --coverage-only --report results/runs/t32-omi2-train1M-coverage-20261124.json
+```
+
+Coverage mode reads only `problem` and `problem_source`. It writes aggregates
+without candidate solutions, token counting or any final sampling. It reports
+source counts, validation removals, distinct retained problems, and available
+solution rows after the existing two-per-problem cap. These are availability
+counts before downstream answer, length, hygiene, deduplication and complete
+decontamination checks; they do not guarantee the size of the final verified
+pool. A fixed ratio still requires the D9 team decision.
+
+The full pinned `train_1M` audit completed successfully with 1,000,000 input rows:
+14,764 original GSM8K solution rows, 988 validation-overlapping originals removed,
+13,776 original rows remaining across 6,930 distinct training questions, and
+13,776 original rows after the two-per-problem cap. The audit's aggregate report
+also records augmented-source availability. No remaining original question was
+outside the locked training set. No final examples or ratio were selected.
+The concrete proposed D9 value, rationale and required approvals are in
+[omi2_d9_proposal.md](omi2_d9_proposal.md).

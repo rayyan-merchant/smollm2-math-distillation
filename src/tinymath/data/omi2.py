@@ -96,15 +96,95 @@ def ingest_rows(
     return records, report
 
 
-def stream_rows(revision: str, split: str, limit: int) -> Iterable[dict[str, Any]]:
-    """Use the dataset card's streaming API with an explicit revision and row bound."""
+def _bounded_rows(rows: Iterable[dict[str, Any]], limit: int):
+    iterator = iter(rows)
+    try:
+        yield from islice(iterator, limit)
+    finally:
+        close = getattr(iterator, "close", None)
+        if close is not None:
+            close()
+
+
+def _parquet_rows(revision: str, split: str, batch_size: int, columns: list[str] | None):
+    """Read pinned shards synchronously; no Dataset scanner/background Arrow I/O."""
+    from huggingface_hub import HfApi, HfFileSystem
+    from pyarrow.parquet import ParquetFile
+
+    files = HfApi().list_repo_files(DATASET_ID, repo_type="dataset", revision=revision)
+    shards = sorted(name for name in files
+                    if name.startswith(f"data/{split}-") and name.endswith(".parquet"))
+    if not shards:
+        raise ValueError("no Parquet shards found for the pinned split")
+    filesystem = HfFileSystem()
+    for name in shards:
+        path = f"datasets/{DATASET_ID}@{revision}/{name}"
+        with filesystem.open(path, "rb") as source:
+            with ParquetFile(source, pre_buffer=False) as parquet:
+                if set(parquet.schema_arrow.names) != set(FIELDS):
+                    raise ValueError("OMI-2 schema differs from the discovered four fields")
+                batches = parquet.iter_batches(
+                    batch_size=batch_size, columns=columns, use_threads=False,
+                )
+                try:
+                    for batch in batches:
+                        yield from batch.to_pylist()
+                finally:
+                    batches.close()
+
+
+def stream_rows(
+    revision: str, split: str, limit: int, *, columns: list[str] | None = None,
+) -> Iterable[dict[str, Any]]:
+    """Bound source rows and explicitly close the pinned synchronous reader."""
     if not re.fullmatch(r"[a-f0-9]{40}", revision) or split not in SPLITS:
         raise ValueError("invalid dataset pin/split")
     if type(limit) is not int or limit <= 0:
         raise ValueError("limit must be a positive integer")
-    from datasets import load_dataset
+    return _bounded_rows(
+        _parquet_rows(revision, split, min(limit, 1000), columns), limit,
+    )
 
-    return islice(load_dataset(DATASET_ID, revision=revision, split=split, streaming=True), limit)
+
+def audit_coverage(rows, *, training, validation):
+    """Count available problems/solutions without choosing a subset or source ratio."""
+    train = {normalize(row["question"]): row["id"] for row in training}
+    heldout = {normalize(row["question"]) for row in validation}
+    if "" in train or "" in heldout or set(train) & heldout:
+        raise ValueError("training/validation must have valid disjoint questions")
+    sources, excluded = Counter(), Counter()
+    problems = {source: Counter() for source in SOURCES}
+    for index, row in enumerate(rows):
+        source = row.get("problem_source")
+        if source not in (*SOURCES, "math", "augmented_math"):
+            raise ValueError(f"row {index}: unknown problem_source")
+        sources[source] += 1
+        if source not in SOURCES:
+            continue
+        question = row.get("problem")
+        if not isinstance(question, str) or not normalize(question):
+            raise ValueError(f"row {index}: invalid problem")
+        key = normalize(question)
+        if key in heldout:
+            excluded[source] += 1
+            continue
+        if source == "gsm8k" and key not in train:
+            raise ValueError(f"row {index}: original question absent from locked training")
+        problems[source][key] += 1
+    return {
+        "preview_only": True, "coverage_only": True, "input_rows": sum(sources.values()),
+        "input_by_problem_source": dict(sorted(sources.items())),
+        "validation_removed_by_source": dict(sorted(excluded.items())),
+        "available_before_quality_filters": {
+            source: {"rows": sum(counts.values()), "unique_problems": len(counts),
+                     "rows_after_two_per_problem_cap": sum(min(2, n) for n in counts.values())}
+            for source, counts in problems.items()
+        },
+        "selection_decision": "D9 pending; coverage audit only, no final sampling",
+        "limits": ["Prefix coverage is not a random sample",
+                   "Only validation removal applied; no answer, length or decontamination filters",
+                   "Counts do not guarantee final verified-pool size"],
+    }
 
 
 def main() -> None:
@@ -114,10 +194,12 @@ def main() -> None:
     parser.add_argument("--limit", type=int, required=True, help="maximum SOURCE rows scanned")
     parser.add_argument("--out", type=Path, default=Path("data/pools/omi2_ingest/preview.jsonl"))
     parser.add_argument("--report", type=Path, default=Path("reports/omi2_stats.json"))
+    parser.add_argument("--coverage-only", action="store_true",
+                        help="audit question/source columns only; write no candidate JSONL")
     args = parser.parse_args()
     if args.limit <= 0 or args.out.resolve() == args.report.resolve():
         parser.error("require a positive limit and distinct output/report paths")
-    if args.out.exists() or args.report.exists():
+    if (not args.coverage_only and args.out.exists()) or args.report.exists():
         parser.error("preview outputs already exist; choose fresh paths")
     root = Path(os.environ.get("TINYMATH_ROOT", Path(__file__).resolve().parents[3]))
     pins = load_yaml(root / "configs/revisions.yaml")
@@ -127,11 +209,23 @@ def main() -> None:
     if not re.fullmatch(r"[a-f0-9]{40}", student["sha"]):
         raise ValueError("student requires a full pinned revision")
     training, validation = load_split("gsm8k_train"), load_split("gsm8k_val")
-    records, report = ingest_rows(
-        stream_rows(dataset["sha"], args.split, args.limit), training=training,
-        validation=validation, revision=dataset["sha"], split=args.split,
-        token_count=lambda text: count_tokens(text, revision=student["sha"]),
-    )
+    rows = stream_rows(dataset["sha"], args.split, args.limit,
+                       **({"columns": ["problem", "problem_source"]} if args.coverage_only else {}))
+    try:
+        if args.coverage_only:
+            report = audit_coverage(rows, training=training, validation=validation)
+            report.update(dataset_id=DATASET_ID, dataset_revision=dataset["sha"], split=args.split)
+            records = []
+        else:
+            records, report = ingest_rows(
+                rows, training=training, validation=validation, revision=dataset["sha"],
+                split=args.split,
+                token_count=lambda text: count_tokens(text, revision=student["sha"]),
+            )
+    finally:
+        close = getattr(rows, "close", None)
+        if close is not None:
+            close()
     report["student_revision"] = student["sha"]
     report["source_row_limit"] = args.limit
     report["provenance_sha256"] = {
@@ -142,8 +236,9 @@ def main() -> None:
     }
     for record in records:
         record["meta"]["student_revision"] = student["sha"]
-    write_jsonl(args.out, records)
-    report["output_sha256"] = hashlib.sha256(args.out.read_bytes()).hexdigest()
+    if not args.coverage_only:
+        write_jsonl(args.out, records)
+        report["output_sha256"] = hashlib.sha256(args.out.read_bytes()).hexdigest()
     atomic_write_text(args.report, json.dumps(report, indent=2, sort_keys=True) + "\n")
     print(json.dumps(report, indent=2, sort_keys=True))
 

@@ -3,15 +3,19 @@ status: partial
 lead: riya
 by: riya
 started: '2026-11-23T19:08:53Z'
-updated: '2026-11-23T19:15:50Z'
-partial_note: 'Implemented pinned, bounded OMI-2 ingestion preview and documented
-  the pinned release card. 34 focused tests; full CPU suite 700 passed, 16 skipped,
-  5 live-named checks deselected; Ruff passed. Real train_1M prefix: 10000 source
-  rows; 1489 retained (120 gold, 1369 voted); 9 validation overlaps removed, zero
-  remain; aggregate evidence reports/omi2_stats.json and results/runs/t32-omi2-preview-20261124.json.
-  Final sampling is not implemented or run because D9 is TBD. All three humans must
-  decide the subset split and original:augmented ratio in DECISIONS.md using docs/omi2_notes.md;
-  Riya then implements the approved sampling and runs python -m tinymath.data.omi2
-  with an explicitly reviewed --split and --limit, using fresh --out/--report paths.
-  Peer review required. No final pool freeze, scorer use, test-answer access, uploads,
-  paid compute or human signoffs.'
+updated: '2026-11-23T19:41:50Z'
+partial_note: 'Shutdown fixed using synchronous pinned ParquetFile batches (pre_buffer=False,
+  use_threads=False) and explicit cleanup. Real 10000-row subprocess exited 0 within
+  timeout, preserving original export SHA256. Full train_1M question/source audit
+  exited 0: 1000000 rows, 988 validation-original removals, 13776 original solutions
+  across 6930 training questions; cap2 retains 13776. Evidence results/runs/t32-shutdown-verification-20261124.json
+  and t32-omi2-train1M-coverage-20261124.json. 41 focused tests and full CPU suite
+  707 passed, 16 skipped, 5 live-named checks deselected; Ruff and coordination checks
+  passed. Exact D9 proposal: docs/omi2_d9_proposal.md, train_1M with 100:0 original:augmented
+  in both raw/verified; stop for team review if later filters leave too few candidates.
+  Humans must approve this specific choice and record D9 through the all-three-approved
+  governance PR; then Riya implements approved final sampling. No final sampling,
+  D9 change, blocker closure, uploads, model generation or final evaluation performed.'
+reopened_reason: User explicitly requested the streaming-shutdown fix and expanded
+  coverage needed for D9. Final sampling and D9 approval remain blocked; no decision
+  or human signoff is inferred.

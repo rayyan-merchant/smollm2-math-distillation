@@ -6,7 +6,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from tinymath.data.omi2 import DATASET_ID, ingest_rows, main, stream_rows
+from tinymath.data import omi2
+from tinymath.data.omi2 import DATASET_ID, audit_coverage, ingest_rows, main, stream_rows
 from tinymath.utils.io import read_jsonl
 
 PIN = "a" * 40
@@ -105,10 +106,100 @@ def test_stream_is_revision_pinned_and_bounded(monkeypatch):
         calls.append((args, kwargs))
         return iter([row()] * 3)
 
-    monkeypatch.setitem(sys.modules, "datasets", SimpleNamespace(load_dataset=load))
+    monkeypatch.setattr(omi2, "_parquet_rows", load)
     assert len(list(stream_rows(PIN, "train_1M", 2))) == 2
-    assert calls == [((DATASET_ID,), {"revision": PIN, "split": "train_1M",
-                                     "streaming": True})]
+    assert calls == [((PIN, "train_1M", 2, None), {})]
+
+
+def test_bounded_stream_closes_underlying_reader_without_overread(monkeypatch):
+    events = []
+
+    def reader():
+        try:
+            for index in range(3):
+                events.append(index)
+                yield row()
+        finally:
+            events.append("closed")
+
+    retained_reader = reader()
+    monkeypatch.setattr(omi2, "_parquet_rows", lambda *args: retained_reader)
+    assert len(list(stream_rows(PIN, "train_1M", 2))) == 2
+    assert events == [0, 1, "closed"]
+
+
+def test_early_close_releases_underlying_reader(monkeypatch):
+    closed = []
+
+    def reader(*args):
+        try:
+            yield row()
+            yield row()
+        finally:
+            closed.append(True)
+
+    monkeypatch.setattr(omi2, "_parquet_rows", reader)
+    stream = stream_rows(PIN, "train_1M", 2)
+    next(stream)
+    stream.close()
+    assert closed == [True]
+
+
+def test_coverage_counts_solutions_and_unique_questions_separately():
+    data = [row()] * 5 + [row("gsm8k", "HOW_many pears!")]
+    data += [row("augmented_gsm8k", "New question?")] * 3 + [row("math")]
+    report = audit_coverage(data, training=TRAIN, validation=VAL)
+    assert report["input_rows"] == 10
+    assert report["validation_removed_by_source"] == {"gsm8k": 1}
+    assert report["available_before_quality_filters"] == {
+        "gsm8k": {"rows": 5, "unique_problems": 1, "rows_after_two_per_problem_cap": 2},
+        "augmented_gsm8k": {
+            "rows": 3, "unique_problems": 1, "rows_after_two_per_problem_cap": 2,
+        },
+    }
+
+
+def test_parquet_backend_is_pinned_synchronous_and_closes_resources(monkeypatch):
+    events = []
+
+    class Resource:
+        schema_arrow = SimpleNamespace(names=list(omi2.FIELDS))
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            events.append("resource_closed")
+
+        def iter_batches(self, **kwargs):
+            assert kwargs == {"batch_size": 2, "columns": None, "use_threads": False}
+            try:
+                yield SimpleNamespace(to_pylist=lambda: [row(), row()])
+                pytest.fail("reader must not fetch the next batch")
+            finally:
+                events.append("batches_closed")
+
+    def files(repo, **kwargs):
+        assert repo == DATASET_ID
+        assert kwargs == {"repo_type": "dataset", "revision": PIN}
+        return ["data/train-00000.parquet", "data/train_1M-00000.parquet"]
+
+    def open_file(path, mode):
+        assert path == f"datasets/{DATASET_ID}@{PIN}/data/train_1M-00000.parquet"
+        assert mode == "rb"
+        return Resource()
+
+    def parquet(source, **kwargs):
+        assert kwargs == {"pre_buffer": False}
+        return Resource()
+
+    monkeypatch.setitem(sys.modules, "huggingface_hub", SimpleNamespace(
+        HfApi=lambda: SimpleNamespace(list_repo_files=files),
+        HfFileSystem=lambda: SimpleNamespace(open=open_file),
+    ))
+    monkeypatch.setitem(sys.modules, "pyarrow.parquet", SimpleNamespace(ParquetFile=parquet))
+    assert len(list(stream_rows(PIN, "train_1M", 2))) == 2
+    assert events == ["batches_closed", "resource_closed", "resource_closed"]
 
 
 def test_cli_refuses_overwrite_before_loading_private_inputs(tmp_path, monkeypatch):
@@ -165,3 +256,54 @@ def test_cli_exports_preview_with_provenance_and_no_final_sampling(tmp_path, mon
     assert len(stats["provenance_sha256"]) == 4
     with pytest.raises(SystemExit):
         main()
+
+
+@pytest.mark.parametrize("coverage", [False, True])
+def test_cli_closes_stream_on_bad_source_without_writing(tmp_path, monkeypatch, coverage):
+    pins = {"datasets": {"omi2": {"id": DATASET_ID, "sha": PIN}},
+            "models": {"student": {"id": omi2.STUDENT_ID, "sha": PIN}}}
+    monkeypatch.setattr(omi2, "load_yaml", lambda _: pins)
+    monkeypatch.setattr(omi2, "load_split", lambda name: TRAIN if name.endswith("train") else VAL)
+    closed = []
+
+    def stream(*args, **kwargs):
+        try:
+            yield row("unknown")
+            pytest.fail("must stop on invalid source")
+        finally:
+            closed.append(True)
+
+    monkeypatch.setattr(omi2, "stream_rows", stream)
+    output, report = tmp_path / "out.jsonl", tmp_path / "report.json"
+    argv = ["omi2", "--split", "train_1M", "--limit", "10",
+            "--out", str(output), "--report", str(report)]
+    if coverage:
+        argv.append("--coverage-only")
+    monkeypatch.setattr(sys, "argv", argv)
+    with pytest.raises(ValueError):
+        main()
+    assert closed == [True]
+    assert not output.exists() and not report.exists()
+
+
+def test_coverage_cli_projects_columns_and_writes_no_candidate_file(tmp_path, monkeypatch):
+    pins = {"datasets": {"omi2": {"id": DATASET_ID, "sha": PIN}},
+            "models": {"student": {"id": omi2.STUDENT_ID, "sha": PIN}}}
+    monkeypatch.setattr(omi2, "load_yaml", lambda _: pins)
+    monkeypatch.setattr(omi2, "load_split", lambda name: TRAIN if name.endswith("train") else VAL)
+    monkeypatch.setattr(omi2, "sha256_file", lambda _: "b" * 64)
+
+    def stream(*args, **kwargs):
+        assert kwargs == {"columns": ["problem", "problem_source"]}
+        yield {"problem": TRAIN[0]["question"], "problem_source": "gsm8k"}
+
+    monkeypatch.setattr(omi2, "stream_rows", stream)
+    output, report = tmp_path / "out.jsonl", tmp_path / "report.json"
+    monkeypatch.setattr(sys, "argv", ["omi2", "--split", "train_1M", "--limit", "10",
+                                      "--coverage-only", "--out", str(output),
+                                      "--report", str(report)])
+    main()
+    result = json.loads(report.read_text())
+    assert result["coverage_only"] is True
+    assert result["available_before_quality_filters"]["gsm8k"]["unique_problems"] == 1
+    assert not output.exists()
