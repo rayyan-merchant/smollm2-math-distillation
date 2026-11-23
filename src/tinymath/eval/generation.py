@@ -3,7 +3,9 @@
 from tinymath.eval.evaluator import GenResult
 
 
-def _hf_results(sequences, prompt_width, eos_ids, tokenizer, maximum):
+def _hf_results(
+    sequences, prompt_width, eos_ids, tokenizer, maximum, *, output_token_sink=None,
+):
     """Drop the common padded prompt width, then stop at each row's first EOS."""
     results = []
     for sequence in sequences:
@@ -12,6 +14,8 @@ def _hf_results(sequences, prompt_width, eos_ids, tokenizer, maximum):
         if end is None and len(tokens) != maximum:
             raise ValueError("HF generation ended without EOS or the configured cap")
         completion = tokens if end is None else tokens[:end + 1]
+        if output_token_sink is not None:
+            output_token_sink(tuple(int(token) for token in completion))
         results.append(GenResult(
             tokenizer.decode(completion, skip_special_tokens=True),
             "length" if end is None else "stop", len(completion),
@@ -19,7 +23,9 @@ def _hf_results(sequences, prompt_width, eos_ids, tokenizer, maximum):
     return results
 
 
-def make_generator(cfg, tokenizer, *, tokenizer_revision):
+def make_generator(
+    cfg, tokenizer, *, tokenizer_revision, output_token_sink=None, input_token_sink=None,
+):
     if cfg.engine == "vllm":
         from vllm import LLM, SamplingParams
 
@@ -45,6 +51,10 @@ def make_generator(cfg, tokenizer, *, tokenizer_revision):
                 if len(request.outputs) != 1:
                     raise ValueError("vLLM returned multiple candidates")
                 result = request.outputs[0]
+                if input_token_sink is not None:
+                    input_token_sink(tuple(int(token) for token in request.prompt_token_ids), 0)
+                if output_token_sink is not None:
+                    output_token_sink(tuple(int(token) for token in result.token_ids))
                 results.append(GenResult(result.text, result.finish_reason, len(result.token_ids)))
             return results
 
@@ -73,6 +83,11 @@ def make_generator(cfg, tokenizer, *, tokenizer_revision):
         inputs = tokenizer(
             texts, padding=True, truncation=False, add_special_tokens=False, return_tensors="pt",
         ).to(model.device)
+        if input_token_sink is not None:
+            for ids, mask in zip(inputs["input_ids"], inputs["attention_mask"]):
+                ids, mask = ids.tolist(), mask.tolist()
+                unpadded = tuple(int(token) for token, keep in zip(ids, mask) if int(keep))
+                input_token_sink(unpadded, sum(int(keep) == 0 for keep in mask))
         generation = GenerationConfig(
             do_sample=False, num_beams=1, num_return_sequences=1,
             max_new_tokens=params["max_new_tokens"], eos_token_id=eos_ids,
@@ -82,6 +97,7 @@ def make_generator(cfg, tokenizer, *, tokenizer_revision):
             sequences = model.generate(**inputs, generation_config=generation)
         return _hf_results(
             sequences, inputs["input_ids"].shape[1], eos_ids, tokenizer, params["max_new_tokens"],
+            output_token_sink=output_token_sink,
         )
 
     return generate
