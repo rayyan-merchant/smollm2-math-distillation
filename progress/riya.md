@@ -26,3 +26,37 @@ Append only your own entries (one per task step). Format:
 - Commands: `python -m tinymath.data.gsm8k_convert`, `TINYMATH_HUMAN_ACCEPTANCE=1 python -m pytest tests/data/test_gsm8k_convert.py tests/data/test_splits.py tests/test_no_test_access.py -q`, `python -m pytest tests/test_scorer.py -q`, `python -m ruff check src tests envs`, and the official handoff, graph, task-documentation, and finish-readiness checks. Set `PYTHONPYCACHEPREFIX=/tmp/tinymath-riya-pycache` throughout.
 - Tests: 96 conversion, split, and isolation checks passed including real acceptance over every exported row. Both variants matched every source gold answer and independently recounted completion-token total. Plain rows had no calculator spans and annotated rows preserved all source spans. Existing scorer callers passed 89 tests with two separate real-validation checks skipped. Ruff, graph validation, generated task documentation, and dependency checks passed. A repeated real export produced byte-identical JSONL files and manifest. HO-02 and HO-06 hashes still matched.
 - Official `check_ready.py T3.1 --finish` passed before `task.py done T3.1`. Generated JSONL files remain ignored. The tracked manifest contains counts and content hashes. The implementation and task record are local pending the user's push and peer review.
+
+## 2026-11-24 T3.2 partial — bounded OMI-2 ingestion
+
+- Followed the repo's task order: T2.1/T2.2/T3.1 were already done; T1.2 is
+  blocked on Riya's HO-04 acknowledgement (BL-0008). T3.2 readiness passed.
+  Created the isolated `riya/T3.2-omi2-ingest` branch from current origin/main;
+  pulled successfully. Rija's existing checkout and uncommitted work are intact.
+- Files: `src/tinymath/data/omi2.py`, `tests/data/test_omi2.py`, expanded
+  `docs/omi2_notes.md`, `reports/omi2_stats.json`, aggregate evidence in
+  `results/runs/t32-omi2-preview-20261124.json`, and tracker/blocker records.
+- Pinned public README downloaded and hashed. Implemented revision-pinned bounded
+  streaming, explicit source filtering, gold/voted provenance, normalized removal
+  of every validation overlap, original-question linkage to locked train IDs,
+  pinned completion-token counts and provenance hashes. Preview records remain
+  unverified; extraction waits for HO-07/T3.6. No subset/ratio sampling occurs.
+- Real command: `python -m tinymath.data.omi2 --split train_1M --limit 10000`.
+  Retained 1,489 rows (120 original/gold, 1,369 augmented/voted); removed nine
+  validation overlaps and excluded 8,502 non-GSM8K rows. Zero validation overlaps
+  remain; total completion tokens 266,343. Independent checks verified export
+  SHA256, unique IDs, counts and zero validation matches. JSONL stays ignored at
+  `data/pools/omi2_ingest/preview.jsonl`; no data uploaded or committed.
+- First real attempt stopped before writes on an empty expected answer in an
+  excluded augmented_math row. Fixed source filtering to precede answer-field
+  checks; regression added. All retained GSM8K rows still require complete fields.
+- Tests: 34 new ingestion cases pass within the full CPU run: 700 passed,
+  16 opt-in/private-input skips, five live-named tests deselected. Ruff for
+  src/tests/envs, graph validation and generated task documentation passed.
+  Local preview used datasets 5.1.0 with temporary dependencies; inherited
+  NumPy/SciPy warning noted, not a GPU environment replay.
+- `check_ready.py T3.2 --finish` correctly blocks on D9. Recorded partial through
+  task.py. Next: all three humans decide D9 from the notes and sufficient source
+  coverage; Riya implements that approved final sampling. The prefix alone cannot
+  supply the planned original-only pool or justify an augmented ratio. No test
+  answers, scorer, prompts, template catalogs, GPU, paid compute or signoffs used.
