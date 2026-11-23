@@ -86,3 +86,10 @@ This preview has only 120 original solutions after validation removal, so it
 cannot supply the planned roughly 5,000-row original-only pool. Its prefix bias
 does not justify selecting an augmented ratio. D9 needs an explicit team choice
 and, if necessary, broader source coverage before final sampling.
+
+Runtime limitation: both real attempts left their Python process alive after
+printing the exception or completed report. The exact task-owned processes were
+terminated after export verification. The cause has not been established;
+streaming shutdown needs investigation before larger unattended runs. The saved
+counts and independently verified export remain valid, but this preview does not
+establish clean process teardown.

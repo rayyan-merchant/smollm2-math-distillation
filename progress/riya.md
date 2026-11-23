@@ -60,3 +60,9 @@ Append only your own entries (one per task step). Format:
   coverage; Riya implements that approved final sampling. The prefix alone cannot
   supply the planned original-only pool or justify an augmented ratio. No test
   answers, scorer, prompts, template catalogs, GPU, paid compute or signoffs used.
+- Runtime caveat: both public preview processes remained alive after reporting;
+  terminated only their identified PIDs after output verification. Streaming
+  teardown remains unverified and must be investigated before unattended runs.
+- Source and aggregate-only evidence committed locally. Automatic approval review
+  rejected pushing the branch because destination-specific approval for GitHub
+  source-code egress was missing; no push or PR was performed.
