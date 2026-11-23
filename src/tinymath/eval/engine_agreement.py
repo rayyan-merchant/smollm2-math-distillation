@@ -10,7 +10,7 @@ from dataclasses import asdict, replace
 from pathlib import Path
 
 from tinymath.eval.evaluator import EvalConfig, _validate_results
-from tinymath.eval.scorer import extract_answer, normalize_answer
+from tinymath.eval.scorer import _numeric_value, extract_answer, normalize_answer
 from tinymath.utils.io import atomic_write_text, sha256_file, write_jsonl
 
 N_ITEMS = 100
@@ -106,12 +106,29 @@ def generate_engine(request, engine, output):
     atomic_write_text(output / "receipt.json", json.dumps(receipt, sort_keys=True, indent=2) + "\n")
 
 
+def strict_numeric_extraction(text):
+    """Guard the real extractor without new markers or fallback to earlier boxes.
+
+    Return normalized text for the existing identical-extraction comparison,
+    not a Fraction equality/tolerance comparison. Reuse the GSM8K scorer's
+    numeric grammar; never evaluate model expressions or search unmarked text.
+    """
+    answer = extract_answer(text).answer
+    if answer is None:
+        return None
+    normalized = normalize_answer(answer)
+    return normalized if _numeric_value(normalized) is not None else None
+
+
 def compare_rows(expected_items, hf_rows, vllm_rows):
-    """Missing extractions always disagree, including missing on both sides."""
+    """Missing or nonnumeric extractions always disagree, even on both sides."""
     ids = [r["id"] for r in expected_items]
     if len(ids) != N_ITEMS or len(set(ids)) != N_ITEMS:
         raise ValueError("Expected exactly 100 unique IDs")
+    if [r["id"] for r in hf_rows] != [r["id"] for r in vllm_rows]:
+        raise ValueError("HF/vLLM row IDs must align before pairing")
     missing = {"hf": [], "vllm": []}
+    invalid = {"hf": [], "vllm": []}
     for engine, rows in (("hf", hf_rows), ("vllm", vllm_rows)):
         if [r["id"] for r in rows] != ids:
             raise ValueError("Prediction IDs must match the fixed order")
@@ -121,9 +138,11 @@ def compare_rows(expected_items, hf_rows, vllm_rows):
             raise ValueError("Prediction output must be text")
     disagreements = []
     for left, right in zip(hf_rows, vllm_rows):
-        a, b = extract_answer(left["raw_output"]).answer, extract_answer(right["raw_output"]).answer
-        a = normalize_answer(a) if a is not None else None
-        b = normalize_answer(b) if b is not None else None
+        a = strict_numeric_extraction(left["raw_output"])
+        b = strict_numeric_extraction(right["raw_output"])
+        for engine, row, answer in (("hf", left, a), ("vllm", right, b)):
+            if answer is None and extract_answer(row["raw_output"]).answer is not None:
+                invalid[engine].append(row["id"])
         if not a:
             missing["hf"].append(left["id"])
         if not b:
@@ -135,7 +154,8 @@ def compare_rows(expected_items, hf_rows, vllm_rows):
         "n": N_ITEMS, "agreeing": agreeing, "agreement": agreeing / N_ITEMS,
         "threshold": THRESHOLD, "passed": agreeing >= 97,
         "disagreeing_ids": disagreements, "missing_extraction_ids": missing,
-        "comparison": "identical normalized extractions; missing never agrees",
+        "invalid_numeric_extraction_ids": invalid,
+        "comparison": "identical normalized numeric extractions; missing/invalid never agrees",
     }
 
 

@@ -1085,3 +1085,149 @@ def test_engine_agreement_receipt_binds_predictions_and_config(tmp_path):
     path.write_bytes(path.read_bytes() + b" ")
     with pytest.raises(ValueError, match="hash"):
         compare_outputs(request, tmp_path / "hf", tmp_path / "vllm")
+
+
+@pytest.mark.parametrize("text", [
+    r"\boxed{answer}", r"\boxed{number}", r"\boxed{x}", r"\boxed{NaN}",
+    r"\boxed{inf}", r"\boxed{1/0}", r"\boxed{2+3}",
+    "The final answer is answer", "The final answer is number", "The final answer is x",
+    r"\boxed{12} then \boxed{answer}", r"\boxed{12} then \boxed{}",
+    r"\boxed{answer} then The final answer is 12", "Final numerical answer: 12",
+])
+def test_agreement_guard_preserves_strict_selection_and_rejects_junk(text):
+    from tinymath.eval.engine_agreement import strict_numeric_extraction
+
+    assert strict_numeric_extraction(text) is None
+
+
+@pytest.mark.parametrize("text,expected", [
+    (r"\boxed{\frac{1}{2}}", r"\frac{1}{2}"),
+    (r"\boxed{$1,350}", "1350"), ("final answer is 54 minutes.", "54"),
+    ("THE FINAL ANSWER IS: -1.5e+2", "-1.5e+2"), (r"\boxed{0}", "0"),
+    (r"\boxed{3/4}", "3/4"), (r"\boxed{answer} then \boxed{12}", "12"),
+    (r"\boxed{12} then \boxed{unfinished", "12"),
+])
+def test_agreement_guard_reuses_real_numeric_grammar(text, expected):
+    from tinymath.eval.engine_agreement import strict_numeric_extraction
+
+    assert strict_numeric_extraction(text) == expected
+
+
+def test_t26_7224_placeholder_pair_no_longer_agrees():
+    from tinymath.eval.engine_agreement import compare_rows
+
+    items = [{"id": f"synthetic_{i}", "prompt_sha256": "fixture"} for i in range(100)]
+    items[0]["id"] = "gsm8k_train_7224"
+    # Synthetic text reproduces the actual selected placeholder, not the question.
+    rows = [{"id": r["id"], "prompt_hash": "fixture",
+             "raw_output": r"End in the form \boxed{answer}." if i == 0 else "No marker"}
+            for i, r in enumerate(items)]
+    report = compare_rows(items, rows, rows)
+    assert report["agreeing"] == 0 and report["agreement"] == 0
+    assert len(report["disagreeing_ids"]) == 100
+    assert report["invalid_numeric_extraction_ids"] == {
+        "hf": ["gsm8k_train_7224"], "vllm": ["gsm8k_train_7224"]}
+    assert report["passed"] is False
+
+
+def test_agreement_guard_does_not_change_identical_normalized_comparison():
+    from tinymath.eval.engine_agreement import compare_rows
+
+    items = [{"id": f"synthetic_{i}", "prompt_sha256": "fixture"} for i in range(100)]
+    left = [{"id": r["id"], "prompt_hash": "fixture", "raw_output": r"\boxed{1/2}"}
+            for r in items]
+    right = [{**r, "raw_output": r"\boxed{0.5}"} for r in left]
+    assert compare_rows(items, left, right)["agreeing"] == 0
+
+
+def test_t26_triage_categories_keep_truncation_separate():
+    from tinymath.eval.t26_triage import classify, diagnostic_flexible, first_divergence
+
+    def record(text, finish="stop"):
+        return {"raw_output": text, "finish_reason": finish}
+
+    assert classify(record(r"\boxed{5}", "length"))["category"] == "strict_ok"
+    echo = classify(record(r"\boxed{answer}", "length"))
+    assert echo["category"] == "placeholder_echo" and echo["truncated"]
+    assert classify(record("Loop", "length"))["category"] == "truncated"
+    assert classify(record("Final numerical answer: 5"))["category"] == "alt_marker"
+    assert classify(record("Unmarked five"))["category"] == "no_marker"
+    value, candidates = diagnostic_flexible("Final numerical answer: 30 + 8 + 12 = 54 minutes")
+    assert str(value) == "54" and candidates == 4
+    assert first_divergence("same", "same") is None
+    assert first_divergence("abc", "abd") == 2
+    assert first_divergence("é", "éx") == 1
+
+
+def test_t26_triage_required_metric_is_not_raw_or_flexible_agreement():
+    from tinymath.eval.t26_triage import triage_rows
+
+    items = [{"id": f"synthetic_{i}", "prompt_sha256": "fixture"} for i in range(100)]
+    rows = [{"id": r["id"], "prompt_hash": "fixture", "finish_reason": "stop",
+             "raw_output": "Final numerical answer: 5", "n_output_tokens": 6} for r in items]
+    per_item, summary = triage_rows(items, rows, rows)
+    assert summary["REQUIRED_strict_agree_over_all"] == "0/100"
+    assert summary["DIAG_text_identical"] == summary["DIAG_flex_agree_over_all"] == 100
+    assert summary["engine_category_counts"]["hf"]["alt_marker"] == 100
+    assert all(r["prompt_hash_match"] for r in per_item)
+    bad = [{**r, "prompt_hash": "changed"} for r in rows]
+    with pytest.raises(ValueError, match="prompt hashes"):
+        triage_rows(items, rows, bad)
+
+
+def test_t26_triage_cli_keeps_reports_separate_and_refuses_overwrite(tmp_path, monkeypatch):
+    import sys
+
+    from tinymath.eval import t26_triage
+
+    items = [{"id": f"synthetic_{i}", "prompt_sha256": "fixture"} for i in range(100)]
+    records = [{"id": r["id"], "prompt_hash": "fixture", "finish_reason": "stop",
+                "raw_output": r"\boxed{answer}", "n_output_tokens": 6} for r in items]
+    request, hf, vl = [tmp_path / name for name in ("request.json", "hf.jsonl", "vl.jsonl")]
+    request.write_text(json.dumps({"items": items}))
+    for path in (hf, vl):
+        path.write_text("".join(json.dumps(row) + "\n" for row in records))
+    # Real receipt binding is exercised by the agreement receipt test above.
+    verified = []
+    monkeypatch.setattr(t26_triage, "compare_outputs", lambda *args: verified.append(args))
+    out = tmp_path / "triage"
+    monkeypatch.setattr(sys, "argv", ["triage", "--request", str(request), "--hf", str(hf),
+                                    "--vllm", str(vl), "--out", str(out)])
+    t26_triage.main()
+    assert len(verified) == 1
+    summary = json.loads((out / "summary.json").read_text())
+    assert summary["REQUIRED_strict_agree_over_all"] == "0/100"
+    before = {p.name: p.read_bytes() for p in out.iterdir()}
+    assert "raw_output" not in (out / "per_item.csv").read_text()
+    with pytest.raises(FileExistsError):
+        t26_triage.main()
+    assert before == {p.name: p.read_bytes() for p in out.iterdir()}
+
+
+@pytest.mark.parametrize("value,expected", [
+    ("nan", None), ("inf", None), ("1_000", None),
+    ("٣", "3"), ("１２", "12"), ("1e5", "100000"),
+])
+def test_t26_requested_numeric_parser_inputs(value, expected):
+    from tinymath.eval.engine_agreement import strict_numeric_extraction
+    from tinymath.eval.scorer import _numeric_value
+
+    parsed = _numeric_value(value)
+    assert (str(parsed) if parsed is not None else None) == expected
+    selected = strict_numeric_extraction(r"\boxed{" + value + "}")
+    # Preserve the existing scorer's Unicode-digit and exponent grammar.
+    assert selected == (value if expected is not None else None)
+
+
+def test_t26_id_alignment_error_precedes_extraction(monkeypatch):
+    from tinymath.eval import engine_agreement
+
+    items = [{"id": f"synthetic_{i}", "prompt_sha256": "fixture"} for i in range(100)]
+    rows = [{"id": r["id"], "prompt_hash": "fixture", "raw_output": r"\boxed{12}"}
+            for r in items]
+    other = list(reversed(rows))
+    extract = Mock()
+    monkeypatch.setattr(engine_agreement, "strict_numeric_extraction", extract)
+    with pytest.raises(ValueError, match="HF/vLLM row IDs must align before pairing"):
+        engine_agreement.compare_rows(items, rows, other)
+    extract.assert_not_called()
