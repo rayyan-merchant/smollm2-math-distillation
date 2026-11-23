@@ -1231,3 +1231,326 @@ def test_t26_id_alignment_error_precedes_extraction(monkeypatch):
     with pytest.raises(ValueError, match="HF/vLLM row IDs must align before pairing"):
         engine_agreement.compare_rows(items, rows, other)
     extract.assert_not_called()
+
+
+def test_hf_record_only_sinks_preserve_results_and_emit_python_ints(monkeypatch):
+    torch = ModuleType('torch')
+    torch.cuda = SimpleNamespace(is_available=lambda: True)
+    torch.float16 = 'float16'
+    torch.inference_mode = contextlib.nullcontext
+    transformers = ModuleType('transformers')
+    model = Mock(device='cuda:0', generation_config=SimpleNamespace(eos_token_id=[99]))
+    model.generate.return_value = np.array([[0, 0, 7, 10, 99, 99], [8, 9, 10, 20, 21, 99]])
+    transformers.AutoModelForCausalLM = SimpleNamespace(from_pretrained=Mock(return_value=model))
+    transformers.GenerationConfig = Mock(side_effect=lambda **kwargs: kwargs)
+    monkeypatch.setitem(sys.modules, 'torch', torch)
+    monkeypatch.setitem(sys.modules, 'transformers', transformers)
+
+    class Batch(dict):
+        def to(self, device):
+            return self
+
+    class BatchTokenizer(Tokenizer):
+        pad_token_id = 0
+
+        def __call__(self, texts, **kwargs):
+            return Batch(input_ids=np.array([[0, 0, 7], [8, 9, 10]]),
+                         attention_mask=np.array([[0, 0, 1], [1, 1, 1]]))
+
+    tokenizer = BatchTokenizer()
+    params = {'seed': 0, 'max_new_tokens': 512}
+    baseline = generation.make_generator(config(), tokenizer, tokenizer_revision=config().revision)
+    expected = baseline(['first', 'second'], params)
+    inputs, outputs = [], []
+    observed = generation.make_generator(
+        config(), tokenizer, tokenizer_revision=config().revision,
+        input_token_sink=lambda ids, pad: inputs.append((ids, pad)),
+        output_token_sink=outputs.append,
+    )
+    assert observed(['first', 'second'], params) == expected
+    assert inputs == [((7,), 2), ((8, 9, 10), 0)]
+    assert outputs == [(10, 99), (20, 21, 99)]
+    assert [row.n_tokens for row in expected] == [2, 3]  # Includes the first EOS.
+    assert all(type(x) is int for ids in outputs for x in ids)
+    assert all(type(x) is int for ids, _ in inputs for x in ids)
+    assert all(type(pad) is int for _, pad in inputs)
+    with pytest.raises(TypeError):
+        outputs[0][0] = 1
+
+
+def test_vllm_record_only_sinks_preserve_results_and_emit_python_ints(monkeypatch):
+    module = ModuleType('vllm')
+    llm = Mock()
+    llm.generate.return_value = [SimpleNamespace(
+        prompt_token_ids=np.array([i, i + 1], dtype=np.int32),
+        outputs=[SimpleNamespace(text=str(i), finish_reason='stop',
+                                 token_ids=np.array([i + 10, 99], dtype=np.int64))],
+    ) for i in (1, 3)]
+    module.LLM = Mock(return_value=llm)
+    module.SamplingParams = Mock(side_effect=lambda **kwargs: kwargs)
+    monkeypatch.setitem(sys.modules, 'vllm', module)
+    cfg = config(engine='vllm')
+    baseline = generation.make_generator(cfg, Tokenizer(), tokenizer_revision=cfg.revision)
+    params = {'seed': 0, 'max_new_tokens': 512}
+    expected = baseline(['first', 'second'], params)
+    inputs, outputs = [], []
+    observed = generation.make_generator(
+        cfg, Tokenizer(), tokenizer_revision=cfg.revision,
+        input_token_sink=lambda ids, pad: inputs.append((ids, pad)),
+        output_token_sink=outputs.append,
+    )
+    assert observed(['first', 'second'], params) == expected
+    assert inputs == [((1, 2), 0), ((3, 4), 0)]
+    assert outputs == [(11, 99), (13, 99)]
+    assert all(row.n_tokens == 2 for row in expected)
+    assert all(type(x) is int for ids in outputs for x in ids)
+    assert all(type(x) is int for ids, _ in inputs for x in ids)
+
+
+def self_agreement_fixture_request():
+    import hashlib
+    from dataclasses import asdict
+
+    from tinymath.eval.self_agreement import token_hash
+
+    items = []
+    for i in range(100):
+        prompt = f'Synthetic self-agreement fixture {i}'
+        items.append({'id': f'fixture_{i}', 'prompt': prompt,
+                      'prompt_sha256': hashlib.sha256(prompt.encode()).hexdigest(),
+                      'token_ids_sha256': token_hash((1000 + i,))})
+    return {'source_commit': 'c' * 40, 'config': asdict(config(n_items=100, batch_size=4)),
+            'items': items, 'source_hashes': {}}
+
+
+@pytest.mark.parametrize('engine', ['hf', 'vllm'])
+def test_self_agreement_sessions_reuse_model_and_map_shuffled_ids(engine):
+    from tinymath.eval.self_agreement import collect_session
+    from tinymath.eval.self_agreement_analysis import aligned
+
+    request = self_agreement_fixture_request()
+    inputs = {row['prompt']: i for i, row in enumerate(request['items'])}
+    sizes = []
+
+    def make(cfg, *, input_token_sink, output_token_sink):
+        def generate(texts, params):
+            sizes.append(len(texts))
+            for text in texts:
+                input_token_sink((1000 + inputs[text],), 0)
+                output_token_sink((3, 2))
+            return [evaluator.GenResult(r'\boxed{3}', 'stop', 2) for _ in texts]
+        return generate
+
+    factory, reset = Mock(side_effect=make), Mock()
+    plan, runs = collect_session(request, engine, factory, reset_seed=reset)
+    factory.assert_called_once()
+    assert reset.call_count == 4
+    ids = [r['id'] for r in request['items']]
+    assert sizes == [4] * 50 + [1] * 100 + [4] * 25
+    prefix = 'H' if engine == 'hf' else 'V'
+    assert [r['id'] for r in runs[prefix + '2']] == ids
+    shuffled = runs[prefix + '3']
+    assert [r['id'] for r in shuffled] == plan['shuffled_ids'] != ids
+    assert [r['id'] for r in aligned(plan, shuffled)] == ids
+    assert [r['input_token_ids'] for r in aligned(plan, shuffled)] == [
+        (1000 + i,) for i in range(100)]
+
+
+def test_self_agreement_eos_normalization_does_not_change_raw_counts():
+    from tinymath.eval.self_agreement_analysis import normalize_generated_ids
+
+    left, right = (8, 2), (8,)
+    assert normalize_generated_ids(left) == normalize_generated_ids(right) == (8,)
+    assert left == (8, 2) and len(left) == 2
+    assert normalize_generated_ids((2, 8, 2)) == (2, 8)
+    assert normalize_generated_ids((8, 2, 2)) == (8, 2)  # Remove exactly one terminal EOS.
+
+
+@pytest.mark.parametrize('bad', [[1, 2], (True,), (np.int64(1),)])
+def test_self_agreement_capture_rejects_mutable_or_non_python_tokens(bad):
+    from tinymath.eval.self_agreement import TokenCapture
+
+    with pytest.raises(ValueError, match='immutable tuples'):
+        TokenCapture.checked(bad)
+
+
+@pytest.mark.parametrize('counts,same_gpu,expected,reason', [
+    ((100, 100, 100, 100, 100, 100, 83), True, 'R2', None),
+    ((100, 100, 97, 97, 97, 97, 93), True, 'R2', None),
+    ((99, 100, 100, 100, 100, 100, 83), False, 'R3', 'replay-nondeterministic'),
+    ((100, 99, 100, 100, 100, 100, 83), True, 'R3', 'replay-nondeterministic'),
+    ((99, 99, 80, 80, 80, 80, 0), False, 'R3', 'replay-nondeterministic'),
+    ((100, 100, 100, 100, 100, 100, 83), False, 'R3', 'hardware-confounded'),
+    ((100, 100, 93, 93, 100, 100, 100), True, 'R1', None),
+    ((100, 100, 100, 100, 93, 93, 100), True, 'R1', None),
+    ((100, 100, 90, 90, 100, 100, 83), False, 'R1', None),
+    ((100, 100, 90, 100, 100, 90, 83), True, 'R3', 'inconclusive'),
+    ((100, 100, 93, 94, 100, 100, 0), True, 'R3', 'inconclusive'),
+    ((100, 100, 97, 97, 97, 97, 94), True, 'R3', 'inconclusive'),
+    ((100, 100, 96, 96, 96, 96, 0), True, 'R3', 'inconclusive'),
+    ((100, 100, 100, 100, 100, 100, 100), False, 'R3', 'inconclusive'),
+])
+def test_self_agreement_rules_mechanical_and_no_fp32(counts, same_gpu, expected, reason):
+    from tinymath.eval.self_agreement_analysis import decision_rules
+    from tinymath.eval.stats import wilson_ci
+
+    def metric(count):
+        return {'identical': count, 'rate': count / 100, 'wilson95': list(wilson_ci(count, 100))}
+
+    metrics = dict(zip(('D_H', 'D_V', 'B_H', 'B_V', 'O_H', 'O_V', 'X'), map(metric, counts)))
+    result = decision_rules(metrics, gpu_names={
+        'hf': 'Synthetic A', 'vllm': 'Synthetic A' if same_gpu else 'Synthetic B'})
+    assert result['rule'] == expected and result['reason'] == reason
+    assert result['nondeterministic_engines'] == [
+        engine for engine, count in zip(('hf', 'vllm'), counts[:2]) if count < 100]
+    if expected == 'R3':
+        assert 'separate pre-registration' in result['next']
+
+
+def test_self_agreement_no_launch_fails_before_gpu_or_io(tmp_path):
+    from tinymath.eval.self_agreement import run_authorized_session
+
+    with pytest.raises(PermissionError, match='LAUNCH'):
+        run_authorized_session({}, 'hf', tmp_path / 'never', authorization=None,
+                               prereg=tmp_path / 'missing', prereg_sha256='bad',
+                               generation_config_file=tmp_path / 'missing', source_commit='x')
+    assert not (tmp_path / 'never').exists()
+
+
+def synthetic_self_agreement_runs():
+    from tinymath.eval.self_agreement import build_plan, token_hash
+
+    request = self_agreement_fixture_request()
+    plan = build_plan(request)
+    records = [{
+        'id': item['id'], 'prompt_hash': item['prompt_sha256'],
+        'input_token_ids': (1000 + i,), 'input_token_ids_sha256': item['token_ids_sha256'],
+        'generated_token_ids': (3, 2), 'generated_token_ids_sha256': token_hash((3, 2)),
+        'raw_output': r'\boxed{3}', 'finish_reason': 'stop', 'n_output_tokens': 2,
+    } for i, item in enumerate(request['items'])]
+    runs = {arm: [dict(row) for row in records]
+            for arm in ('H0', 'H1', 'H2', 'V0', 'V1', 'V2')}
+    by_id = {row['id']: row for row in records}
+    for arm in ('H3', 'V3'):
+        runs[arm] = [dict(by_id[key]) for key in plan['shuffled_ids']]
+    return plan, runs
+
+
+def test_self_agreement_analysis_synthetic_only_and_missing_arm_refused():
+    from tinymath.eval.self_agreement_analysis import analyze
+
+    plan, runs = synthetic_self_agreement_runs()
+    originals = {'hf': runs['H0'], 'vllm': runs['V0']}
+    receipts = {e: {'gpu_name': 'Synthetic GPU'} for e in ('hf', 'vllm')}
+    report = analyze(plan, runs, originals, session_receipts=receipts)
+    assert set(report['primary']) == {'B_H', 'B_V', 'O_H', 'O_V', 'D_H', 'D_V', 'X'}
+    assert all(metric['identical'] == 100 for metric in report['primary'].values())
+    assert report['decision']['rule'] == 'R3'
+    assert report['secondary']['O_V']['normalized_generated_token_identical'] == 100
+    assert 'BL-0007 remains open' in report['gate_state']
+    with pytest.raises(ValueError, match='eight frozen arms'):
+        analyze(plan, {k: v for k, v in runs.items() if k != 'H1'}, originals,
+                session_receipts=receipts)
+
+
+@pytest.mark.parametrize('engine,prefix', [('hf', 'H'), ('vllm', 'V')])
+def test_self_agreement_receipt_hash_and_shuffled_order_guard(tmp_path, engine, prefix):
+    from tinymath.eval.engine_agreement import digest_json
+    from tinymath.eval.self_agreement_analysis import load_session
+
+    plan, runs = synthetic_self_agreement_runs()
+    arms = {}
+    for arm in (prefix + str(i) for i in range(4)):
+        path = tmp_path / (arm + '.jsonl')
+        write_jsonl(path, runs[arm])
+        arms[arm] = {'sha256': sha256_file(path), 'outer_batch_size': plan['arms'][arm],
+                     'submitted_ids': [r['id'] for r in runs[arm]]}
+    receipt = {'status': 'complete', 'engine': engine, 'gpu_name': 'Synthetic GPU',
+               'plan_sha256': digest_json(plan),
+               'prereg_sha256': 'frozen', 'source_commit': 'c' * 40, 'arms': arms}
+    (tmp_path / 'receipt.json').write_text(json.dumps(receipt))
+    loaded = load_session(plan, tmp_path, engine, prereg_sha256='frozen', source_commit='c' * 40)
+    assert [r['id'] for r in loaded[prefix + '3']] == plan['shuffled_ids']
+    receipt['arms'][prefix + '2']['outer_batch_size'] = 4
+    (tmp_path / 'receipt.json').write_text(json.dumps(receipt))
+    with pytest.raises(ValueError, match='outer batch size'):
+        load_session(plan, tmp_path, engine, prereg_sha256='frozen', source_commit='c' * 40)
+    receipt['arms'][prefix + '2']['outer_batch_size'] = 1
+    (tmp_path / 'receipt.json').write_text(json.dumps(receipt))
+    path = tmp_path / (prefix + '3.jsonl')
+    path.write_bytes(path.read_bytes() + b' ')
+    with pytest.raises(ValueError, match='Prediction file changed|prediction file changed'):
+        load_session(plan, tmp_path, engine, prereg_sha256='frozen', source_commit='c' * 40)
+
+
+def test_self_agreement_primary_uses_tokens_even_when_text_matches():
+    from tinymath.eval.self_agreement import token_hash
+    from tinymath.eval.self_agreement_analysis import analyze
+
+    plan, runs = synthetic_self_agreement_runs()
+    # Keep every raw text identical; change only V-side observed generated IDs.
+    for arm in ('V0', 'V1', 'V2', 'V3'):
+        for row in runs[arm]:
+            row['generated_token_ids'] = (4, 2)
+            row['generated_token_ids_sha256'] = token_hash((4, 2))
+    receipts = {e: {'gpu_name': 'Synthetic GPU'} for e in ('hf', 'vllm')}
+    report = analyze(plan, runs, {'hf': runs['H0'], 'vllm': runs['V0']},
+                     session_receipts=receipts)
+    assert report['primary']['X']['identical'] == 0
+    assert report['primary']['X']['raw_text']['identical'] == 100
+    assert report['primary']['X']['wilson95'][1] < .97
+    assert report['primary']['X']['raw_text']['wilson95'][1] == pytest.approx(1)
+    assert report['decision']['rule'] == 'R2'
+
+
+@pytest.mark.parametrize('self_count,otherwise', [(100, 'R2'), (80, 'R1')])
+def test_self_agreement_hardware_gate_only_blocks_r2_and_keeps_x(self_count, otherwise):
+    from tinymath.eval.self_agreement import token_hash
+    from tinymath.eval.self_agreement_analysis import analyze
+
+    plan, runs = synthetic_self_agreement_runs()
+    for arm in ('V0', 'V1', 'V2', 'V3'):
+        for row in runs[arm]:
+            row['generated_token_ids'] = (4, 2)
+            row['generated_token_ids_sha256'] = token_hash((4, 2))
+    if self_count == 80:
+        for arm in ('H2', 'V2'):
+            for row in runs[arm][:20]:
+                row['generated_token_ids'] = (5, 2)
+                row['generated_token_ids_sha256'] = token_hash((5, 2))
+    originals = {'hf': runs['H0'], 'vllm': runs['V0']}
+    same = {e: {'gpu_name': 'Synthetic A'} for e in ('hf', 'vllm')}
+    assert analyze(plan, runs, originals, session_receipts=same)['decision']['rule'] == otherwise
+    mixed = {'hf': {'gpu_name': 'Synthetic A'}, 'vllm': {'gpu_name': 'Synthetic B'}}
+    report = analyze(plan, runs, originals, session_receipts=mixed)
+    assert report['decision']['rule'] == ('R3' if self_count == 100 else 'R1')
+    assert report['decision']['reason'] == ('hardware-confounded' if self_count == 100 else None)
+    assert report['primary']['X']['identical'] == 0
+    assert report['primary']['X']['raw_text']['identical'] == 100
+
+
+def test_self_agreement_missing_gpu_receipt_is_not_guessed():
+    from tinymath.eval.self_agreement_analysis import analyze
+
+    plan, runs = synthetic_self_agreement_runs()
+    with pytest.raises(ValueError, match='gpu_name'):
+        analyze(plan, runs, {'hf': runs['H0'], 'vllm': runs['V0']},
+                session_receipts={'hf': {'gpu_name': 'Synthetic GPU'}, 'vllm': {}})
+
+
+def test_self_agreement_primary_normalizes_one_terminal_eos_only():
+    from tinymath.eval.self_agreement import token_hash
+    from tinymath.eval.self_agreement_analysis import analyze
+
+    plan, runs = synthetic_self_agreement_runs()
+    for arm in ('V0', 'V1', 'V2', 'V3'):
+        for row in runs[arm]:
+            row['generated_token_ids'] = (3,)  # API omits a terminal EOS in this fixture.
+            row['generated_token_ids_sha256'] = token_hash((3,))
+            row['n_output_tokens'] = 1
+    receipts = {e: {'gpu_name': 'Synthetic GPU'} for e in ('hf', 'vllm')}
+    report = analyze(plan, runs, {'hf': runs['H0'], 'vllm': runs['V0']},
+                     session_receipts=receipts)
+    assert report['primary']['X']['identical'] == 100
+    assert report['primary']['X']['wilson95'] == report['primary']['X']['raw_text']['wilson95']
+    assert runs['H0'][0]['n_output_tokens'] == 2 and runs['V0'][0]['n_output_tokens'] == 1
