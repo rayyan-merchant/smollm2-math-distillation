@@ -114,3 +114,13 @@ Append only your own entries (one per task step). Format:
   PR. No final sampling or pool freeze performed.
 - The earlier destination-specific GitHub push approval remains outstanding;
   no new push attempt, PR creation or remote publication was performed.
+
+## 2026-11-24 D9 — governance PR authorized
+
+- User explicitly approved pushing the task branch to
+  rayyan-merchant/smollm2-math-distillation and opening its governance PR.
+- Applied the exact approved D9 value to DECISIONS.md on the feature branch,
+  with date/change log and approval provenance. Team PR review is still pending;
+  no GitHub vote, main-branch merge or human signature is claimed.
+- BL-0009 stays open and final sampling remains blocked pending governance
+  integration. The prepared patch is retained as historical evidence.

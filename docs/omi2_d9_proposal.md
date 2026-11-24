@@ -1,8 +1,10 @@
 # D9 proposal — 24 November 2026
 
 Status: Rayyan's approval of this exact proposal was reported by Rija in chat on
-24 November 2026. Governance integration remains pending; D9 in DECISIONS.md is
-still TBD. No final training examples have been selected/exported.
+24 November 2026. The user subsequently authorized pushing this branch and opening
+the governance PR. D9 is recorded as DECIDED on this review branch; integration
+and the required team PR review are pending. No final training examples have
+been selected/exported.
 
 ## Recommended decision
 
@@ -62,11 +64,12 @@ separate prerequisites for later stages.
 
 Rija reported "approved by rayyan" after the team-review request for this exact
 choice. This records communicated approval, not an independently verified GitHub
-review. The exact decision-row/date/change-log patch is prepared in
-`docs/d9_decision_approved.patch`; it passes `git apply --check --unidiff-zero`.
+review. The decision row, date and change log have been applied to DECISIONS.md
+on this feature branch for PR review. The previously checked preparation patch
+remains in `docs/d9_decision_approved.patch` as historical evidence.
 
 DECISIONS.md requires "a PR all three approve" for governance changes. The
-active decision file and BL-0009 therefore remain unchanged pending that process.
-Final sampling remains blocked until the recorded decision is integrated. The
-earlier branch push was rejected by automatic approval review for lack of
-destination-specific GitHub approval; no push or PR has been made.
+main-branch decision and BL-0009 therefore remain pending that process. Final
+sampling remains blocked until the recorded decision is integrated. The earlier
+push rejection was followed by the user's explicit destination-specific approval
+to push this branch and open the PR in rayyan-merchant/smollm2-math-distillation.
