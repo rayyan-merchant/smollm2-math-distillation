@@ -134,3 +134,19 @@ Append only your own entries (one per task step). Format:
 - PR includes the ingestion/shutdown fix, aggregate evidence, D9 value and review
   requirements. No merge, review vote, gate signature or blocker closure performed.
   Final sampling remains blocked pending governance integration.
+
+## 2026-11-24 D9 — governance separated from ingestion
+
+- User relayed the team's requested sequence: approve/integrate D9 separately,
+  then finish T3.2 sampling/export and zero-validation-overlap acceptance before
+  merging its implementation. Checked current GitHub state: Rayyan's D9-scoped
+  approval is in a COMMENTED review on #28; no formal approval votes inferred.
+- Isolated exactly the prior D9 decision commit into a one-file branch from main
+  and opened https://github.com/rayyan-merchant/smollm2-math-distillation/pull/29.
+  Required three-person governance review remains pending; no automatic merge.
+- Removed D9's active governance change from #28 through a new reverse commit,
+  preserving history and review comments. Removed the duplicate draft patch and
+  updated this branch's D9 notes to point to #29. #28 stays open for ingestion.
+- T3.2 and BL-0009 remain partial/open until D9 lands and final selection/export
+  with source/gold-kind counts and zero validation overlap are actually verified.
+  No third approval, final output, acceptance result or pool freeze is invented.

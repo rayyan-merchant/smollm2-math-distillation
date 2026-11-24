@@ -1,10 +1,11 @@
 # D9 proposal — 24 November 2026
 
 Status: Rayyan's approval of this exact proposal was reported by Rija in chat on
-24 November 2026. The user subsequently authorized pushing this branch and opening
-the governance PR. D9 is recorded as DECIDED on this review branch; integration
-and the required team PR review are pending. No final training examples have
-been selected/exported.
+24 November 2026. The user subsequently authorized publication and relayed the
+team's request to separate governance from ingestion. D9 is now isolated in
+[PR #29](https://github.com/rayyan-merchant/smollm2-math-distillation/pull/29).
+Ingestion PR #28 leaves DECISIONS.md unchanged. Required governance review and
+integration remain pending; no final training examples have been selected/exported.
 
 ## Recommended decision
 
@@ -63,13 +64,14 @@ separate prerequisites for later stages.
 > evidence: full train_1M coverage audit dated 2026-11-24.
 
 Rija reported "approved by rayyan" after the team-review request for this exact
-choice. This records communicated approval, not an independently verified GitHub
-review. The decision row, date and change log have been applied to DECISIONS.md
-on this feature branch for PR review. The previously checked preparation patch
-remains in `docs/d9_decision_approved.patch` as historical evidence.
+choice. Rayyan subsequently recorded the same scoped approval in a COMMENTED
+review on PR #28, explicitly asking for governance separation. This is not
+represented as an APPROVED review on PR #29. The decision row/date/change log
+are in that separate one-file PR; the earlier preparation patch has been removed
+from the ingestion branch to avoid a second activation path.
 
 DECISIONS.md requires "a PR all three approve" for governance changes. The
 main-branch decision and BL-0009 therefore remain pending that process. Final
-sampling remains blocked until the recorded decision is integrated. The earlier
-push rejection was followed by the user's explicit destination-specific approval
-to push this branch and open the PR in rayyan-merchant/smollm2-math-distillation.
+sampling remains blocked until PR #29 is approved and integrated. Then Riya must
+finish sampling/export, report source/gold-kind counts and verify zero validation
+overlap before T3.2 is done or PR #28 is merged. Neither PR is merged automatically.
