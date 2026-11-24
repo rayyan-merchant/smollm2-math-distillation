@@ -1,9 +1,9 @@
 id: T3.2
-status: partial
+status: in_progress
 lead: riya
 by: riya
 started: '2026-11-23T19:08:53Z'
-updated: '2026-11-23T19:41:50Z'
+updated: '2026-11-24T18:38:59Z'
 partial_note: 'Shutdown fixed using synchronous pinned ParquetFile batches (pre_buffer=False,
   use_threads=False) and explicit cleanup. Real 10000-row subprocess exited 0 within
   timeout, preserving original export SHA256. Full train_1M question/source audit
@@ -16,6 +16,5 @@ partial_note: 'Shutdown fixed using synchronous pinned ParquetFile batches (pre_
   Humans must approve this specific choice and record D9 through the all-three-approved
   governance PR; then Riya implements approved final sampling. No final sampling,
   D9 change, blocker closure, uploads, model generation or final evaluation performed.'
-reopened_reason: User explicitly requested the streaming-shutdown fix and expanded
-  coverage needed for D9. Final sampling and D9 approval remain blocked; no decision
-  or human signoff is inferred.
+reopened_reason: 'D9 approved and merged via PR #29; finish original-only candidate
+  selection/export and independently verify counts and zero validation overlap.'
