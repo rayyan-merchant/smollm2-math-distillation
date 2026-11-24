@@ -124,3 +124,13 @@ Append only your own entries (one per task step). Format:
   no GitHub vote, main-branch merge or human signature is claimed.
 - BL-0009 stays open and final sampling remains blocked pending governance
   integration. The prepared patch is retained as historical evidence.
+
+## 2026-11-24 D9 — PR #28 opened
+
+- Published the authorized commits to remote branch `riya-T3.2-omi2-ingest` and
+  opened https://github.com/rayyan-merchant/smollm2-math-distillation/pull/28
+  against main. GitHub rejected the original `riya/` prefix because an existing
+  branch occupied it; used a non-conflicting name without replacing any branch.
+- PR includes the ingestion/shutdown fix, aggregate evidence, D9 value and review
+  requirements. No merge, review vote, gate signature or blocker closure performed.
+  Final sampling remains blocked pending governance integration.
