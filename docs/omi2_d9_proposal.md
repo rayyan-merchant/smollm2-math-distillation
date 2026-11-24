@@ -1,7 +1,8 @@
 # D9 proposal — 24 November 2026
 
-Status: proposed for human review. D9 in DECISIONS.md remains TBD. This document
-does not record an approval or select/export final training examples.
+Status: Rayyan's approval of this exact proposal was reported by Rija in chat on
+24 November 2026. Governance integration remains pending; D9 in DECISIONS.md is
+still TBD. No final training examples have been selected/exported.
 
 ## Recommended decision
 
@@ -59,8 +60,13 @@ separate prerequisites for later stages.
 > recorded team revision; do not add augmented rows automatically. Decision
 > evidence: full train_1M coverage audit dated 2026-11-24.
 
-Per DECISIONS.md, the three humans approve the exact choice before changing its
-D9 status to DECIDED, recording the date and approvers through the required
-governance PR. The user has authorized implementation on Rija's and Riya's
-behalf; that is not recorded as their approval of this newly proposed choice or
-as Rayyan's approval. Final sampling remains blocked until that decision.
+Rija reported "approved by rayyan" after the team-review request for this exact
+choice. This records communicated approval, not an independently verified GitHub
+review. The exact decision-row/date/change-log patch is prepared in
+`docs/d9_decision_approved.patch`; it passes `git apply --check --unidiff-zero`.
+
+DECISIONS.md requires "a PR all three approve" for governance changes. The
+active decision file and BL-0009 therefore remain unchanged pending that process.
+Final sampling remains blocked until the recorded decision is integrated. The
+earlier branch push was rejected by automatic approval review for lack of
+destination-specific GitHub approval; no push or PR has been made.

@@ -1,0 +1,10 @@
+--- a/DECISIONS.md
++++ b/DECISIONS.md
+@@ -7 +7 @@
+-Decided rows revised on 2026-11-09 after review by Rayyan for the team, pending approval of the PR by Riya and Rija: D1-D6, D8, D10-D17. Still TBD (dependent on work not yet available): D7, D9, D18, D19.
++Decided rows revised on 2026-11-09 after review by Rayyan for the team, pending approval of the PR by Riya and Rija: D1-D6, D8, D10-D17. Still TBD (dependent on work not yet available): D7, D18, D19. D9 recorded from the approved 2026-11-24 proposal; see change log.
+@@ -19 +19 @@
+-| D9 | OMI-2 subset split used, and ratio of original to augmented rows | Decide after docs/omi2_notes.md | TBD | Working default: original GSM8K-source rows only, after removing the 500 validation problems; augmented rows only if fewer than about 5k remain, at a fixed ratio identical in raw and verified. Finalize after the notes |  |  |
++| D9 | OMI-2 subset split used, and ratio of original to augmented rows | Decide after docs/omi2_notes.md | DECIDED | Use nvidia/OpenMathInstruct-2 revision 469216e3f46f4dacf476b382e192485ea51a143e, split train_1M. Original GSM8K-source rows only; original:augmented ratio 100:0 in both raw and verified OMI-2 pools. Remove validation-question matches; retain at most two candidates per problem and apply all existing downstream filters and D14 token-budget rules. If insufficient candidates survive for the planned pool size, stop for a recorded team revision; do not add augmented rows automatically. Evidence: full train_1M coverage audit dated 2026-11-24. | 2026-11-24 | Rayyan approval reported by Rija in chat; governance PR records team approval |
+@@ -35,0 +36 @@
++| 2026-11-24 | D9 | Working default; subset and source ratio TBD | Pinned train_1M; 100:0 original:augmented in both conditions, with existing validation/candidate/filter/budget rules and a stop-for-review fallback | Full split audit supports original-only availability; Rayyan approval reported by Rija in chat. No independent GitHub reviews are asserted by this entry | Rayyan approval reported by Rija; team review recorded in governance PR |

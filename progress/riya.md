@@ -102,3 +102,15 @@ Append only your own entries (one per task step). Format:
   cover limit completion, early close, malformed input and projected coverage.
 - Updated task state through reopen/partial tracker commands with this evidence.
   No final sampling, gold/test access, GPU use, uploads, remote push or PR.
+
+## 2026-11-24 D9 — Rayyan approval reported
+
+- Rija reported Rayyan's approval of the exact train_1M / 100:0 original:augmented
+  proposal in chat. Recorded that provenance in docs/omi2_d9_proposal.md without
+  claiming an independent GitHub review.
+- Prepared docs/d9_decision_approved.patch with the exact D9 row, date and change
+  log. `git apply --check --unidiff-zero` passes. The active governance file,
+  BL-0009 and T3.2 partial status are unchanged pending the required governance
+  PR. No final sampling or pool freeze performed.
+- The earlier destination-specific GitHub push approval remains outstanding;
+  no new push attempt, PR creation or remote publication was performed.
