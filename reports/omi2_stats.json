@@ -1,24 +1,31 @@
 {
+  "candidate_cap_per_problem": 2,
+  "candidate_count_distribution": {
+    "1": 84,
+    "2": 6846
+  },
   "dataset_id": "nvidia/OpenMathInstruct-2",
   "dataset_revision": "469216e3f46f4dacf476b382e192485ea51a143e",
+  "decision_merge_commit": "e641d3eebe237e8977fd8302ba4297cee21e0247",
+  "decision_row_sha256": "404e96ea17a8f9dca758ad8036f2b501d737ec15d2ec9cec3bdbc8fd5df9d4e5",
+  "eligible_rows_before_cap": 13776,
+  "export_stage": "final_ingestion_candidates; raw/verified training pools remain T3.12",
   "input_by_problem_source": {
-    "augmented_gsm8k": 1369,
-    "augmented_math": 8372,
-    "gsm8k": 129,
-    "math": 130
+    "augmented_gsm8k": 138547,
+    "augmented_math": 831985,
+    "gsm8k": 14764,
+    "math": 14704
   },
-  "input_rows": 10000,
+  "input_rows": 1000000,
   "kept_by_gold_kind": {
-    "gold": 120,
-    "voted": 1369
+    "gold": 13776
   },
   "kept_by_problem_source": {
-    "augmented_gsm8k": 1369,
-    "gsm8k": 120
+    "gsm8k": 13776
   },
-  "kept_rows": 1489,
-  "output_sha256": "991570913ae531e2112207cb77516706572972cb0795f26fe943b45c3405ed36",
-  "preview_only": true,
+  "kept_rows": 13776,
+  "output_sha256": "c7a4cbbf37b0d626e9744c984922a80c03d193330250b96183e8cb7f435d3031",
+  "preview_only": false,
   "provenance_sha256": {
     "configs/revisions.yaml": "f13cb66ecbba67b4e049043ad8ef5a69819388f997da6d2b044d598655e62d25",
     "data/splits/MANIFEST.json": "e979fd4d78229d054d548ba8c575e9f94e224d8859849b291d17e8e887bf2182",
@@ -26,13 +33,20 @@
     "data/splits/gsm8k_val.jsonl": "5f81808f2b2e8e4a2761791630137555dd6961354e2adea36e535ea16005ca4b"
   },
   "removed": {
-    "non_gsm8k": 8502,
-    "validation_overlap": 9
+    "excluded_by_source_policy": 138547,
+    "non_gsm8k": 846689,
+    "validation_overlap": 988
   },
-  "selection_decision": "D9 pending; no final sampling",
-  "source_row_limit": 10000,
+  "rows_removed_by_candidate_cap": 0,
+  "selected_rows": 13776,
+  "selection_decision": "merged D9; original-only 100:0",
+  "selection_policy_hash": "b37798b95f0db0dad04177f1f1db073b3329d61c8d1b9d3ba6b46d2e4dfbe497",
+  "selection_seed": 0,
+  "source_row_limit": 1000000,
+  "source_sha256": "9e43a131e083fc46f76173170ce22aaf31e75ae7c5575ed4ddbde0619a347409",
   "split": "train_1M",
   "student_revision": "a10cc1512eabd3dde888204e902eca88bddb4951",
-  "total_completion_tokens": 266343,
+  "total_completion_tokens": 2248879,
+  "unique_problems": 6930,
   "validation_overlaps_remaining": 0
 }

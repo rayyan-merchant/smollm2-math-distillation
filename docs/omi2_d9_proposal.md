@@ -1,11 +1,10 @@
 # D9 proposal — 24 November 2026
 
-Status: Rayyan's approval of this exact proposal was reported by Rija in chat on
-24 November 2026. The user subsequently authorized publication and relayed the
-team's request to separate governance from ingestion. D9 is now isolated in
-[PR #29](https://github.com/rayyan-merchant/smollm2-math-distillation/pull/29).
-Ingestion PR #28 leaves DECISIONS.md unchanged. Required governance review and
-integration remain pending; no final training examples have been selected/exported.
+Status: approved D9 is integrated through
+[PR #29](https://github.com/rayyan-merchant/smollm2-math-distillation/pull/29), merged
+24 November 2026 as `e641d3eebe237e8977fd8302ba4297cee21e0247`. The user confirmed
+approval/merge and GitHub/main were independently checked. Ingestion PR #28 keeps
+the governance change separate and completes T3.2 acceptance under that decision.
 
 ## Recommended decision
 
@@ -70,8 +69,11 @@ represented as an APPROVED review on PR #29. The decision row/date/change log
 are in that separate one-file PR; the earlier preparation patch has been removed
 from the ingestion branch to avoid a second activation path.
 
-DECISIONS.md requires "a PR all three approve" for governance changes. The
-main-branch decision and BL-0009 therefore remain pending that process. Final
-sampling remains blocked until PR #29 is approved and integrated. Then Riya must
-finish sampling/export, report source/gold-kind counts and verify zero validation
-overlap before T3.2 is done or PR #28 is merged. Neither PR is merged automatically.
+DECISIONS.md requires "a PR all three approve" for governance changes. PR #29 has
+now been merged by the team; BL-0009 was resolved through the tracker based on
+that verified event. No missing review vote is fabricated. The final-export CLI
+checks the merged main decision and exact row hash, then records the selection
+and exported-file acceptance. Those checks have now passed on the actual final
+candidate export: 13,776 original/gold rows, at most two per problem and zero
+validation overlap. T3.2 is complete on its branch with final receipts/manifests;
+PR #28 remains subject to peer review and is not merged automatically.

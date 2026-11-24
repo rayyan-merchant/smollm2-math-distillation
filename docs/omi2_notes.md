@@ -147,3 +147,80 @@ also records augmented-source availability. No remaining original question was
 outside the locked training set. No final examples or ratio were selected.
 The concrete proposed D9 value, rationale and required approvals are in
 [omi2_d9_proposal.md](omi2_d9_proposal.md).
+
+## Governed final ingestion export
+
+D9 was approved and merged through PR #29. `configs/data/omi2.yaml` records the
+exact merged decision row hash, merge commit, dataset revision and source policy.
+Final mode requires that decision on origin/main and an identical local row,
+refuses a different pin/split/source ratio, and requires the complete approved
+source scan. A local DECIDED edit does not authorize final mode.
+
+```sh
+python -m tinymath.data.omi2 --split train_1M --limit 1000000 --final \
+  --selection-config configs/data/omi2.yaml \
+  --out data/pools/omi2_ingest/final_candidates.jsonl \
+  --report results/runs/t32-final-ingestion-20261124.json
+```
+
+The final candidate selection retains original GSM8K-source rows only, removes
+validation overlaps, and uses seed 0 to choose at most two candidates per problem
+without preferring short solutions. The output retains the available capped
+candidate set for T3.12, rather than prematurely dropping candidates to the
+roughly 5,000-row training-pool target. Raw/verified pool assembly, answer
+verification, hygiene, length filtering, complete decontamination and token
+budget matching remain their existing downstream tasks. The output is unverified
+ingestion candidates, not frozen raw/verified training pools.
+
+If fewer than 5,000 candidates remain before those later stages, final mode stops
+for a team decision and never inserts augmented rows. The report records source
+counts, gold-kind counts, seed/cap, source completeness, config/approval hashes,
+completion tokens, output hash and remaining validation overlap. Original preview
+and shutdown evidence files are preserved. Existing output/report paths are
+refused, so another execution requires an explicit fresh path.
+
+### Final export acceptance
+
+The real complete-source run exited 0. The saved candidate file contains 13,776
+original/gold rows over 6,930 locked training questions, with 84 single-candidate
+and 6,846 two-candidate problems. All available original candidates already fit
+the cap, so the seeded cap step removed none. The source-policy filter excludes
+138,547 augmented-GSM8K rows and 846,689 non-GSM8K rows; 988 original validation
+matches are removed. The final saved export has **zero validation overlap**.
+
+Independent validation re-read the actual JSONL, verified unique IDs and source
+positions, source/gold-kind policy, training question/gold linkage, cap, file hash,
+source/config binding and every completion-token count. Counts match the prior
+full-source coverage audit. Total completion tokens are 2,248,879 under the
+existing HO-02 tokenizer factory. The export is 16,789,781 bytes with SHA256
+`c7a4cbbf37b0d626e9744c984922a80c03d193330250b96183e8cb7f435d3031`.
+
+Final statistics are in `reports/omi2_stats.json`; the original preview statistics
+were archived under `results/runs/t32-preview-stats-before-final-20261124.json`.
+`reports/pools/omi2_ingestion_manifest.json` identifies only the final candidate
+artifact. Acceptance evidence is `results/runs/t32-final-ingestion-20261124.json`
+and `t32-final-export-verification-20261124.json`. The final CPU suite passed 722
+tests (16 opt-in/private-input checks skipped, five live-named checks deselected),
+including 56 focused ingestion cases. Nonfatal public-source read timeouts were
+handled by the existing client retry path; no dataset pin or selection was changed.
+
+### Tokenizer configuration review for Rayyan
+
+The independent recount first used the raw pinned tokenizer.json directly and
+found differing lengths in 1,389 rows (2,246,723 total tokens versus the stored
+2,248,879). Discovery showed that the existing HO-02 AutoTokenizer factory
+constructs GPT2Tokenizer with a different effective pre-tokenizer/merge graph
+than that standalone JSON. A separate native Tokenizer reconstructed from the
+factory's resolved backend matches **every exported count**. No utility behavior,
+model pin, source completion or stored count was changed to obtain agreement.
+
+Both configurations, versions and hashes are preserved in
+`results/runs/t32-tokenizer-configuration-audit-20261124.json`. Validation is
+explicitly against the prescribed existing factory, not an assertion that the
+raw JSON and factory are equivalent. This is not proof of a model/engine failure.
+
+Message for Rayyan: "T3.2 export uses the unchanged HO-02 factory and its counts
+match the resolved native backend for all rows. Standalone tokenizer.json gives
+different lengths in 1,389/13,776 rows. Please confirm training and pool budgeting
+use the same intended configured backend before training/token-budget freeze;
+review the recorded configs/versions before proposing any utility change."

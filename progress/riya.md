@@ -150,3 +150,36 @@ Append only your own entries (one per task step). Format:
 - T3.2 and BL-0009 remain partial/open until D9 lands and final selection/export
   with source/gold-kind counts and zero validation overlap are actually verified.
   No third approval, final output, acceptance result or pool freeze is invented.
+
+## 2026-11-24 T3.2 done — final export under merged D9
+
+- User confirmed #29 approved/merged; verified GitHub merge e641d3e on main and
+  integrated it into this ingestion branch. Resolved BL-0009 through the tracker
+  and reopened T3.2 for real acceptance. No decision or review vote was invented.
+- Implemented final mode guarded by the exact merged D9 row/commit and complete
+  source scan. Configs/data/omi2.yaml records pinned train_1M, original-only 100:0,
+  seed 0, two-per-problem selection and a stop-for-team-review minimum. Synthetic
+  checks reject local-only approval, changed policies, partial scans and bad sources.
+- Real final run scanned all 1,000,000 rows and exited 0: 13,776 original/gold
+  candidates over 6,930 locked training questions, 988 validation matches removed,
+  zero remaining validation overlap. All originals already fit cap2 (84 single,
+  6,846 double candidates). The candidate set is retained for downstream T3.12;
+  no premature 5,000-row raw/verified pool or freeze was constructed.
+- Independently read and checked the actual 16,789,781-byte export, source/config
+  hashes, IDs, source positions, canonical training questions/gold, source/kind
+  counts and cap. Export SHA256:
+  c7a4cbbf37b0d626e9744c984922a80c03d193330250b96183e8cb7f435d3031.
+  Canonical reports/omi2_stats.json updated only after acceptance, with original
+  preview stats archived. A final candidate manifest is under reports/pools.
+- Independent token recount exposed standalone tokenizer.json versus prescribed
+  factory differences. Raw JSON gives 2,246,723 tokens; the unchanged factory and
+  its independently reconstructed native backend agree on every row at 2,248,879.
+  Config/version/hashes and 1,389 differing rows are documented in the tokenizer
+  configuration audit and notes for Rayyan's training-consistency review. No
+  Rayyan-owned utility, source text, token count or tokenizer behavior changed.
+- 56 focused ingestion tests pass; full CPU suite 722 passed, 16 skipped, five
+  live-named checks deselected. Full/scoped Ruff and coordination checks pass.
+  Nonfatal HF read timeouts were handled by client retries with unchanged inputs.
+- check_ready.py T3.2 --finish passed; task.py recorded done with real receipts.
+  PR #28 remains peer-review/merge work. JSONL stays ignored/local; no dataset
+  upload, model generation, final/test evaluation or paid compute occurred.
