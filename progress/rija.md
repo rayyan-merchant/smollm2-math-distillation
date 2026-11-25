@@ -256,3 +256,33 @@ Updated main to merged PR #26 at 9556b66. H15 done and schema-v2 gate/source bin
 ## 2026-11-23 — T2.5 complete; T2.6 real 100-item agreement fails
 
 Updated latest main and verified HO-03/04/06. T2.5 execution acceptance recorded on main at 095756d with explicit user instruction; original poor accuracy/format evidence and later predeclared probes retained. Added tested 100-item agreement runner on PR #27. First private free T4 attempt completed HF100 then vLLM failed forked-CUDA initialization; preserved safe failure receipt, added explicit spawn (same method as prior successful evaluator), and reran both engines with identical IDs/prompts/token hashes/config/canonical sources. Version 2 COMPLETE: both engines100, sealed source/worker/payload/receipts and exact frozen environment locks verify. Formal agreement 1/100 (1%) vs required97%; HF99 and vLLM98 missing extractions, 99 disagreeing IDs saved; missing pairs never agree. CLI correctly exits1. T2.6 remains partial pending team review/remediation of strict output compliance, fresh pinned paired acceptance, and PR review. 108 evaluator tests and scoped Ruff pass; additional scorer/prompt/test-lock checks191 passed/11 optional skips. Task graph/docs pass. No raw output, gold, private catalog or prompt committed; no test/final evaluation or paid compute. Gate A/HO-07 remain blocked.
+
+## 2026-11-25 — T2.6 registered diagnostic completed (Rija)
+
+Following the user's explicit LAUNCH and subsequent review-and-work instruction,
+both original private version-1 sessions completed on Tesla T4. Downloaded HF,
+reverified both payloads/locks/source hashes and all eight 100-item arms, and ran
+the single frozen analysis invocation after RESULTS READY. Exact actual inlet
+hashes, arm orders/batch sizes and output hashes/counts verify. The 70-file
+preservation snapshot retains 69 unchanged files and only the approved
+record-only generation.py exception. No retry, replacement session or new arm.
+
+Registered result: R3 / replay-nondeterministic, naming vLLM. Token replay:
+HF 100/100, vLLM 92/100. Batch sensitivity matches: HF 84/100, vLLM 93/100;
+order matches: HF 87/100, vLLM 85/100; cross-engine reference matches: 83/100.
+Strict corrected numeric agreement is 0/100 in every registered comparison.
+This is diagnostic evidence, not formal gate acceptance or a kernel-cause claim.
+
+Evidence: results/runs/t26-self-agreement-results-01.json (exact aggregate),
+t26-self-agreement-execution-01.json (sanitized execution/verification receipt),
+and t26-self-agreement-review-01.md (interpretation, limits and unexecuted next
+protocol proposal, including a draft Rayyan review request). Raw outputs/token
+arrays remain private outside Git. Frozen parser/capture/decision fixture
+validation: 29 passed, 144 unrelated tests deselected. No inference rerun.
+
+BL-0007, PR #27, scorer, prompts, configs, locks and gates remain unchanged.
+The frozen R3 rule requires escalation. Rayyan's environment/determinism review
+and separate approval for previously excluded runtime-capture hooks and any
+follow-up GPU protocol are needed before another run. Numeric output-format
+compliance remains a separate blocker. No remote Git publication or team message
+was sent; this result commit is local only.
