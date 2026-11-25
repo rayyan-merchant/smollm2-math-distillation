@@ -1,0 +1,262 @@
+{
+  "approvals": {
+    "cpu_fixture_implementation": "not_started",
+    "freeze_digest": "not_recorded",
+    "new_launch_authorization": "not_requested",
+    "rayyan_environment_and_accessor_review": "pending",
+    "rija_instrumentation_scope": "pending"
+  },
+  "capture_contract": {
+    "accessor_map_status": "Pending Rayyan source review; must bind source SHA and exact accessor/trace point for every required field before FREEZE",
+    "optional": [
+      "Selected attention backend if a reviewed read-only accessor exists; otherwise explicitly unobserved",
+      "Worker scheduling trace only if reviewed and obtainable without influencing execution"
+    ],
+    "provenance_kinds": [
+      "source_explicit",
+      "observed_runtime",
+      "unobserved"
+    ],
+    "required": [
+      "Actual effective per-call HF generation settings after model defaults merge",
+      "Actual normalized vLLM SamplingParams consumed for each call",
+      "Resolved vLLM engine/model/cache/scheduler/compilation configuration",
+      "Effective V1 multiprocessing mode observed from the engine, not only os.environ",
+      "Runtime EOS/PAD/BOS and effective stop/termination controls",
+      "Actual input IDs, HF mask/padding, actual output IDs and item order",
+      "Per-call settings fingerprints and run/worker/source/lock/config hashes",
+      "GPU name/capability/driver, Python and installed library versions"
+    ],
+    "required_missing_action": "Abort and preserve evidence; invalid/incomplete study; no substitute or retry.",
+    "secrets": "Serialize only whitelisted fields; never serialize the full process environment or credentials."
+  },
+  "evidence": {
+    "execution": {
+      "path": "results/runs/t26-self-agreement-execution-01.json",
+      "sha256": "6f858a1877c4b999722248761aeef08e6a200f89f322ba1cbf4ba4a7632eb6b4"
+    },
+    "study01_results": {
+      "path": "results/runs/t26-self-agreement-results-01.json",
+      "sha256": "4590d08ddb1ea113474a07bce41fc92e32241971085f47b8a70cd7afe2058e42"
+    }
+  },
+  "exclusions": [
+    "fp32",
+    "new model/prompt/system",
+    "library upgrades or harmonization",
+    "batch invariance",
+    "batch/order sweeps",
+    "prompt search",
+    "gold/test access",
+    "Gate A/HO-07 acceptance",
+    "production adapter edits",
+    "retries or replacement arms",
+    "remote Git publication"
+  ],
+  "fixed_inputs": {
+    "actual_gpu_name": "Tesla T4",
+    "compute_capability": [
+      7,
+      5
+    ],
+    "dtype": "float16",
+    "expected_versions": {
+      "hf": {
+        "numpy": "2.5.4",
+        "tokenizers": "0.23.3",
+        "torch": "2.15.0+cu132",
+        "transformers": "5.22.2",
+        "vllm": null
+      },
+      "vllm": {
+        "numpy": "2.4.6",
+        "tokenizers": "0.23.3",
+        "torch": "2.14.0+cu132",
+        "transformers": "5.20.2",
+        "vllm": "0.33.0"
+      }
+    },
+    "fewshot": 0,
+    "lock_sha256": {
+      "hf": "9eced710c6b17b6c00304d079124120aad17d1bf6e466adf7915c9a42b849622",
+      "vllm": "d72e55effda75b3895787774e28cafa7bc5a9336ceab79c715bc1a8a021aea90"
+    },
+    "model": "HuggingFaceTB/SmolLM2-360M-Instruct",
+    "normalization": "Remove exactly one final EOS token 2, identically for all engines.",
+    "plan01_file_sha256": "e2c7a190a890d3ff892c0c68335413be6c9aa7cf862666291d625df892fae917",
+    "prompt_id": "zero_shot",
+    "request_sha256": "04363b2cbbdbe12c243b665a89d9b9b53015634366bc2245de9e796b44a88bb0",
+    "revision": "a10cc1512eabd3dde888204e902eca88bddb4951",
+    "seed": 0,
+    "system": "default",
+    "visible_gpus": 1
+  },
+  "implementation_ready": false,
+  "intervention": {
+    "all_other_settings": "unchanged; identical observer implementation in VMP1 and VMP0",
+    "baseline": "1",
+    "batch_invariance_enabled": false,
+    "candidate": "0",
+    "retain_vllm_generation_config_policy": "vllm",
+    "retain_worker_start_method": "spawn",
+    "set_before_any_vllm_import": true,
+    "variable": "VLLM_ENABLE_V1_MULTIPROCESSING"
+  },
+  "launch_authorized": false,
+  "limits": {
+    "additional_quota_buffer_seconds": 600,
+    "aggregate_worker_hard_cap_seconds": 7100,
+    "arms": 6,
+    "conservative_quota_reservation_seconds": 14200,
+    "maximum_study_completions": 600,
+    "maximum_study_generated_tokens": 307200,
+    "minimum_confirmed_free_quota_seconds": 14800,
+    "note": "Hard ceilings, not runtime predictions or measured GPU-hours. Verify provider accounting and current quota before any submission.",
+    "paid_compute": false,
+    "parallel_sessions": false,
+    "private_free_tier_only": true,
+    "provisional_physical_gpu_multiplier": 2,
+    "queue_limit_minutes_per_session": 90,
+    "session_retry_count": 0,
+    "sessions": 3
+  },
+  "metrics": {
+    "denominator": 100,
+    "historical_study01_comparison": "Not an outcome-selection criterion.",
+    "interval": "Wilson 95%, existing frozen stats implementation",
+    "post_hoc_metrics": false,
+    "primary": [
+      "VMP1-0_vs_VMP1-1",
+      "VMP0-0_vs_VMP0-1"
+    ],
+    "secondary": [
+      "HCFG-0_vs_VMP1-0",
+      "HCFG-0_vs_VMP0-0",
+      "VMP1-0_vs_VMP0-0"
+    ],
+    "strict_numeric": "Secondary only; unchanged valid-numeric extraction, missing pairs never agree.",
+    "supporting": [
+      "HCFG-0_vs_HCFG-1"
+    ]
+  },
+  "outcome_precedence": [
+    {
+      "condition": "Missing/invalid receipts, required capture, hashes, arm set or input alignment",
+      "outcome": "INVALID_OR_INCOMPLETE"
+    },
+    {
+      "condition": "VMP1/VMP0 critical configuration differs beyond the declared mode/topology, or same-stack/hardware checks fail",
+      "outcome": "INCONCLUSIVE_CONFIGURATION_OR_HARDWARE"
+    },
+    {
+      "condition": "HF replay < 100",
+      "outcome": "INCONCLUSIVE_REFERENCE"
+    },
+    {
+      "condition": "VMP0 replay < 100",
+      "outcome": "CANDIDATE_DID_NOT_STABILIZE"
+    },
+    {
+      "condition": "VMP0 replay = 100 and VMP1 replay < 100",
+      "outcome": "STABILIZATION_ASSOCIATION_ONLY"
+    },
+    {
+      "condition": "VMP0 replay = 100 and VMP1 replay = 100",
+      "outcome": "BASELINE_FAILURE_NOT_REPRODUCED"
+    }
+  ],
+  "owner": "rija",
+  "proposal_id": "T2.6-followup-02",
+  "purpose": "Test association of explicit V1 multiprocessing mode with replay stability while recording resolved runtime settings; no gate acceptance.",
+  "schema_version": 1,
+  "session_order": [
+    "VMP1",
+    "VMP0",
+    "HCFG"
+  ],
+  "sessions": [
+    {
+      "arms": [
+        {
+          "id": "VMP1-0",
+          "items": 100,
+          "max_new_tokens": 512,
+          "ordered_ids": "original_sealed_order",
+          "outer_batch_size": 4,
+          "purpose": "reference"
+        },
+        {
+          "id": "VMP1-1",
+          "items": 100,
+          "max_new_tokens": 512,
+          "ordered_ids": "original_sealed_order",
+          "outer_batch_size": 4,
+          "purpose": "same_process_replay"
+        }
+      ],
+      "engine": "vllm",
+      "session": "VMP1",
+      "study_model_constructions": 1,
+      "v1_multiprocessing_env": "1",
+      "worker_hard_cap_seconds": 1800
+    },
+    {
+      "arms": [
+        {
+          "id": "VMP0-0",
+          "items": 100,
+          "max_new_tokens": 512,
+          "ordered_ids": "original_sealed_order",
+          "outer_batch_size": 4,
+          "purpose": "reference"
+        },
+        {
+          "id": "VMP0-1",
+          "items": 100,
+          "max_new_tokens": 512,
+          "ordered_ids": "original_sealed_order",
+          "outer_batch_size": 4,
+          "purpose": "same_process_replay"
+        }
+      ],
+      "engine": "vllm",
+      "session": "VMP0",
+      "study_model_constructions": 1,
+      "v1_multiprocessing_env": "0",
+      "worker_hard_cap_seconds": 1800
+    },
+    {
+      "arms": [
+        {
+          "id": "HCFG-0",
+          "items": 100,
+          "max_new_tokens": 512,
+          "ordered_ids": "original_sealed_order",
+          "outer_batch_size": 4,
+          "purpose": "reference"
+        },
+        {
+          "id": "HCFG-1",
+          "items": 100,
+          "max_new_tokens": 512,
+          "ordered_ids": "original_sealed_order",
+          "outer_batch_size": 4,
+          "purpose": "same_process_replay"
+        }
+      ],
+      "engine": "hf",
+      "session": "HCFG",
+      "study_model_constructions": 1,
+      "v1_multiprocessing_env": null,
+      "worker_hard_cap_seconds": 3500
+    }
+  ],
+  "source_base": "e3fe241",
+  "source_review_date": "2026-11-25",
+  "sources": [
+    "https://docs.vllm.ai/en/v0.33.0/usage/reproducibility/",
+    "https://raw.githubusercontent.com/vllm-project/vllm/v0.33.0/vllm/envs.py",
+    "https://docs.vllm.ai/en/stable/features/batch_invariance/"
+  ],
+  "status": "DRAFT_NOT_FROZEN"
+}

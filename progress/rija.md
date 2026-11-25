@@ -286,3 +286,30 @@ and separate approval for previously excluded runtime-capture hooks and any
 follow-up GPU protocol are needed before another run. Numeric output-format
 compliance remains a separate blocker. No remote Git publication or team message
 was sent; this result commit is local only.
+
+## 2026-11-25 — T2.6 follow-up 02 proposal drafted (Rija)
+
+At the user's request, prepared a detailed non-executable proposal and JSON plan
+for runtime configuration capture plus a controlled V1 multiprocessing comparison.
+Version-specific official vLLM 0.33.0 documentation/source identifies
+VLLM_ENABLE_V1_MULTIPROCESSING as a candidate distinct from the retained spawn
+start method. Current official batch-invariance requirements exclude the recorded
+T4 capability 7.5 path from this proposal. These findings motivate review, not a
+claim that the candidate fixes replay or numeric answer agreement.
+
+Proposed six arms: vLLM MP=1 reference/replay, vLLM MP=0 reference/replay, and HF
+reference/replay, in three fixed-order serial sessions. Same sealed 100-item
+request, fp16, batch4, seed0, max512, model pins and frozen environment locks.
+Draft specifies observer provenance/required fields, exact validity/outcome
+precedence, resource/quota ceilings, queue/failure boundaries and no retries.
+Rayyan owns the environment/T4 support/accessor review; Rija owns diagnostic
+implementation and review. New instrumentation approval, CPU fixtures, FREEZE
+and a separate LAUNCH are explicitly pending. No code or GPU execution changed.
+
+Files: results/runs/t26-followup-proposal-02-DRAFT.md and
+results/runs/t26-followup-plan-02-DRAFT.json. Verified JSON consistency, six unique
+arms, completion/token/runtime/quota arithmetic, source-evidence hashes, exact
+request/model binding and original 70-file preservation (69 unchanged plus the
+already-approved generation.py exception). Documentation-only change; no new
+inference, result reanalysis, tests or human approvals claimed. Source links are
+in the proposal. BL-0007, gates, governance and frozen study 01 remain unchanged.
