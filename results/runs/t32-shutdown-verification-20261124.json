@@ -1,0 +1,12 @@
+{
+  "control_explicit_close_alone": "did not exit; task-owned process terminated",
+  "control_pre_buffer_false_scanner": "did not exit; task-owned process terminated",
+  "elapsed_seconds": 52.23942124999303,
+  "native_stack_control": "libarrow.2600 ThreadPool::Shutdown at C++ static destruction",
+  "replacement": "synchronous ParquetFile.iter_batches(use_threads=False), pre_buffer=False, explicit generator/file cleanup",
+  "returncode": 0,
+  "same_export_sha256_as_original": true,
+  "source_rows": 10000,
+  "source_sha256": "3774b0492ccf1e08393dde0f714192e0e2e2ff315fa198cd3a237da0d4d4885d",
+  "timed_out": false
+}

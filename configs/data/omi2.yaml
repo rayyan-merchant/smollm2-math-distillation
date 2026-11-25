@@ -1,0 +1,13 @@
+# Final T3.2 candidate export; downstream raw/verified pool assembly is T3.12.
+schema_version: 1
+decision: D9
+decision_merge_commit: e641d3eebe237e8977fd8302ba4297cee21e0247
+decision_row_sha256: 404e96ea17a8f9dca758ad8036f2b501d737ec15d2ec9cec3bdbc8fd5df9d4e5
+dataset_id: nvidia/OpenMathInstruct-2
+dataset_revision: 469216e3f46f4dacf476b382e192485ea51a143e
+split: train_1M
+expected_source_rows: 1000000
+allowed_sources: [gsm8k]
+max_candidates_per_problem: 2
+seed: 0
+minimum_available_rows: 5000

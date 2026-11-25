@@ -1,0 +1,30 @@
+{
+  "acceptance_receipt_sha256": "d9022ed856f636017951565ab0396a01397a90cd01eb1f6ee42c232ddcf30c71",
+  "candidate_cap_per_problem": 2,
+  "code_commit_for_source_sha256": "ab5f92af36f2b9488644d72fa4ced226bff2fb92",
+  "dataset_id": "nvidia/OpenMathInstruct-2",
+  "dataset_revision": "469216e3f46f4dacf476b382e192485ea51a143e",
+  "decision_merge_commit": "e641d3eebe237e8977fd8302ba4297cee21e0247",
+  "files": [
+    {
+      "path": "data/pools/omi2_ingest/final_candidates.jsonl",
+      "rows": 13776,
+      "sha256": "c7a4cbbf37b0d626e9744c984922a80c03d193330250b96183e8cb7f435d3031",
+      "size": 16789781
+    }
+  ],
+  "gold_kind_counts": {
+    "gold": 13776
+  },
+  "problem_source_counts": {
+    "gsm8k": 13776
+  },
+  "selection_policy_hash": "b37798b95f0db0dad04177f1f1db073b3329d61c8d1b9d3ba6b46d2e4dfbe497",
+  "selection_seed": 0,
+  "source_sha256": "9e43a131e083fc46f76173170ce22aaf31e75ae7c5575ed4ddbde0619a347409",
+  "split": "train_1M",
+  "stage": "T3.2 final ingestion candidates; not frozen raw/verified training pools",
+  "student_revision": "a10cc1512eabd3dde888204e902eca88bddb4951",
+  "unique_problems": 6930,
+  "validation_overlap": 0
+}
