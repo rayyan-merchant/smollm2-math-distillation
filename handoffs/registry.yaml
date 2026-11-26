@@ -1,4 +1,4 @@
-# Governance file: change only via a pull request all three leads approve.
+# Governance file: change only via a pull request both active leads approve.
 # kind: git      -> small, tracked in git; must be committed and clean when the handoff is created
 # kind: external -> large/ignored by git (data, checkpoints); travels through the shared storage in configs/storage.yaml;
 #                   the consumer's check_ready verifies the sha256 of their local copy
@@ -9,7 +9,7 @@ handoffs:
   HO-01:
     name: scaffold-and-environments
     producer: rayyan
-    consumers: [rija, riya]
+    consumers: [rija]
     produced_by: [T0.1, T0.2]
     requires_ack: true
     artifacts:
@@ -23,7 +23,7 @@ handoffs:
   HO-02:
     name: utilities
     producer: rayyan
-    consumers: [rija, riya]
+    consumers: [rija]
     produced_by: [T0.3]
     requires_ack: true
     artifacts:
@@ -34,7 +34,7 @@ handoffs:
   HO-03:
     name: test-lock-and-loaders
     producer: rija
-    consumers: [riya]
+    consumers: [rayyan]
     produced_by: [T0.4]
     requires_ack: true
     artifacts:
@@ -45,7 +45,7 @@ handoffs:
   HO-04:
     name: pinned-revisions
     producer: rayyan
-    consumers: [riya, rija]
+    consumers: [rija]
     produced_by: [T1.1]
     requires_ack: true
     artifacts:
@@ -53,7 +53,7 @@ handoffs:
 
   HO-05:
     name: raw-data
-    producer: riya
+    producer: rayyan
     consumers: [rija]
     produced_by: [T2.1]
     requires_ack: true
@@ -64,7 +64,7 @@ handoffs:
 
   HO-06:
     name: splits
-    producer: riya
+    producer: rayyan
     consumers: [rija]
     produced_by: [T2.2]
     gate: GATE_B
@@ -78,7 +78,7 @@ handoffs:
   HO-07:
     name: evaluation-harness
     producer: rija
-    consumers: [rayyan, riya]
+    consumers: [rayyan]
     produced_by: [T2.3, T2.4, T2.5, T2.6, T2.7]
     gate: GATE_A
     requires_ack: true
@@ -94,7 +94,7 @@ handoffs:
   HO-08:
     name: baselines-validation
     producer: rija
-    consumers: [rayyan, riya]
+    consumers: [rayyan]
     produced_by: [T2.8]
     informational: true
     artifacts:
@@ -104,7 +104,7 @@ handoffs:
   HO-09:
     name: heldout-param-questions
     producer: rija
-    consumers: [riya]
+    consumers: [rayyan]
     produced_by: [T2.9]
     requires_ack: true
     artifacts:
@@ -114,7 +114,7 @@ handoffs:
   HO-10:
     name: safe-calculator
     producer: rija
-    consumers: [riya]
+    consumers: [rayyan]
     produced_by: [T6.1]
     requires_ack: true
     artifacts:
@@ -124,8 +124,8 @@ handoffs:
 
   HO-11:
     name: teacher-pilot-report
-    producer: riya
-    consumers: [rayyan, rija]
+    producer: rayyan
+    consumers: [rija]
     produced_by: ["T3.5@partial"]
     gate: GATE_C
     informational: true
@@ -134,8 +134,8 @@ handoffs:
 
   HO-12:
     name: human-pool
-    producer: riya
-    consumers: [rayyan]
+    producer: rayyan
+    consumers: []
     produced_by: [T3.11]
     gate: GATE_POOL_HUMAN
     requires_ack: true
@@ -146,8 +146,8 @@ handoffs:
 
   HO-13:
     name: omi2-pools
-    producer: riya
-    consumers: [rayyan]
+    producer: rayyan
+    consumers: []
     produced_by: [T3.12]
     gate: GATE_POOL_OMI2
     requires_ack: true
@@ -158,8 +158,8 @@ handoffs:
 
   HO-14:
     name: qwen3-pools
-    producer: riya
-    consumers: [rayyan]
+    producer: rayyan
+    consumers: []
     produced_by: [T3.13]
     gate: GATE_POOL_QWEN3
     requires_ack: true
@@ -171,7 +171,7 @@ handoffs:
   HO-15:
     name: training-compute-estimate
     producer: rayyan
-    consumers: [rija, riya]
+    consumers: [rija]
     produced_by: [T4.2]
     informational: true
     artifacts:
@@ -226,7 +226,7 @@ handoffs:
   HO-18:
     name: frozen-configs
     producer: rija
-    consumers: [rayyan]
+    consumers: []
     produced_by: [T4.6]
     gate: GATE_D
     requires_ack: true
@@ -237,7 +237,7 @@ handoffs:
   HO-19:
     name: final-results-model-only
     producer: rija
-    consumers: [rayyan, riya]
+    consumers: [rayyan]
     produced_by: [T5.5]
     requires_ack: true
     artifacts:
@@ -245,8 +245,8 @@ handoffs:
 
   HO-20:
     name: quantization-benchmark
-    producer: rayyan
-    consumers: [rija]
+    producer: rija
+    consumers: [rayyan]
     produced_by: [T6.5]
     requires_ack: true
     artifacts:
@@ -255,7 +255,7 @@ handoffs:
   HO-21:
     name: final-results-system
     producer: rija
-    consumers: [rayyan, riya]
+    consumers: [rayyan]
     produced_by: [T5.6, T6.4]
     requires_ack: true
     artifacts:
@@ -264,7 +264,7 @@ handoffs:
   HO-22:
     name: report-tables-and-figures
     producer: rija
-    consumers: [rayyan, riya]
+    consumers: [rayyan]
     produced_by: [T5.3]
     requires_ack: true
     artifacts:

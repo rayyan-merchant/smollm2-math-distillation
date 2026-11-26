@@ -1,6 +1,6 @@
 # DECISIONS.md — pre-declarations (human-owned)
 
-Rules: the three team members fill this in together (a PR all three approve; the human committing it sets `TINYMATH_ALLOW_GOVERNANCE=1`) and date decisions before any final run. Decide all rows by Day 7 (11 Nov 2026) except D7 and D18 at Gate C, D9 after the OMI-2 notes, and D19 after the T2.8 ablation and before any training run. The coding agent must not edit values here and must not proceed on any item whose status is `TBD`. To change a decided value later, add a dated reason in the log at the bottom.
+Rules: the two active team members fill this in together (a PR both active leads approve; the human committing it sets `TINYMATH_ALLOW_GOVERNANCE=1`) and date decisions before any final run. Decide all rows by Day 7 (11 Nov 2026) except D7 and D18 at Gate C, D9 after the OMI-2 notes, and D19 after the T2.8 ablation and before any training run. The coding agent must not edit values here and must not proceed on any item whose status is `TBD`. To change a decided value later, add a dated reason in the log at the bottom.
 
 Status values: `TBD` (not decided) or `DECIDED`. The coordination scripts read the Status column of this table: keep the column order and the `| D<number> |` row format. `check_ready.py` blocks any task that needs a decision while its row says TBD; `python3 scripts/coord/status.py --owe` lists the TBD rows that are currently blocking something.
 

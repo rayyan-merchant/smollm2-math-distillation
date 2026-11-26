@@ -5,7 +5,7 @@
   check_ownership.py --base origin/main  # all changes on this branch vs base (use in review/CI)
 
 Governance files (definitions, rules, DECISIONS.md) can only be changed by a human who sets
-TINYMATH_ALLOW_GOVERNANCE=1, normally via a pull request all three approve.
+TINYMATH_ALLOW_GOVERNANCE=1, normally via a pull request both active leads approve.
 A file that no pattern covers is a violation: add it to OWNERS.yaml first (governance change).
 """
 from __future__ import annotations
@@ -24,7 +24,9 @@ def allowed(path: str, lead: str, o: dict) -> tuple[bool, str]:
     if c.path_matches(path, o.get("governance", [])):
         if os.environ.get("TINYMATH_ALLOW_GOVERNANCE") == "1":
             return True, ""
-        return False, "governance file: only a human may change it (set TINYMATH_ALLOW_GOVERNANCE=1 and get all three to approve in the PR)"
+        return False, ("governance file: only a human may change it "
+                       "(set TINYMATH_ALLOW_GOVERNANCE=1 and get both active leads "
+                       "to approve in the PR)")
     m = re.fullmatch(r"state/tasks/(.+)\.yaml", path)
     if m:
         t = c.tasks_def().get(m.group(1))

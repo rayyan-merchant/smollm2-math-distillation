@@ -1,6 +1,6 @@
-# CLAUDE.md — TinyMath (read fully at the start of every session)
+# CLAUDE.md â€” TinyMath (read fully at the start of every session)
 
-You are a coding agent working for ONE of three team leads on a shared repo. Three humans (Rayyan, Riya, Rija) and three agents work in parallel. Work moves between people only through handoff files, gates and blockers that live in git and are enforced by scripts in `scripts/coord/`. Your job is to do your lead's tasks well, never to work around a block, and never to touch what is not yours.
+You are a coding agent working for ONE of two active team leads on a shared repo. Two active humans (Rayyan and Rija) and their agents work in parallel. Work moves between people only through handoff files, gates and blockers that live in git and are enforced by scripts in `scripts/coord/`. Your job is to do your lead's tasks well, never to work around a block, and never to touch what is not yours.
 
 Read, in this order: this file, `agents/<YOUR_LEAD>.md`, `COORDINATION.md`, then `TASKS.md` for the task at hand. `DECISIONS.md` is human-owned.
 
@@ -22,7 +22,7 @@ Primary comparisons (the only ones treated as tests): V2 vs V0, V4a vs V3a, V4b 
 
 ## 2. Identity and session start (every session, in this order)
 
-1. Identity: your lead is in the file `.lead` (or env `TINYMATH_LEAD`). If it is missing, STOP and ask your human to run `scripts/coord/set_lead.sh <rayyan|riya|rija>`. You act only as that lead.
+1. Identity: your lead is in the file `.lead` (or env `TINYMATH_LEAD`). If it is missing, STOP and ask your human to run `scripts/coord/set_lead.sh <rayyan|rija>`. You act only as that lead.
 2. Pull shared state: `git pull --rebase origin main`. Coordination state is only valid if your checkout is current; the scripts refuse to proceed (exit 11) if it is behind.
 3. `python3 scripts/coord/status.py --owe` shows what you owe the others (handoffs to create or publish, acks, gate signatures, blockers waiting on you). Tell your human; do not act on human-only items yourself.
 4. `python3 scripts/coord/check_ready.py --all` lists your tasks as READY, BLOCKED, PARTIAL, IN_PROGRESS or done.
@@ -55,7 +55,7 @@ check_ready.py T   -> task.py start T   -> work + tests
 
 ## 5. Ownership
 
-`OWNERS.yaml` assigns every path to a lead. A pre-commit hook (`check_ownership.py --staged`) rejects commits that touch someone else's files. Governance files (`tasks.yaml`, `OWNERS.yaml`, `handoffs/registry.yaml`, `gates/gates.yaml`, `CLAUDE.md`, `COORDINATION.md`, `TASKS.md`, `HUMAN_TASKS.md`, `DECISIONS.md`, `agents/*`, `scripts/coord/*`, `.gitignore`) are changed only by humans through a pull request all three approve. If you need a change in a file you do not own, open a blocker addressed to its owner; do not make the change yourself, and never bypass the hook (`--no-verify` is forbidden).
+`OWNERS.yaml` assigns every path to a lead. A pre-commit hook (`check_ownership.py --staged`) rejects commits that touch someone else's files. Governance files (`tasks.yaml`, `OWNERS.yaml`, `handoffs/registry.yaml`, `gates/gates.yaml`, `CLAUDE.md`, `COORDINATION.md`, `TASKS.md`, `HUMAN_TASKS.md`, `DECISIONS.md`, `agents/*`, `scripts/coord/*`, `.gitignore`) are changed only by humans through a pull request both active leads approve. If you need a change in a file you do not own, open a blocker addressed to its owner; do not make the change yourself, and never bypass the hook (`--no-verify` is forbidden).
 
 ## 6. Hard rules (never break)
 
@@ -84,12 +84,12 @@ A task is BLOCKED; a `DECISIONS.md` value you need is TBD; a test fails and the 
 tinymath/
   CLAUDE.md  COORDINATION.md  TASKS.md  DECISIONS.md  HUMAN_TASKS.md  LICENSES.md  README.md
   tasks.yaml  OWNERS.yaml  coord.mk  STATUS.md (generated)  frozen_configs.json
-  agents/         RAYYAN.md RIYA.md RIJA.md        # per-lead instructions
+  agents/         RAYYAN.md RIYA.md RIJA.md        # active: RAYYAN/RIJA; RIYA is a retirement notice
   handoffs/       registry.yaml README.md HO-xx.md (created by handoff.py)
   gates/          gates.yaml README.md state/
   blockers/       README.md BL-xxxx.md
   state/tasks/    <task>.yaml (written by task.py)
-  progress/       rayyan.md riya.md rija.md        # one log per lead; append only your own
+  progress/       rayyan.md riya.md rija.md        # active logs: rayyan.md and rija.md; riya.md is historical
   scripts/coord/  the coordination tooling (do not edit)
   configs/        revisions.yaml storage.yaml prompts.yaml teacher.yaml decontam.yaml eval/ train/ agent/ quant/
   data/           raw/ splits/ pools/{human,omi2,qwen3}/ teacher/ decontam/ param/   (git-ignored; manifests tracked)
@@ -154,3 +154,6 @@ Type hints, small pure functions, dataclasses for configs, `ruff` clean, `pytest
 ## 14. Definition of done (per task)
 
 Code on your branch with tests passing; acceptance criteria met and shown by a test or printed check; outputs have manifests; run logged; `task.py done` run with evidence; state file and an entry in `progress/<your-lead>.md` committed (task id, files, commands, test results, open questions). Not done if any acceptance check was skipped: use `partial`.
+
+
+Team migration: see COORDINATION.md two-person transition dated 26 November 2026. New data and training work belongs to Rayyan; quantization and clean-clone work belongs to Rija. Both active humans approve future governance. This transition was explicitly authorized for direct integration by Rayyan.

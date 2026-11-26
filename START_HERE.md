@@ -15,7 +15,7 @@ Set branch protection on `main` (pull requests need one reviewer who is not the 
 ```
 git clone <your-remote> && cd tinymath
 pip install pyyaml pytest
-scripts/coord/set_lead.sh rayyan|riya|rija      # writes .lead and installs the pre-commit ownership hook
+scripts/coord/set_lead.sh rayyan|rija      # writes .lead and installs the pre-commit ownership hook
 python3 scripts/coord/validate.py               # graph has no deadlocks, references exist
 python3 -m pytest tests/coord -q -k "not live"  # tooling tests (the 'live' simulation takes about 3 minutes)
 python3 scripts/coord/status.py --owe
@@ -23,7 +23,7 @@ python3 scripts/coord/check_ready.py --all
 ```
 
 ## 3. Together (Day 1)
-- Shared storage is configured in `configs/storage.yaml`: `tinymath-research/tinymath-data` (dataset) for data/pools/predictions and `tinymath-research/tinymath-checkpoints` (model) for `checkpoints/`. Confirm all three have access; see `COORDINATION.md` section 8 for transfer commands. Storage changes are governance changes: PR, all three approve, `TINYMATH_ALLOW_GOVERNANCE=1`.
+- Shared storage is configured in `configs/storage.yaml`: `tinymath-research/tinymath-data` (dataset) for data/pools/predictions and `tinymath-research/tinymath-checkpoints` (model) for `checkpoints/`. Confirm both active leads have access; see `COORDINATION.md` section 8 for transfer commands. Storage changes are governance changes: PR, both active leads approve, `TINYMATH_ALLOW_GOVERNANCE=1`.
 - Start filling `DECISIONS.md`; every row except the pilot-dependent ones (D7, D18 at Gate C; D9 after the OMI-2 notes; D19 after the T2.8 ablation) by Day 7.
 - Read `COORDINATION.md` and your own section of `HUMAN_TASKS.md`.
 

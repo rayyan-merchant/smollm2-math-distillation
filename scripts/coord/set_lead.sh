@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Declare which lead this checkout (and its coding agent) acts as. Stored in .lead (git-ignored).
-# Usage: scripts/coord/set_lead.sh rayyan|riya|rija
+# Usage: scripts/coord/set_lead.sh rayyan|rija
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 case "${1:-}" in
-  rayyan|riya|rija) ;;
-  *) echo "usage: $0 rayyan|riya|rija" >&2; exit 2 ;;
+  rayyan|rija) ;;
+  *) echo "usage: $0 rayyan|rija" >&2; exit 2 ;;
 esac
 echo "$1" > .lead
 grep -qx '.lead' .gitignore 2>/dev/null || echo '.lead' >> .gitignore

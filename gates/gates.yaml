@@ -1,51 +1,51 @@
-# Governance file: change only via a pull request all three leads approve.
+# Governance file: change only via a pull request both active leads approve.
 # A gate passes after one listed signer verifies and signs, all prerequisites are met, and any required tag exists.
 gates:
   GATE_B:
     title: Splits locked
-    signers: [riya, rija, rayyan]
+    signers: [rayyan, rija]
     requires_tasks: [T2.2]
     tag: splits-locked
   GATE_A:
     title: Evaluation harness correct
-    signers: [rija, riya]
+    signers: [rayyan, rija]
     requires_tasks: [T2.7]
     tag: gate-a-passed
   GATE_C:
     title: Teacher pilot reviewed (D7 and D18 decided)
-    signers: [riya, rayyan]
+    signers: [rayyan, rija]
     requires_tasks: ["T3.5@partial"]
   GATE_POOL_HUMAN:
     title: Human pool frozen
-    signers: [riya, rayyan]
+    signers: [rayyan, rija]
     requires_tasks: [T3.11]
     tag: pool-human-frozen
   GATE_POOL_OMI2:
     title: OMI-2 pools frozen
-    signers: [riya, rayyan]
+    signers: [rayyan, rija]
     requires_tasks: [T3.12]
     tag: pool-omi2-frozen
   GATE_POOL_QWEN3:
     title: Qwen3 pools frozen
-    signers: [riya, rayyan]
+    signers: [rayyan, rija]
     requires_tasks: [T3.13]
     tag: pool-qwen3-frozen
   GATE_POOLS:
     title: All pools frozen
-    signers: [riya]
+    signers: [rayyan, rija]
     requires_gates: [GATE_POOL_HUMAN, GATE_POOL_OMI2, GATE_POOL_QWEN3]
     tag: pools-frozen
   GATE_D:
     title: Freeze (configs, checkpoints, verifier settings final; test may now be used)
-    signers: [rija, riya, rayyan]
+    signers: [rayyan, rija]
     requires_tasks: [T4.6]
     tag: freeze
   GATE_E:
     title: Optional work go/no-go (core results exist, 5 days and US$10 remain)
-    signers: [rija, riya, rayyan]
+    signers: [rayyan, rija]
     requires_tasks: [T5.5, T6.3]
   GATE_FINAL:
     title: Submission package complete
-    signers: [rija, riya, rayyan]
+    signers: [rayyan, rija]
     requires_tasks: [T7.3, H12-rayyan, H12-riya, H12-rija]
     tag: final

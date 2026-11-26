@@ -2,7 +2,7 @@
 """Blockers stop work until removed. While a blocker is open, check_ready fails for every task it names.
 
   blocker.py open --task T2.4 --waiting-on rija --reason "Math-Verify parses '5' as a string"
-  blocker.py open --blocks HO-07 --waiting-on riya --reason "splits manifest hash mismatch"
+  blocker.py open --blocks HO-07 --waiting-on rayyan --reason "splits manifest hash mismatch"
   blocker.py close BL-0003 --resolution "fixed in commit abc123"
   blocker.py list [--all]
 
@@ -46,7 +46,8 @@ def main() -> int:
     lead = c.get_lead(a.lead)
     if a.cmd == "open":
         if not a.reason or not a.waiting_on or not (a.task or a.blocks):
-            c.die("open needs --reason, --waiting-on <rayyan|riya|rija|all|gpu|external> and --task or --blocks")
+            c.die("open needs --reason, --waiting-on <rayyan|rija|all|gpu|external> "
+                  "and --task or --blocks")
         if a.task and a.task not in c.tasks_def():
             c.die(f"unknown task {a.task}")
         # de-duplicate: same task/blocks and still open
