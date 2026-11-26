@@ -1,0 +1,24 @@
+{
+  "card_url": "https://huggingface.co/Qwen/Qwen3-8B/blob/b968826d9c46dd6066d109eabc6255188de91218/README.md",
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "832dd9e00a68dd83b3c3fb9f5588dad7dcf337a0db50f7d9483f310cd292e92e",
+      "size": 11343
+    },
+    {
+      "path": "README.md",
+      "sha256": "0f36caaff9c2516411a7738db384606263ba653c1e63e61d72f511606164d5a6",
+      "size": 16660
+    }
+  ],
+  "license_fields": {
+    "license": "apache-2.0",
+    "license_link": "https://huggingface.co/Qwen/Qwen3-8B/blob/main/LICENSE",
+    "license_name": null
+  },
+  "repo_type": "model",
+  "repository": "Qwen/Qwen3-8B",
+  "revision": "b968826d9c46dd6066d109eabc6255188de91218",
+  "scope": "Raw source material for human H2 review"
+}
