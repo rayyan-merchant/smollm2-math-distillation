@@ -1,8 +1,3 @@
-# Who may change which files. Enforced by scripts/coord/check_ownership.py (pre-commit hook + review).
-# governance: only a human with TINYMATH_ALLOW_GOVERNANCE=1, via a PR all three approve.
-# shared: anyone. owners: only that lead. Task state, handoff records, gate state and progress logs
-# have special per-file rules coded in check_ownership.py (only the task/handoff/gate owners or signers).
-# A file that no pattern covers is a violation: add it here first (governance change).
 governance:
 - tasks.yaml
 - OWNERS.yaml
@@ -50,25 +45,18 @@ owners:
   - envs/*
   - configs/revisions.yaml
   - configs/train/*
-  - configs/quant/*
   - src/tinymath/utils/*
   - src/tinymath/train/*
-  - src/tinymath/quant/*
   - scripts/freeze_env.sh
   - scripts/pin_revisions.py
   - scripts/train_*.py
   - scripts/run_sweep.py
   - scripts/run_seeds.py
-  - scripts/run_quant.py
-  - scripts/clean_clone_test.sh
   - tests/utils/*
   - tests/test_sft.py
-  - tests/test_quant*.py
   - results/gpu_ledger.csv
   - results/selection/*
-  - results/quant/*
   - reports/train_pilot.json
-  riya:
   - LICENSES.md
   - configs/data/*
   - configs/teacher.yaml
@@ -146,3 +134,9 @@ owners:
   - results/final/*
   - results/baselines_val.md
   - results/system_prompt_ablation_val.md
+  - configs/quant/*
+  - src/tinymath/quant/*
+  - scripts/run_quant.py
+  - scripts/clean_clone_test.sh
+  - tests/test_quant*.py
+  - results/quant/*

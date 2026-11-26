@@ -1,4 +1,4 @@
-# COORDINATION.md — how Rayyan, Riya, Rija and their agents work together
+# COORDINATION.md â€” how Rayyan and Rija and their agents work together
 
 Goal: nobody starts work on an input that does not exist yet, nobody silently works around a missing piece, and every piece of work changes hands through a recorded, verifiable handoff. Chat is for talking; **git is the record**. If it is not in `main`, it did not happen.
 
@@ -6,11 +6,11 @@ Goal: nobody starts work on an input that does not exist yet, nobody silently wo
 
 | Mechanism | What it is | Where | Who changes it |
 |---|---|---|---|
-| **Task graph** | Every task: lead, prerequisites, handoffs in, gates, decisions | `tasks.yaml` | Humans, by PR all three approve |
+| **Task graph** | Every task: lead, prerequisites, handoffs in, gates, decisions | `tasks.yaml` | Humans, by PR both active leads approve |
 | **Handoffs** | A task's output given to another lead, with sha256 of every artifact | `handoffs/registry.yaml` (definitions), `handoffs/HO-xx.md` (records) | Producer (agent drafts, human publishes); consumer's human acknowledges |
 | **Gates** | Explicit human sign-offs, some with git tags that lock artifacts | `gates/gates.yaml`, `gates/state/` | Signers' humans |
 | **Blockers** | A recorded reason someone cannot proceed; stops `check_ready` for the tasks it names | `blockers/BL-xxxx.md` | Whoever is blocked opens; the person waited on (or the opener) closes |
-| **Decisions** | The 19 pre-declared choices; TBD blocks every task that needs them | `DECISIONS.md` | All three humans |
+| **Decisions** | The 19 pre-declared choices; TBD blocks every task that needs them | `DECISIONS.md` | Both active leads humans |
 
 Enforcement is by script, not by trust: `check_ready.py` refuses to let a task start or finish while any prerequisite, handoff, gate, decision or blocker is unmet; `check_ownership.py` (pre-commit hook) refuses commits to someone else's files; `validate.py` proves the graph has no deadlocks.
 
@@ -27,10 +27,10 @@ Some decisions can only be made after a task produces its output. These prerequi
 | Sign a gate, create its tag | no | signers' humans |
 | Open a blocker | yes | yes |
 | Close a blocker | only when its human says the cause is removed | yes |
-| Fill a DECISIONS row | no | all three |
+| Fill a DECISIONS row | no | both active leads |
 | Upload to / download from shared storage | no | yes |
 | Run GPU jobs, run `final_eval.py`, rent compute | no | yes |
-| Change governance files | no | yes, via PR all three approve |
+| Change governance files | no | yes, via PR both active leads approve |
 
 ## 3. Handoff lifecycle
 
@@ -52,30 +52,30 @@ Some decisions can only be made after a task produces its output. These prerequi
 
 | ID | From | To | What | Needs gate |
 |---|---|---|---|---|
-| HO-01 | Rayyan | Rija, Riya | Scaffold, environments, API notes | |
-| HO-02 | Rayyan | Rija, Riya | Utilities (io, seeds, manifest, runlog, config) | |
-| HO-03 | Rija | Riya | Data loaders and the test lock | |
-| HO-04 | Rayyan | Riya, Rija | Pinned model and dataset revisions | |
-| HO-05 | Riya | Rija | Raw data manifest and dumps | |
-| HO-06 | Riya | Rija | Locked splits | GATE_B |
-| HO-07 | Rija | Rayyan, Riya | Evaluation harness (scorer, prompts, evaluator, Gate A report) | GATE_A |
-| HO-08 | Rija | all | Baselines on validation (informational) | |
-| HO-09 | Rija | Riya | Param-set questions only (for decontamination; never gold or templates) | |
-| HO-10 | Rija | Riya | Safe calculator | |
-| HO-11 | Riya | Rayyan, Rija | Teacher pilot report (informational) | GATE_C |
-| HO-12 | Riya | Rayyan | Human pool | GATE_POOL_HUMAN |
-| HO-13 | Riya | Rayyan | OMI-2 pools (V3a raw, V4a verified) | GATE_POOL_OMI2 |
-| HO-14 | Riya | Rayyan | Qwen3 pools (V3b raw, V4b verified) | GATE_POOL_QWEN3 |
-| HO-15 | Rayyan | Rija, Riya | Training compute estimate (informational) | |
+| HO-01 | Rayyan | Rija | Scaffold, environments, API notes | |
+| HO-02 | Rayyan | Rija | Utilities (io, seeds, manifest, runlog, config) | |
+| HO-03 | Rija | Rayyan | Data loaders and the test lock | |
+| HO-04 | Rayyan | Rija | Pinned model and dataset revisions | |
+| HO-05 | Rayyan | Rija | Raw data manifest and dumps | |
+| HO-06 | Rayyan | Rija | Locked splits | GATE_B |
+| HO-07 | Rija | Rayyan | Evaluation harness (scorer, prompts, evaluator, Gate A report) | GATE_A |
+| HO-08 | Rija | Rayyan | Baselines on validation (informational) | |
+| HO-09 | Rija | Rayyan | Param-set questions only (for decontamination; never gold or templates) | |
+| HO-10 | Rija | Rayyan | Safe calculator | |
+| HO-11 | Rayyan | Rija | Teacher pilot report (informational) | GATE_C |
+| HO-12 | Rayyan | Owner-internal | Human pool | GATE_POOL_HUMAN |
+| HO-13 | Rayyan | Owner-internal | OMI-2 pools (V3a raw, V4a verified) | GATE_POOL_OMI2 |
+| HO-14 | Rayyan | Owner-internal | Qwen3 pools (V3b raw, V4b verified) | GATE_POOL_QWEN3 |
+| HO-15 | Rayyan | Rija | Training compute estimate (informational) | |
 | HO-16-V2 ... V4b | Rayyan | Rija | Trained checkpoints and selection file, one per config | |
 | HO-18 | Rija | Rayyan | Frozen configs | GATE_D |
-| HO-19 | Rija | Rayyan, Riya | Final results, model-only configs | |
-| HO-20 | Rayyan | Rija | Quantization benchmark | |
-| HO-21 | Rija | Rayyan, Riya | Final results, V6 and Q, verifier analysis | |
-| HO-22 | Rija | Rayyan, Riya | Report tables and figures | |
-| HO-23 | Rija | (own report) | Error analysis | |
+| HO-19 | Rija | Rayyan | Final results, model-only configs | |
+| HO-20 | Rija | Rayyan | Quantization benchmark | |
+| HO-21 | Rija | Rayyan | Final results, V6 and Q, verifier analysis | |
+| HO-22 | Rija | Rayyan | Report tables and figures | |
+| HO-23 | Rija | Owner-internal | Error analysis | |
 
-Work may start before a finish prerequisite listed in `after_partial` is ready. Use fixtures or draft text while waiting, and record the missing checks with `task.py partial`. Run real jobs only when their required inputs and decisions are available. `task.py done` checks finish prerequisites even when invoked directly from `in_progress`. Publish only the artifacts permitted by each handoff’s producing-task requirements.
+Work may start before a finish prerequisite listed in `after_partial` is ready. Use fixtures or draft text while waiting, and record the missing checks with `task.py partial`. Run real jobs only when their required inputs and decisions are available. `task.py done` checks finish prerequisites even when invoked directly from `in_progress`. Publish only the artifacts permitted by each handoffâ€™s producing-task requirements.
 
 ## 5. Gates (authoritative list: `gates/gates.yaml`; view with `gate.py status`)
 
@@ -93,7 +93,7 @@ Blockers can also name a handoff or gate (`--blocks HO-07`), e.g. when a consume
 - **Coordination state** (`state/tasks/*`, `handoffs/HO-*.md`, `gates/state/*`, `blockers/BL-*.md`, `progress/<lead>.md`): small files that only their owners may change (enforced by the hook). Commit and push them straight to `main` right away so the others see them: `git pull --rebase origin main && git add <files> && git commit && git push origin main`.
 - A handoff's `git` artifacts must be merged to `main` before the handoff is published.
 - **Pull at the start of every session**; the scripts refuse to act on a stale checkout (exit 11).
-- Governance files change only through a PR approved by all three, with `TINYMATH_ALLOW_GOVERNANCE=1` set by the human committing it, followed by `python3 scripts/coord/validate.py` and `python3 scripts/coord/render_tasks.py`.
+- Governance files change only through a PR approved by both active leads, with `TINYMATH_ALLOW_GOVERNANCE=1` set by the human committing it, followed by `python3 scripts/coord/validate.py` and `python3 scripts/coord/render_tasks.py`.
 - Never force-push `main`. Never commit data or checkpoints.
 
 ## 8. Shared storage for large artifacts
@@ -137,10 +137,10 @@ Transfer only the artifacts intended for that handoff. Hashes in the handoff rec
 
 ## 11. Worked example: the splits handoff (HO-06)
 
-1. Riya's agent finishes T2.2 (`task.py done T2.2 --evidence "..."`) and commits the manifest.
+1. Rayyan's agent finishes T2.2 (`task.py done T2.2 --evidence "..."`) and commits the manifest.
 2. `handoff.py create HO-06` hashes `data/splits/MANIFEST.json`, `fewshot_ids.json` and the `data/splits` directory, writes the DRAFT. The agent fills the three sections.
 3. One listed signer verifies all Gate B criteria, records the evidence in a signature note, and pushes the signature. Create and push `splits-locked` from the signed commit.
-4. Riya uploads `data/splits/` to shared storage, then `handoff.py publish HO-06`, commits and pushes the record.
+4. Rayyan uploads `data/splits/` to shared storage, then `handoff.py publish HO-06`, commits and pushes the record.
 5. Rija pulls, downloads the files, runs `handoff.py verify HO-06`, then `handoff.py ack HO-06`, commits and pushes.
 6. Rija's agent: `check_ready.py T2.3` was BLOCKED (HO-06 not ready); it is now READY. Before step 5 it was blocked for lack of the ack, even though the file existed on her disk, which is the point.
 
@@ -152,5 +152,13 @@ Transfer only the artifacts intended for that handoff. Hashes in the handoff rec
 | Producer edits an artifact after publishing | Hash mismatch blocks consumers on their next `check_ready` until a new handoff is published |
 | Someone forgets to ack | Their agent stays blocked; `status.py --owe` shows `ACK HO-xx` to that person |
 | A gate signer is unavailable | The gate waits. If the team agrees to proceed without them, change `gates.yaml` by PR (a written decision); do not fake a signature |
-| An agent hits a TBD decision | Blocked on `D<n>`; the three humans decide and edit `DECISIONS.md` |
+| An agent hits a TBD decision | Blocked on `D<n>`; the two active humans decide and edit `DECISIONS.md` |
 | Work finishes ahead of schedule | Check `status.py --owe` for others' blockers before starting optional tasks (X1-X8 stay blocked until GATE_E anyway) |
+
+
+## Two-person transition — 26 November 2026
+Rayyan explicitly authorized this migration and direct integration to main. Future governance decisions require agreement from Rayyan and Rija. Historical approvals and publications remain attributed to their original signers. The registry defines current ownership and routing, including for older published records. A retired person's acknowledgement is never converted into a new person's acknowledgement.
+Self-consumers are omitted. The producing owner still needs the required tasks, gates, publication and artifact hashes, without acknowledging their own handoff.
+Rayyan owns data, licences, teacher generation, pools and training. Rija owns evaluation, verifier, quantization, analysis and final delivery. Existing H12-riya is now Rayyan's data-report task.
+Each OMI-2/Qwen3 audit retains 105 sampled examples: Rayyan labels 53, Rija 52, assigned before labels are read. Contamination decisions and error analysis retain their two-person review requirements.
+Optional X work waits for Gate E and the required core results. Task thresholds, data restrictions, budget rules, freeze/tag locks and experiment-specific launch approvals remain in force.

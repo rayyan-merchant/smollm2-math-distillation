@@ -3,7 +3,7 @@
 The public framework and synthetic fixture tests can be shared. Actual benchmark
 template source, answer-generating helpers, review packets and gold stay on Rija's
 machine, as required by agents/RIJA.md and CLAUDE.md. Only question-only exports
-will be handed to Riya through HO-09 after H15 and task completion.
+will be handed to Rayyan through HO-09 after H15 and task completion.
 
 Local Git exclusions protect the actual templates_dev/, templates_test/ and
 private_support.py paths under src/tinymath/data/param, plus data/param/review/

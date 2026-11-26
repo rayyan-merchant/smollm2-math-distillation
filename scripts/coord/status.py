@@ -58,7 +58,7 @@ def owe(lead: str) -> list[str]:
             needed |= set(c.effective_task(tid)["decisions"]) | set(c.effective_task(tid)["after_partial"]["decisions"])
     tbd_needed = [d for d in tbd if d in needed]
     if tbd_needed:
-        out.append("DECISIONS still TBD (all three decide): " + ", ".join(tbd_needed))
+        out.append("DECISIONS still TBD (both active leads decide): " + ", ".join(tbd_needed))
     for tid, t in c.tasks_def().items():
         if t.get("kind") == "human" and t["lead"] == lead and c.task_state(tid)["status"] in ("todo", "in_progress", "partial"):
             if not c.unmet_conditions(tid, lead, "start"):

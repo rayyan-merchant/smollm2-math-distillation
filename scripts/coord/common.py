@@ -22,6 +22,7 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(os.environ.get("TINYMATH_ROOT") or Path(__file__).resolve().parents[2])
+# Known identities include historical records; OWNERS.yaml selects active identities.
 LEADS = ("rayyan", "riya", "rija")
 
 EXIT_READY = 0
@@ -69,11 +70,13 @@ def get_lead(cli: str | None = None, required: bool = True) -> str | None:
             lead = f.read_text().strip()
     if lead is None:
         if required:
-            die("Lead identity not set. Run: scripts/coord/set_lead.sh <rayyan|riya|rija> (or export TINYMATH_LEAD).")
+            die("Lead identity not set. Run: scripts/coord/set_lead.sh <rayyan|rija> "
+                "(or export TINYMATH_LEAD).")
         return None
     lead = lead.lower()
-    if lead not in LEADS:
-        die(f"Unknown lead '{lead}'. Must be one of {LEADS}.")
+    active = tuple((load_yaml("OWNERS.yaml") or {}).get("owners", {})) or LEADS
+    if lead not in LEADS or lead not in active:
+        die(f"Unknown lead '{lead}'. Must be one of {active}.")
     return lead
 
 

@@ -47,4 +47,4 @@ cases, equation statuses/spans, independent randomized rational comparisons,
 and 3,000 seeded random strings in a subprocess with a 15-second timeout.
 
 HO-10 is drafted after peer review, merge and task completion; it is published
-by Rija and acknowledged by Riya before producer code consumes the calculator.
+by Rija and acknowledged by Rayyan before producer code consumes the calculator.

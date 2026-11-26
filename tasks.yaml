@@ -1,4 +1,4 @@
-# AUTHORITATIVE task graph. Governance file: change only via a pull request all three leads approve.
+# AUTHORITATIVE task graph. Governance file: change only via a pull request both active leads approve.
 # Fields:
 #   lead / support      who owns it / who may help (and change its state)
 #   kind                agent (a coding agent works on it) | human (a person does it)
@@ -24,41 +24,41 @@ tasks:
 
   # ---------------------------------------------------------------- Phase 1
   T1.1: {title: Pin revisions, lead: rayyan, kind: agent, compute: cpu, needs: [T0.3]}
-  T1.2: {title: Licence raw material, lead: riya, kind: agent, compute: cpu, handoffs_in: [HO-04]}
-  H2: {title: "Human: read cards and fill LICENSES.md", lead: riya, support: [rayyan, rija], kind: human, needs: [T1.2]}
-  H11: {title: "Human: read assigned papers, write docs/lit notes", lead: rayyan, support: [riya, rija], kind: human}
+  T1.2: {title: Licence raw material, lead: rayyan, kind: agent, compute: cpu, handoffs_in: [HO-04]}
+  H2: {title: "Human: read cards and fill LICENSES.md", lead: rayyan, support: [rija], kind: human, needs: [T1.2]}
+  H11: {title: "Human: read assigned papers, write docs/lit notes", lead: rayyan, support: [rija], kind: human}
 
   # ---------------------------------------------------------------- Phase 2
-  T2.1: {title: Download and discovery, lead: riya, kind: agent, compute: cpu, handoffs_in: [HO-02, HO-04]}
-  T2.2: {title: Splits (Gate B), lead: riya, support: [rija], kind: agent, compute: cpu, needs: [T2.1], handoffs_in: [HO-02, HO-03], decisions: [D5]}
+  T2.1: {title: Download and discovery, lead: rayyan, kind: agent, compute: cpu, handoffs_in: [HO-02, HO-04]}
+  T2.2: {title: Splits (Gate B), lead: rayyan, support: [rija], kind: agent, compute: cpu, needs: [T2.1], handoffs_in: [HO-02, HO-03], decisions: [D5]}
   T2.3: {title: Prompts, lead: rija, kind: agent, compute: cpu, handoffs_in: [HO-02], decisions: [D3, D5], after_partial: {handoffs: [HO-04, HO-06]}}
   T2.4: {title: Scorer, lead: rija, kind: agent, compute: cpu, handoffs_in: [HO-02], decisions: [D4]}
   T2.5: {title: Evaluator, lead: rija, kind: agent, compute: gpu, needs: [T2.3, T2.4], handoffs_in: [HO-01, HO-03, HO-04, HO-06]}
   T2.6: {title: Engine agreement, lead: rija, kind: agent, compute: gpu, needs: [T2.5]}
   T2.7: {title: Gate A runner, lead: rija, kind: agent, compute: gpu, needs: [T2.4, T2.5, T2.6], handoffs_in: [HO-06]}
   T2.8: {title: Baselines V0 and V1 on validation, lead: rija, kind: agent, compute: gpu, needs: [T2.7], gates: [GATE_A], decisions: [D1, D3, D5]}
-  T2.9: {title: Parameterized test set framework, lead: rija, support: [riya], kind: agent, compute: cpu, handoffs_in: [HO-02], after_partial: {needs: [H15]}}
-  H15: {title: "Human: review param templates; second person solves 20 by hand", lead: rija, support: [riya], kind: human, needs: ["T2.9@partial"]}
+  T2.9: {title: Parameterized test set framework, lead: rija, support: [rayyan], kind: agent, compute: cpu, handoffs_in: [HO-02], after_partial: {needs: [H15]}}
+  H15: {title: "Human: review param templates; second person solves 20 by hand", lead: rija, support: [rayyan], kind: human, needs: ["T2.9@partial"]}
 
   # ---------------------------------------------------------------- Phase 3
-  T3.1: {title: Human pool conversion, lead: riya, kind: agent, compute: cpu, handoffs_in: [HO-02, HO-06]}
-  T3.2: {title: OpenMathInstruct-2 ingest, lead: riya, kind: agent, compute: cpu, needs: [T2.1], handoffs_in: [HO-06], after_partial: {decisions: [D9]}}
-  T3.3: {title: Format hygiene, lead: riya, kind: agent, compute: cpu, handoffs_in: [HO-07]}
-  T3.4: {title: Decontamination, lead: riya, kind: agent, compute: cpu, handoffs_in: [HO-03, HO-06], decisions: [D8]}
-  T3.5: {title: "Teacher generation (pilot, then full run)", lead: riya, support: [rayyan], kind: agent, compute: gpu, handoffs_in: [HO-01, HO-03, HO-07], decisions: [D11], after_partial: {gates: [GATE_C], decisions: [D7, D18]}}
-  T3.6: {title: Answer verification, lead: riya, kind: agent, compute: cpu, needs: [T3.1, T3.2], handoffs_in: [HO-07]}
-  T3.7: {title: Consistency screening and audit sheets, lead: riya, kind: agent, compute: cpu, needs: [T3.6], handoffs_in: [HO-10]}
-  T3.8: {title: Deduplication, lead: riya, kind: agent, compute: cpu, needs: [T3.4]}
-  T3.9: {title: Balancing, lead: riya, kind: agent, compute: cpu, needs: [T3.6], handoffs_in: [HO-10]}
-  T3.10: {title: Budget matching, lead: riya, kind: agent, compute: cpu, needs: [T3.8, T3.9], decisions: [D14]}
-  T3.11: {title: Build human pool, lead: riya, kind: agent, compute: cpu, needs: [T3.1, T3.3, T3.4], handoffs_in: [HO-09], decisions: [D7], after_partial: {needs: [H17h]}}
-  T3.12: {title: Build OMI-2 pools, lead: riya, kind: agent, compute: cpu, needs: [T3.2, T3.3, T3.4, T3.6, T3.7, T3.8, T3.9, T3.10], handoffs_in: [HO-09], decisions: [D7, D9, D10, D14], after_partial: {needs: [H16o, H17o]}}
-  T3.13: {title: Build Qwen3 pools, lead: riya, kind: agent, compute: cpu, needs: [T3.5, T3.3, T3.4, T3.6, T3.7, T3.8, T3.9, T3.10], handoffs_in: [HO-09], decisions: [D7, D10, D14], after_partial: {needs: [H16q, H17q]}}
-  H17h: {title: "Human: decontamination review, human pool", lead: riya, support: [rija, rayyan], kind: human, needs: ["T3.11@partial"]}
-  H16o: {title: "Human: manual audit, OMI-2 verified pool", lead: riya, support: [rija, rayyan], kind: human, needs: ["T3.12@partial"]}
-  H17o: {title: "Human: decontamination review, OMI-2 pools", lead: riya, support: [rija, rayyan], kind: human, needs: ["T3.12@partial"]}
-  H16q: {title: "Human: manual audit, Qwen3 verified pool", lead: riya, support: [rija, rayyan], kind: human, needs: ["T3.13@partial"]}
-  H17q: {title: "Human: decontamination review, Qwen3 pools", lead: riya, support: [rija, rayyan], kind: human, needs: ["T3.13@partial"]}
+  T3.1: {title: Human pool conversion, lead: rayyan, kind: agent, compute: cpu, handoffs_in: [HO-02, HO-06]}
+  T3.2: {title: OpenMathInstruct-2 ingest, lead: rayyan, kind: agent, compute: cpu, needs: [T2.1], handoffs_in: [HO-06], after_partial: {decisions: [D9]}}
+  T3.3: {title: Format hygiene, lead: rayyan, kind: agent, compute: cpu, handoffs_in: [HO-07]}
+  T3.4: {title: Decontamination, lead: rayyan, kind: agent, compute: cpu, handoffs_in: [HO-03, HO-06], decisions: [D8]}
+  T3.5: {title: "Teacher generation (pilot, then full run)", lead: rayyan, kind: agent, compute: gpu, handoffs_in: [HO-01, HO-03, HO-07], decisions: [D11], after_partial: {gates: [GATE_C], decisions: [D7, D18]}}
+  T3.6: {title: Answer verification, lead: rayyan, kind: agent, compute: cpu, needs: [T3.1, T3.2], handoffs_in: [HO-07]}
+  T3.7: {title: Consistency screening and audit sheets, lead: rayyan, kind: agent, compute: cpu, needs: [T3.6], handoffs_in: [HO-10]}
+  T3.8: {title: Deduplication, lead: rayyan, kind: agent, compute: cpu, needs: [T3.4]}
+  T3.9: {title: Balancing, lead: rayyan, kind: agent, compute: cpu, needs: [T3.6], handoffs_in: [HO-10]}
+  T3.10: {title: Budget matching, lead: rayyan, kind: agent, compute: cpu, needs: [T3.8, T3.9], decisions: [D14]}
+  T3.11: {title: Build human pool, lead: rayyan, kind: agent, compute: cpu, needs: [T3.1, T3.3, T3.4], handoffs_in: [HO-09], decisions: [D7], after_partial: {needs: [H17h]}}
+  T3.12: {title: Build OMI-2 pools, lead: rayyan, kind: agent, compute: cpu, needs: [T3.2, T3.3, T3.4, T3.6, T3.7, T3.8, T3.9, T3.10], handoffs_in: [HO-09], decisions: [D7, D9, D10, D14], after_partial: {needs: [H16o, H17o]}}
+  T3.13: {title: Build Qwen3 pools, lead: rayyan, kind: agent, compute: cpu, needs: [T3.5, T3.3, T3.4, T3.6, T3.7, T3.8, T3.9, T3.10], handoffs_in: [HO-09], decisions: [D7, D10, D14], after_partial: {needs: [H16q, H17q]}}
+  H17h: {title: "Human: decontamination review, human pool", lead: rayyan, support: [rija], kind: human, needs: ["T3.11@partial"]}
+  H16o: {title: "Human: manual audit, OMI-2 verified pool", lead: rayyan, support: [rija], kind: human, needs: ["T3.12@partial"]}
+  H17o: {title: "Human: decontamination review, OMI-2 pools", lead: rayyan, support: [rija], kind: human, needs: ["T3.12@partial"]}
+  H16q: {title: "Human: manual audit, Qwen3 verified pool", lead: rayyan, support: [rija], kind: human, needs: ["T3.13@partial"]}
+  H17q: {title: "Human: decontamination review, Qwen3 pools", lead: rayyan, support: [rija], kind: human, needs: ["T3.13@partial"]}
 
   # ---------------------------------------------------------------- Phase 4
   T4.1: {title: SFT script, lead: rayyan, kind: agent, compute: gpu, needs: [T0.2], handoffs_in: [HO-02], decisions: [D3, D6], after_partial: {handoffs: [HO-07], decisions: [D19]}}
@@ -79,30 +79,30 @@ tasks:
   T5.4: {title: Error-analysis sampler, lead: rija, kind: agent, compute: cpu, needs: [T5.1], after_partial: {handoffs: [HO-19]}}
   T5.5: {title: "Run final evaluation: model-only configs", lead: rija, kind: human, compute: gpu, needs: [T5.2], handoffs_in: [HO-05, HO-18], gates: [GATE_D]}
   T5.6: {title: "Run final evaluation: V6 and Q", lead: rija, kind: human, compute: gpu, needs: [T5.5, T6.3], handoffs_in: [HO-18], gates: [GATE_D]}
-  H18: {title: "Human: label 100 sampled errors (two labelers)", lead: rija, support: [riya, rayyan], kind: human, needs: ["T5.4@partial"]}
+  H18: {title: "Human: label 100 sampled errors (two labelers)", lead: rija, support: [rayyan], kind: human, needs: ["T5.4@partial"]}
 
   # ---------------------------------------------------------------- Phase 6
   T6.1: {title: Safe calculator, lead: rija, kind: agent, compute: cpu, handoffs_in: [HO-02]}
   T6.2: {title: Verifier, lead: rija, kind: agent, compute: cpu, needs: [T6.1], handoffs_in: [HO-03, HO-07]}
   T6.3: {title: Solver-verifier loop and baselines, lead: rija, kind: agent, compute: gpu, needs: [T6.2], handoffs_in: [HO-07], decisions: [D12], after_partial: {handoffs: [HO-16-V2, HO-16-V3a, HO-16-V4a, HO-16-V3b, HO-16-V4b], decisions: [D15]}}
   T6.4: {title: Verifier analysis, lead: rija, kind: agent, compute: cpu, needs: [T6.3], after_partial: {needs: [T5.6]}}
-  T6.5: {title: Quantization benchmark, lead: rayyan, kind: agent, compute: gpu, after_partial: {handoffs: [HO-07, HO-18], gates: [GATE_D]}}
+  T6.5: {title: Quantization benchmark, lead: rija, kind: agent, compute: gpu, after_partial: {handoffs: [HO-07, HO-18], gates: [GATE_D]}}
 
   # ---------------------------------------------------------------- Phase 7
   T7.1: {title: README and runbook, lead: rayyan, kind: agent, compute: cpu, needs: [T0.1], after_partial: {needs: [T5.6]}}
   T7.2: {title: Demo notebook, lead: rija, kind: agent, compute: gpu, needs: [T6.3], handoffs_in: [HO-18], after_partial: {handoffs: [HO-21]}}
-  T7.3: {title: Clean-clone test, lead: rayyan, kind: agent, compute: gpu, needs: [T0.1], after_partial: {needs: [T7.1], handoffs: [HO-22], gates: [GATE_D]}}
+  T7.3: {title: Clean-clone test, lead: rija, kind: agent, compute: gpu, needs: [T0.1], after_partial: {needs: [T7.1], handoffs: [HO-22], gates: [GATE_D]}}
   T7.4: {title: Report number integrity, lead: rija, kind: agent, compute: cpu, needs: [T5.3], handoffs_in: [HO-22]}
   H12-rayyan: {title: "Human: write report sections (training, distillation, quantization)", lead: rayyan, kind: human, after_partial: {handoffs: [HO-19, HO-20, HO-21, HO-22]}}
-  H12-riya: {title: "Human: write report sections (data, generation, contamination)", lead: riya, kind: human, after_partial: {handoffs: [HO-19, HO-21, HO-22]}}
+  H12-riya: {title: "Human: write report sections (data, generation, contamination)", lead: rayyan, kind: human, after_partial: {handoffs: [HO-19, HO-21, HO-22]}}
   H12-rija: {title: "Human: write report sections (evaluation, statistics, verifier)", lead: rija, kind: human, after_partial: {handoffs: [HO-22, HO-23], needs: [H18]}}
 
   # ---------------------------------------------------------------- Optional (only after Gate E)
   X1: {title: Data-scaling curve, lead: rayyan, kind: agent, compute: gpu, gates: [GATE_E], handoffs_in: [HO-19]}
-  X2: {title: Curriculum loop, lead: riya, support: [rayyan], kind: agent, compute: gpu, gates: [GATE_E], handoffs_in: [HO-19]}
+  X2: {title: Curriculum loop, lead: rayyan, kind: agent, compute: gpu, gates: [GATE_E], handoffs_in: [HO-19]}
   X3: {title: GRPO (V5), lead: rayyan, kind: agent, compute: gpu, gates: [GATE_E], handoffs_in: [HO-19]}
   X4: {title: Calculator-in-the-loop decoding, lead: rayyan, support: [rija], kind: agent, compute: gpu, gates: [GATE_E], handoffs_in: [HO-19]}
   X5: {title: GSM1k evaluation, lead: rija, kind: agent, compute: gpu, gates: [GATE_E]}
   X6: {title: Qwen2.5-0.5B-Instruct second student, lead: rayyan, kind: agent, compute: gpu, gates: [GATE_E], handoffs_in: [HO-19]}
-  X7: {title: RAG over solved problems, lead: riya, kind: agent, compute: gpu, gates: [GATE_E], handoffs_in: [HO-19]}
+  X7: {title: RAG over solved problems, lead: rayyan, kind: agent, compute: gpu, gates: [GATE_E], handoffs_in: [HO-19]}
   X8: {title: "A2A, GGUF/CPU, web demo", lead: rija, support: [rayyan], kind: agent, compute: gpu, gates: [GATE_E], handoffs_in: [HO-19]}
