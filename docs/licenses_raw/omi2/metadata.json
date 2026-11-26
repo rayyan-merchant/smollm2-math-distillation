@@ -1,0 +1,19 @@
+{
+  "card_url": "https://huggingface.co/datasets/nvidia/OpenMathInstruct-2/blob/469216e3f46f4dacf476b382e192485ea51a143e/README.md",
+  "files": [
+    {
+      "path": "README.md",
+      "sha256": "8d0513c2f85e6ee1258f109017c2565f638cc10a72f1ffbee34ab8601c0dc199",
+      "size": 6408
+    }
+  ],
+  "license_fields": {
+    "license": "cc-by-4.0",
+    "license_link": null,
+    "license_name": null
+  },
+  "repo_type": "dataset",
+  "repository": "nvidia/OpenMathInstruct-2",
+  "revision": "469216e3f46f4dacf476b382e192485ea51a143e",
+  "scope": "Raw source material for human H2 review"
+}
