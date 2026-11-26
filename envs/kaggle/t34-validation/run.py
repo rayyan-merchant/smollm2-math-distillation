@@ -23,6 +23,20 @@ TEMP = Path("/kaggle/temp/tinymath-t34")
 OUT = Path("/kaggle/working/t34-evidence")
 
 
+def load_inputs(root, archive_sha, content_sha):
+    paths = [*root.rglob("inputs.json.gz"), *root.rglob("inputs.json")]
+    if len(paths) != 1:
+        raise ValueError("expected exactly one compressed or expanded input file")
+    raw = paths[0].read_bytes()
+    if paths[0].name.endswith(".gz"):
+        if hashlib.sha256(raw).hexdigest() != archive_sha:
+            raise ValueError("compressed input hash mismatch")
+        raw = gzip.decompress(raw)
+    if hashlib.sha256(raw).hexdigest() != content_sha:
+        raise ValueError("decoded input hash mismatch")
+    return json.loads(raw)
+
+
 def command(args, name, timeout):
     with (OUT / name).open("w") as stream:
         process = subprocess.Popen(
@@ -46,6 +60,7 @@ def main():
         "source_commit": SOURCE_COMMIT,  # noqa: F821
         "source_sha256": SOURCE_SHA256,  # noqa: F821
         "input_sha256": INPUT_SHA256,  # noqa: F821
+        "input_content_sha256": INPUT_CONTENT_SHA256,  # noqa: F821
         "status": "running",
         "python": sys.version,
         "platform": platform.platform(),
@@ -64,11 +79,11 @@ def main():
                 path.write_bytes(archive.extractfile(member).read())
         os.chdir(TEMP)
         os.environ["PYTEST_DISABLE_PLUGIN_AUTOLOAD"] = "1"
-        paths = list(Path("/kaggle/input").rglob("inputs.json.gz"))
-        assert len(paths) == 1
-        raw = paths[0].read_bytes()
-        assert hashlib.sha256(raw).hexdigest() == INPUT_SHA256  # noqa: F821
-        inputs = json.loads(gzip.decompress(raw))
+        inputs = load_inputs(
+            Path("/kaggle/input"),
+            INPUT_SHA256,  # noqa: F821
+            INPUT_CONTENT_SHA256,  # noqa: F821
+        )
         assert all(set(r) == {"id", "problem", "solution"} for r in inputs["pool"])
         assert all(
             set(r) == {"id", "question"} for rows in inputs["heldout"].values() for r in rows
