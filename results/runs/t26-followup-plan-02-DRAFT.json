@@ -7,7 +7,7 @@
     "rija_instrumentation_scope": "pending"
   },
   "capture_contract": {
-    "accessor_map_status": "Pending Rayyan source review; must bind source SHA and exact accessor/trace point for every required field before FREEZE",
+    "accessor_map_status": "Three upstream source-level points documented; installed-source hashes, broader required fields and worker-level observation boundaries remain pending review.",
     "optional": [
       "Selected attention backend if a reviewed read-only accessor exists; otherwise explicitly unobserved",
       "Worker scheduling trace only if reviewed and obtainable without influencing execution"
@@ -251,7 +251,20 @@
       "worker_hard_cap_seconds": 3500
     }
   ],
+  "shared_resource_constraint": {
+    "combined_conservative_quota_seconds": 29400,
+    "format_pilot_proposal": "results/runs/t26-format-pilot-proposal-01-DRAFT.md",
+    "gpu_priority": "format pilot first, subject to separate team approval; recheck quota before Study02",
+    "launch_authorization_combined": false
+  },
   "source_base": "e3fe241",
+  "source_level_review": {
+    "capture_map": "results/runs/t26-observer-source-review-02-DRAFT.json",
+    "observer_scope_decision": "User chose review updated proposal first; implementation not approved",
+    "received": "2026-11-26",
+    "source": "user-relayed technical review",
+    "support": "upstream source only; installed-package hashes/runtime T4 verification still pending"
+  },
   "source_review_date": "2026-11-25",
   "sources": [
     "https://docs.vllm.ai/en/v0.33.0/usage/reproducibility/",

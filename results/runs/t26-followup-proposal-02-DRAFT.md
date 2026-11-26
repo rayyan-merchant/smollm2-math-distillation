@@ -217,3 +217,42 @@ necessary before Gate A and HO-07. Do not count missing/missing pairs as matches
 The concise Rayyan review request in `t26-self-agreement-review-01.md` remains a
 **draft only**. This proposal supplies its concrete candidate and review questions.
 Nothing has been sent to the team.
+
+## Source review update — 26 November 2026
+
+The user supplied a technical review supporting this comparison at source level.
+The observer scope remains unapproved: when asked, Rija chose **review updated
+proposal first**. No implementation, FREEZE, new LAUNCH or runtime evidence follows
+from receiving that review.
+
+Three proposed capture points are now mapped in
+`t26-observer-source-review-02-DRAFT.json`, including downloaded **upstream-tag**
+file hashes. Those are not installed wheel hashes:
+
+- Read the initialized `llm.llm_engine.engine_core` client type: `InprocClient`
+  versus `SyncMPClient` for this synchronous offline path. An environment flag
+  alone does not establish the initialized mode.
+- Observe returned `EngineCoreRequest.sampling_params` after input processing's
+  generation-config and tokenizer updates. Forward the exact same returned request;
+  observing the caller's earlier sampling object is insufficient.
+- Observe effective HF config, prepared logits processors and stopping criteria
+  at decoding dispatch, after per-call resolution. A model-level config snapshot
+  alone misses that resolution.
+
+Sources: [vLLM core client](https://github.com/vllm-project/vllm/blob/v0.33.0/vllm/v1/engine/core_client.py),
+[vLLM engine](https://github.com/vllm-project/vllm/blob/v0.33.0/vllm/v1/engine/llm_engine.py),
+[vLLM input processor](https://github.com/vllm-project/vllm/blob/v0.33.0/vllm/v1/engine/input_processor.py),
+and [HF generation](https://github.com/huggingface/transformers/blob/v5.22.2/src/transformers/generation/utils.py).
+Before FREEZE, verify exact installed paths/hashes/accessor bindings, CPU
+noninterference fixtures and worker-level fields remaining unobserved. Preserve
+source-explicit versus observed-runtime provenance. Broader required captures
+still need their own installed-source mapping; these three points are not proof
+that all engine/worker settings are observable.
+
+The separate `t26-format-pilot-proposal-01-DRAFT.md` addresses the strict 0/100
+format failure without waiting for this study. Source/CPU reviews can progress
+in parallel. GPU reservations cannot be assumed to fit together: the two
+conservative draft reservations total 29,400 seconds (8 h 10 m), above the last
+recorded full six-hour free allowance. Prioritize the format pilot for GPU review,
+then recheck actual accounting, current quota and separate authorization before
+Study 02. Neither proposal authorizes a launch or changes the formal gate.

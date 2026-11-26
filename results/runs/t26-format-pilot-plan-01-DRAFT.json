@@ -1,0 +1,178 @@
+{
+  "approval_sequence": [
+    "Team approves the exact diagnostic prompt exception and sample/criteria; resolve D3/D19 and task-order implications without adopting system B",
+    "Rija approves implementation; new isolated pilot runner, unchanged formal validate_request/compare_rows",
+    "CPU fixture/rendering/disjointness/predicate/counterbalance checks",
+    "Freeze complete source/request/plan hashes before outputs",
+    "Separate explicit format-pilot LAUNCH; no reuse of Study01/Study02 approval"
+  ],
+  "correction_integration": {
+    "PR27_head_reviewed": "cdbffcc61dc29cb78953542cee94b4986e6badcc",
+    "PR27_status": "OPEN at review; no change/merge performed",
+    "local_commit": "2c3854bc14ff155978f1211efe1513a2995b1f75",
+    "required": "Peer review and explicitly authorized correction integration before formal acceptance; preserve original 1/100 report and corrected 0/100 report separately."
+  },
+  "date": "2026-11-26",
+  "design": {
+    "block_order": "even zero-based blocks control then candidate; odd blocks candidate then control",
+    "blocks": 12,
+    "dtype": "float16",
+    "engine_session_order": [
+      "hf",
+      "vllm"
+    ],
+    "engine_settings": "Unchanged study-01 adapter behavior; no Study-02 mode intervention, backend/precision/length or library change",
+    "engines": [
+      "hf",
+      "vllm"
+    ],
+    "fewshot": 0,
+    "max_new_tokens": 512,
+    "maximum_completions": 192,
+    "maximum_generated_tokens": 98304,
+    "model_instances_per_study_session": 1,
+    "outer_batch_size": 4,
+    "pairing": "same ordered block IDs in both prompt variants and both engines",
+    "parallel_sessions": false,
+    "questions_per_block": 4,
+    "reference_or_replay_arms": "none; this is a paired format pilot, not a determinism study",
+    "revision": "a10cc1512eabd3dde888204e902eca88bddb4951",
+    "seed": 0,
+    "seed_reset": "0 before model construction and before each paired batch, identical sequence in both engines",
+    "system": "default"
+  },
+  "exclusions": [
+    "no extractor/scorer changes",
+    "no training/test/MATH500/parameterized gold access",
+    "no system B adoption or T2.8 reordering",
+    "no production prompt/golden change",
+    "no new sample or prompt after seeing results",
+    "no model/precision/length/multiprocessing sweep",
+    "no fake human review",
+    "no Gate A or HO07 acceptance"
+  ],
+  "human_review": {
+    "checks": [
+      "answer follows its reasoning",
+      "not a copied/template/constant number",
+      "readable answer is substantively meaningful"
+    ],
+    "owner": "Rija with an independent teammate",
+    "scope": "all 96 candidate completions, blinded to engine where practical; labels supplied by humans, not the agent",
+    "status": "not_started"
+  },
+  "implementation_ready": false,
+  "launch_authorized": false,
+  "metrics": {
+    "analysis_count": 1,
+    "gold_scoring": "local CPU only on approved development sample; never in GPU payload",
+    "joint_per_variant": [
+      "both engines valid / 48",
+      "matching valid normalized answers / 48"
+    ],
+    "paired_differences": "candidate minus control for validity/correctness/truncation; paired bootstrap10000 seed0, descriptive only",
+    "per_engine_variant": [
+      "n/valid numeric answer rate + Wilson95",
+      "boxed valid answer rate",
+      "legacy scorer format_failure rate (labelled separately)",
+      "strict numeric format_failure rate",
+      "truncation rate",
+      "correctness rate + Wilson95",
+      "distinct valid numeric values"
+    ],
+    "predicates": "unchanged engine_agreement.strict_numeric_extraction and scorer.score_item; no new marker or relaxed grammar"
+  },
+  "outcomes_in_order": [
+    {
+      "if": "source/sample disjointness, hashes, complete outputs or paired order invalid",
+      "result": "INVALID_OR_INCOMPLETE"
+    },
+    {
+      "if": "either engine candidate validity < 48/48",
+      "result": "FORMAT_NOT_READY"
+    },
+    {
+      "if": "either engine candidate correctness = 0/48 or all valid candidate answers have one numeric value",
+      "result": "QUALITY_RED_FLAG_STOP_FOR_REVIEW"
+    },
+    {
+      "if": "candidate joint valid matching pairs < 47/48",
+      "result": "FORMAT_READY_AGREEMENT_UNRESOLVED; inspect Study02 priority, do not tune prompt again"
+    },
+    {
+      "if": "human quality audit pending or rejects reasoning-to-answer consistency",
+      "result": "AWAITING_OR_FAILED_HUMAN_REVIEW"
+    },
+    {
+      "if": "all preceding checks clear",
+      "result": "CANDIDATE_FOR_TEAM_REVIEW_ONLY; no automatic formal run or policy adoption"
+    }
+  ],
+  "owner": "rija",
+  "prompts": {
+    "candidate": {
+      "sha256": "5b633cd1dac2c1788422122187b9b4484e2d903b96a66846741b3185d14f1a47",
+      "template": "Solve the following math problem. Reason step by step.\nFinish with one line that begins \"The final answer is\" and encloses only the numerical result you calculated using the LaTeX command \\boxed. Do not put words inside the box.\n\nProblem: {question}"
+    },
+    "control": {
+      "sha256": "d29aeca8a4314eec10614accb51fc52f215a46e38c71063f54ac707ef3814366",
+      "template": "Solve the following math problem. Reason step by step, then give the final numerical answer in the form \\boxed{answer}.\n\nProblem: {question}"
+    }
+  },
+  "proposal_id": "T2.6-format-pilot-01",
+  "purpose": "One controlled format-only prompt pilot on separate development questions; never formal gate acceptance.",
+  "resource_limits": {
+    "aggregate_worker_cap_seconds": 7000,
+    "minimum_confirmed_free_quota_seconds_including_buffer": 14600,
+    "note": "Proposed ceilings, not runtime estimates. Verify actual provider accounting and whole-chain reservation before launch; not cumulative approval with Study02.",
+    "paid_scaling": false,
+    "parallel_sessions": false,
+    "private_free_tier_only": true,
+    "provisional_gpu_multiplier": 2,
+    "queue_cap_minutes_each": 90,
+    "quota_buffer_seconds": 600,
+    "retries": 0,
+    "sessions": 2,
+    "worker_cap_seconds_each": 3500
+  },
+  "sample": {
+    "actual_ids_status": "not_selected",
+    "exclude": [
+      "all original formal T2.6 100 IDs",
+      "all previously exposed validation IDs in approved run/probe inventories"
+    ],
+    "freeze_artifacts": [
+      "ordered 48 IDs and selection algorithm/source hashes",
+      "excluded-ID inventory and hashes",
+      "separate rendered/tokenized control/candidate packets, prompts only, no gold"
+    ],
+    "insufficient_eligible_action": "stop; do not sample training or heldout/test sets as a replacement",
+    "n": 48,
+    "ordering": "lexicographically sorted eligible string IDs, then random.Random(20261126).sample(..., 48)",
+    "prior_exposure_inventory": "must be complete and hashed before selection/FREEZE; no inference from directory names",
+    "seed": 20261126,
+    "selection_uses_gold_or_model_outputs": false,
+    "source": "locked gsm8k_val only"
+  },
+  "schema_version": 1,
+  "shared_resource_constraint": {
+    "accounting_status": "provisional, must verify before any launch",
+    "combined_seconds": 29400,
+    "priority": "format pilot first for GPU review; no automatic Study02 launch",
+    "study02_reservation_seconds": 14800,
+    "this_pilot_reservation_seconds": 14600
+  },
+  "status": "DRAFT_NOT_APPROVED_OR_FROZEN",
+  "user_supplied_baseline": {
+    "provenance": "User-relayed independent replay; not newly computed here",
+    "reported_label_counts": {
+      "hf": 73,
+      "vllm": 75
+    },
+    "reported_original_truncations": {
+      "hf": 9,
+      "vllm": 8
+    },
+    "use": "motivation only; not pilot data or acceptance evidence"
+  }
+}

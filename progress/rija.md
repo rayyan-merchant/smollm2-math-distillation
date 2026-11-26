@@ -313,3 +313,42 @@ request/model binding and original 70-file preservation (69 unchanged plus the
 already-approved generation.py exception). Documentation-only change; no new
 inference, result reanalysis, tests or human approvals claimed. Source links are
 in the proposal. BL-0007, gates, governance and frozen study 01 remain unchanged.
+
+## 2026-11-26 — supplied review integrated; format pilot drafted (Rija)
+
+Integrated the user's source-level review of Study 02. Retrieved the cited
+vLLM 0.33.0 and Transformers 5.22.2 upstream release files without executing them
+and recorded upstream-only hashes/capture points in
+t26-observer-source-review-02-DRAFT.json. Effective core-client type, returned
+post-update EngineCoreRequest sampling settings and HF decoding-dispatch capture
+are proposed. Installed package hashes and runtime support remain unverified.
+When explicitly asked about observer implementation, the user selected “Review
+updated proposal first.” No implementation approval or human signoff inferred.
+
+Prepared a separate one-candidate format-pilot proposal/JSON plan: 48 development
+validation questions disjoint from the original formal 100 and reviewed prior
+exposure inventory; no IDs selected yet. Current prompt control versus a final-line
+instruction without a numeric example/boxed placeholder, paired across engines,
+12 counterbalanced blocks of four; 192 planned completions. Specifies strict
+numeric validity, matching valid pairs, truncation, correctness, constant-answer
+red flags and independent human review. Existing scorer, formal 100-item checker,
+production prompts/system A and token cap remain unchanged. Team governance
+review, implementation approval, fixtures, FREEZE and separate pilot LAUNCH are
+required; this is neither T2.8 nor D19 adoption.
+
+Confirmed PR #27 still OPEN at cdbffcc61dc29cb78953542cee94b4986e6badcc. Counting
+correction 2c3854b remains local and ready for separately authorized peer-reviewed
+integration; no PR/blocker edit, push or merge. User-reported label counts 73/75
+and original truncations 9/8 are attributed, not falsely reported as fresh analysis.
+Original private prediction hashes still match the frozen plan.
+
+Resource conflict documented: format-pilot conservative reservation 14,600 seconds
+plus Study 02 14,800 totals 29,400 seconds (8 h 10 m), beyond the last recorded full
+six-hour quota. Prioritize format-pilot GPU review and recheck actual accounting
+and fresh quota before any later Study 02 submission; CPU/source reviews can
+progress independently. No combined launch approval, paid compute or silent cap cut.
+
+Validated JSON/prompt hashes, sample/design arithmetic, balanced block schedule,
+resource totals, upstream-versus-installed provenance and unchanged original-file
+hashes. Documentation-only work; no new GPU run, scoring, observer code, test data
+access, team message or publication. Drafts remain for the user's review.
