@@ -1,0 +1,13 @@
+id: T3.4
+status: partial
+lead: rayyan
+by: rayyan
+started: '2026-11-26T16:11:06Z'
+updated: '2026-11-26T16:31:11Z'
+partial_note: 'D8 CPU implementation and synthetic/access-guard checks prepared. Actual
+  human-pool embedding/decontamination acceptance remains unrun. Rayyan explicitly
+  requested prepare-only on 2026-11-26: no Kaggle input upload or job launch. Next
+  action after separate authorization: upload the hash-verified private question-only
+  input bundle, then run the committed envs/kaggle/t34-validation/run.py worker on
+  private T4 with a 3600-second limit; inspect queue limit, validation flags, counts
+  and hashes before finishing.'

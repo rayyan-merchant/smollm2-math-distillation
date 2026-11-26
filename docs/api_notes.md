@@ -72,3 +72,31 @@ Known caveat: Kaggle's inherited `sitecustomize` emitted a nonfatal missing
 still passed. Other images/drivers and a fresh lock-replay run are not verified
 by this evidence. Teacher generation remains separate. See
 `docs/environments.md` for the validated setup/replay procedure.
+
+## T3.4 decontamination API discovery (2026-11-26)
+
+D8 names sentence-transformers/all-MiniLM-L6-v2. Hugging Face model metadata
+resolved revision `1110a243fdf4706b3f48f1d95db1a4f5529b4d41`; the config pins it.
+Local installed datasketch 2.0.0 and SciPy 1.15.3 were inspected and exercised:
+MinHash supports num_perm/seed; MinHashLSH supports threshold/num_perm and query.
+The implementation uses 128 permutations, seed 42 and exact set Jaccard for
+policy decisions. Shared-shingle candidate retrieval prevents LSH false negatives.
+See https://ekzhu.com/datasketch/documentation.html and
+https://ekzhu.com/datasketch/lsh.html.
+
+The SentenceTransformer constructor revision/device and encode convert_to_numpy/
+normalize_embeddings arguments were checked against official documentation:
+https://www.sbert.net/docs/package_reference/sentence_transformer/model.html.
+The real constructor/runtime remains UNVERIFIED until the separately authorized
+Kaggle run. Prepared worker requests sentence-transformers 6.2.0, matching the
+existing serve lock; its actual package versions and CPU embeddings must be
+recorded and checked before acceptance. Local tests inject synthetic vectors;
+they establish policy behavior, not real embedding quality or leakage counts.
+
+Rayyan authorized HO-03 acknowledgement after reviewed loader guards/hashes
+passed, then HO-09 acknowledgement and exact pinned MATH-500 restoration.
+The restored MATH-500 export matches original size and SHA256; both rebuilt
+human exports match the committed conversion manifest. HO-09 has exactly 254
+question-only records (50 dev, 204 test), unique IDs, and its published SHA256.
+No held-out answers were printed or evaluated. Rayyan subsequently selected
+PREPARE ONLY: no Kaggle upload or job launch is authorized in this turn.

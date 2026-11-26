@@ -1,0 +1,13 @@
+# D8, decided 2026-11-09. Do not tune on model results.
+schema_version: 1
+exact_remove: true
+shared_8grams_review: 1
+shingle_words: 5
+jaccard_review: 0.7
+jaccard_remove: 0.8
+cosine_review: 0.90
+cosine_masked_exact_remove: 0.95
+max_review_pairs: 300
+embedding_model: sentence-transformers/all-MiniLM-L6-v2
+embedding_revision: 1110a243fdf4706b3f48f1d95db1a4f5529b4d41
+embedding_cache: .cache/decontam-embeddings
