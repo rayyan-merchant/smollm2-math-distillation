@@ -413,3 +413,39 @@ recommended implementation after clarifications; explicit Rija CPU implementatio
 approval is still pending under the previous review-first decision. No sample
 selection, implementation, new tests, scoring, FREEZE or GPU submission occurred.
 A SHA256 review bundle will supply the machine-readable artifacts with this commit.
+
+## 2026-11-26 — reviewed PR30 and repaired/merged PR31 (Rija)
+
+User requested review and merge of both PRs if sound. PR30 was already merged at
+29e404956341c3ea72d09a1726ad12e60d4ef59d. Independently audited all five pinned
+metadata records and six raw source files against pins, sizes and SHA256 receipts;
+two collector tests and scoped Ruff pass. T1.2's raw-material deliverable is valid;
+H2 publishability review remains separate and unfinished.
+
+PR31's full POSIX-string sorting changed the original Linux digest for nested
+prefix names (a.txt alongside a/child.txt). Added an independent fixed historical
+hash regression and Windows-path simulation: two compatibility cases failed on
+the original PR. Prepared a one-line repair sorting case-sensitive relative path
+components while serializing POSIX separators. The user explicitly confirmed
+Rayyan approved the prepared patch, satisfying both-active-lead review for the
+coordination-code amendment. No historical published hash or artifact byte changed.
+
+All 37 coordination tests passed in the reviewed snapshot (175.34 seconds).
+Rebased review code matched that snapshot exactly; final 11 focused licence/hash/
+team checks passed, plus scoped Ruff, graph validation and task-document checks.
+HO-06 verifies all three published artifact hashes. Windows-authored blocker CRLF
+bytes remain unchanged; CRLF-aware whitespace checks pass.
+
+Rayyan concurrently updated the PR to resolve its progress-log conflict and
+preserve line endings. Fetched those commits, retained them, and fast-forward
+pushed only the approved repair as 8d0308256191ff3e639741f84ba13ab1461b786a.
+Recorded an APPROVED GitHub review as Srijaali and merged PR31 with an exact-head
+check. Verified MERGED at 6f1c5a14942f1ba745390b61ddb12122dc4f678a; fetched and
+integrated that main into this local Rija integration branch. Other local task
+branches/pilot drafts/frozen evidence are preserved. No GPU run or data edit.
+
+Post-merge readiness still lists Rayyan's HO-03 acknowledgement and open BL-0010.
+The repair/review/merge condition is now met; Rayyan must verify on his host and
+close his blocker, acknowledge HO-03 after review/verification, then rerun T3.4
+readiness. No acknowledgement, blocker closure, licence signoff or T3.4 completion
+was fabricated by this review. The separate pilot CPU approval remains pending.
