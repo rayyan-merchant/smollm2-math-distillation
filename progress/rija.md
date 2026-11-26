@@ -352,3 +352,33 @@ Validated JSON/prompt hashes, sample/design arithmetic, balanced block schedule,
 resource totals, upstream-versus-installed provenance and unchanged original-file
 hashes. Documentation-only work; no new GPU run, scoring, observer code, test data
 access, team message or publication. Drafts remain for the user's review.
+
+## 2026-11-26 — adopted approved two-lead work distribution (Rija)
+
+At the user's instruction, fetched and reviewed main at
+18351e6a54b4ac2f8dfe6e315e8eb588959c3294, including active role files, historical
+Riya notice, ownership/task graph, handoff/gate rules and coordination instructions.
+The prior shared Rija/Riya execution arrangement is superseded by this approved
+two-lead distribution: Rayyan owns data/licensing/teacher/pools/training and shared
+environments/utilities; Rija owns evaluation/inference/quantization/analysis and
+clean-clone validation. This checkout's ignored local identity is now rija. New
+work is attributed only to the active owner; Riya's historical evidence is retained.
+
+Preserved all existing task branches, including the frozen diagnostic branch,
+and integrated origin/main on rija/two-lead-integration (merge 73446bf). No frozen
+study source, preregistration or plan differs from its c7eb064 bytes. Existing
+T5.3 and former Riya T3.4 work remain on their preserved task branches; their
+acceptance/integration is not inferred from readiness on this checkout. Rayyan
+now owns review and completion of the former data deliverables. No new approval,
+acknowledgement, handoff publication or task completion was fabricated.
+
+Session owe/readiness checked under rija. T2.6 remains the immediate critical
+workstream; format-pilot/observer drafts retain their pending review status.
+Future governance requires both active humans; ordinary implementation review
+comes from the other active lead. Existing acceptance thresholds, test locks and
+FREEZE/separate LAUNCH requirements remain in force.
+
+Validation after integration: graph definitions pass (73 tasks, 26 handoffs,
+10 gates, 19 decisions; no deadlocks); TASKS documentation is in sync;
+31 coordination tests passed in 176.90 seconds, including all three migration
+regressions. No remote push, GPU execution or governance edit was performed here.
