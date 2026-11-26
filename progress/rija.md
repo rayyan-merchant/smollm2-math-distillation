@@ -382,3 +382,34 @@ Validation after integration: graph definitions pass (73 tasks, 26 handoffs,
 10 gates, 19 decisions; no deadlocks); TASKS documentation is in sync;
 31 coordination tests passed in 176.90 seconds, including all three migration
 regressions. No remote push, GPU execution or governance edit was performed here.
+
+## 2026-11-26 — format-pilot review clarification revision 2 (Rija)
+
+Applied the supplied three-point review to both Markdown and JSON pilot drafts.
+Added a per-engine stop when the unrounded paired candidate-minus-control
+correctness CI95 upper bound is below zero (10,000 paired draws, seed0); a bound
+at zero does not trigger and a non-trigger does not prove noninferiority. Actual
+GPU model fields are required. Different models label cross-engine counts as
+hardware-confounded and exclude them from readiness; missing fields are invalid,
+and matching but non-T4 models are a protocol deviation. All measured flags/counts
+remain visible even if an earlier routing rule fails.
+
+Added a whole-chain quota guard before spending pilot quota. Pilot reservation
+14,600 seconds leaves only 7,000 from an unused 21,600-second allowance. Retaining
+the historical formal worker's recorded 3,500-second cap, the same provisional
+multiplier2 and buffer600 gives a provisional formal reserve of 7,600. Together
+22,200 exceeds the unused full allowance by600. This is not feasibility proof for
+a future formal configuration: its actual reviewed plan/accounting may need more.
+GPU launch therefore remains NO_GO pending verified current quota/accounting and
+a complete pilot-plus-formal reservation. No silent cap cuts, assumed refresh,
+paid scaling or counting Study02 quota twice. CPU-only implementation can be
+approved separately; Study02 remains source/CPU review only.
+
+Fetched main and verified 18351e6 is already an ancestor of this integration
+checkout; local identity is rija. No governance or frozen study edits. Verified
+revision-2 JSON/Markdown routing/resource agreement, unchanged prompt hashes,
+historical worker cap binding, unselected sample and no-launch flags. User review
+recommended implementation after clarifications; explicit Rija CPU implementation
+approval is still pending under the previous review-first decision. No sample
+selection, implementation, new tests, scoring, FREEZE or GPU submission occurred.
+A SHA256 review bundle will supply the machine-readable artifacts with this commit.

@@ -12,6 +12,15 @@
     "local_commit": "2c3854bc14ff155978f1211efe1513a2995b1f75",
     "required": "Peer review and explicitly authorized correction integration before formal acceptance; preserve original 1/100 report and corrected 0/100 report separately."
   },
+  "correctness_regression_rule": {
+    "boundary": "upper bound == 0 does not trigger; non-trigger is not evidence of equivalence/noninferiority",
+    "direction": "candidate minus control",
+    "method": "existing paired_bootstrap on aligned per-item binary correctness, n_boot=10000, seed=0",
+    "outcome": "CORRECTNESS_REGRESSION_STOP_FOR_REVIEW",
+    "report_even_if_other_rule_fails": true,
+    "stop_condition": "upper CI95 bound < 0 in either engine",
+    "unit": "probability; compare unrounded bounds"
+  },
   "date": "2026-11-26",
   "design": {
     "block_order": "even zero-based blocks control then candidate; odd blocks candidate then control",
@@ -51,6 +60,35 @@
     "no fake human review",
     "no Gate A or HO07 acceptance"
   ],
+  "formal_rerun_reservation": {
+    "buffer_seconds": 600,
+    "full_allowance_example_seconds": 21600,
+    "historical_shape_is_not_future_feasibility_proof": true,
+    "historical_worker_shape_source": "results/runs/t26-kaggle-v2/submission.json",
+    "pilot_plus_formal_minimum_seconds": 22200,
+    "pilot_reservation_seconds": 14600,
+    "prelaunch_condition": "Before spending pilot quota, confirmed currently available quota must cover reviewed pilot plus reviewed formal reservation and buffers. Pending plan/accounting or insufficient quota means NO_GO.",
+    "proposed_single_worker_hard_cap_seconds": 3500,
+    "provisional_gpu_multiplier": 2,
+    "provisional_reserved_seconds": 7600,
+    "recheck": "Recheck remaining whole-chain reservation before each pilot submission; do not assume a refresh or that the final run gets free leftover time.",
+    "remedies": "Confirm actual billing multiplier or explicitly review revised caps/schedule; no silent cap reduction, support cut, paid scaling or new hardware.",
+    "required_review": "Review exact future formal-run settings, capture/setup/shutdown requirements, hard caps and accounting; if more than one worker is needed recalculate upward.",
+    "shortfall_against_provisional_formal_seconds": 600,
+    "status": "PROVISIONAL_NOT_CONFIRMED; launch guard blocked",
+    "theoretical_remainder_seconds": 7000
+  },
+  "hardware_policy": {
+    "cross_engine_reporting": "Always report observed counts; label hardware_confounded when models differ or protocol hardware deviates",
+    "different_models": "HARDWARE_CONFOUNDED_STOP_FOR_REVIEW",
+    "expected_exact_model": "Tesla T4",
+    "matching_but_unexpected_model": "HARDWARE_DEVIATION_STOP_FOR_REVIEW",
+    "missing_field": "INVALID_OR_INCOMPLETE",
+    "model_match": "exact recorded model-name equality",
+    "on_confounded": "No candidate-ready outcome or automatic rerun; per-engine validity/correctness results remain descriptive.",
+    "readiness_eligibility": "cross-engine threshold used only when both verified models equal expected model",
+    "required_receipt_field": "gpu_name from actual runtime, nonempty for both engines"
+  },
   "human_review": {
     "checks": [
       "answer follows its reasoning",
@@ -60,6 +98,15 @@
     "owner": "Rija with an independent teammate",
     "scope": "all 96 candidate completions, blinded to engine where practical; labels supplied by humans, not the agent",
     "status": "not_started"
+  },
+  "implementation_approval": {
+    "new_clarifications": [
+      "correctness regression stop",
+      "hardware-confounded cross-engine routing",
+      "whole-chain pilot+formal quota guard"
+    ],
+    "scope_requested": "isolated pilot implementation and CPU fixtures only, no data sample selection/inference/FREEZE/LAUNCH",
+    "status": "pending explicit Rija approval; previous decision was review updated proposal first"
   },
   "implementation_ready": false,
   "launch_authorized": false,
@@ -84,8 +131,12 @@
   },
   "outcomes_in_order": [
     {
-      "if": "source/sample disjointness, hashes, complete outputs or paired order invalid",
+      "if": "source/sample disjointness, hashes, complete outputs, paired order or actual GPU receipt fields invalid",
       "result": "INVALID_OR_INCOMPLETE"
+    },
+    {
+      "if": "either paired candidate-minus-control correctness CI95 upper bound < 0",
+      "result": "CORRECTNESS_REGRESSION_STOP_FOR_REVIEW"
     },
     {
       "if": "either engine candidate validity < 48/48",
@@ -96,8 +147,16 @@
       "result": "QUALITY_RED_FLAG_STOP_FOR_REVIEW"
     },
     {
-      "if": "candidate joint valid matching pairs < 47/48",
-      "result": "FORMAT_READY_AGREEMENT_UNRESOLVED; inspect Study02 priority, do not tune prompt again"
+      "if": "actual GPU model names differ",
+      "result": "HARDWARE_CONFOUNDED_STOP_FOR_REVIEW; exclude cross-engine counts from readiness"
+    },
+    {
+      "if": "matching actual GPU names are not Tesla T4",
+      "result": "HARDWARE_DEVIATION_STOP_FOR_REVIEW; exclude cross-engine counts from readiness"
+    },
+    {
+      "if": "hardware-eligible candidate matching valid pairs < 47/48",
+      "result": "FORMAT_READY_AGREEMENT_UNRESOLVED"
     },
     {
       "if": "human quality audit pending or rejects reasoning-to-answer consistency",
@@ -123,10 +182,12 @@
   "purpose": "One controlled format-only prompt pilot on separate development questions; never formal gate acceptance.",
   "resource_limits": {
     "aggregate_worker_cap_seconds": 7000,
+    "launch_precondition": "Confirmed quota covers pilot AND reviewed formal rerun; formal_rerun_reservation must be resolved before pilot launch.",
     "minimum_confirmed_free_quota_seconds_including_buffer": 14600,
     "note": "Proposed ceilings, not runtime estimates. Verify actual provider accounting and whole-chain reservation before launch; not cumulative approval with Study02.",
     "paid_scaling": false,
     "parallel_sessions": false,
+    "pilot_plus_formal_provisional_minimum_seconds": 22200,
     "private_free_tier_only": true,
     "provisional_gpu_multiplier": 2,
     "queue_cap_minutes_each": 90,
@@ -135,6 +196,8 @@
     "sessions": 2,
     "worker_cap_seconds_each": 3500
   },
+  "review_date": "2026-11-26",
+  "revision": 2,
   "sample": {
     "actual_ids_status": "not_selected",
     "exclude": [
@@ -158,7 +221,9 @@
   "shared_resource_constraint": {
     "accounting_status": "provisional, must verify before any launch",
     "combined_seconds": 29400,
-    "priority": "format pilot first for GPU review; no automatic Study02 launch",
+    "pilot_formal_study02_combined_seconds": 37000,
+    "pilot_plus_formal_reservation_seconds": 22200,
+    "priority": "format pilot plus reserved formal rerun first; Study02 stays source/CPU review, no combined launch approval",
     "study02_reservation_seconds": 14800,
     "this_pilot_reservation_seconds": 14600
   },
