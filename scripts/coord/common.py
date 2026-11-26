@@ -96,7 +96,7 @@ def digest_path(rel: str) -> str | None:
     if p.is_dir():
         h = hashlib.sha256()
         files = (x for x in p.rglob("*") if x.is_file())
-        for q in sorted(files, key=lambda x: x.relative_to(p).as_posix()):
+        for q in sorted(files, key=lambda x: x.relative_to(p).parts):
             h.update(q.relative_to(p).as_posix().encode())
             h.update(sha256_file(q).encode())
         return h.hexdigest()
