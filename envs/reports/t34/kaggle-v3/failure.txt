@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "/kaggle/src/script.py", line 125, in main
+    raise RuntimeError(
+        "NVIDIA tool absent from PATH and vendor paths; inspect accelerator-preflight.json"
+    )
+RuntimeError: NVIDIA tool absent from PATH and vendor paths; inspect accelerator-preflight.json
