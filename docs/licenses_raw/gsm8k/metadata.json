@@ -1,0 +1,21 @@
+{
+  "card_url": "https://huggingface.co/datasets/openai/gsm8k/blob/740312add88f781978c0658806c59bc2815b9866/README.md",
+  "files": [
+    {
+      "path": "README.md",
+      "sha256": "a17e882503578c9e324560630e31017617714ee025c87cf4fea6fd916895f3c1",
+      "size": 7935
+    }
+  ],
+  "license_fields": {
+    "license": [
+      "mit"
+    ],
+    "license_link": null,
+    "license_name": null
+  },
+  "repo_type": "dataset",
+  "repository": "openai/gsm8k",
+  "revision": "740312add88f781978c0658806c59bc2815b9866",
+  "scope": "Raw source material for human H2 review"
+}

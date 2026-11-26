@@ -1,0 +1,13 @@
+id: T1.2
+status: done
+lead: rayyan
+by: rayyan
+started: '2026-11-26T15:33:08Z'
+updated: '2026-11-26T15:36:27Z'
+evidence: 'Collected five exact HO-04 model/dataset cards and their license metadata.
+  Saved six raw README/license files plus five metadata records under docs/licenses_raw,
+  with every saved raw-file size/SHA256 verified. Receipt: results/runs/t12-license-collection-20261126.json.
+  Two focused tests and Ruff pass. H2 human publishability review remains pending.'
+finished: '2026-11-26T15:36:27Z'
+reopened_reason: Correct the evidence raw-file count to six and make metadata serialization
+  portable before peer review.

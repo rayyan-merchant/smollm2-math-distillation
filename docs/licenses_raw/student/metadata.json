@@ -1,0 +1,19 @@
+{
+  "card_url": "https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct/blob/a10cc1512eabd3dde888204e902eca88bddb4951/README.md",
+  "files": [
+    {
+      "path": "README.md",
+      "sha256": "6b88794416ac9da8f254ebb0bec228967a2bdd0badf9a2853863928b25facd95",
+      "size": 7304
+    }
+  ],
+  "license_fields": {
+    "license": "apache-2.0",
+    "license_link": null,
+    "license_name": null
+  },
+  "repo_type": "model",
+  "repository": "HuggingFaceTB/SmolLM2-360M-Instruct",
+  "revision": "a10cc1512eabd3dde888204e902eca88bddb4951",
+  "scope": "Raw source material for human H2 review"
+}
