@@ -246,3 +246,55 @@ def test_real_validation_acceptance(mutate):
         gold = gsm8k_gold(source)
         output = r"\boxed{" + _mutate(gold) + "}" if mutate else convert_solution(source)
         assert score_item(output, gold, "stop").correct is (not mutate), row["id"]
+
+
+# Exploratory extractor: never modifies the approved scorer's policy.
+@pytest.mark.parametrize('text,expected', [
+    ('The final answer is 42.', '42'), ('Final numerical answer: 42', '42'),
+    ('Final answer: 42', '42'), ('The final numerical answer is 42', '42'),
+    ('Answer: 42', '42'), (r'\boxed{42}', '42'), ('Answer: -0.125', '-0.125'),
+    ('Answer: 1/2', '1/2'), (r'Answer: \frac{1}{2}', r'\frac{1}{2}'),
+    ('Answer: 1,000', '1000'), ('Answer: $5.00$', '5.00'), ('Answer: 50%', '50'),
+    ('Answer: 18 dollars', '18'), ('**Final answer:** 42', '42'),
+    ('Answer: **42**', '42'), (r'Answer: \(42\)', '42'),
+    (r'The final answer is \boxed{42}.', '42'), ('Answer: 1e-3', '1e-3'),
+    ('Answer: 0', '0'), ('Answer: 1/2\nFinal answer: 0.5', '1/2'),
+])
+def test_experimental_explicit_numeric_positive(text, expected):
+    from tinymath.eval.experimental_extraction import experimental_extract
+
+    result = experimental_extract(text)
+    assert result.status == 'valid'
+    assert result.answer == expected
+
+
+@pytest.mark.parametrize('text', [
+    '', None, 'We computed 42.', '2 + 3 = 5', 'The final answer depends on 42.',
+    'Answer: answer', 'Answer: x', 'Answer: NaN', 'Answer: inf', 'Answer: unknown',
+    'Answer: 2+3', 'Answer: 1/0', 'Answer: 42 or 43', 'Answer: 42 maybe',
+    'Answer: 42 because I guessed', 'Answer: 42 is wrong', 'Answer: 2**3',
+    'Answer: 1,2', 'Answer: [42]', 'Answer: 42 apples and 43 oranges',
+    r'\boxed{42', r'\boxed42', r'\boxed{}', r'\boxed{\frac{1}{0}}',
+    r'\boxed{42} or 43', r'Example: \boxed{42}', r'Do not use \boxed{42}',
+    r'\boxed{42} is wrong.', 'Answer: 42\nAnswer: 43',
+    r'\boxed{42} The final answer is 43.',
+    r'\boxed{42} then \boxed{answer}', 'Answer: 42. Final answer: 43.',
+    'Answer: 42\nFinal answer:', '```python\nAnswer: 42\n```',
+    'Answer: __import__("os").system("touch /tmp/unsafe")',
+    'Answer: 42e9999', 'Answer: ' + '9' * 5000,
+])
+def test_experimental_rejects_ambiguous_invalid_and_adversarial(text):
+    from tinymath.eval.experimental_extraction import experimental_extract
+
+    assert experimental_extract(text).answer is None
+
+
+def test_experimental_extraction_has_no_gold_input_or_production_side_effect():
+    import inspect
+
+    from tinymath.eval.experimental_extraction import experimental_extract
+
+    assert list(inspect.signature(experimental_extract).parameters) == ['text']
+    before = extract_answer('Final numerical answer: 42')
+    assert experimental_extract('Final numerical answer: 42').answer == '42'
+    assert extract_answer('Final numerical answer: 42') == before == Extraction(None, 'none')
