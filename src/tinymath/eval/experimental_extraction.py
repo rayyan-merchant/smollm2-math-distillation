@@ -53,6 +53,8 @@ def _payload(raw):
                 return None, None, "malformed_math_or_markup"
             value = value[len(left) : -len(right)].strip()
     value = value.rstrip(".!").strip()
+    if "\\" in value and value.count("{") != value.count("}"):
+        return None, None, "malformed_math_or_markup"
     if value.startswith(r"\boxed"):
         rest = value[len(r"\boxed") :].lstrip()
         box = _group(rest, 0)
@@ -94,8 +96,8 @@ _ONE_NUMBER = re.compile(
 def _unique_declared_number(raw):
     """One complete numeric expression in explicit answer prose, or refuse."""
     if re.search(
-        r"\b(?:or|instead|maybe|approximately|about|not|wrong|guess(?:ed|ing)?|"
-        r"example|question|problem|given|suppose|cannot|unknown)\b",
+        r"\b(?:or|instead|maybe|approximately|about|not|wrong|guess(?:ed|ing)?|think|perhaps|possibly|if|unable|unsure|uncertain|"
+        r"example|question|problem|given|suppose|cannot|code|print|return|lambda|import|eval|exec|unknown)\b",
         raw,
         re.I,
     ):
@@ -109,7 +111,7 @@ def _unique_declared_number(raw):
         )
     match = matches[0]
     residue = raw[: match.start()] + raw[match.end() :]
-    if re.search(r"[\d=+*/<>\\^{}\[\]?]", residue) or "**" in residue:
+    if re.search(r"[\d=+*/<>\\^{}\[\]()?`]", residue) or "**" in residue:
         return None, None, "unresolved_expression_in_declaration"
     return _payload(match.group())
 
@@ -198,8 +200,9 @@ def classify_output(text, finish_reason):
         "explicit_unsupported_final_statement": result.answer is not None and strict is None,
         "nonnumeric_placeholder": "nonnumeric_placeholder" in errors,
         "malformed_or_incomplete_latex": any("malformed" in error for error in errors),
-        "multiple_conflicting_final_answers": result.status == "conflicting_declarations"
-        or "multiple_numeric_values_in_declaration" in errors,
+        "multiple_conflicting_final_answers": result.status == "conflicting_declarations",
+        "multiple_quantities_in_declaration_needs_review": "multiple_numeric_values_in_declaration"
+        in errors,
         "missing_explicit_final_answer": not result.declarations,
         "truncation": finish_reason == "length",
         "other_extraction_failure": result.answer is None

@@ -1554,3 +1554,144 @@ def test_self_agreement_primary_normalizes_one_terminal_eos_only():
     assert report['primary']['X']['identical'] == 100
     assert report['primary']['X']['wilson95'] == report['primary']['X']['raw_text']['wilson95']
     assert runs['H0'][0]['n_output_tokens'] == 2 and runs['V0'][0]['n_output_tokens'] == 1
+
+
+# Draft format-pilot fixtures. These do not authorize sampling or inference.
+def test_format_pilot_exclusions_counterbalance_and_quota():
+    from tinymath.eval.format_pilot import quota_guard, schedule, select_ids
+
+    ids = [f'fixture_{i:03}' for i in range(100)]
+    with pytest.raises(ValueError, match='inventory'):
+        select_ids(ids, ids[:30])
+    selected = select_ids(ids, ids[:30], inventory_complete=True)
+    assert selected == select_ids(reversed(ids), ids[:30], inventory_complete=True)
+    assert not set(selected).intersection(ids[:30])
+    calls = schedule(selected)
+    assert len(calls) == 48
+    assert sum(len(c['ids']) for c in calls) == 192
+    for start in range(0, len(calls), 2):
+        a, b = calls[start:start + 2]
+        assert a['ids'] == b['ids']
+        assert (a['variant'], b['variant']) == (
+            ('control', 'candidate') if a['block'] % 2 == 0 else ('candidate', 'control'))
+    assert quota_guard(21600, accounting_confirmed=True,
+                       formal_plan_reviewed=True)['status'] == 'NO_GO'
+    assert quota_guard(22200)['status'] == 'NO_GO'
+    assert quota_guard(22200, accounting_confirmed=True,
+                       formal_plan_reviewed=True)['status'] == 'RESERVATION_SUFFICIENT_ONLY'
+    assert not quota_guard(99999)['launch_authorized']
+
+
+@pytest.mark.parametrize('ids', [['x'] * 100, ['x'], [''] * 100])
+def test_format_pilot_refuses_ineligible_sample(ids):
+    from tinymath.eval.format_pilot import select_ids
+
+    with pytest.raises(ValueError):
+        select_ids(ids, [], inventory_complete=True)
+
+
+def _pilot_fixture():
+    gold = {f'fixture_{i}': str(i) for i in range(48)}
+    rows = [{'engine': e, 'variant': v, 'id': i,
+             'raw_output': f'The final answer is {g}.',
+             'finish_reason': 'stop', 'n_output_tokens': 9}
+            for e in ('hf', 'vllm') for v in ('control', 'candidate') for i, g in gold.items()]
+    return rows, gold
+
+
+@pytest.mark.parametrize('hardware,outcome,eligible', [
+    ({'hf': 'Tesla T4', 'vllm': 'Tesla T4'}, 'AWAITING_OR_FAILED_HUMAN_REVIEW', True),
+    ({'hf': 'Tesla T4', 'vllm': 'A100'}, 'HARDWARE_CONFOUNDED_STOP_FOR_REVIEW', False),
+    ({'hf': 'A100', 'vllm': 'A100'}, 'HARDWARE_DEVIATION_STOP_FOR_REVIEW', False),
+    ({'hf': 'Tesla T4'}, 'INVALID_OR_INCOMPLETE', False),
+])
+def test_format_pilot_hardware_and_human_review(hardware, outcome, eligible):
+    from tinymath.eval.format_pilot import analyze
+
+    rows, gold = _pilot_fixture()
+    report = analyze(rows, gold, hardware)
+    assert report['outcome'] == outcome
+    assert report['cross_engine_readiness_eligible'] == eligible
+    assert report['cross_engine']['candidate']['matching_valid_pairs'] == 48
+    assert not report['acceptance_evidence']
+    assert report['paired_candidate_minus_control']['hf']['correct'][1] == (0.0, 0.0)
+
+
+def test_format_pilot_harm_stop_has_priority_and_no_unapproved_extractor():
+    from tinymath.eval.format_pilot import analyze
+
+    rows, gold = _pilot_fixture()
+    for row in rows:
+        if row['engine'] == 'hf' and row['variant'] == 'candidate':
+            row['raw_output'] = 'Final numerical answer: 999'
+    report = analyze(rows, gold, {'hf': 'Tesla T4', 'vllm': 'Tesla T4'})
+    assert report['outcome'] == 'CORRECTNESS_REGRESSION_STOP_FOR_REVIEW'
+    assert report['paired_candidate_minus_control']['hf']['correct'] == (-1.0, (-1.0, -1.0))
+    assert report['per_group']['hf_candidate']['valid'] == 0
+
+
+def test_format_pilot_does_not_hide_missing_or_duplicate_results():
+    from tinymath.eval.format_pilot import analyze
+
+    rows, gold = _pilot_fixture()
+    for invalid in (rows[:-1], rows + [rows[0]]):
+        with pytest.raises(ValueError):
+            analyze(invalid, gold, {'hf': 'Tesla T4', 'vllm': 'Tesla T4'})
+
+
+def test_format_pilot_native_rendering_and_no_gold_fields():
+    from tinymath.eval.format_pilot import CANDIDATE, render_pair
+    from tinymath.eval.prompts import ZERO_SHOT
+
+    class Native:
+        def apply_chat_template(self, messages, *, add_generation_prompt, tokenize):
+            text = '|'.join(m['content'] for m in messages) + '|assistant'
+            return self.encode(text, add_special_tokens=False) if tokenize else text
+
+        def encode(self, text, *, add_special_tokens):
+            assert not add_special_tokens
+            return list(text.encode())
+
+    packet = render_pair(Native(), 'Synthetic question?')
+    assert ZERO_SHOT.replace('{question}', 'Synthetic question?') in packet['control']['prompt']
+    assert CANDIDATE.replace('{question}', 'Synthetic question?') in packet['candidate']['prompt']
+    assert all(set(p) == {'prompt', 'prompt_sha256', 'input_token_ids'} for p in packet.values())
+
+
+def test_runtime_source_audit_does_not_substitute_upstream_or_import_engines(monkeypatch, tmp_path):
+    from tinymath.eval import runtime_source_audit as audit
+
+    monkeypatch.setattr(audit.importlib.metadata, 'distribution', Mock(
+        side_effect=audit.importlib.metadata.PackageNotFoundError('vllm')))
+    assert audit.capture('vllm')['status'] == 'INCOMPLETE'
+    target = tmp_path / 'transformers/generation/utils.py'
+    target.parent.mkdir(parents=True)
+    target.write_text('# synthetic installed source\n')
+    dist = SimpleNamespace(version='5.22.2', locate_file=lambda p: tmp_path / p)
+    monkeypatch.setattr(audit.importlib.metadata, 'distribution', Mock(return_value=dist))
+    result = audit.capture('hf')
+    assert result['status'] == 'SOURCE_CAPTURED_REVIEW_REQUIRED'
+    assert len(result['files']['transformers/generation/utils.py']['sha256']) == 64
+    assert not result['runtime_accessor_verified']
+    dist.version = '0.0'
+    assert audit.capture('hf')['status'] == 'INCOMPLETE'
+    target.unlink()
+    dist.version = '5.22.2'
+    assert audit.capture('hf')['status'] == 'INCOMPLETE'
+
+
+def test_format_pilot_catches_constant_numeric_value_despite_different_strings():
+    from tinymath.eval.format_pilot import analyze
+
+    rows, gold = _pilot_fixture()
+    for row in rows:
+        if row['variant'] == 'candidate':
+            row['raw_output'] = 'The final answer is ' + ('1.0' if row['id'].endswith('0') else '1')
+        else:
+            row['raw_output'] = 'Final numerical answer: answer'
+    result = analyze(rows, gold, {'hf': 'Tesla T4', 'vllm': 'Tesla T4'})
+    assert result['outcome'] == 'QUALITY_RED_FLAG_STOP_FOR_REVIEW'
+    assert result['per_group']['hf_candidate']['distinct_numeric_values'] == 1
+    assert result['per_group']['hf_control']['placeholder_outputs'] == 48
+    assert result['cross_engine']['control']['conditional_on_both_valid'] is None
+    assert result['cross_engine']['candidate']['conditional_on_both_valid'] == 1.0

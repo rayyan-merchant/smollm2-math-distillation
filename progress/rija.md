@@ -449,3 +449,43 @@ The repair/review/merge condition is now met; Rayyan must verify on his host and
 close his blocker, acknowledge HO-03 after review/verification, then rerun T3.4
 readiness. No acknowledgement, blocker closure, licence signoff or T3.4 completion
 was fabricated by this review. The separate pilot CPU approval remains pending.
+
+## 2026-11-26 — T2.6 exploratory root-cause investigation (Rija)
+
+User's attached request explicitly authorized saved-validation CPU diagnostics,
+an isolated experimental extractor, tests and reviewable proposals. Current main
+was integrated through 441f42d. Readiness still reports BL-0007; no formal task
+start/finish, blocker closure, governance change, Gate A signature or HO-07 publish.
+
+Implemented experimental_extraction.py and extraction_forensics.py separately
+from the approved scorer. Preserved local checkpoints/audits v1–v4. Final v4
+reprocesses 1,000 saved outputs with sealed hashes, validation-only gold, actual
+Study 01 token hashes and unchanged correctness comparison. Original strict
+numeric coverage is 0/100 each; final experimental HF 55 / vLLM 58; matching 50/100,
+both-valid 54, conditional 50/54. Mathematical correctness 5/100 and 6/100. Independent
+human extraction labels are pending; FP/FN rates remain null. Reproduced all seven
+Study 01 token comparisons, including replay HF 100 / vLLM 92 and cross-engine 83.
+Verified the saved request's question text matches all 100 locked validation IDs.
+
+Added CPU-only format_pilot.py planning/rendering/analysis safeguards and
+runtime_source_audit.py installed-source hashing without engine imports. Revision 3
+separately proposes the user's natural-language candidate, preserving revision 2.
+Synthetic checks do not select real 48 IDs or implement/authorize a GPU worker.
+The provisional pilot + formal 22,200 s exceeds six hours by 600 s; accounting remains
+unconfirmed. No new inference packages were installed into the owned GPU stacks.
+
+Evidence: full CPU suite910 passed / 16 skipped (before final source helper/quality
+additions); final focused 99 passed / 265 deselected; earlier scorer/evaluator/stats/
+prompts/lock scope 525 passed / 11 skipped; explicit real-validation scorer checks
+2 passed (500 gold conversions correct, 500 digit mutations rejected); scoped Ruff
+passes. Original scorer, prompts, generation adapter and formal 97 threshold unchanged.
+
+Detailed 17-section report: docs/t26_root_cause_investigation_20261126.md.
+Recommend both-human review of canonical HF student evaluation plus separate
+vLLM substitution qualification; no policy adoption performed. Real pilot,
+Study 02 observer/source verification, independent labels and formal acceptance
+remain pending. Private raw inputs and review packet now also have a durable
+hash-manifested copy outside Git at Desktop/tiny math/private-evidence/t26-20261126.
+Eight files from an older separate probe temp directory are unavailable; recover
+that exposure inventory before development-sample freeze. No remote push, upload,
+paid compute, training, teacher generation or final/test access occurred.

@@ -328,3 +328,47 @@ def test_experimental_does_not_choose_last_of_several_numbers_or_evaluate(text):
     from tinymath.eval.experimental_extraction import experimental_extract
 
     assert experimental_extract(text).answer is None
+
+
+@pytest.mark.parametrize('text', [
+    'Answer: print(42)', 'Answer: sin(42)', 'Answer: The code prints 42.',
+    'Answer: If the result is 42 then fine.', 'Answer: Perhaps the total is 42.',
+    'Answer: The result is `42` dollars.', '**Final answer:42',
+    'Answer: **42', 'Answer: 42**', r'Final answer: \frac{1}{2',
+    'Answer: 1e9999\nFinal answer: 42',
+])
+def test_experimental_hardening_code_conditional_and_unclosed_math(text):
+    from tinymath.eval.experimental_extraction import experimental_extract
+
+    assert experimental_extract(text).answer is None
+
+
+def test_experimental_pair_metrics_keep_denominators_and_numeric_equivalence_separate():
+    from tinymath.eval.experimental_extraction import experimental_extract
+    from tinymath.eval.extraction_forensics import measure_pair
+
+    def record(text):
+        return {'approved': None, 'experimental': experimental_extract(text), 'raw_output': text}
+    metrics = measure_pair({'a': record('Answer: 1/2')}, {'a': record('Answer: 0.5')})
+    assert metrics['approved_gate_style']['conditional_on_both_valid'] is None
+    assert metrics['experimental_normalized_string']['matching_valid_pairs'] == 0
+    assert metrics['experimental_numeric_equivalence']['matching_valid_pairs'] == 1
+    assert metrics['exact_token_identical_after_one_eos2'] is None
+
+
+def test_experimental_conflict_and_truncation_classification_overlap():
+    from tinymath.eval.experimental_extraction import classify_output
+
+    result, primary, flags = classify_output('Answer: 42\nFinal answer: 43', 'length')
+    assert result.answer is None
+    assert primary == 'multiple_conflicting_final_answers'
+    assert flags['truncation']
+
+
+def test_experimental_numeric_roundtrips_and_conflicts():
+    from tinymath.eval.experimental_extraction import experimental_extract
+
+    for value in range(-100, 101):
+        result = experimental_extract(f'Final numerical answer: {value}')
+        assert result.value == value
+        assert experimental_extract(f'Answer: {value}\nAnswer: {value + 1}').answer is None
