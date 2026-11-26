@@ -11,6 +11,7 @@ import io
 import json
 import os
 import platform
+import shutil
 import signal
 import subprocess
 import sys
@@ -21,6 +22,15 @@ from pathlib import Path
 
 TEMP = Path("/kaggle/temp/tinymath-t34")
 OUT = Path("/kaggle/working/t34-evidence")
+
+
+def find_nvidia_smi(candidates=None):
+    found = shutil.which("nvidia-smi")
+    if found:
+        return found
+    if candidates is None:
+        candidates = [Path("/usr/local/nvidia/bin/nvidia-smi"), Path("/usr/bin/nvidia-smi")]
+    return next((str(path) for path in candidates if path.is_file()), None)
 
 
 def load_inputs(root, archive_sha, content_sha):
@@ -98,9 +108,21 @@ def main():
         }
         os.environ["PYTHONPATH"] = str(TEMP / "src")
         os.environ["HF_HOME"] = str(TEMP / "huggingface")
-        command(["nvidia-smi"], "nvidia-smi.txt", 30)
+        smi = find_nvidia_smi()
+        preflight = {
+            "nvidia_smi": smi,
+            "path": os.environ.get("PATH", ""),
+            "nvidia_devices": [str(p) for p in Path("/dev").glob("nvidia*")],
+            "driver_present": Path("/proc/driver/nvidia/version").exists(),
+        }
+        (OUT / "accelerator-preflight.json").write_text(json.dumps(preflight, indent=2) + "\n")
+        if smi is None:
+            raise RuntimeError(
+                "NVIDIA tool absent from PATH and vendor paths; inspect accelerator-preflight.json"
+            )
+        command([smi], "nvidia-smi.txt", 30)
         names = subprocess.check_output(
-            ["nvidia-smi", "--query-gpu=name", "--format=csv,noheader"], text=True
+            [smi, "--query-gpu=name", "--format=csv,noheader"], text=True
         ).splitlines()
         if not names or any("T4" not in name for name in names):
             raise RuntimeError("T3.4 acceptance requires the authorized T4 accelerator")

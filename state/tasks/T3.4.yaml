@@ -1,9 +1,9 @@
 id: T3.4
-status: partial
+status: in_progress
 lead: rayyan
 by: rayyan
 started: '2026-11-26T16:11:06Z'
-updated: '2026-11-26T16:31:11Z'
+updated: '2026-11-26T17:17:54Z'
 partial_note: 'D8 CPU implementation and synthetic/access-guard checks prepared. Actual
   human-pool embedding/decontamination acceptance remains unrun. Rayyan explicitly
   requested prepare-only on 2026-11-26: no Kaggle input upload or job launch. Next

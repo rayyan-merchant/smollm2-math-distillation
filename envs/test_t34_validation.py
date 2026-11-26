@@ -38,3 +38,15 @@ def test_ambiguous_input_mount_is_refused(tmp_path):
     (tmp_path / "inputs.json.gz").touch()
     with pytest.raises(ValueError, match="exactly one"):
         worker.load_inputs(tmp_path, "a" * 64, "b" * 64)
+
+
+def test_vendor_nvidia_tool_is_found_outside_path(tmp_path, monkeypatch):
+    tool = tmp_path / "nvidia-smi"
+    tool.touch()
+    monkeypatch.setattr(worker.shutil, "which", lambda name: None)
+    assert worker.find_nvidia_smi([tool]) == str(tool)
+
+
+def test_missing_nvidia_tool_returns_none(monkeypatch):
+    monkeypatch.setattr(worker.shutil, "which", lambda name: None)
+    assert worker.find_nvidia_smi([]) is None
