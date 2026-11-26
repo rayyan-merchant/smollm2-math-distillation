@@ -298,3 +298,33 @@ def test_experimental_extraction_has_no_gold_input_or_production_side_effect():
     before = extract_answer('Final numerical answer: 42')
     assert experimental_extract('Final numerical answer: 42').answer == '42'
     assert extract_answer('Final numerical answer: 42') == before == Extraction(None, 'none')
+
+
+@pytest.mark.parametrize('text,expected', [
+    ('Final numerical answer: The total cost is $288.', '288'),
+    ('Final numerical answer: The tank holds 16 gallons of water when full.', '16'),
+    ('Answer: The final total is -5.25 dollars.', '-5.25'),
+    ('Final answer: 105 students passed their finals.', '105'),
+    ('Answer: The total is 0.67 hours.', '0.67'),
+    (r'Answer: The share is \frac{1}{2} of the total.', r'\frac{1}{2}'),
+])
+def test_experimental_single_number_in_explicit_prose(text, expected):
+    from tinymath.eval.experimental_extraction import experimental_extract
+
+    assert experimental_extract(text).answer == expected
+
+
+@pytest.mark.parametrize('text', [
+    'Final answer: All 15 books take 675 minutes.',
+    'Final answer: The value is 4600 / 5000 = 0.92 words.',
+    'Answer: The problem gives 42 apples.',
+    'Answer: Could it be 42?',
+    'Answer: I guess the result is 42.',
+    'Answer: The result is 42.0.5 dollars.',
+    'Answer: The result is 42e9999 dollars.',
+    'Answer: The result is __import__("os") + 42.',
+])
+def test_experimental_does_not_choose_last_of_several_numbers_or_evaluate(text):
+    from tinymath.eval.experimental_extraction import experimental_extract
+
+    assert experimental_extract(text).answer is None
