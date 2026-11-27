@@ -102,6 +102,21 @@ def validate_request(request: dict) -> list[dict]:
     ]
 
 
+def validate_cache_capture(effective: dict) -> None:
+    """Check actual decoding kwargs, never infer a cache from requested settings.
+
+    This protocol supports the concrete Transformers DynamicCache only. Missing
+    or different installed accessors/classes require review, not a default guess.
+    """
+    observed = effective.get("model_kwargs") if isinstance(effective, dict) else None
+    if (
+        not isinstance(observed, dict)
+        or observed.get("use_cache") is not True
+        or observed.get("cache_class") != "transformers.cache_utils.DynamicCache"
+    ):
+        raise ValueError("observed dynamic cache capture missing or differs from canonical policy")
+
+
 def collect(
     request: dict, factory, reset_seed=set_all_seeds, on_record=None
 ) -> tuple[list[dict], dict]:
@@ -149,6 +164,7 @@ def collect(
                 raise ValueError("invalid cap finish")
             if not result["effective_generation"] or not isinstance(result["raw_output"], str):
                 raise ValueError("actual resolved config and raw output required")
+            validate_cache_capture(result["effective_generation"])
             if type(result["left_pad_count"]) is not int or result["left_pad_count"] < 0:
                 raise ValueError("actual padding count required")
             rows.append(
@@ -215,6 +231,7 @@ def verify_transcript(request: dict, rows: list[dict]) -> None:
     items = {i["id"]: i for i in request["items"]}
     per_call = {}
     for row in rows:
+        validate_cache_capture(row["effective_generation"])
         variant = row["variant"] if request["kind"] == "pilot" else "selected"
         packet = items[row["id"]][variant]
         tokens = row["generated_token_ids"]
@@ -241,6 +258,7 @@ def replay_analysis(rows: list[dict]) -> dict:
     validate_batch_masks(rows)
     arms = {name: {} for name in ("reference", "replay")}
     for row in rows:
+        validate_cache_capture(row["effective_generation"])
         if row["effective_generation_sha256"] != digest(row["effective_generation"]) or row[
             "generated_token_ids_sha256"
         ] != digest(row["generated_token_ids"]):
@@ -319,9 +337,13 @@ def observe_decode(model, sink):
                     "generation_config": json_value(kwargs["generation_config"].to_dict()),
                     "model_kwargs": {
                         "use_cache": kwargs.get("use_cache"),
-                        "cache_class": type(kwargs.get("past_key_values")).__module__
-                        + "."
-                        + type(kwargs.get("past_key_values")).__qualname__,
+                        "cache_class": (
+                            type(kwargs["past_key_values"]).__module__
+                            + "."
+                            + type(kwargs["past_key_values"]).__qualname__
+                            if kwargs.get("past_key_values") is not None
+                            else None
+                        ),
                     },
                     **{
                         key: [

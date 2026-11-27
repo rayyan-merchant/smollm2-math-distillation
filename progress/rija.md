@@ -795,3 +795,20 @@ Flagged helper assert-based guards, replaced with explicit failures, and verifie
 tampered approved patch rejects in normal and optimized Python before git mutation.
 Human execution-delegation question pending; architecture approvals not re-requested.
 PR35 still lacks GitHub reviews and checks. No governance activation or state changes.
+
+## 2026-11-28 — PR35 observed-cache acceptance correction
+
+Reproduced Rayyan's P1 with synthetic, rehashed 200-row receipts: missing cache,
+cache disabled and static cache all previously accepted. Added a shared strict
+observed-cache validator to collect, transcript verification and replay analysis
+(and therefore Gate A bound_run). Require observed use_cache is exactly True and
+the actual supported transformers.cache_utils.DynamicCache class; never infer
+from generation defaults. Observer serializes absent cache as null, not NoneType.
+Regressions preserve cache-object forwarding and accept a valid dynamic positive.
+Focused scorer/evaluator run489passed; directory digest6passed on Mac, with its
+source/test identical to main. Cannot reproduce native Windows behavior here;
+no unrelated coordination change made. Full final-head acceptance will be recorded
+on PR35 before requesting re-review. Actual installed T4 source/accessor verification
+remains a separate prerequisite. No GPU, new scorer, governance amendment, merge,
+blocker transition or HO07 publication. Evidence:
+results/runs/t26-observed-cache-correction-20261128.json.

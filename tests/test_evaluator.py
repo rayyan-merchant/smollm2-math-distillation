@@ -1739,7 +1739,13 @@ def _canonical_factory(request):
                 "finish_reason": "stop",
                 "left_pad_count": 0,
                 "attention_mask": [1] * len(i["input_token_ids"]),
-                "effective_generation": {"do_sample": False, "eos_token_id": 2},
+                "effective_generation": {
+                    "do_sample": False, "eos_token_id": 2,
+                    "model_kwargs": {
+                        "use_cache": True,
+                        "cache_class": "transformers.cache_utils.DynamicCache",
+                    },
+                },
             }
             for i in items
         ]
@@ -1855,6 +1861,7 @@ def test_canonical_resolved_observer_forwards_exact_objects_and_restores_on_fail
         )
     assert forwarded == [(inputs, cfg, processors, stops)] and len(events) == 1
     assert Model._sample is original
+    assert events[0]["model_kwargs"] == {"use_cache": None, "cache_class": None}
     assert events[0]["generation_config"]["do_sample"] is False
     assert events[0]["stopping_criteria"][0]["fields"]["eos_token_id"] == [2]
     with (
@@ -2023,6 +2030,8 @@ def test_real_hf_adapter_with_cpu_fixtures_captures_padding_eos_and_resolved_dis
         def to_dict(self):
             return dict(self.values)
 
+    DynamicCache = type("DynamicCache", (), {"__module__": "transformers.cache_utils"})
+
     class Model:
         dtype = "torch.float16"
         device = "cuda:0"
@@ -2042,10 +2051,12 @@ def test_real_hf_adapter_with_cpu_fixtures_captures_padding_eos_and_resolved_dis
                 logits_processor=[],
                 stopping_criteria=[SimpleNamespace(eos_token_id=[2])],
                 use_cache=True,
+                past_key_values=DynamicCache(),
             )
 
         def _sample(
-            self, input_ids, *, generation_config, logits_processor, stopping_criteria, use_cache
+            self, input_ids, *, generation_config, logits_processor, stopping_criteria, use_cache,
+            past_key_values
         ):
             return [Tensor(t.tolist() + [42, 2, 2]) for t in input_ids]
 
@@ -2298,7 +2309,20 @@ def test_gate_v2_extraction_applicability_is_bound_to_qualification():
     assert not extraction_applicable(cfg, {}, request, "receipt")
 
 
-def test_gate_v2_rejects_runtime_receipt_mismatch_before_native_model_access(tmp_path):
+@pytest.mark.parametrize("cache_capture", [
+    {"use_cache": True, "cache_class": "transformers.cache_utils.DynamicCache"},
+    {},
+    {"use_cache": False, "cache_class": "builtins.NoneType"},
+    {"use_cache": True, "cache_class": "transformers.cache_utils.StaticCache"},
+    {"use_cache": True},
+    {"cache_class": "transformers.cache_utils.DynamicCache"},
+    {"use_cache": False, "cache_class": "transformers.cache_utils.DynamicCache"},
+    {"use_cache": 1, "cache_class": "transformers.cache_utils.DynamicCache"},
+    {"use_cache": True, "cache_class": None},
+])
+def test_gate_v2_rejects_runtime_receipt_mismatch_before_native_model_access(
+    tmp_path, cache_capture
+):
     import importlib.metadata
 
     from tinymath.eval.canonical_hf import SETTINGS, digest, file_hash
@@ -2354,7 +2378,7 @@ def test_gate_v2_rejects_runtime_receipt_mismatch_before_native_model_access(tmp
             "generation_config": resolved,
             "logits_processor": [],
             "stopping_criteria": [],
-            "model_kwargs": {"use_cache": True},
+            "model_kwargs": cache_capture,
         }
         row["effective_generation_sha256"] = digest(row["effective_generation"])
     path.write_text("\n".join(json.dumps(r) for r in rows))
@@ -2378,7 +2402,23 @@ def test_gate_v2_rejects_runtime_receipt_mismatch_before_native_model_access(tmp
             "parameter_dtype_counts": {"torch.float16": 1},
         }
     ]
+    from tinymath.eval.canonical_hf import replay_analysis, verify_transcript
+
+    valid_cache = (
+        cache_capture.get("use_cache") is True
+        and cache_capture.get("cache_class") == "transformers.cache_utils.DynamicCache"
+    )
+    if not valid_cache:
+        # Rehash every modified record and receipt: binding consistency alone
+        # must never make missing/contradictory observed cache evidence valid.
+        for check in (lambda: bound_run(request, receipt, path),
+                      lambda: verify_transcript(request, rows),
+                      lambda: replay_analysis(rows)):
+            with pytest.raises(ValueError, match="cache"):
+                check()
+        return
     assert len(bound_run(request, receipt, path)) == 200
+    assert replay_analysis(rows)["fixed_condition_replay_passed"]
     for row in rows:
         row["effective_generation"]["generation_config"]["do_sample"] = True
         row["effective_generation_sha256"] = digest(row["effective_generation"])
@@ -2407,3 +2447,58 @@ def test_recovery_original_policy_replay_fallback_remains_analyzable():
     assert analysis_secondary_policy(request) == "explicit-numeric-v3"
     with pytest.raises(ValueError):
         analysis_secondary_policy({"kind": "pilot", "bindings": {"scorer_version": "latest"}})
+
+
+@pytest.mark.parametrize("class_name", ["DynamicCache", "StaticCache", None])
+@pytest.mark.parametrize("use_cache", [True, False, None])
+def test_cache_observer_records_actual_object_without_configured_default(class_name, use_cache):
+    from tinymath.eval.canonical_hf import observe_decode, validate_cache_capture
+
+    cache = (type(class_name, (), {"__module__": "transformers.cache_utils"})()
+             if class_name is not None else None)
+    config = SimpleNamespace(to_dict=lambda: {"use_cache": True, "cache_implementation": "dynamic"})
+    events, forwarded = [], []
+
+    class Model:
+        def _sample(self, *, generation_config, logits_processor, stopping_criteria, **kwargs):
+            forwarded.append(kwargs)
+            return cache
+
+    model = Model()
+    with observe_decode(model, events.append):
+        assert model._sample(generation_config=config, logits_processor=[], stopping_criteria=[],
+                             use_cache=use_cache, past_key_values=cache) is cache
+    assert forwarded[0]["past_key_values"] is cache
+    assert forwarded[0]["use_cache"] is use_cache
+    assert events[0]["model_kwargs"] == {
+        "use_cache": use_cache,
+        "cache_class": "transformers.cache_utils." + class_name if class_name else None,
+    }
+    if class_name == "DynamicCache" and use_cache is True:
+        validate_cache_capture(events[0])
+    else:
+        with pytest.raises(ValueError, match="cache"):
+            validate_cache_capture(events[0])
+
+
+@pytest.mark.parametrize("cache_capture", [
+    {}, {"use_cache": False, "cache_class": "builtins.NoneType"},
+    {"use_cache": True, "cache_class": "transformers.cache_utils.StaticCache"},
+])
+def test_canonical_collection_rejects_invalid_observed_cache_before_persisting(cache_capture):
+    from tinymath.eval.canonical_hf import collect
+
+    def factory(request):
+        generate = _canonical_factory(request)
+
+        def damaged(items):
+            records = generate(items)
+            for row in records:
+                row["effective_generation"]["model_kwargs"] = cache_capture
+            return records
+        return damaged
+
+    persisted = []
+    with pytest.raises(ValueError, match="cache"):
+        collect(_canonical_packet(), factory, lambda _: None, persisted.append)
+    assert persisted == []

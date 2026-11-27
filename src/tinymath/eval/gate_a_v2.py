@@ -85,6 +85,8 @@ def bound_run(request: dict, receipt: dict, predictions: Path) -> list[dict]:
     if set(actual.get("parameter_dtype_counts", {})) != {"torch.float16"}:
         raise ValueError("actual parameter precision missing or mixed")
     rows = [json.loads(line) for line in predictions.read_text().splitlines() if line.strip()]
+    # Shared transcript validation rejects absent/disabled/non-dynamic actual
+    # cache captures independently of the requested generation configuration.
     verify_transcript(request, rows)
     generation = {
         "do_sample": False,

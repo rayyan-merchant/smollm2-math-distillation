@@ -1,0 +1,36 @@
+{
+  "date": "2026-11-28",
+  "review": "https://github.com/rayyan-merchant/smollm2-math-distillation/pull/35#issuecomment-7227695578",
+  "scope": "CPU-only observed-cache validation; no scorer/prompt/governance change",
+  "before_fix": {
+    "synthetic_cache_regressions_failed": 8,
+    "valid_positive_passed": 1,
+    "reported_missing_disabled_static_cases_reproduced": true
+  },
+  "after_fix": {
+    "focused_passed": 489,
+    "failed": 0,
+    "junit_sha256": "62779e8d31b1215e0bb3d6a327a74450f1b5a35d570a5b3bdc1891b1c9679350",
+    "directory_digest_mac_passed": 6,
+    "directory_digest_sources_identical_to_main": true,
+    "windows_host_reproduction_available": false
+  },
+  "checks": [
+    "collect rejects invalid observed cache before saving rows",
+    "verify_transcript rejects missing/disabled/non-dynamic actual cache",
+    "replay_analysis cannot qualify invalid observed cache",
+    "Gate A bound_run rejects all rehashed invalid receipts",
+    "positive observed DynamicCache accepts 200 records and exact replay",
+    "observer captures actual cache type and forwards original cache object",
+    "missing cache captured as null, never inferred from generation config"
+  ],
+  "source_sha256": {
+    "src/tinymath/eval/canonical_hf.py": "73841ff6c273e3e0c2288a43ee0266fe7f14238b54bf51ac7cc33af9c3f2dde6",
+    "src/tinymath/eval/gate_a_v2.py": "8c6341524432771cedaa21349e04b7c4b52b0dd4550a021c528aab2952c1f0cf",
+    "tests/test_evaluator.py": "bc27470f7453c96a5226f12c02268332d85cba73f1e13b53a5d3332440e87e2e"
+  },
+  "actual_T4_source_accessor_verification": "PENDING; CPU fixtures are not installed-runtime evidence",
+  "GPU_executed": false,
+  "PR_approved_or_merged": false,
+  "blockers_changed": false
+}
