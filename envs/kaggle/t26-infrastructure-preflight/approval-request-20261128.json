@@ -1,0 +1,53 @@
+{
+  "CPU_verification": {
+    "actual_T4_run": false,
+    "diff_check": "passed",
+    "ruff": "passed",
+    "synthetic_tests_passed": 8
+  },
+  "GPU_type": "Tesla T4",
+  "account_scope": "current authenticated CLI account only; namespace inferred from mine: k230063riyabhart",
+  "charging_multiplier": null,
+  "charging_rule_verified": false,
+  "command": "timeout --signal=TERM 240s python3 envs/kaggle/t26-infrastructure-preflight/collect.py --infrastructure-only --repo /kaggle/working/smollm2-math-distillation --expected-source-commit c8b352673790f907c46030fd3d3a2521bfc73875 --out /kaggle/working/t26-infra-c8b3526-20261128",
+  "datasets_attached": [],
+  "existing_interactive_session_status": "UNVERIFIED",
+  "exposure_confirmation_is_not_a_prerequisite_for_model_free_capture": true,
+  "free_quota_only": true,
+  "generation": false,
+  "internet_during_capture": false,
+  "max_command_seconds": 60,
+  "maximum_authorized_charge_seconds_proposed": 600,
+  "maximum_charging_multiplier_proposed": 1,
+  "model_construction": false,
+  "model_or_tokenizer_downloads": false,
+  "package_installation": false,
+  "paid_fallback": false,
+  "physical_GPU_count": 1,
+  "pilot_FREEZE_or_LAUNCH_authorized": false,
+  "provider_accelerator_selector": null,
+  "provider_lifetime_limit_seconds": 600,
+  "purpose": "model-free infrastructure evidence only",
+  "question_selection": false,
+  "quota_evidence": "results/runs/t26-kaggle-readonly-evidence-20261128.json; refresh before any run",
+  "requires_before_launch": [
+    "verify no duplicate live GPU session",
+    "verify actual single-T4 option; do not use unapproved T4x2",
+    "fresh per-account quota, charging rule and reserved charge bound",
+    "exact committed collector/source hashes",
+    "explicit human infrastructure-only authorization",
+    "confirm charged multiplier <=1 and total reserved charge <=600seconds; otherwise stop for changed resource approval"
+  ],
+  "separate_exposure_confirmation_required_for_pilot": true,
+  "single_T4_availability_verified": false,
+  "source_commit": "c8b352673790f907c46030fd3d3a2521bfc73875",
+  "source_commit_required_before_approval": false,
+  "source_files_sha256": {
+    "envs/kaggle/t26-infrastructure-preflight/collect.py": "0a56fe52a813384655c06d96bf7593906edd71cca63bc3395be4c92564f638af",
+    "src/tinymath/eval/canonical_hf.py": "73841ff6c273e3e0c2288a43ee0266fe7f14238b54bf51ac7cc33af9c3f2dde6",
+    "src/tinymath/eval/runtime_source_audit.py": "869269b405e0b80a7c643831e170d29af4af5615f10248297c2852add61a68be"
+  },
+  "status": "PREPARED_FOR_CONDITIONAL_INFRASTRUCTURE_APPROVAL_NOT_LAUNCHABLE",
+  "training": false,
+  "worker_timeout_seconds": 240
+}
