@@ -1,9 +1,9 @@
 id: T3.4
-status: partial
+status: done
 lead: rayyan
 by: rayyan
 started: '2026-11-26T16:11:06Z'
-updated: '2026-11-27T04:02:17Z'
+updated: '2026-11-27T12:55:13Z'
 partial_note: 'Actual Kaggle v4 completed in 210.781 seconds on Tesla T4 x2 with real
   pinned CPU embeddings. Verified source/input provenance, installed versions and
   all five output hashes (pool outputs reconstructed locally, not downloaded). 6973
@@ -13,3 +13,16 @@ partial_note: 'Actual Kaggle v4 completed in 210.781 seconds on Tesla T4 x2 with
   H17 remains separate. Review PR #32 and aggregate verification, then resolve the
   discrepancy before task.py done. Job is COMPLETE; no further GPU run is needed for
   this review.'
+evidence: 'PR #34 merged 2e6beca after Rayyan and Rija explicit approvals; clarification
+  adopted post-result with D8/locked splits unchanged. Original Kaggle v4 source/input/policy/all
+  five output hashes reverified; historical 6973 input/6850 provisional kept/123 excluded,
+  zero exact/ID overlaps and auto removals preserved. Exact approved 40 validation
+  decisions SHA256 5707cb85df80aebc7acd5afbe5b7a24553a556d86db4408661cc3b76b25f12e3
+  applied using supported schema and AST-checked canonical cached exclusion; actual
+  derived files 6868 retained/105 excluded, 18 reinstated, six validation-keeps still
+  excluded by unresolved test flags; all 104 test pairs unresolved. No existing decisions
+  overwritten. Evidence results/runs/t34-approved-validation-derived-20261127.json.
+  155 targeted tests, Ruff, graph validation and render check pass. BL-0012 closed
+  through blocker.py; check_ready T3.4 --finish READY. H17 unfinished; no final pool
+  approval or new GPU run.'
+finished: '2026-11-27T12:55:13Z'

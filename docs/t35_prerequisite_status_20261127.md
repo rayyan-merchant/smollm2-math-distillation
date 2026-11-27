@@ -4,12 +4,11 @@
 
 - Latest main after publication: d7eecad.
 - HO-01 is now READY, published by Rayyan under separate exact-draft approval.
-  All five hashes match; acked_by is empty. Rija has been sent the exact pull,
-  verify and personal acknowledgement commands. The approved body is unchanged;
+  All five hashes match; Rija independently acknowledged at 236c7d7. The approved body is unchanged;
   the frontmatter/publication receipt records the later publication state.
 - A fresh check_ready.py T3.5 lists ONLY missing HO-07 and open BL-0007.
   HO-01 is no longer a blocker for Rayyan's T3.5 work. Rija's HO-01 acknowledgement
-  remains owed but is not listed as a prerequisite for the producer's own T3.5.
+  is now recorded; it was not a prerequisite for the producer's own T3.5.
   T3.4/BL-0012 is not a direct T3.5 prerequisite.
 - Main has no completed T2.6 state and no HO-07 record. BL-0007 preserves the
   historical failed formal agreement evidence and remains Rija-owned. Its old
@@ -29,7 +28,7 @@
 
 1. COMPLETED: Rayyan approved the exact HO-01 draft; official publication,
    verification and push completed. No outstanding Rayyan HO-01 approval.
-2. Rija: verify/ack published HO-01; resolve T2.6 acceptance through reviewed
+2. Rija: HO-01 verify/ack completed; resolve T2.6 acceptance through reviewed
    evidence and approved governance, close BL-0007 only on the actual permitted
    resolution, and produce/publish HO-07 through its lifecycle. A recovery design
    approval does not itself establish passing acceptance or publish HO-07.
