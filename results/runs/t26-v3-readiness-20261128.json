@@ -1,0 +1,51 @@
+{
+  "date": "2026-11-28",
+  "installed_source": {
+    "stack": "hf",
+    "package": "transformers",
+    "expected_version": "5.22.2",
+    "installed_version": null,
+    "files": {},
+    "runtime_accessor_verified": false,
+    "model_constructed": false,
+    "status": "INCOMPLETE",
+    "reason": "package not installed; do not substitute upstream hashes"
+  },
+  "versions": {
+    "torch": "2.7.0",
+    "transformers": null,
+    "tokenizers": null
+  },
+  "snapshot_files": [
+    "tokenizer_config.json",
+    "special_tokens_map.json",
+    "config.json",
+    "merges.txt",
+    "vocab.json"
+  ],
+  "complete_weights": false,
+  "inventory_sha256": "f6d533a42e16450ef3bfee14925ed1558360d045042ab5221af3fac10802dec7",
+  "inventory": {
+    "approvals": {
+      "rayyan": null,
+      "rija": null
+    },
+    "complete": false,
+    "eligible_before_new_runs": 400,
+    "missing_probe_inventory_recovered": true,
+    "selection_performed": false,
+    "status": "RECOVERED_KNOWN_RUNS_REQUIRES_JOINT_COMPLETENESS_ATTESTATION"
+  },
+  "actual_provider_quota_verified": false,
+  "D20": {
+    "joint_approvals_recorded": true,
+    "merged_adoption": false,
+    "remote_main": "52a4a0b5c336137dd141590b311cca0a7e689f4d",
+    "approved_patch_sha256": "552154e971ae7f805ba1cdc2a7b86a64ad0d4fbebb106cff7acf8b9da4c37d47",
+    "patch_applies_cleanly": true,
+    "human_governance_PR_required": true
+  },
+  "GPU_executed": false,
+  "FREEZE_authorized": false,
+  "LAUNCH_authorized": false
+}

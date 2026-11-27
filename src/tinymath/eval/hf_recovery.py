@@ -18,6 +18,7 @@ from tinymath.eval.canonical_hf import (
 )
 from tinymath.eval.engine_agreement import strict_numeric_extraction
 from tinymath.eval.experimental_extraction import experimental_extract
+from tinymath.eval.experimental_extraction_v3 import experimental_extract as extract_v3
 from tinymath.eval.scorer import _numeric_value, extract_answer, is_correct, normalize_answer
 from tinymath.eval.stats import paired_bootstrap, wilson_ci
 
@@ -34,7 +35,33 @@ def repeated_line(text: str) -> bool:
     return any(count >= 3 for count in Counter(lines).values())
 
 
-def pilot_analysis(rows: list[dict], gold: dict[str, str], *, human_quality_passed=False) -> dict:
+def secondary_extractor(policy):
+    if policy == "explicit-numeric-v2":
+        return experimental_extract
+    if policy == "explicit-numeric-v3":
+        return extract_v3
+    raise ValueError("explicit frozen secondary scoring policy required")
+
+
+def analysis_secondary_policy(request):
+    policy = request["bindings"]["scorer_version"]
+    # Replay bindings name the selected production policy, unlike pilot bindings
+    # which name the secondary comparison. Preserve the original-scorer fallback
+    # and its historically declared V2 descriptive comparison.
+    if request["kind"] == "replay" and policy == "legacy-v1":
+        return "explicit-numeric-v2"
+    secondary_extractor(policy)
+    return policy
+
+
+def pilot_analysis(
+    rows: list[dict],
+    gold: dict[str, str],
+    *,
+    human_quality_passed=False,
+    secondary_policy="explicit-numeric-v2",
+) -> dict:
+    extract_secondary = secondary_extractor(secondary_policy)
     if len(gold) != 48:
         raise ValueError("48 aligned validation references required")
     grouped = {v: {} for v in ("control", "candidate")}
@@ -61,7 +88,7 @@ def pilot_analysis(rows: list[dict], gold: dict[str, str], *, human_quality_pass
                 (
                     strict_numeric_extraction(group[i]["raw_output"])
                     if scorer == "original"
-                    else experimental_extract(group[i]["raw_output"]).answer
+                    else extract_secondary(group[i]["raw_output"]).answer
                 )
                 for i in ids
             ]
@@ -193,7 +220,10 @@ def pilot_analysis(rows: list[dict], gold: dict[str, str], *, human_quality_pass
     }
 
 
-def reference_metrics(rows: list[dict], gold: dict[str, str]) -> dict:
+def reference_metrics(
+    rows: list[dict], gold: dict[str, str], *, secondary_policy="explicit-numeric-v2"
+) -> dict:
+    extract_secondary = secondary_extractor(secondary_policy)
     result = {}
     if len(gold) != 100:
         raise ValueError("100 validation references required")
@@ -206,7 +236,7 @@ def reference_metrics(rows: list[dict], gold: dict[str, str]) -> dict:
                 i: (
                     strict_numeric_extraction(r["raw_output"])
                     if scorer == "original"
-                    else experimental_extract(r["raw_output"]).answer
+                    else extract_secondary(r["raw_output"]).answer
                 )
                 for i, r in selected.items()
             }
@@ -258,7 +288,7 @@ def main() -> None:
         or receipt["bindings"] != request["bindings"]
     ):
         raise ValueError("unbound or incomplete worker receipt")
-    for name in ("scorer.py", "experimental_extraction.py"):
+    for name in ("scorer.py", "experimental_extraction.py", "experimental_extraction_v3.py"):
         relative = "src/tinymath/eval/" + name
         if receipt["bindings"]["source_files"].get(relative) != file_hash(
             Path(__file__).with_name(name)
@@ -279,11 +309,16 @@ def main() -> None:
     if not ids <= set(val):
         raise ValueError("request IDs outside locked validation")
     references = {i: val[i] for i in ids}
+    secondary_policy = analysis_secondary_policy(request)
     if request["kind"] == "pilot":
-        result = pilot_analysis(rows, references)
+        result = pilot_analysis(rows, references, secondary_policy=secondary_policy)
     else:
         result = replay_analysis(rows)
-        result["per_arm_scoring"] = reference_metrics(rows, references)
+        result["per_arm_scoring"] = reference_metrics(
+            rows, references, secondary_policy=secondary_policy
+        )
+    result["primary_scoring_policy"] = "legacy-v1"
+    result["secondary_scoring_policy"] = secondary_policy
     result["request_sha256"] = digest(request)
     result["receipt_sha256"] = file_hash(args.run / "receipt.json")
     result["analysis_versions"] = {
@@ -292,7 +327,7 @@ def main() -> None:
     result["analysis_source_sha256"] = file_hash(Path(__file__))
     result["scorer_source_sha256"] = {
         name: file_hash(Path(__file__).with_name(name))
-        for name in ("scorer.py", "experimental_extraction.py")
+        for name in ("scorer.py", "experimental_extraction.py", "experimental_extraction_v3.py")
     }
     with args.out.open("x") as stream:
         json.dump(result, stream, indent=2, sort_keys=True)

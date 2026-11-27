@@ -734,3 +734,108 @@ def test_previous_experimental_grammar_preserved_and_dispatch_is_benchmark_speci
     assert score_with_policy(
         r"\boxed{x+1}", "x+1", "stop", policy=EXPERIMENTAL, benchmark="math500"
     ).correct
+
+
+@pytest.mark.parametrize(
+    "tail",
+    [
+        "So the result is approximately 42.",
+        "Actually, the result is 43.",
+        "It is 43.",
+        "I withdraw it.",
+        "I retract my conclusion.",
+        "I am not sure.",
+        "That answer is not correct.",
+        "The previous answer is wrong.",
+        "It is approximately 42.",
+        "Ignore the previous answer.",
+    ],
+)
+def test_v3_rejects_later_answer_qualification_contradiction_and_retraction(tail):
+    from tinymath.eval.experimental_extraction_v3 import experimental_extract
+
+    assert experimental_extract("Answer: 42\n" + tail).answer is None
+
+
+@pytest.mark.parametrize(
+    "text,expected",
+    [
+        ("Intermediate mass is approximately 42.\nAnswer: 7", "7"),
+        ("Answer: 7\nIntermediate mass is approximately 42.", "7"),
+        ("Answer: 42\nIntermediate mass is approximately 42.", "42"),
+        ("Answer: The number of objects is 17.", "17"),
+        ("Answer: 17\n\nThe final numerical answer is 17.", "17"),
+        ("Step 4: Determine the final numerical answer.\nThe tank contains 3/4 liters.", "3/4"),
+        ("Reasoning omitted.\n\nTherefore, Jo paid $17.", "17"),
+    ],
+)
+def test_v3_explicit_conclusions_and_unrelated_approximations(text, expected):
+    from tinymath.eval.experimental_extraction_v3 import experimental_extract
+
+    assert experimental_extract(text).answer == expected
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Step 9: Calculate the final number of bags.\nJo had 17 bags initially.\nJo",
+        "Step 9: Calculate the final number of bags.\n"
+        "Jo had 17 bags initially.\nJo gave away 3 bags.",
+        "Reasoning says 17 apples.",
+        "```\n\nSo, Jo paid 17.",
+        "Answer: 7 + 10 = 17",
+        r"Answer: 17 in the form \boxed{answer}.",
+        "Answer: The number of objects is approximately 17.",
+        "Answer: There are 17 items and 18 tickets.",
+        "Answer: number",
+        "Therefore, Jo paid 17 or 18 dollars.",
+    ],
+)
+def test_v3_does_not_guess_repair_or_accept_truncated_conclusions(text):
+    from tinymath.eval.experimental_extraction_v3 import experimental_extract
+
+    assert experimental_extract(text).answer is None
+
+
+def test_v3_dispatch_preserves_v2_and_math500():
+    import hashlib
+
+    from tinymath.eval.scoring_policy import EXPERIMENTAL_V3, ROOT, score_with_policy
+
+    assert (
+        hashlib.sha256(
+            (ROOT / "src/tinymath/eval/experimental_extraction.py").read_bytes()
+        ).hexdigest()
+        == "9351a1f85a6d728f750cfc133d1520b220b1abe3b5b4865a4a979c5f784e9f16"
+    )
+    assert score_with_policy(
+        "Answer: 42\nSo the result is approximately 42.", "42", "stop", policy="explicit-numeric-v2"
+    ).correct
+    assert not score_with_policy(
+        "Answer: 42\nSo the result is approximately 42.", "42", "stop", policy=EXPERIMENTAL_V3
+    ).correct
+    assert score_with_policy(
+        r"\boxed{x+1}", "x+1", "stop", policy=EXPERIMENTAL_V3, benchmark="math500"
+    ).correct
+    assert score_with_policy(
+        r"\boxed{50\%}", "50%", "stop", policy=EXPERIMENTAL_V3, benchmark="math500"
+    ).correct
+
+
+@pytest.mark.skipif(
+    os.environ.get("TINYMATH_SCORER_ACCEPTANCE") != "1",
+    reason="Explicit validation-only acceptance run",
+)
+def test_v3_actual_shared_converter_gold_and_digit_mutations():
+    from tinymath.data.gsm8k_convert import convert_solution
+    from tinymath.eval.scoring_policy import EXPERIMENTAL_V3, LEGACY, score_with_policy
+
+    for row in _validation_rows():
+        source = _source_solution(row)
+        gold = gsm8k_gold(source)
+        mutated_source = source.rsplit("####", 1)[0] + "#### " + _mutate(gold)
+        for policy in (LEGACY, EXPERIMENTAL_V3):
+            assert score_with_policy(convert_solution(source), gold, "stop", policy=policy).correct
+            assert not score_with_policy(
+                convert_solution(mutated_source), gold, "stop", policy=policy
+            ).correct

@@ -4,11 +4,13 @@ import importlib.metadata
 from pathlib import Path
 
 from tinymath.eval.experimental_extraction import GRAMMAR_VERSION, experimental_extract
+from tinymath.eval.experimental_extraction_v3 import experimental_extract as extract_v3
 from tinymath.eval.scorer import Extraction, ItemScore, is_correct, score_item
 from tinymath.utils.io import sha256_file
 
 LEGACY = "legacy-v1"
 EXPERIMENTAL = GRAMMAR_VERSION
+EXPERIMENTAL_V3 = "explicit-numeric-v3"
 ROOT = Path(__file__).resolve().parents[3]
 SCORING_SOURCES = tuple(
     "src/tinymath/" + name
@@ -16,6 +18,7 @@ SCORING_SOURCES = tuple(
         "eval/scoring_policy.py",
         "eval/scorer.py",
         "eval/experimental_extraction.py",
+        "eval/experimental_extraction_v3.py",
         "eval/engine_agreement.py",
         "eval/stats.py",
         "eval/hf_recovery.py",
@@ -48,13 +51,13 @@ def score_with_policy(output, gold, finish_reason, *, policy=LEGACY, benchmark="
     MATH-500 always retains original symbolic/percentage-aware extraction/comparison.
     No gold is passed to the extractor, and no live caller is switched implicitly.
     """
-    if policy not in {LEGACY, EXPERIMENTAL}:
+    if policy not in {LEGACY, EXPERIMENTAL, EXPERIMENTAL_V3}:
         raise ValueError("unknown versioned scoring policy")
     if benchmark not in {"gsm8k", "param", "math500"}:
         raise ValueError("unknown benchmark")
     if policy == LEGACY or benchmark == "math500":
         return score_item(output, gold, finish_reason, benchmark=benchmark)
-    answer = experimental_extract(output).answer
+    answer = (extract_v3 if policy == EXPERIMENTAL_V3 else experimental_extract)(output).answer
     return ItemScore(
         correct=is_correct(answer, gold, benchmark=benchmark),
         format_failure=answer is None,

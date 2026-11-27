@@ -752,3 +752,16 @@ grammar is not production-ready; original scorer remains the pilot's primary arm
 Human independence attestations/actual completion times remain unsupplied. D20
 joint approval stays recorded; active adoption,FREEZE/LAUNCH and GPU evidence remain
 separate. No governance application,blocker closure,GPU job or HO-07 publication.
+
+## 2026-11-28 — bounded experimental scorer V3 correction
+
+Preserved V1/V2, all original human labels and adjudications. Inspected all 44 fixed
+human-consensus misses and the unsafe later-qualified declaration. Implemented
+separate explicit-numeric-v3; gold-blind development replay gives TP94/FP0/FN24/TN21,
+100% observed precision and 79.66% recall. Twenty eligible answers recovered and
+one unsafe acceptance rejected; recall remains below the proposed90% floor.
+Do not adopt V3; use original-scorer primary/fallback for pilot joint review, V3 only
+as an explicitly frozen descriptive secondary after review. No final test access,
+GPU execution, D21 selection, blocker closure or HO-07 publication. D20 human
+approvals exist but origin/main still lacks adoption; governance human PR workflow
+remains required. Details: docs/t26_v3_development_correction_20261128.md.

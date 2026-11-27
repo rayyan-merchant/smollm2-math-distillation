@@ -2386,3 +2386,24 @@ def test_gate_v2_rejects_runtime_receipt_mismatch_before_native_model_access(tmp
     receipt["predictions_sha256"] = file_hash(path)
     with pytest.raises(ValueError, match="decoding"):
         bound_run(request, receipt, path)
+
+
+def test_recovery_secondary_policy_requires_explicit_version_and_keeps_v2():
+    from tinymath.eval.hf_recovery import secondary_extractor
+
+    text = "Answer: 42\nSo the result is approximately 42."
+    assert secondary_extractor("explicit-numeric-v2")(text).answer == "42"
+    assert secondary_extractor("explicit-numeric-v3")(text).answer is None
+    with pytest.raises(ValueError, match="frozen secondary"):
+        secondary_extractor("latest")
+
+
+def test_recovery_original_policy_replay_fallback_remains_analyzable():
+    from tinymath.eval.hf_recovery import analysis_secondary_policy
+
+    request = {"kind": "replay", "bindings": {"scorer_version": "legacy-v1"}}
+    assert analysis_secondary_policy(request) == "explicit-numeric-v2"
+    request = {"kind": "pilot", "bindings": {"scorer_version": "explicit-numeric-v3"}}
+    assert analysis_secondary_policy(request) == "explicit-numeric-v3"
+    with pytest.raises(ValueError):
+        analysis_secondary_policy({"kind": "pilot", "bindings": {"scorer_version": "latest"}})
