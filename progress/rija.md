@@ -537,3 +537,27 @@ gold, GPU job, paid resource, teacher/training generation, handoff publication o
 remote push. Review entry point: docs/t26_recovery_decision_proposal.md. Human
 approvals, development/independent labels, source/snapshot/runtime verification,
 FREEZE/LAUNCH and real acceptance remain pending.
+
+## 2026-11-27 — Rija review and merge of PR #32
+
+Reviewed exact head 26adad05775942196fe7771e924825bac9f64dd8 and approved
+implementation/evidence integration, under the user's review-and-merge instruction.
+PR #32 merged as f3f3c084a992f734183ce1152c2d8f9d5e69f24c, preserving the
+runtime source commits and failed attempts. No blocking implementation findings.
+Independent review checks: 112 focused tests; 729 Git-backed non-coordination
+tests passed, 16 skipped; 37 coordination tests passed. Scoped Ruff, task rendering
+and graph checks passed. Initial archive-only evaluator failures were caused by
+missing Git metadata and passed when rerun in the real checkout.
+
+Verified committed summary/waterfall hashes and sizes against the manifest and
+receipt count partitions: 6,973 processed = 6,850 provisionally kept + 123 excluded;
+144 review pairs = 104 test + 40 validation. Recorded runtime log reports 28 tests
+passed. This review did not independently rerun embeddings or label private pairs.
+
+T3.4 stays partial. BL-0012 and H17 remain unresolved: both leads must review the
+non-exact validation flags against the existing acceptance rule; human pair review
+is separate. No exclusions, thresholds, task states or governance were changed.
+Integrated main into the HF recovery proposal branch without applying its proposed
+governance amendment. No GPU jobs launched.
+Post-merge integration check at a8cabaec90dfbfb396617c258ec36fd580b8de61:
+932 non-coordination tests passed, 16 skipped; whitespace check passed.
