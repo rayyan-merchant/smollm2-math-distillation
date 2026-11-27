@@ -1,0 +1,54 @@
+{
+  "API_calls": 0,
+  "GPU_jobs": 0,
+  "Rija_approval": null,
+  "actual_cost_or_throughput_measured": false,
+  "batch_constraints_from_documentation": {
+    "completion_window": "24h",
+    "current_account_limits_verified": false,
+    "max_input_file_MB": 200,
+    "max_requests_per_batch": 50000,
+    "results_mapped_by": "custom_id"
+  },
+  "credentials_read": false,
+  "data_uploaded": false,
+  "documented_capabilities": {
+    "generic_responses_sampling_controls": [
+      "temperature",
+      "top_p"
+    ],
+    "max_output_tokens_includes_reasoning": true,
+    "public_immutable_dated_snapshot_found": false,
+    "reasoning_effort_none": true,
+    "responses_and_batch": true
+  },
+  "live_parameter_acceptance_verified": false,
+  "local_checks": {
+    "T35_execution_readiness": "BLOCKED: missing HO-07, proposed D11 TBD, teacher-policy BL-0014",
+    "coord_graph": "76 tasks, 26 handoffs, 10 gates, 21 decisions; no deadlocks",
+    "coord_regression_tests_passed": 9,
+    "git_diff_check": "passed",
+    "protected_artifacts_and_unaffected_decisions_unchanged": true,
+    "render_tasks_check": "passed"
+  },
+  "model": "gpt-6-luna",
+  "paid_requests": 0,
+  "price_reference_USD_per_million_tokens": {
+    "batch_input": 0.05,
+    "batch_output": 0.25,
+    "batch_rate_basis": "Model documentation says Batch is 50 percent of Standard; not a billed account receipt",
+    "budget_caveat": "Reserve conservative input/output liability; add applicable cache-write/regional/other charges and bounded retries. Never assume a cache discount. Reverify exact route/account/prices before paid submit.",
+    "standard_cached_input": 0.01,
+    "standard_input": 0.1,
+    "standard_output": 0.5
+  },
+  "sources": [
+    "https://developers.openai.com/api/docs/models/gpt-6-luna",
+    "https://developers.openai.com/api/docs/guides/batch",
+    "https://developers.openai.com/api/reference/resources/responses/methods/create",
+    "https://developers.openai.com/api/docs/pricing"
+  ],
+  "status": "OFFICIAL_DOCUMENTATION_REVIEW_NOT_LIVE_INTEGRATION",
+  "teacher_migration_adopted_on_main": false,
+  "verified_client_date": "2026-11-28"
+}

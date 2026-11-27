@@ -166,7 +166,7 @@ handoffs:
     how_to_consume: "V3a = raw set, V4a = verified set, budget-matched. Use both unchanged."
 
   HO-14:
-    name: qwen3-pools
+    name: own-teacher-pools (legacy qwen3 path)
     producer: rayyan
     consumers: []
     produced_by: [T3.13]
@@ -175,7 +175,7 @@ handoffs:
     artifacts:
       - {path: reports/pools/qwen3_card.md, kind: git}
       - {path: data/pools/qwen3, kind: external}
-    how_to_consume: "V3b = raw set, V4b = verified set, budget-matched. Use both unchanged."
+    how_to_consume: "V3b = raw set, V4b = verified set, budget-matched. Legacy qwen3 paths are compatibility identifiers; read actual API/provider/model provenance in the card. Use both unchanged."
 
   HO-15:
     name: training-compute-estimate

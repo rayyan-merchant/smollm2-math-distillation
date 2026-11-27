@@ -14,7 +14,7 @@ TinyMath measures how much a 360M-parameter model (SmolLM2-360M-Instruct) improv
 | V1 | Structured step-by-step prompt | none |
 | V2 | SFT on human GSM8K solutions | GSM8K train split (6,973) |
 | V3a / V4a | Distillation from OpenMathInstruct-2: raw / answer-verified | about 5k GSM8K-type rows each, budget-matched |
-| V3b / V4b | Distillation from our own Qwen3-8B generations: raw / answer-verified | N from D18 (2,000-6,973 train problems), up to 2 candidates used each, budget-matched |
+| V3b / V4b | Distillation from our own API-teacher generations (D11): raw / answer-verified | N from D18 (2,000-6,973 train problems), up to 2 candidates used each, budget-matched |
 | V6 | Best model + Python/SymPy solver-verifier loop (inference-time) | none |
 | Q | Best model, one 4-bit format | none |
 
@@ -66,7 +66,7 @@ check_ready.py T   -> task.py start T   -> work + tests
 4. **Teacher generation reads only `gsm8k_train`.** Never gold in a prompt; never held-out or parameterized material. Parameterized templates and gold stay with Rija; others receive only the question-only file in HO-09.
 5. **Never fabricate results.** Every number you write comes from a file under `results/`. If a run cannot happen (no GPU, no network, missing data), say so and mark the task `partial` or open a blocker. No invented, estimated or "typical" numbers.
 6. **Never guess an API, dataset field or dataset id from memory.** Write a discovery script, print what you find, record it in `docs/api_notes.md`. Especially: TRL, vLLM, Math-Verify, chat templates, bitsandbytes, OpenMathInstruct-2 and MATH-500 fields and splits.
-7. **Do not spend money.** Never launch or configure paid resources. Write runbooks for humans.
+7. **Do not spend money.** Paid API submissions and GPU resources require explicit stage authorization; a key or architecture approval is not spending permission. Prepare runbooks/fixtures within readiness. D16 covers API plus GPU costs, including in-flight liability.
 8. **Do not publish or upload** anything (datasets, checkpoints, results). Uploading to the shared storage is a human action.
 9. **Locked artifacts are read-only:** `data/splits/` after tag `splits-locked`; each pool after its `pool-*-frozen` tag; `frozen_configs.json` after tag `freeze`. If one seems wrong, open a blocker.
 10. **No secrets in the repo.** Hugging Face tokens come from the environment.
@@ -111,7 +111,7 @@ Two separate Python environments (training and serving stacks conflict on torch 
 | Name | Value |
 |---|---|
 | Student | `HuggingFaceTB/SmolLM2-360M-Instruct` |
-| Teacher | `Qwen/Qwen3-8B` (fallbacks: quantized 8B, Qwen3-4B) |
+| Teacher | API model/settings from adopted D11; PR #33 proposes `gpt-6-luna`. Legacy Qwen HF pins are historical, not API provenance |
 | Split seed | 42; GSM8K train 7,473 -> 6,973 train / 500 val; test 1,319 |
 | Evaluation decoding | greedy, max_new_tokens 512, stop at EOS only |
 | Answer format | `\boxed{...}` or a clear 'The final answer is X' line |
@@ -160,3 +160,6 @@ Team migration: see COORDINATION.md two-person transition dated 26 November 2026
 
 ## Canonical recovery staging (joint D20 first; D21 after T2.10)
 After both human leads approve D20 and its graph amendment, T2.10 may run under its separately frozen/authorized pilot protocol. D21 records final prompt/scorer selection only after T2.10; T2.11 and operational Gate A require D21. The versioned protocol then governs canonical student evaluation. T2.6 remains a historically failed/deferred substitution qualification at 97/100, not a Gate A prerequisite. T2.10/T2.11/H19/T2.7 establish canonical HF correctness/replay/provenance. Model accuracy/format coverage are measured without a minimum for harness validity. The production prompt and scorer remain their old versions until the approved protocol adopts replacements; historical constants above document those original versions. No state, blocker or historical result is rewritten as passed.
+
+## API teacher amendment (PR #33; joint approval pending)
+Teacher policy and student recovery are independent review streams. Active teacher execution follows adopted D11, separate stage spend/data-transfer approval and T3.5 readiness including usable HO-07. Local sampling/shard seeds do not imply hosted generation determinism; preserve raw API provenance/usage. Stable qwen3 pool paths and q-suffixed audit/gate IDs are compatibility identifiers, never model labels. Keep historical HF pins/locks and student D20/D21 unchanged; do not revalidate/revoke HO-01 or HO-04 merely for this proposal.
