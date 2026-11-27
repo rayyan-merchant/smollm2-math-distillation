@@ -157,3 +157,7 @@ Append only your own entries (one per task step). Format:
 - Main 595e0f3 contains the official replacement DRAFT and lifecycle receipt. All five hashes match; publication and all acknowledgements remain unset. Exact draft presented for separate Rayyan publication approval.
 - T3.5 remains blocked on draft publication, absent HO-07 and open BL-0007. Inspected remote T2.6 refs and PR #33; no adopted recovery/Luna transition or fresh runtime evidence. No GPU/API work.
 - Identified existing T7.1 partial work in PR #6 and its T5.6 finish dependency; local HO-05 raw directory is incomplete against its manifest. No duplicate drafts, false completion or private-data restoration. Details in docs/t35_prerequisite_status_20261127.md.
+
+## 2026-11-27 HO-01 published after separate exact-draft approval
+- Rayyan separately approved exact DRAFT commit 595e0f3, file SHA256 cca825f7d90c345b3790a9d0fa459fa11befda7143514da9abbe3dd399a19be6. Rechecked that hash before official handoff.py publish HO-01; approved body remains unchanged.
+- Record is READY, published_by rayyan; all five artifact hashes match, acknowledgements empty. Separate publication receipt records the transition after the body preview. Rija must personally verify and acknowledge after pulling main.
