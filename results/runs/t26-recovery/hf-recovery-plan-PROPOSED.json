@@ -1,0 +1,86 @@
+{
+  "approvals": {
+    "rayyan": null,
+    "rija": null
+  },
+  "candidate_sha256": "479478b49fa73b888c035cf8cbba08acf331efff3c35e2da17ca7945ed7890a8",
+  "candidate_verified_against_revision3": true,
+  "freeze": null,
+  "launch": null,
+  "no_accuracy_or_format_minimum_for_gate": true,
+  "pilot": {
+    "batch_size": 4,
+    "blocks": 12,
+    "calls": 24,
+    "cross_engine_screen": null,
+    "engine": "hf",
+    "generations": 96,
+    "human_reasoning_review": {
+      "fields": [
+        "reasoning_readable",
+        "answer_follows_reasoning",
+        "placeholder_or_constant_behavior",
+        "repetition",
+        "substantive_meaning",
+        "notes"
+      ],
+      "gold_separate_from_extraction_review": true,
+      "required_outputs": 96,
+      "reviewers": [
+        "rija",
+        "rayyan"
+      ],
+      "status": "NOT_STARTED_NO_PILOT_OUTPUTS"
+    },
+    "order": "even blocks control/candidate; odd candidate/control",
+    "primary_scorer": "unchanged original",
+    "questions": 48,
+    "real_sample_selected": false,
+    "secondary_scorer": "frozen experimental; never production until H19",
+    "selection_seed": 20261126,
+    "variants": [
+      "control",
+      "candidate"
+    ]
+  },
+  "protocol": "tinymath-hf-canonical-v1",
+  "real_worker_runtime_qualified": false,
+  "replay": {
+    "arms": [
+      "reference",
+      "replay"
+    ],
+    "calls": 50,
+    "exact_raw_token_pairs_required": 100,
+    "generations": 200,
+    "independent_of": "original100, earlier probes and all pilot/failed-attempt IDs",
+    "questions": 100,
+    "reference_reuse": "predeclared only for independent grammar confirmation and exactly matched V0 zero-shot prefix; never old-study evidence",
+    "selection_seed": 20261127
+  },
+  "settings": {
+    "attention": "eager",
+    "batch_size": 4,
+    "cache_implementation": "dynamic",
+    "cuda": "13.2",
+    "cudnn_benchmark": false,
+    "deterministic_algorithms": false,
+    "disable_compile": true,
+    "dtype": "float16",
+    "eos_token_id": 2,
+    "gpu_name": "Tesla T4",
+    "max_new_tokens": 512,
+    "numpy": "2.5.4",
+    "pad_token_id": 2,
+    "padding_side": "left",
+    "python": "3.13.16",
+    "seed": 0,
+    "tf32_matmul": false,
+    "tokenizers": "0.23.3",
+    "torch": "2.15.0+cu132",
+    "transformers": "5.22.2",
+    "use_cache": true
+  },
+  "status": "PROPOSED_NOT_FROZEN_NOT_AUTHORIZED_TO_LAUNCH",
+  "study02_deferred": true
+}

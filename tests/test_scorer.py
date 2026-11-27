@@ -372,3 +372,261 @@ def test_experimental_numeric_roundtrips_and_conflicts():
         result = experimental_extract(f'Final numerical answer: {value}')
         assert result.value == value
         assert experimental_extract(f'Answer: {value}\nAnswer: {value + 1}').answer is None
+
+
+# Independent gold-blind extraction review; all rows below are synthetic.
+def _review_packet(tmp_path, scope="development"):
+    import hashlib
+    import json
+
+    from tinymath.eval.extraction_review import prepare
+
+    src = tmp_path / "source.jsonl"
+    src.write_text(
+        "\n".join(
+            json.dumps(
+                {
+                    "id": str(i),
+                    "raw_output": text,
+                    "gold_answer": "GOLD_CANARY_DO_NOT_EXPORT",
+                    "correct": True,
+                    "engine": "hidden",
+                }
+            )
+            for i, text in enumerate(["Answer: 42", "Reasoning has 43. A − B."])
+        )
+    )
+    spec = {
+        "scope": scope,
+        "sources": [
+            {"path": str(src), "sha256": hashlib.sha256(src.read_bytes()).hexdigest(), "rows": 2}
+        ],
+    }
+    out = tmp_path / "packet"
+    prepare(spec, out)
+    return out
+
+
+def _label_review(path):
+    import csv
+
+    with path.open(newline="", encoding="utf-8-sig") as f:
+        rows = list(csv.DictReader(f))
+    for row in rows:
+        accept = row["raw_output"].startswith("Answer:")
+        row.update(
+            {
+                "explicit": "yes" if accept else "no",
+                "unambiguous": "yes" if accept else "no",
+                "conflicting": "no",
+                "qualified": "no",
+                "expected_action": "accept" if accept else "reject",
+                "declared_answer": "42" if accept else "",
+                "notes": "synthetic human fixture",
+            }
+        )
+    with path.open("w", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=rows[0].keys())
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def _review_criteria():
+    return {
+        "minimum_accepted": 1,
+        "minimum_eligible": 1,
+        "precision_point_min": 1.0,
+        "precision_wilson95_lower_min": 0.0,
+        "recall_point_min": 1.0,
+        "recall_wilson95_lower_min": 0.0,
+        "approved_by_both_leads": False,
+    }
+
+
+def test_review_packet_is_gold_blind_and_development_never_qualifies(tmp_path):
+    from tinymath.eval.extraction_review import aggregate
+
+    out = _review_packet(tmp_path)
+    for path in out.glob("reviewer_*.csv"):
+        text = path.read_text()
+        assert "GOLD_CANARY" not in text and "gold_answer" not in text and "extracted" not in text
+        _label_review(path)
+    result = aggregate(out, out / "reviewer_a.csv", out / "reviewer_b.csv", _review_criteria())
+    assert result["tp"] == 1 and result["tn"] == 1 and result["fp"] == result["fn"] == 0
+    assert result["precision"] == result["recall"] == 1.0
+    assert not result["review_evidence_qualifies"] and not result["production_adoption_allowed"]
+
+
+def test_review_requires_both_complete_labels_and_adjudication(tmp_path):
+    import csv
+
+    from tinymath.eval.extraction_review import aggregate
+
+    out = _review_packet(tmp_path)
+    with pytest.raises(ValueError, match="incomplete"):
+        aggregate(out, out / "reviewer_a.csv", out / "reviewer_b.csv", _review_criteria())
+    for p in out.glob("reviewer_*.csv"):
+        _label_review(p)
+    p = out / "reviewer_b.csv"
+    rows = list(csv.DictReader(p.open(encoding="utf-8-sig")))
+    for row in rows:
+        if row["expected_action"] == "accept":
+            row["declared_answer"] = "43"
+    with p.open("w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=rows[0].keys())
+        w.writeheader()
+        w.writerows(rows)
+    result = aggregate(out, out / "reviewer_a.csv", p, _review_criteria())
+    assert result["status"] == "AWAITING_ADJUDICATION" and result["disagreements"] == 1
+
+
+def test_review_packet_tampered_key_refused(tmp_path):
+    from tinymath.eval.extraction_review import aggregate
+
+    out = _review_packet(tmp_path)
+    (out / "coordinator-key.json").write_text("[]")
+    with pytest.raises(ValueError, match="key modified"):
+        aggregate(out, out / "reviewer_a.csv", out / "reviewer_b.csv", _review_criteria())
+
+
+def test_development_review_deduplicates_exact_text_preserving_all_occurrences(tmp_path):
+    import hashlib
+    import json
+
+    from tinymath.eval.extraction_review import prepare
+
+    source = tmp_path / "duplicates.jsonl"
+    source.write_text(
+        "\n".join(json.dumps({"id": str(i), "raw_output": "Answer: 42"}) for i in range(3))
+    )
+    spec = {
+        "scope": "development",
+        "deduplicate_exact_text": True,
+        "sources": [
+            {
+                "path": str(source),
+                "sha256": hashlib.sha256(source.read_bytes()).hexdigest(),
+                "rows": 3,
+            }
+        ],
+    }
+    packet = tmp_path / "packet"
+    manifest = prepare(spec, packet)
+    assert manifest["n"] == 1 and manifest["original_outputs"] == 3
+    key = json.loads((packet / "coordinator-key.json").read_text())
+    assert len(key[0]["occurrences"]) == 3
+
+
+def test_independent_review_can_qualify_only_with_frozen_criteria_and_distinct_reviewers(tmp_path):
+    import hashlib
+    import json
+
+    from tinymath.eval.canonical_hf import PROTOCOL, REVISION, SETTINGS, digest
+    from tinymath.eval.extraction_review import aggregate, prepare
+
+    criteria = {
+        **_review_criteria(),
+        "approved_by_both_leads": True,
+        "minimum_accepted": 40,
+        "minimum_eligible": 50,
+    }
+    criteria_sha = hashlib.sha256(json.dumps(criteria, sort_keys=True).encode()).hexdigest()
+    source = tmp_path / "reference.jsonl"
+    source.write_text(
+        "\n".join(
+            json.dumps(
+                {
+                    "id": str(i),
+                    "variant": "reference",
+                    "raw_output": "Answer: 42" if i < 80 else "Reasoning has 43.",
+                }
+            )
+            for i in range(100)
+        )
+    )
+    request = {
+        "protocol": PROTOCOL,
+        "revision": REVISION,
+        "settings": dict(SETTINGS),
+        "kind": "replay",
+        "bindings": {"criteria_sha256": criteria_sha, "sample_manifest_sha256": "fixture-sample"},
+        "items": [
+            {
+                "id": str(i),
+                "selected": {
+                    "prompt": "fixture",
+                    "prompt_sha256": hashlib.sha256(b"fixture").hexdigest(),
+                    "input_token_ids": [10],
+                },
+            }
+            for i in range(100)
+        ],
+    }
+    request_path, receipt_path = tmp_path / "request.json", tmp_path / "receipt.json"
+    request_path.write_text(json.dumps(request))
+    source_sha = hashlib.sha256(source.read_bytes()).hexdigest()
+    receipt_path.write_text(
+        json.dumps(
+            {
+                "status": "COMPLETE_NOT_GATE_ACCEPTANCE",
+                "request_sha256": digest(request),
+                "predictions_sha256": source_sha,
+            }
+        )
+    )
+    spec = {
+        "scope": "independent_confirmation",
+        "criteria_sha256": criteria_sha,
+        "generation_request_path": str(request_path),
+        "generation_receipt_path": str(receipt_path),
+        "independent_confirmation_approval": {
+            "rija": "synthetic",
+            "rayyan": "synthetic",
+            "request_sha256": digest(request),
+            "sample_manifest_sha256": "fixture-sample",
+        },
+        "sources": [
+            {"path": str(source), "sha256": source_sha, "rows": 100, "variant": "reference"}
+        ],
+    }
+    packet = tmp_path / "confirmation"
+    prepare(spec, packet)
+    for p in packet.glob("reviewer_*.csv"):
+        _label_review(p)
+    result = aggregate(
+        packet,
+        packet / "reviewer_a.csv",
+        packet / "reviewer_b.csv",
+        criteria,
+        reviewer_names=("fixture-human-a", "fixture-human-b"),
+    )
+    assert result["tp"] == 80 and result["tn"] == 20 and result["review_evidence_qualifies"]
+    assert not result["production_adoption_allowed"]
+    changed = {**criteria, "precision_point_min": 0.99}
+    assert not aggregate(
+        packet,
+        packet / "reviewer_a.csv",
+        packet / "reviewer_b.csv",
+        changed,
+        reviewer_names=("fixture-human-a", "fixture-human-b"),
+    )["review_evidence_qualifies"]
+    assert not aggregate(
+        packet,
+        packet / "reviewer_a.csv",
+        packet / "reviewer_b.csv",
+        criteria,
+        reviewer_names=("same-person", "same-person"),
+    )["review_evidence_qualifies"]
+
+
+def test_review_accepts_utf8_bom_without_changing_hashed_unicode_output(tmp_path):
+    from tinymath.eval.extraction_review import aggregate
+
+    packet = _review_packet(tmp_path)
+    for p in packet.glob("reviewer_*.csv"):
+        _label_review(p)
+        p.write_bytes(b"\xef\xbb\xbf" + p.read_bytes())
+    result = aggregate(
+        packet, packet / "reviewer_a.csv", packet / "reviewer_b.csv", _review_criteria()
+    )
+    assert result["tp"] == 1 and result["tn"] == 1

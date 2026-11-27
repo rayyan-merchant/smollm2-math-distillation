@@ -489,3 +489,51 @@ hash-manifested copy outside Git at Desktop/tiny math/private-evidence/t26-20261
 Eight files from an older separate probe temp directory are unavailable; recover
 that exposure inventory before development-sample freeze. No remote push, upload,
 paid compute, training, teacher generation or final/test access occurred.
+
+## 2026-11-26 — proposed canonical HF recovery package (Rija)
+
+Built on ae1e2f1 and integrated latest main aaca1d2 (HO-09 acknowledgement) by
+merge ed36e71; re-fetched main before delivery. Current BL-0007/T2.6/task/gate/
+handoff states and production scorer, prompts, generation and 97/100 comparator
+remain unchanged. No governance patch applied or actual approvals recorded.
+
+Prepared exact ten-file governance diff in docs/t26_recovery_governance_PROPOSED.patch,
+with D20/D21 left TBD, separate deferred T2.6 qualification and new T2.10/T2.11/H19
+canonical path to T2.7/Gate A/HO-07. Isolated shadow validation: 76 tasks, 26 handoffs,
+10 gates, 21 decisions, no deadlocks; generated task docs and git apply --check pass.
+Documented the necessary future scripted BL-0007 scope transition; did not execute it.
+
+Implemented isolated canonical_hf.py worker/capture/receipt guards, hf_prepare.py
+refusing sample selection without complete jointly attested exclusions, hf_recovery.py
+four-cell analysis and fixed replay metrics, extraction_review.py gold-blind human
+label preparation/adjudication/precision-recall aggregation. Uses shared hash/seed/IO
+helpers. Original grammar stays unchanged; frozen-hash guard prevents relabeling a
+new policy as the original scorer. Real T4 compatibility and active policy/Gate A
+integration remain pending approval and runtime evidence.
+
+Recovered the missing probe's 20 question IDs from its sealed archive/hash-bound
+request, all inside original 100. Verified failed T2.6 v1 IDs match the same 100.
+Known exclusions union 100; available 400 before new runs, but complete=false until
+both humans attest no other exposures. No real sample selected. Prepared private
+UTF-8 gold-blind development sheets: 139 unique texts map to all 1,000 saved outputs,
+76 algorithm-accepted and 63 rejected; both strata included, duplicate mappings kept.
+No human labels filled. Independent confirmation criteria are proposed, not approved.
+
+Single HF-only pilot proposal uses exact revision 3 text, 48 pairs/96 generations,
+original scorer primary plus frozen experimental secondary, no 47/48 cross-engine
+screen. Fresh canonical qualification proposes 100 reference + 100 repeat, exact
+100/100 tokens; approved reference reuse can avoid extra confirmation generations.
+Provisional recovery cap reservation 14,600 s; recovery+baseline base caps 43,800 s,
+actual accounting/schedule and conditional changed-configuration requalification
+still need review. Study 02 is deferred with zero recovery reservation.
+
+Validation: full-suite checkpoint 938 passed / 16 skipped including 37 coordination tests;
+final non-coordination suite 904 passed / 16 skipped; final focused 29 passed; scoped Ruff
+and whitespace checks pass. Approved scorer real-validation acceptance 2 passed;
+experimental grammar independently re-scored 500 converted gold solutions with 500
+correct and 500 digit mutations with 0 correct. This uses the established scorer test
+conversion, not a substitute for Rayyan's absent shared training converter. No test
+gold, GPU job, paid resource, teacher/training generation, handoff publication or
+remote push. Review entry point: docs/t26_recovery_decision_proposal.md. Human
+approvals, development/independent labels, source/snapshot/runtime verification,
+FREEZE/LAUNCH and real acceptance remain pending.

@@ -1,0 +1,67 @@
+{
+  "criteria_sha256": "968e988cbb89274a936a7a87e014ecacc05373ba13f211878586153adca1042b",
+  "deduplicate_exact_text": true,
+  "scope": "development",
+  "sources": [
+    {
+      "name": "original_hf",
+      "path": "/Users/syedarijaali/Desktop/tiny math/private-evidence/t26-20261126/source-predictions/original_hf.jsonl",
+      "rows": 100,
+      "sha256": "cc5fd9fb528a74f35c1c9cf844383a71351716a0af02620aa2693c3a8d74a0c7"
+    },
+    {
+      "name": "H0",
+      "path": "/Users/syedarijaali/Desktop/tiny math/private-evidence/t26-20261126/source-predictions/H0.jsonl",
+      "rows": 100,
+      "sha256": "7c86eb12f13ea928e0478a2cf6961740ea6100792da46964d4dc243fafb2b1fc"
+    },
+    {
+      "name": "H1",
+      "path": "/Users/syedarijaali/Desktop/tiny math/private-evidence/t26-20261126/source-predictions/H1.jsonl",
+      "rows": 100,
+      "sha256": "7c86eb12f13ea928e0478a2cf6961740ea6100792da46964d4dc243fafb2b1fc"
+    },
+    {
+      "name": "H2",
+      "path": "/Users/syedarijaali/Desktop/tiny math/private-evidence/t26-20261126/source-predictions/H2.jsonl",
+      "rows": 100,
+      "sha256": "d9729b6b10fec606ea746b03816b4a6bf1a37c23135eff4a3e76e3b062f2f2be"
+    },
+    {
+      "name": "H3",
+      "path": "/Users/syedarijaali/Desktop/tiny math/private-evidence/t26-20261126/source-predictions/H3.jsonl",
+      "rows": 100,
+      "sha256": "a00c0bdb04688f39177d30f7e7e3daab34b13c776dec7a074c0d9f3caf764ba9"
+    },
+    {
+      "name": "original_vllm",
+      "path": "/Users/syedarijaali/Desktop/tiny math/private-evidence/t26-20261126/source-predictions/original_vllm.jsonl",
+      "rows": 100,
+      "sha256": "0531e930697efb71220fc91b20f8131e5062f73664e078130beb5a12e5c460e6"
+    },
+    {
+      "name": "V0",
+      "path": "/Users/syedarijaali/Desktop/tiny math/private-evidence/t26-20261126/source-predictions/V0.jsonl",
+      "rows": 100,
+      "sha256": "2e1a6e9c6f5581724c77320f853dc4e94326962dfe510b4a48220e16b4db8696"
+    },
+    {
+      "name": "V1",
+      "path": "/Users/syedarijaali/Desktop/tiny math/private-evidence/t26-20261126/source-predictions/V1.jsonl",
+      "rows": 100,
+      "sha256": "7a4c7dac2a89ab921e74eac4eef1a9b67f4e0234f69888f7138c2b69bbda9fee"
+    },
+    {
+      "name": "V2",
+      "path": "/Users/syedarijaali/Desktop/tiny math/private-evidence/t26-20261126/source-predictions/V2.jsonl",
+      "rows": 100,
+      "sha256": "735c1b06fcb2c9d76142c54ba0831f98413c39128577441689d46d735c12d038"
+    },
+    {
+      "name": "V3",
+      "path": "/Users/syedarijaali/Desktop/tiny math/private-evidence/t26-20261126/source-predictions/V3.jsonl",
+      "rows": 100,
+      "sha256": "8b25b4d621afe5bdaa10b6efcd8e934be88270aea104fc7227fb4d0892a908b2"
+    }
+  ]
+}

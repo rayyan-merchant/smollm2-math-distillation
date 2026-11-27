@@ -1,0 +1,12 @@
+{
+  "actual_T4_accessor_compatibility_verified": false,
+  "cpu_fixture_noninterference_tested": true,
+  "installed_runtime_verified": false,
+  "reviewed_points": [
+    "class-dispatched _sample call receives prepared logits processors/stopping criteria/resolved generation_config",
+    "disable_compile guard exists before compiled-call selection"
+  ],
+  "scope": "UPSTREAM_SOURCE_REVIEW_NOT_INSTALLED_T4_VERIFICATION",
+  "sha256": "966f70ba83d94c9ce07b21150be49ff84b24eadbf9c47de052a1fb0f8ba38679",
+  "url": "https://raw.githubusercontent.com/huggingface/transformers/v5.22.2/src/transformers/generation/utils.py"
+}

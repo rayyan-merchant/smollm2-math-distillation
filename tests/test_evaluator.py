@@ -1695,3 +1695,493 @@ def test_format_pilot_catches_constant_numeric_value_despite_different_strings()
     assert result['per_group']['hf_control']['placeholder_outputs'] == 48
     assert result['cross_engine']['control']['conditional_on_both_valid'] is None
     assert result['cross_engine']['candidate']['conditional_on_both_valid'] == 1.0
+
+
+# Proposed canonical HF recovery; synthetic packets only, no launch approval.
+def _canonical_packet(kind="pilot"):
+    from tinymath.eval.canonical_hf import PROTOCOL, REVISION, SETTINGS
+
+    n = 48 if kind == "pilot" else 100
+    names = ("control", "candidate") if kind == "pilot" else ("selected",)
+    import hashlib
+
+    return {
+        "protocol": PROTOCOL,
+        "revision": REVISION,
+        "kind": kind,
+        "settings": dict(SETTINGS),
+        "bindings": {},
+        "items": [
+            {
+                "id": f"synthetic_{i}",
+                **{
+                    v: {
+                        "prompt": "synthetic",
+                        "prompt_sha256": hashlib.sha256(b"synthetic").hexdigest(),
+                        "input_token_ids": [10, i + 20],
+                    }
+                    for v in names
+                },
+            }
+            for i in range(n)
+        ],
+    }
+
+
+def _canonical_factory(request):
+    def generate(items):
+        return [
+            {
+                "raw_output": "No explicit final declaration.",
+                "input_token_ids": i["input_token_ids"],
+                "generated_token_ids": [42, 2],
+                "n_output_tokens": 2,
+                "finish_reason": "stop",
+                "left_pad_count": 0,
+                "effective_generation": {"do_sample": False, "eos_token_id": 2},
+            }
+            for i in items
+        ]
+
+    return generate
+
+
+def test_canonical_collection_counterbalance_calls_inputs_and_weak_model_replay():
+    from tinymath.eval.canonical_hf import collect, replay_analysis
+
+    resets = []
+    factory = Mock(side_effect=_canonical_factory)
+    rows, receipt = collect(_canonical_packet(), factory, resets.append)
+    assert len(rows) == 96 and receipt["calls"] == 24
+    assert len(resets) == 25 and set(resets) == {0}
+    factory.assert_called_once()
+    assert [r["variant"] for r in rows[:12:4]] == ["control", "candidate", "candidate"]
+    rows, receipt = collect(_canonical_packet("replay"), _canonical_factory, lambda _: None)
+    result = replay_analysis(rows)
+    assert receipt["calls"] == 50 and len(rows) == 200
+    assert result["fixed_condition_replay_passed"]
+    assert result["exact_tokens"] == 100 and result["approved_numeric_matching_valid"] == 0
+    assert not result["gate_a_passed"]
+    rows[-1]["generated_token_ids"] = [43, 2]
+    from tinymath.eval.canonical_hf import digest
+
+    rows[-1]["generated_token_ids_sha256"] = digest([43, 2])
+    assert not replay_analysis(rows)["fixed_condition_replay_passed"]
+
+
+@pytest.mark.parametrize("mutation", ["gold", "settings", "hash", "tokens", "duplicate"])
+def test_canonical_request_fails_closed(mutation):
+    from tinymath.eval.canonical_hf import validate_request
+
+    request = _canonical_packet()
+    if mutation == "gold":
+        request["items"][0]["gold_answer"] = "42"
+    elif mutation == "settings":
+        request["settings"]["batch_size"] = 1
+    elif mutation == "hash":
+        request["items"][0]["control"]["prompt"] = "changed"
+    elif mutation == "tokens":
+        request["items"][0]["control"]["input_token_ids"] = [True]
+    else:
+        request["items"][0]["id"] = request["items"][1]["id"]
+    with pytest.raises(ValueError):
+        validate_request(request)
+
+
+@pytest.mark.parametrize("mutation", ["input", "count", "stop", "capture", "padding"])
+def test_canonical_actual_output_rejection(mutation):
+    from tinymath.eval.canonical_hf import collect
+
+    def factory(request):
+        base = _canonical_factory(request)
+
+        def generate(items):
+            rows = base(items)
+            if mutation == "input":
+                rows[0]["input_token_ids"] = [999]
+            elif mutation == "count":
+                rows[0]["n_output_tokens"] = 3
+            elif mutation == "stop":
+                rows[0]["finish_reason"] = "length"
+            elif mutation == "capture":
+                rows[0]["effective_generation"] = {}
+            else:
+                rows[0]["left_pad_count"] = -1
+            return rows
+
+        return generate
+
+    with pytest.raises(ValueError):
+        collect(_canonical_packet(), factory, lambda _: None)
+
+
+def test_canonical_replay_rejects_changed_effective_settings():
+    from tinymath.eval.canonical_hf import collect, replay_analysis
+
+    rows, _ = collect(_canonical_packet("replay"), _canonical_factory, lambda _: None)
+    rows[-1]["effective_generation_sha256"] = "different"
+    with pytest.raises(ValueError, match="settings/token hash|conditions"):
+        replay_analysis(rows)
+
+
+def test_canonical_launch_guard_precedes_imports_and_files(tmp_path):
+    from tinymath.eval.canonical_hf import run
+
+    with pytest.raises(PermissionError):
+        run(_canonical_packet(), {}, tmp_path / "model", tmp_path / "tokenizer", tmp_path / "out")
+    assert not (tmp_path / "out").exists()
+
+
+def test_canonical_resolved_observer_forwards_exact_objects_and_restores_on_failure():
+    from tinymath.eval.canonical_hf import observe_decode
+
+    inputs, events, forwarded = object(), [], []
+    cfg = SimpleNamespace(to_dict=lambda: {"do_sample": False, "max_new_tokens": 512})
+    processors, stops = [SimpleNamespace(penalty=1.0)], [SimpleNamespace(eos_token_id=[2])]
+
+    class Model:
+        def _sample(self, input_ids, *, generation_config, logits_processor, stopping_criteria):
+            forwarded.append((input_ids, generation_config, logits_processor, stopping_criteria))
+            return inputs
+
+    model, original = Model(), Model._sample
+    with observe_decode(model, events.append):
+        assert (
+            model._sample(
+                inputs, generation_config=cfg, logits_processor=processors, stopping_criteria=stops
+            )
+            is inputs
+        )
+    assert forwarded == [(inputs, cfg, processors, stops)] and len(events) == 1
+    assert Model._sample is original
+    assert events[0]["generation_config"]["do_sample"] is False
+    assert events[0]["stopping_criteria"][0]["fields"]["eos_token_id"] == [2]
+    with (
+        pytest.raises(RuntimeError),
+        observe_decode(model, lambda _: (_ for _ in ()).throw(RuntimeError())),
+    ):
+        model._sample(
+            inputs, generation_config=cfg, logits_processor=processors, stopping_criteria=stops
+        )
+    assert Model._sample is original and len(forwarded) == 1
+
+
+def test_hf_only_pilot_factorial_contrasts_no_cross_engine_screen():
+    from tinymath.eval.hf_recovery import pilot_analysis
+
+    gold = {f"synthetic_{i}": str(i) for i in range(48)}
+    rows = [
+        {
+            "id": i,
+            "variant": v,
+            "raw_output": (
+                f"Final numerical answer: {g}" if v == "control" else f"The final answer is {g}"
+            ),
+            "n_output_tokens": 10,
+            "finish_reason": "stop",
+        }
+        for i, g in gold.items()
+        for v in ("control", "candidate")
+    ]
+    r = pilot_analysis(rows, gold, human_quality_passed=True)
+    assert r["cells"]["control_original"]["valid"] == 0
+    assert r["cells"]["control_experimental"]["valid"] == 48
+    assert r["cells"]["candidate_original"]["valid"] == 48
+    contrasts = r["paired_contrasts"]["valid"]
+    assert contrasts["prompt_effect_original_scorer"]["difference"] == 1
+    assert contrasts["prompt_effect_experimental_scorer"]["difference"] == 0
+    assert contrasts["interaction"]["difference"] == -1
+    assert r["outcome"] == "CANDIDATE_FOR_JOINT_ADOPTION_REVIEW"
+    assert r["cross_engine_readiness_screen"] is None
+    assert not r["noninferiority_demonstrated"] and not r["production_adoption_allowed"]
+    # Clear correctness harm overrides improved formatting.
+    for row in rows:
+        row["raw_output"] = (
+            f"The final answer is {gold[row['id']]}"
+            if row["variant"] == "control"
+            else "The final answer is 999"
+        )
+    assert pilot_analysis(rows, gold)["outcome"] == "CORRECTNESS_HARM_STOP_FOR_REVIEW"
+
+
+def test_hf_only_analysis_missing_pairs_and_inconclusive_default():
+    from tinymath.eval.hf_recovery import pilot_analysis
+
+    gold = {f"synthetic_{i}": str(i) for i in range(48)}
+    rows = [
+        {
+            "id": i,
+            "variant": v,
+            "raw_output": "No final declaration.",
+            "n_output_tokens": 10,
+            "finish_reason": "stop",
+        }
+        for i in gold
+        for v in ("control", "candidate")
+    ]
+    with pytest.raises(ValueError):
+        pilot_analysis(rows[:-1], gold)
+    assert (
+        pilot_analysis(rows, gold, human_quality_passed=True)["outcome"]
+        == "INCONCLUSIVE_RETAIN_ORIGINAL_PROMPT"
+    )
+
+
+def test_hf_preparation_stops_on_unattested_or_insufficient_exclusions():
+    from tinymath.eval.hf_prepare import choose_ids
+
+    ids = [f"synthetic_{i}" for i in range(200)]
+    inventory = {
+        "complete": False,
+        "excluded_ids": ids[:100],
+        "approvals": {"rija": "fixture", "rayyan": "fixture"},
+    }
+    with pytest.raises(PermissionError):
+        choose_ids(ids, inventory, 48)
+    inventory["complete"] = True
+    selected = choose_ids(ids, inventory, 48)
+    assert len(selected) == 48 and not set(selected).intersection(ids[:100])
+    assert selected == choose_ids(list(reversed(ids)), inventory, 48)
+    inventory["excluded_ids"] = ids[:160]
+    with pytest.raises(ValueError, match="insufficient"):
+        choose_ids(ids, inventory, 48)
+
+
+def test_canonical_partial_records_preserved_on_failure():
+    from tinymath.eval.canonical_hf import collect
+
+    persisted = []
+
+    def factory(request):
+        generate = _canonical_factory(request)
+        calls = 0
+
+        def batch(items):
+            nonlocal calls
+            calls += 1
+            if calls == 2:
+                raise RuntimeError("synthetic failure")
+            return generate(items)
+
+        return batch
+
+    with pytest.raises(RuntimeError):
+        collect(_canonical_packet(), factory, lambda _: None, persisted.append)
+    assert len(persisted) == 4
+
+
+def test_real_hf_adapter_with_cpu_fixtures_captures_padding_eos_and_resolved_dispatch(monkeypatch):
+    from pathlib import Path
+
+    from tinymath.eval.canonical_hf import make_hf
+
+    class Tensor:
+        def __init__(self, values):
+            self.values = values
+
+        def tolist(self):
+            return list(self.values)
+
+        def __getitem__(self, key):
+            return Tensor(self.values[key])
+
+    class Inputs(dict):
+        def to(self, device):
+            return self
+
+    class Matrix:
+        def __init__(self, values):
+            self.values = [Tensor(v) for v in values]
+            self.shape = (len(values), len(values[0]))
+
+        def __iter__(self):
+            return iter(self.values)
+
+    class Tokenizer:
+        eos_token_id = 2
+        pad_token_id = 2
+
+        def encode(self, text, **kwargs):
+            return [10, 11] if text == "short" else [10, 11, 12]
+
+        def __call__(self, texts, **kwargs):
+            ids = [self.encode(t) for t in texts]
+            width = max(map(len, ids))
+            return Inputs(
+                input_ids=Matrix([[2] * (width - len(i)) + i for i in ids]),
+                attention_mask=Matrix([[0] * (width - len(i)) + [1] * len(i) for i in ids]),
+            )
+
+        def decode(self, ids, **kwargs):
+            return "The final answer is 42"
+
+    class Config:
+        def __init__(self, **kwargs):
+            self.values = kwargs
+
+        def to_dict(self):
+            return dict(self.values)
+
+    class Model:
+        dtype = "torch.float16"
+        device = "cuda:0"
+        config = SimpleNamespace(_attn_implementation="eager")
+
+        def eval(self):
+            return self
+
+        def parameters(self):
+            return [SimpleNamespace(dtype="torch.float16")]
+
+        def generate(self, **kwargs):
+            return type(self)._sample(
+                self,
+                kwargs["input_ids"],
+                generation_config=kwargs["generation_config"],
+                logits_processor=[],
+                stopping_criteria=[SimpleNamespace(eos_token_id=[2])],
+                use_cache=True,
+            )
+
+        def _sample(
+            self, input_ids, *, generation_config, logits_processor, stopping_criteria, use_cache
+        ):
+            return [Tensor(t.tolist() + [42, 2, 2]) for t in input_ids]
+
+    torch = ModuleType("torch")
+    torch.cuda = SimpleNamespace(
+        is_available=lambda: True,
+        get_device_name=lambda _: "Tesla T4",
+        get_device_capability=lambda _: (7, 5),
+    )
+    torch.version = SimpleNamespace(cuda="13.2")
+    torch.float16 = "torch.float16"
+    torch.backends = SimpleNamespace(
+        cuda=SimpleNamespace(matmul=SimpleNamespace(allow_tf32=False)),
+        cudnn=SimpleNamespace(benchmark=False),
+    )
+    torch.are_deterministic_algorithms_enabled = lambda: False
+    torch.use_deterministic_algorithms = lambda value: None
+    torch.inference_mode = contextlib.nullcontext
+    transformers = ModuleType("transformers")
+    transformers.AutoTokenizer = SimpleNamespace(from_pretrained=Mock(return_value=Tokenizer()))
+    transformers.AutoModelForCausalLM = SimpleNamespace(from_pretrained=Mock(return_value=Model()))
+    transformers.GenerationConfig = Config
+    monkeypatch.setitem(sys.modules, "torch", torch)
+    monkeypatch.setitem(sys.modules, "transformers", transformers)
+    monkeypatch.setattr(
+        "tinymath.eval.canonical_hf.subprocess.check_output", lambda *a, **k: "fixture-driver"
+    )
+    runtime = []
+    adapter = make_hf(
+        _canonical_packet(), Path("fixture-model"), Path("fixture-tokenizer"), runtime.append
+    )
+    rows = adapter(
+        [
+            {"prompt": "short", "input_token_ids": [10, 11]},
+            {"prompt": "long", "input_token_ids": [10, 11, 12]},
+        ]
+    )
+    assert rows[0]["input_token_ids"] == [10, 11] and rows[0]["left_pad_count"] == 1
+    assert rows[0]["attention_mask"] == [0, 1, 1]
+    assert rows[0]["generated_token_ids"] == [42, 2] and rows[0]["n_output_tokens"] == 2
+    assert rows[0]["finish_reason"] == "stop"
+    assert rows[0]["effective_generation"]["generation_config"]["cache_implementation"] == "dynamic"
+    assert runtime[0]["attention"] == "eager"
+    transformers.AutoModelForCausalLM.from_pretrained.assert_called_once()
+
+
+def test_canonical_saved_schedule_verification_rejects_reordering():
+    from tinymath.eval.canonical_hf import collect, verify_transcript
+
+    request = _canonical_packet()
+    rows, _ = collect(request, _canonical_factory, lambda _: None)
+    verify_transcript(request, rows)
+    rows[0], rows[1] = rows[1], rows[0]
+    with pytest.raises(ValueError, match="schedule"):
+        verify_transcript(request, rows)
+
+
+def test_canonical_reference_metrics_measure_weak_model_without_performance_floor():
+    from tinymath.eval.canonical_hf import collect
+    from tinymath.eval.hf_recovery import reference_metrics
+
+    request = _canonical_packet("replay")
+    rows, _ = collect(request, _canonical_factory, lambda _: None)
+    metrics = reference_metrics(rows, {item["id"]: "42" for item in request["items"]})
+    assert metrics["reference_original"]["accuracy"] == 0
+    assert metrics["reference_original"]["numeric_format_failures"] == 100
+    assert metrics["reference_experimental"]["valid_numeric"] == 0
+
+
+def test_canonical_preparer_binds_sample_without_circular_request_hash():
+    from tinymath.eval.canonical_hf import digest
+    from tinymath.eval.hf_prepare import build_request, sample_manifest
+
+    class Native:
+        def encode(self, text, *, add_special_tokens):
+            assert not add_special_tokens
+            return list(text.encode())
+
+        def apply_chat_template(self, messages, *, add_generation_prompt, tokenize):
+            text = "|".join(m["content"] for m in messages) + "|assistant"
+            return self.encode(text, add_special_tokens=False) if tokenize else text
+
+    ids = [f"synthetic_{i}" for i in range(48)]
+    bindings = {"exclusion_inventory_sha256": "fixture-inventory", "sample_manifest_sha256": None}
+    request = build_request(
+        "pilot", ids, {i: "Synthetic question?" for i in ids}, Native(), bindings
+    )
+    assert request["bindings"]["sample_manifest_sha256"] == digest(
+        sample_manifest("pilot", ids, "fixture-inventory")
+    )
+    assert bindings["sample_manifest_sha256"] is None
+    assert "gold_answer" not in str(request)
+    with pytest.raises(ValueError, match="sample hash"):
+        build_request(
+            "pilot",
+            ids,
+            {i: "Synthetic question?" for i in ids},
+            Native(),
+            {**bindings, "sample_manifest_sha256": "wrong"},
+        )
+
+
+def test_canonical_analysis_refuses_to_relabel_changed_scorer_as_original(tmp_path, monkeypatch):
+    from tinymath.eval import hf_recovery
+    from tinymath.eval.canonical_hf import digest, file_hash
+
+    request = _canonical_packet()
+    request["bindings"] = {"source_files": {"src/tinymath/eval/scorer.py": "wrong-version"}}
+    request_file = tmp_path / "request.json"
+    request_file.write_text(json.dumps(request))
+    run = tmp_path / "run"
+    run.mkdir()
+    (run / "predictions.jsonl").write_text("")
+    (run / "receipt.json").write_text(
+        json.dumps(
+            {
+                "request_sha256": digest(request),
+                "predictions_sha256": file_hash(run / "predictions.jsonl"),
+                "status": "COMPLETE_NOT_GATE_ACCEPTANCE",
+                "runtime": [{"synthetic": True}],
+                "bindings": request["bindings"],
+            }
+        )
+    )
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "analysis",
+            "--request",
+            str(request_file),
+            "--run",
+            str(run),
+            "--out",
+            str(tmp_path / "out.json"),
+        ],
+    )
+    with pytest.raises(ValueError, match="frozen scorer"):
+        hf_recovery.main()
+    assert not (tmp_path / "out.json").exists()
