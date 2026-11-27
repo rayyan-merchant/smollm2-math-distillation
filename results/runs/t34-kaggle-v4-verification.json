@@ -1,0 +1,102 @@
+{
+  "acceptance_blocker": "BL-0012",
+  "acceptance_status": "pending_review_of_nonzero_validation_flags",
+  "all_five_output_hashes_verified": true,
+  "embedding_device": "cpu",
+  "exact_normalized_overlaps": {
+    "gsm8k_test": 0,
+    "gsm8k_val": 0,
+    "math500": 0,
+    "param_dev": 0,
+    "param_test": 0
+  },
+  "flags_by_split": {
+    "gsm8k_test": {
+      "method_rows": {
+        "masked_minhash_jaccard": 2,
+        "word_8gram": 104
+      },
+      "pairs": 104,
+      "training_rows": 89
+    },
+    "gsm8k_val": {
+      "method_rows": {
+        "embedding_cosine": 7,
+        "word_8gram": 39
+      },
+      "pairs": 40,
+      "training_rows": 40
+    },
+    "math500": {
+      "method_rows": {},
+      "pairs": 0,
+      "training_rows": 0
+    },
+    "param_dev": {
+      "method_rows": {},
+      "pairs": 0,
+      "training_rows": 0
+    },
+    "param_test": {
+      "method_rows": {},
+      "pairs": 0,
+      "training_rows": 0
+    }
+  },
+  "frozen_D8_policy_matches": true,
+  "gpu_names": [
+    "Tesla T4",
+    "Tesla T4"
+  ],
+  "human_review_decisions_recorded": false,
+  "input_archive_sha256": "99821b0647cd3ba4a23e0a1259958e10dba867bd79cc96c71839fd2030047d05",
+  "input_content_sha256": "4fc8d6b081af11bf364c1de9de908d1831dafd370d67540b6cb605d8b6531234",
+  "kernel": "k230063riyabhart/tinymath-t34-decontamination",
+  "library_source_archive_matches_committed_bytes": true,
+  "local_tests_passed": 106,
+  "pool_outputs_reconstructed_without_downloading": true,
+  "privacy": "Only aggregate evidence committed; review text and pool exports remain ignored.",
+  "remote_status": "COMPLETE",
+  "remote_tests_passed": 28,
+  "requested_runtime_bound_seconds": 3600,
+  "runtime_versions": {
+    "datasketch": "2.0.0",
+    "numpy": "2.1.3",
+    "sentence-transformers": "6.2.0",
+    "torch": "2.11.0+cu130",
+    "transformers": "5.20.2"
+  },
+  "source_archive_sha256": "720219ef1b202111fa618392875cb3715dd67adacfeecff518ce1bd072618793",
+  "source_commit": "8fa08e3c40ac5a0de66b968f7918890d27c216e5",
+  "submitted_source_ast_matches": true,
+  "summary": {
+    "auto_method_counts": {},
+    "auto_removed_rows": 0,
+    "embedding_mode": "real_cpu",
+    "heldout_counts": {
+      "gsm8k_test": 1319,
+      "gsm8k_val": 500,
+      "math500": 500,
+      "param_dev": 50,
+      "param_test": 204
+    },
+    "input_rows": 6973,
+    "kept_rows": 6850,
+    "pool": "human",
+    "removed_rows": 123,
+    "review_excluded_rows": 123,
+    "review_method_counts": {
+      "embedding_cosine": 7,
+      "masked_minhash_jaccard": 2,
+      "word_8gram": 143
+    },
+    "review_pairs": 144,
+    "unreviewed_pairs": 144
+  },
+  "task": "T3.4",
+  "task_marked_done": false,
+  "train_validation_id_overlap": 0,
+  "version": 4,
+  "worker_status": "acceptance_run_completed",
+  "worker_wall_seconds": 210.78124265800002
+}

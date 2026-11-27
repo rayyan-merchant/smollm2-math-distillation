@@ -100,3 +100,23 @@ human exports match the committed conversion manifest. HO-09 has exactly 254
 question-only records (50 dev, 204 test), unique IDs, and its published SHA256.
 No held-out answers were printed or evaluated. Rayyan subsequently selected
 PREPARE ONLY: no Kaggle upload or job launch is authorized in this turn.
+
+### T3.4 real runtime follow-up (audited 27 November 2026)
+
+Kaggle version 4 completed after Rayyan verified k230063riyabhart. Actual
+SentenceTransformer construction and CPU encoding at model revision
+1110a243fdf4706b3f48f1d95db1a4f5529b4d41
+are now verified by the committed worker, real-CPU summary and saved receipts.
+Installed: datasketch 2.0.0, numpy 2.1.3, sentence-transformers 6.2.0, torch
+2.11.0+cu130 and transformers 5.20.2. Python 3.13.16, Linux, driver 580.178.04;
+preflight reports two Tesla T4s. GPU allocation was used as authorized, while
+D8 embeddings stayed on CPU. Real run: 6,973 inputs, 6,850 provisional kept,
+123 review-excluded, no automatic removals, 144 unreviewed pairs. Runtime tests:
+28 passed. Local policy/access/worker regressions: 106 passed; scoped Ruff passed.
+
+Aggregate verification records exact provenance and output hashes. Zero exact
+question overlaps and zero train/validation ID overlap were independently
+verified. Forty non-exact validation pairs need acceptance review under BL-0012;
+this completed execution is not a completed T3.4 task. No model-quality or
+final-evaluation claim is made. Raw review text and projected pool exports stay
+Git-ignored. See results/runs/t34-kaggle-v4-verification.json.
