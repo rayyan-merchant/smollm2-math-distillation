@@ -674,3 +674,13 @@ acknowledgement recorded. Optional decontam extra and append-only API notes are
 the only audited artifact drift; locks/inputs/setup and original GPU evidence match.
 Receipt:results/runs/pr34-rija-review-20261127.json. Recovery remains next priority;
 D20 and review-branch publication authorizations are still pending, no GPU launch.
+
+
+## 2026-11-27 — Refreshed HO-01 verified and acknowledged
+
+Verified published replacement from main d7eecad: READY, published by Rayyan, all
+five artifact hashes match. Reviewed optional decontam extra, appended API notes,
+unchanged locks and historical GPU caveats. Under the user instruction to verify
+and acknowledge after publication, ran official handoff.py verify and ack as Rija.
+Only acked_by changed logically; published body and registered artifacts preserved.
+No GPU job, T3.4 completion, H17 approval or HO-07 publication is implied.
