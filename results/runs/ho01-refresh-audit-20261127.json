@@ -1,5 +1,6 @@
 {
   "api_notes_append_only": true,
+  "approved_body_unchanged": true,
   "artifacts": [
     {
       "bytes_changed": true,
@@ -138,10 +139,12 @@
   "new_draft_created": true,
   "official_draft_commit": "595e0f38662e1a0962506684d0293fe929b20f78",
   "official_draft_file_sha256": "cca825f7d90c345b3790a9d0fa459fa11befda7143514da9abbe3dd399a19be6",
+  "official_publication_commit": "d7eecad",
   "optional_extra_only": true,
   "prior_acknowledgement_will_not_be_carried_over": true,
   "producer_revoke_authorization": "Explicit Rayyan approval in Codex chat 2026-11-27",
-  "publication_performed": false,
+  "publication_performed": true,
+  "publication_receipt": "results/runs/ho01-publication-20261127.json",
   "runtime_caveat": {
     "T3.4_is_new_lock_validation": false,
     "T3.4_worker": {
@@ -157,5 +160,5 @@
     "datasketch": "2.0.0",
     "sentence-transformers": "6.2.0"
   },
-  "status": "OFFICIAL_DRAFT_VERIFIED_AWAITING_SEPARATE_PUBLICATION_APPROVAL"
+  "status": "READY_VERIFIED_AWAITING_RIJA_ACK"
 }

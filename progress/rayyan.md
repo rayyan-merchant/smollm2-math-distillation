@@ -161,3 +161,7 @@ Append only your own entries (one per task step). Format:
 ## 2026-11-27 HO-01 published after separate exact-draft approval
 - Rayyan separately approved exact DRAFT commit 595e0f3, file SHA256 cca825f7d90c345b3790a9d0fa459fa11befda7143514da9abbe3dd399a19be6. Rechecked that hash before official handoff.py publish HO-01; approved body remains unchanged.
 - Record is READY, published_by rayyan; all five artifact hashes match, acknowledgements empty. Separate publication receipt records the transition after the body preview. Rija must personally verify and acknowledge after pulling main.
+
+## 2026-11-27 T3.5 after actual HO-01 publication
+- Fresh check_ready.py T3.5 lists only missing HO-07 and open BL-0007. HO-01 no longer blocks Rayyan T3.5; Rija acknowledgement is still owed but is not a checker prerequisite for the producer's own work. Rija received pull/verify/ack instructions via PR #34.
+- Coordination validate passed: 73 tasks, 26 handoffs, 10 gates, 19 decisions, no deadlocks. render_tasks --check passed. Exact-draft body preservation, five current artifact hashes, private-packet integrity, Rayyan-only approval, no live decision file, partial/open T3.4/BL-0012, unchanged D8 row/config, locks and split manifests were asserted successfully. Prior targeted 155-test evidence remains separate; no new GPU work or human labels.

@@ -1,11 +1,11 @@
 # HO-01 refresh audit and producer review
 
-Status: official replacement DRAFT committed and pushed on main at
-595e0f38662e1a0962506684d0293fe929b20f78 after Rayyan's explicit revocation /
-recreation authorization. Official revoke/create commands ran; all five fresh
-artifact hashes verify and acknowledgements are empty. Separate producer
-publication approval remains pending. See handoffs/HO-01.md and
-results/runs/ho01-replacement-draft-20261127.json. This audit is not publication.
+Status: official replacement READY on main at
+d7eecad, published through handoff.py under Rayyan's separate approval of the
+exact DRAFT at 595e0f38662e1a0962506684d0293fe929b20f78. All five artifact
+hashes match; acknowledgements remain empty. The exact approved body was left
+unchanged; current frontmatter and results/runs/ho01-publication-20261127.json
+record publication after the body preview. Rija must personally verify/ack.
 
 Historical evidence commit: fc219e51bed7f71b22c756b93f500829b5534471.
 Full old/current hashes: results/runs/ho01-refresh-audit-20261127.json.
@@ -44,7 +44,7 @@ Historical consumer evidence and producing-task states remain intact. Current
 registry routing has only Rija as consumer; the retired Riya acknowledgement
 must not be converted into another person's approval.
 
-## Lifecycle (steps 1-4 now executed; publication pending)
+## Lifecycle (revoke/create/verify/publish executed; Rija ack pending)
 
 1. Rayyan authorizes revocation of this specific outdated HO-01 after reading
    this audit and docs/ho01_replacement_body_preview.md.
