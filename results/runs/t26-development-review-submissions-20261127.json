@@ -1,0 +1,46 @@
+{
+  "adjudication_required": 13,
+  "adjudication_sha256": "a301a9aca719d860cdd5559fc4062f5ab69162a92b9dfb38c089554fab425928",
+  "aggregation_status": "AWAITING_ADJUDICATION",
+  "consensus_columns_blank": true,
+  "different_initial_signatures": 10,
+  "gold_consulted": false,
+  "human_independence_attestations": "PENDING_NOT_INFERRED_FROM_FILE_NAMES",
+  "human_labels_modified": false,
+  "independent_confirmation_passed": false,
+  "labels_sha256": {
+    "reviewer_a.original.csv": "e7328970d16812fc8da2bf9256c6f3ade9a4e0f506af807fd661abae3db3758b",
+    "reviewer_b.original.csv": "03df88bfefc0861d3cde66308a8b7239a48e7a235518ea060732826e72a69fbe"
+  },
+  "n": 139,
+  "names_from_assigned_roles": {
+    "reviewer_a": "Rija Ali",
+    "reviewer_b": "Rayyan Merchant"
+  },
+  "no_adjudication_required": 126,
+  "no_gold_or_algorithm_columns_in_adjudication": true,
+  "numbers_conversion": "Not used; user supplied reviewer_a.csv after native export was unavailable",
+  "numbers_file_snapshot_sha256": "abc88d61ec8b4efd3be44f66db304fc3e9d538506d8fbd361cbaf88076432ef7",
+  "original_human_completion_timestamps": "NOT_SUPPLIED",
+  "originals_unchanged": true,
+  "private_adjudication_file": "/Users/syedarijaali/Desktop/tiny math/private-evidence/t26-recovery/review-submissions-20261127/adjudication-13-cases.csv",
+  "production_adoption_allowed": false,
+  "protected_ids_texts_hashes_match": true,
+  "rayyan_accept_reject_uncertain": {
+    "accept": 117,
+    "reject": 15,
+    "uncertain": 7
+  },
+  "rayyan_uncertain_any_field": 7,
+  "received_and_sealed_at_utc": "2026-11-27T15:21:38.470586+00:00",
+  "rija_accept_reject_uncertain": {
+    "accept": 116,
+    "reject": 12,
+    "uncertain": 11
+  },
+  "rija_uncertain_any_field": 13,
+  "row_coverage_complete": true,
+  "scope": "DEVELOPMENT_REVIEW_ONLY_NOT_INDEPENDENT_ACCEPTANCE",
+  "scorer_production_adoption": false,
+  "uncertain_in_either": 13
+}

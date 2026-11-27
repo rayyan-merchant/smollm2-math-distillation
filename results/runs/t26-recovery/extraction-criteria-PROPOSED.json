@@ -1,0 +1,21 @@
+{
+  "adoption": "Evidence plus both-human protocol approval, production integration/regressions and Gate A still required; no automatic adoption",
+  "approvals": {
+    "rayyan": null,
+    "rija": null
+  },
+  "approved_by_both_leads": false,
+  "confirmation_questions": 100,
+  "if_fail": "retain old approved scorer or jointly approve a new development version and genuinely fresh confirmation; never retune on confirmation",
+  "if_insufficient_support": "INCONCLUSIVE_NO_NEW_GRAMMAR_ADOPTION; no automatic resampling or relaxed criteria",
+  "intervals": "Wilson95 descriptive binomial intervals on independently sampled question outputs; not development repeated-arm counts",
+  "minimum_accepted": 40,
+  "minimum_eligible": 50,
+  "precision_point_min": 1.0,
+  "precision_wilson95_lower_min": 0.9,
+  "recall_point_min": 0.9,
+  "recall_wilson95_lower_min": 0.8,
+  "status": "PROPOSED_APPROVAL_REQUIRED_BEFORE_CONFIRMATION_GENERATION_OR_REVIEW",
+  "unit": "one output per previously unexposed validation question, selected before generation; reference arm only",
+  "unsafe_acceptances_allowed": 0
+}

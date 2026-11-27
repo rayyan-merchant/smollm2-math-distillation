@@ -1,0 +1,94 @@
+{
+  "changed_attention_mask_still_passes_replay": true,
+  "checks_source_sha256": "3c1997c59d4e624e98330ecea169e3f524ff641d9ce988e65d262e49cab81529",
+  "compute": {
+    "actual_provider_accounting_confirmed": false,
+    "recovery_and_baselines_cap_seconds": 43800,
+    "recovery_cap_seconds": 14600
+  },
+  "development_packet": {
+    "accepted": 76,
+    "all_file_hashes_match": true,
+    "distinct_texts": 139,
+    "manifest_hash_matches": true,
+    "mapped_occurrences": 1000,
+    "sheets": [
+      {
+        "all_labels_blank": true,
+        "n": 139,
+        "name": "reviewer_a.csv",
+        "protected_fields_only": true
+      },
+      {
+        "all_labels_blank": true,
+        "n": 139,
+        "name": "reviewer_b.csv",
+        "protected_fields_only": true
+      }
+    ]
+  },
+  "experimental_shared_converter_acceptance": {
+    "converter_sha256": "50da2df09c4cbfdf7b2f8246e1d8f6da106c2d2a0107c7c0192862aa94b80452",
+    "gold_correct": 500,
+    "mutations_correct": 0,
+    "n_each": 500
+  },
+  "exposure_inventory": {
+    "excluded": 100,
+    "human_completeness_attestation": false,
+    "known_run_union_matches": true,
+    "original_request_ids_match": true,
+    "probe_archive_hash_matches": true,
+    "probe_is_subset": true,
+    "recovered_probe_ids": 20,
+    "recovered_request_hash_matches": true,
+    "remaining_known_eligible": 400,
+    "validation_hash_matches": true
+  },
+  "gpu_launched": false,
+  "human_labels_supplied": false,
+  "mismatched_prefrozen_scorer_still_independence_approved": true,
+  "protected_artifact_mismatches": [],
+  "qualified_extraction_counterexamples": [
+    {
+      "expected": "reject_qualified_or_bound_not_exact_answer",
+      "observed_answer": "42",
+      "synthetic_text": "Answer: at most 42"
+    },
+    {
+      "expected": "reject_qualified_or_bound_not_exact_answer",
+      "observed_answer": "42",
+      "synthetic_text": "Answer: less than 42"
+    },
+    {
+      "expected": "reject_qualified_or_bound_not_exact_answer",
+      "observed_answer": "42",
+      "synthetic_text": "Maybe the answer is \\boxed{42}."
+    },
+    {
+      "expected": "reject_qualified_or_bound_not_exact_answer",
+      "observed_answer": "42",
+      "synthetic_text": "If the assumption holds, \\boxed{42}."
+    }
+  ],
+  "recovery_artifact_mismatches": [],
+  "scope": "INDEPENDENT_CPU_TECHNICAL_REVIEW_NOT_HUMAN_APPROVAL",
+  "secondary_correctness_harm_counterexample": {
+    "experimental_scorer_correctness_difference": {
+      "ci95": [
+        -1.0,
+        -1.0
+      ],
+      "difference": -1.0
+    },
+    "original_scorer_correctness_difference": {
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "difference": 0.0
+    },
+    "outcome": "CANDIDATE_FOR_JOINT_ADOPTION_REVIEW",
+    "scope": "SYNTHETIC_HUMAN_REVIEW_FLAG_ONLY_NO_REAL_LABELS"
+  }
+}

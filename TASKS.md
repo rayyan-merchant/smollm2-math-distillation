@@ -114,15 +114,29 @@ Dependency spine: T0.* -> T2.1 -> T2.2 -> T2.3/T2.4 -> T2.5 -> T2.7 (Gate A) -> 
 - Spec: `EvalConfig(run_id, config_id, model_path, revision, prompt_id, split, n_fewshot, max_new_tokens=512, temperature=0.0, engine='vllm'|'hf', batch_size)`. `run_eval(cfg, generate_fn=None) -> tuple[Path, Path]` returns the predictions JSONL and summary JSON paths. Loads data through `load_split(cfg.split)` with `final=False` (test splits therefore fail here by design). Generation is injectable (`generate_fn(prompts: list[str], params) -> list[GenResult(text, finish_reason, n_tokens)]`). vLLM engine: offline `LLM`, temperature 0, `max_tokens=512`, stop at EOS only. HF engine: batched `generate`, left padding, greedy. Summary: `n`, accuracy, Wilson 95% CI, format-failure rate, truncation rate, mean/median/p95 output tokens, wall time, config hash, data manifest hash. Write a `RunLog`.
 - Accept: with a mock `generate_fn` the pipeline runs end to end on 20 val items on CPU; test confirms test splits are refused; `(GPU)` run of 20 val items with the real base model succeeds with both engines (else `PARTIAL - needs GPU`).
 
-### T2.6 Engine agreement (GPU)
-- Coordination: lead **rija** | needs tasks: T2.5 | feeds handoff: HO-07
-- Do: `scripts/check_engine_agreement.py`: run 100 fixed val items with vLLM and HF greedy; report the share of identical extracted answers.
-- Accept: prints agreement; fails if below 0.97 and writes the disagreeing ids for inspection (do not tune around it; report).
+### T2.6 Deferred student-engine substitution qualification (GPU)
+- Coordination: lead **rija** | needs tasks: T2.5 | needs decisions: D20
+- Preserve the original failed check, corrected 0/100, all predictions/hashes and studies. Historical acceptance was not met.
+- Independent future HF-vLLM qualification retains at least 97/100 matching valid normalized numeric answers; missing/invalid pairs fail. Report replay, tokens, accuracy, format, batch/order and performance separately.
+- This task is not a prerequisite for the canonical Gate A or HO-07. Defer new GPU work unless required by an approved core decision. Never mix student engines before qualification.
 
-### T2.7 Gate A runner (CPU + GPU)
-- Coordination: lead **rija** | needs tasks: T2.4, T2.5, T2.6 | needs handoffs: HO-06 | feeds handoff: HO-07
-- Do: `scripts/gate_a.py` runs: scorer tests; gold-solution test (100% on val); digit-mutation test (0%); engine agreement >= 0.97. Writes `reports/gate_a.json` with each check and its result.
-- Accept: file written. Gate: GATE_A (one eligible Rayyan/Rija signer verifies and signs), then handoff HO-07. No baseline number counts until Gate A passes.
+### T2.7 Canonical HF Gate A runner (CPU + GPU)
+- Coordination: lead **rija** | needs tasks: T2.4, T2.5, T2.11, H19 | needs handoffs: HO-06 | needs decisions: D20, D21 | feeds handoff: HO-07
+- Implement the versioned acceptance suite in docs/t26_gate_a_v2_proposed.md, once D20/D21 are DECIDED. Validate current source/runtime receipts, fixed-condition HF replay 100/100 exact tokens, scorer gold/mutation/invalid tests, native tokenization/provenance, test protection and end-to-end metrics.
+- H19 independently validates any adopted new extraction grammar. No minimum model accuracy or format compliance; report them separately.
+- Accept: actual bound reports/gate_a.json, all required checks pass, eligible human signature and gate-a-passed tag. Then draft/publish HO-07 through normal human lifecycle. No T2.6 substitution prerequisite.
+
+### T2.10 HF-only paired development pilot (CPU + GPU)
+- Coordination: lead **rija** | needs tasks: T2.5 | needs handoffs: HO-06 | needs decisions: D20 | feeds handoff: HO-07
+- Exactly the single revision-3 natural-language candidate and unchanged control; 48 unexposed validation questions, complete approved exclusions, native system A, 96 generations, counterbalanced batch-4 order. Both scorers score the same saved outputs locally.
+- Follow docs/t26_hf_pilot_proposed.md. Original scorer is primary for prompt selection. Report paired harm/quality/uncertainty and human review; no 47/48 cross-engine screen or format minimum.
+- Accept: frozen protocol and separate LAUNCH, complete verified outputs and review, all predeclared analysis; inconclusive keeps original prompt. This is development, never independent extraction acceptance.
+
+### T2.11 Canonical HF fixed-condition qualification (CPU + GPU)
+- Coordination: lead **rija** | needs tasks: T2.10 | needs handoffs: HO-04, HO-06 | needs decisions: D20, D21 | feeds handoff: HO-07
+- After D21 freezes final candidate configuration, collect a fresh 100-question reference plus identical replay under docs/t26_canonical_hf_v1_proposed.md. Require 100/100 exact raw generated token sequences and matching actual inputs/settings; report valid numeric replay separately.
+- Reference questions are independent of all earlier generation exposure including pilot; freeze support and all source/runtime/weight/tokenizer bindings. No gold enters inference. Preserve failures; changed configurations require new review and qualification.
+- Reference may also serve H19 and the exact matched V0 prefix only when predeclared and jointly approved. No duplicate replay counts as independent support.
 
 ### T2.8 Baselines V0 and V1 on validation (GPU)
 - Coordination: lead **rija** | needs tasks: T2.7 | needs gates: GATE_A | needs decisions: D1, D3, D5 | feeds handoff: HO-08

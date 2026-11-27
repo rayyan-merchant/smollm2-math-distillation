@@ -1,0 +1,95 @@
+{
+  "approvals": {
+    "rayyan": null,
+    "rija": null
+  },
+  "artifact_sha256": {
+    "docs/t26_canonical_hf_v1_proposed.md": "94d9cd5810d58a459ccd32f57dc9bb0d1ca2bd72a7c14710fe04ec2e1a29be1b",
+    "docs/t26_extraction_review_guide.md": "612a1751748d14e0e0b5fd26fe725bda8ac3acac28acee33daeeb739295c7ba5",
+    "docs/t26_gate_a_v2_proposed.md": "6c5b71c725721bbc31bd1941bb931cea5ee5373f5045f4bbdaa7e83cac9d7940",
+    "docs/t26_hf_pilot_proposed.md": "440c65c5310a18f3f1c3f6f1b4fe6b8c7d928fa7ed7e37f667907b756343d083",
+    "docs/t26_recovery_decision_proposal.md": "d66c49c116f1025ff7b5bfcb5aa98b976fbff78194befc3b385b82ec149592f1",
+    "docs/t26_recovery_governance_PROPOSED.patch": "75cf1931005048f78e134365e475cf46e50691a2d4e4e8d0770081476c2d32bf",
+    "progress/rija.md": "d846fafa61e556b692f2c72afc2ee35e2792665390fa1a07cdd9cc5b3c219432",
+    "results/runs/t26-recovery/bindings-TEMPLATE.json": "7b32230f8ab40fe75d7f971d2af3d8e0c5c64fb435cbbdd16b57622e154ee57e",
+    "results/runs/t26-recovery/compute-PROPOSED.json": "f0c8d3b7ad5d5a66a62e1b6c7f75a91f09447f0465cbb18f49e8efc6b5fbdcd6",
+    "results/runs/t26-recovery/development-review-packet.json": "019e5ff85ed2324f298183bee75c0b218741b5c69408a3b13041e5e213ec9e9d",
+    "results/runs/t26-recovery/development-review-sources.json": "5e691d3b0175cc8233de63693657f090ba1f1a906db11f28856872a108a75807",
+    "results/runs/t26-recovery/experimental-gold-acceptance.json": "ee1c2db14e770e53b45d5e41d3e15f1fa22c0184400e0ee8b2ac5e34a17063c1",
+    "results/runs/t26-recovery/exposure-inventory-proposed.json": "f6d533a42e16450ef3bfee14925ed1558360d045042ab5221af3fac10802dec7",
+    "results/runs/t26-recovery/extraction-criteria-PROPOSED.json": "415ec596e0cd71c758aff71c7bc25d23bfd121294a8d575a194f4d79e49ddce3",
+    "results/runs/t26-recovery/freeze-TEMPLATE.json": "f5b1affdbc13ce4cb7bb0671aeb2ec2592b5487d730f85c7d61a9541994175b8",
+    "results/runs/t26-recovery/governance-proposal.json": "81309fae5e989f87436d79da7f2105c5907232b7b4c1b1c6e503992c210b2787",
+    "results/runs/t26-recovery/hf-observer-source-review.json": "c19005759f3471df75d70d2a673ded6d0db1a424c2189620669ccde4b2f19b6c",
+    "results/runs/t26-recovery/hf-recovery-plan-PROPOSED.json": "0982833f609ff11c361d5495ec35333d6d9d38243085ea7f3ad139687c82444a",
+    "results/runs/t26-recovery/launch-TEMPLATE.json": "a0edc25f94be8e6e4edab69935d882dfcff4769195c2b049636ed9df526b682d",
+    "src/tinymath/eval/canonical_hf.py": "7f46b92702b6c82189a45dd2935b039c6f9b5dd70f73081329e227bd8733e8db",
+    "src/tinymath/eval/extraction_review.py": "825286c63f214924e6c5d2a3a6838e5ec7535e5c6262cb35d71e25a5aa1a1471",
+    "src/tinymath/eval/hf_prepare.py": "9ac88a3e171ea937b88843ba65d5c83ba54339f94b7273c00f64302bccacf65a",
+    "src/tinymath/eval/hf_recovery.py": "292867fae847f21e1592f1e31ea654867b5dd57385a4438999472026840251ac",
+    "tests/test_evaluator.py": "e8e68cbf1530f3cae06380838360b65be291e98926d146ea81a2d03a84add632",
+    "tests/test_scorer.py": "3fffdf11d7d29e56534a547febc8ac89e924c167213b7aa038aa084c391ff01f"
+  },
+  "base_commit": "ed36e71adfcb274292eed3f5212dd170377aab52",
+  "blocker_closed": false,
+  "gate_passed": false,
+  "governance_applied": false,
+  "governance_base_unchanged": true,
+  "gpu_launched": false,
+  "handoff_published": false,
+  "human_labels_supplied": false,
+  "lead": "rija",
+  "legacy_gold_mutation_acceptance": {
+    "gold_correct": 500,
+    "mutations_correct": 0,
+    "n_each": 500,
+    "passed_tests": 2
+  },
+  "patch_apply_check": "passed",
+  "protected_sha256": {
+    "DECISIONS.md": "f0aad7636539ccf8c9fd90a75c75b08d10f8872abbf6aa6847b3487035373729",
+    "blockers/BL-0007.md": "c52053c5264a6395b28aca4848b704cfd88cd303244eac58c78df179dfbfece4",
+    "configs/prompts.yaml": "d169f570dad79bbb662ae600d2fbbd51eb4913ee5c35b81ffbbea71ed8924440",
+    "gates/gates.yaml": "3bb8c678e04ddfe8e2c13436f751ba70173a007c5b2a2eb8300d3b73d8a2e89a",
+    "src/tinymath/eval/engine_agreement.py": "12c0cc907ca6d004bc8b38b0d3bc7e0bc84ab3df90c5131a1570f7f4f65f693f",
+    "src/tinymath/eval/generation.py": "4f131c8e8315860c51b6f2f125daa3c3f6c8218c91ef21e60bf8bb10053af70d",
+    "src/tinymath/eval/prompts.py": "cf8c2f228c579ade2ce6fd091cfddc6e6ebf597235f7b9d3e4cc96100e2f3020",
+    "src/tinymath/eval/scorer.py": "3a456496807c96474ef5f4a129526c0b253c8061047908e2a83707f5f040abae",
+    "state/tasks/T2.6.yaml": "87956882cef44440ecb4da870cfb021bff27b20fb01f33dc7ed5c821648c1a10",
+    "tasks.yaml": "a9dd5f8fe3ab629a249c1da1ca1d2018bfcf571f324c3396c2201d347748936e",
+    "tests/golden_prompts.txt": "dff70ca087afb09b00602b4f46555874c4bb8e21fd66c89cac10ebffa0bbe073"
+  },
+  "real_sample_selected": false,
+  "ruff": "passed",
+  "saved": "2026-11-27",
+  "scope": "CPU_PREPARATION_ONLY_NOT_GOVERNANCE_OR_GPU_ACCEPTANCE",
+  "shadow_graph_validation": "definitions OK: 76 tasks, 26 handoffs, 10 gates, 21 decisions, no deadlocks",
+  "shadow_render_check": "passed",
+  "started": "2026-11-26",
+  "tests": {
+    "final_focused": {
+      "failed": 0,
+      "passed": 29,
+      "sha256": "b89ac3bdf5e8c2cac4e2e49e607f8ee49b46e72737deca86bad8dbdf1ce8ea85",
+      "skipped": 0
+    },
+    "final_noncoordination": {
+      "failed": 0,
+      "passed": 904,
+      "sha256": "52563a661d289e01420e7b58e9ce7fb35856a8b4b554c6cc0cd7f4bd64ee4106",
+      "skipped": 16
+    },
+    "full_checkpoint": {
+      "failed": 0,
+      "passed": 938,
+      "sha256": "cf8fc7da4620f072cd4de935a74881e20f8dcffea4dcf840962826e657fb77a0",
+      "skipped": 16
+    }
+  },
+  "unchanged_coordination_tests_in_full_checkpoint": 37,
+  "versions": {
+    "math-verify": "0.9.0",
+    "numpy": "2.2.1",
+    "sympy": "1.14.0"
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "approvals": {
+    "rayyan": null,
+    "rija": null
+  },
+  "base_commit": "ed36e71adfcb274292eed3f5212dd170377aab52",
+  "base_sha256": {
+    "CLAUDE.md": "0efd36570ab8e316f56de67ce88e7385ade0f33f0b14fe505005c0f2827ef506",
+    "COORDINATION.md": "26898782f6a1147b4cb458a1b7cfdd5c4d9c139d4d6aa54d72206ed323b1f6d6",
+    "DECISIONS.md": "f0aad7636539ccf8c9fd90a75c75b08d10f8872abbf6aa6847b3487035373729",
+    "HUMAN_TASKS.md": "db3033b409066e99ea5919e66849856599378c1a6860e3a747be29c9555a6464",
+    "TASKS.md": "1dd6aa37dde0168caca1317dfddb607178af24f1af517eafd10a19b9784d3ce1",
+    "agents/RAYYAN.md": "3633169e933d4937398bdb56933622255f38316309bc1cd51ac2851c3bb1ed20",
+    "agents/RIJA.md": "18444bca583b57e700d123b776f59bc8e52b2c9e3de41fc07474b6af61449972",
+    "gates/gates.yaml": "3bb8c678e04ddfe8e2c13436f751ba70173a007c5b2a2eb8300d3b73d8a2e89a",
+    "handoffs/registry.yaml": "bfc72bfd140ae0e67f14ce61f040150461820aec504703110869b21498a7e1a6",
+    "tasks.yaml": "a9dd5f8fe3ab629a249c1da1ca1d2018bfcf571f324c3396c2201d347748936e"
+  },
+  "files": [
+    "DECISIONS.md",
+    "TASKS.md",
+    "tasks.yaml",
+    "CLAUDE.md",
+    "COORDINATION.md",
+    "gates/gates.yaml",
+    "handoffs/registry.yaml",
+    "agents/RIJA.md",
+    "agents/RAYYAN.md",
+    "HUMAN_TASKS.md"
+  ],
+  "live_state_changed": false,
+  "origin_main": "aaca1d27918bc72ea06eb1b66cf86afed66ae32f",
+  "patch_sha256": "75cf1931005048f78e134365e475cf46e50691a2d4e4e8d0770081476c2d32bf",
+  "proposed_sha256": {
+    "CLAUDE.md": "a5c1120c5ec6dfc014de3017d5da9a26f0636f1a5c096aa7209e92f7aa6311d9",
+    "COORDINATION.md": "a6903f8ef07b21f7ff17280a515b3a3d6e0a5204e222408c505fc40a3c2c4bda",
+    "DECISIONS.md": "abf3046d93e82a25cf27e6842f5e671ed9a479a71b03dead8ad432c58f39b4c3",
+    "HUMAN_TASKS.md": "0704656a3b99e7cdd18e0a4c9b636d49616f44dcb68dd9c7862e97b5c9e205ae",
+    "TASKS.md": "84b1b112468f216da0ae2e58a212a105fe3da0addcb7f17f7bbd07b72ef4f0f6",
+    "agents/RAYYAN.md": "d07cbdb7f8c2edec4c8b36f49d764226e31ef950186f57cdda0cb244977e68f2",
+    "agents/RIJA.md": "9f098348e6a0137ca1870d52d268b405c0ef18a1e6e1076d15ce6545b361c256",
+    "gates/gates.yaml": "c850243a4c77a6590b2598c05f17294417583fee4ace01e0b6621290373a2298",
+    "handoffs/registry.yaml": "45ad8aefa748705d19dea85986460e7ceae899291b17d4344eac914bce580fb4",
+    "tasks.yaml": "eb1e8c40a17fcae18870033e293b51e188ca0a56d0769d63b384f58207a51465"
+  },
+  "shadow_graph_validation": "definitions OK: 76 tasks, 26 handoffs, 10 gates, 21 decisions, no deadlocks",
+  "status": "PROPOSED_NOT_APPLIED"
+}

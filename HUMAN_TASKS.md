@@ -108,3 +108,6 @@ A bug in something you published: revoke it, tell the consumers, fix, re-create,
 
 
 Active ownership and audit assignment are defined in COORDINATION.md, tasks.yaml and agents/RAYYAN.md / agents/RIJA.md. H12-riya is retained under Rayyan. Historical Riya signoffs are not new active approvals.
+
+## `H19` — independent extraction-policy acceptance (proposed D20/D21 transition)
+Rija and Rayyan independently label accepted and rejected confirmation outputs, gold-blind, under approved precision/recall criteria frozen before results. Resolve disagreement only after independent sheets are sealed. Review development outputs separately; they cannot alone accept the grammar. If D21 retains the unchanged scorer, record the actual no-new-grammar review and regression evidence explicitly; never fabricate confirmation labels. New grammar is not adopted before H19 passes.

@@ -1,0 +1,43 @@
+{
+  "approvals": {
+    "rayyan": null,
+    "rija": null
+  },
+  "base_commit": "11aac87f6d1c97d83f4dda5c1653f60ceb0ddc60",
+  "base_sha256": {
+    "CLAUDE.md": "0efd36570ab8e316f56de67ce88e7385ade0f33f0b14fe505005c0f2827ef506",
+    "COORDINATION.md": "26898782f6a1147b4cb458a1b7cfdd5c4d9c139d4d6aa54d72206ed323b1f6d6",
+    "DECISIONS.md": "f0aad7636539ccf8c9fd90a75c75b08d10f8872abbf6aa6847b3487035373729",
+    "HUMAN_TASKS.md": "db3033b409066e99ea5919e66849856599378c1a6860e3a747be29c9555a6464",
+    "TASKS.md": "1dd6aa37dde0168caca1317dfddb607178af24f1af517eafd10a19b9784d3ce1",
+    "agents/RAYYAN.md": "3633169e933d4937398bdb56933622255f38316309bc1cd51ac2851c3bb1ed20",
+    "agents/RIJA.md": "18444bca583b57e700d123b776f59bc8e52b2c9e3de41fc07474b6af61449972",
+    "gates/gates.yaml": "3bb8c678e04ddfe8e2c13436f751ba70173a007c5b2a2eb8300d3b73d8a2e89a",
+    "handoffs/registry.yaml": "bfc72bfd140ae0e67f14ce61f040150461820aec504703110869b21498a7e1a6",
+    "tasks.yaml": "a9dd5f8fe3ab629a249c1da1ca1d2018bfcf571f324c3396c2201d347748936e"
+  },
+  "checks": {
+    "graph": {
+      "exit_code": 0,
+      "output": "definitions OK: 76 tasks, 26 handoffs, 10 gates, 21 decisions, no deadlocks\n"
+    },
+    "render": {
+      "exit_code": 0,
+      "output": "TASKS.md in sync with tasks.yaml\n"
+    }
+  },
+  "patch_sha256": "552154e971ae7f805ba1cdc2a7b86a64ad0d4fbebb106cff7acf8b9da4c37d47",
+  "proposed_sha256": {
+    "CLAUDE.md": "45b5df80eda425aa34ab818cf5e47c7fbd2ab9ef58df0eb92ad38cff3b13eae2",
+    "COORDINATION.md": "1ea7941d24f1e9c11e1000cb60c0e6efc71c21d45b83c8f54c00a6e0c9985839",
+    "DECISIONS.md": "79ab398773adffd8244a840e416bf4f30e357fb658f6e0d814fd40b115e9f654",
+    "HUMAN_TASKS.md": "0704656a3b99e7cdd18e0a4c9b636d49616f44dcb68dd9c7862e97b5c9e205ae",
+    "TASKS.md": "84b1b112468f216da0ae2e58a212a105fe3da0addcb7f17f7bbd07b72ef4f0f6",
+    "agents/RAYYAN.md": "18a887839b3c729741cd9b046735d4988eacf839fedc230065aa15aa61aae663",
+    "agents/RIJA.md": "56b407e92400953c045e570478e75651e81ca92c9ff0264e477e8be964d45cea",
+    "gates/gates.yaml": "c850243a4c77a6590b2598c05f17294417583fee4ace01e0b6621290373a2298",
+    "handoffs/registry.yaml": "110b259488416c5adbaec2c8a17b3fb0ed4f6a9373aae5a2687f2ce76f72bdca",
+    "tasks.yaml": "eb1e8c40a17fcae18870033e293b51e188ca0a56d0769d63b384f58207a51465"
+  },
+  "status": "PROPOSED_NOT_APPLIED_NO_APPROVALS"
+}

@@ -1,0 +1,118 @@
+{
+  "aggregate_path": "results/runs/t26-self-agreement-results-01.json",
+  "aggregate_sha256": "4590d08ddb1ea113474a07bce41fc92e32241971085f47b8a70cd7afe2058e42",
+  "analysis_invocations": 1,
+  "analysis_source_commit": "c7eb064e5a02875327fe95b562a493a17222647a",
+  "cpu_validation": {
+    "command": "python3 -m pytest tests/test_evaluator.py -q -k 'self_agreement or token_sink or token_capture'",
+    "deselected": 144,
+    "passed": 29
+  },
+  "diagnostic_only": true,
+  "formal_t26_passed": false,
+  "plan_file_sha256": "e2c7a190a890d3ff892c0c68335413be6c9aa7cf862666291d625df892fae917",
+  "prereg_sha256": "b6d378a727a612b605e10e4b0f3ae44eae48535cdd901e2a5c174c9afd8163b6",
+  "preservation": {
+    "only_approved_exception": "src/tinymath/eval/generation.py",
+    "snapshot_files": 70,
+    "unchanged": 69
+  },
+  "scope": "No retries, new arms, scorer/prompt/config/lock changes, gate changes, or remote Git publication.",
+  "sessions": {
+    "hf": {
+      "adapter_source_sha256": "4f131c8e8315860c51b6f2f125daa3c3f6c8218c91ef21e60bf8bb10053af70d",
+      "finished_at": "2026-11-24T20:38:33.952920+00:00",
+      "generation_config_file_sha256": "87b916edaaab66b3899b9d0dd0752727dff6666686da0504d89ae0a6e055a013",
+      "gpu_and_driver": "Tesla T4, 580.178.04\nTesla T4, 580.178.04",
+      "gpu_name": "Tesla T4",
+      "kernel": "syedarijaali/tinymath-t26-self-agreement-hf/1",
+      "private_output_directory": "/private/tmp/tinymath-t26-self-launch-01/downloads/hf/tinymath-t26-self-hf",
+      "provider_status": "COMPLETE",
+      "python": "3.13.16",
+      "session_receipt_sha256": "15a6a95c1a4641f0e20920945bcdf2ee80c2d4bc302660630e245acb8abc8514",
+      "started_at": "2026-11-24T20:07:24.201555+00:00",
+      "tooling_source_sha256": "7b47881edfa3a3f8ca6af1d8c14f4726ac74cf9ad46efe85a5d74a18ada6baea",
+      "torch_cuda": "13.2",
+      "unobserved": {
+        "attention_backend": "adapter default/auto; actual backend not observed",
+        "runtime_config": "not observed; hooks not approved",
+        "runtime_eos": "not observed; comparison normalization uses declared EOS2"
+      },
+      "verification": {
+        "arm_hashes_counts_order_verified": true,
+        "arms": {
+          "H0": 100,
+          "H1": 100,
+          "H2": 100,
+          "H3": 100
+        },
+        "engine": "hf",
+        "frozen_lock_replay_verified": true,
+        "gpu_name": "Tesla T4",
+        "no_agreement_metrics_calculated": true,
+        "payload_hashes_verified": true,
+        "source_commit": "c7eb064e5a02875327fe95b562a493a17222647a",
+        "source_manifest_verified": true,
+        "status": "verified",
+        "tooling_hashes_verified": true,
+        "worker_elapsed_seconds": 1869.752512226
+      },
+      "versions": {
+        "numpy": "2.5.4",
+        "tokenizers": "0.23.3",
+        "torch": "2.15.0+cu132",
+        "transformers": "5.22.2",
+        "vllm": null
+      },
+      "worker_receipt_sha256": "f1f29fe8ca57746c6ad2a28df10ee41d2e27ab9335ad507c5e38c2dce4c30f95"
+    },
+    "vllm": {
+      "adapter_source_sha256": "4f131c8e8315860c51b6f2f125daa3c3f6c8218c91ef21e60bf8bb10053af70d",
+      "finished_at": "2026-11-24T19:41:14.678608+00:00",
+      "generation_config_file_sha256": "87b916edaaab66b3899b9d0dd0752727dff6666686da0504d89ae0a6e055a013",
+      "gpu_and_driver": "Tesla T4, 580.178.04\nTesla T4, 580.178.04",
+      "gpu_name": "Tesla T4",
+      "kernel": "syedarijaali/tinymath-t26-self-agreement-vllm/1",
+      "private_output_directory": "/private/tmp/tinymath-t26-self-launch-01/downloads/vllm/tinymath-t26-self-vllm",
+      "provider_status": "COMPLETE",
+      "python": "3.13.16",
+      "session_receipt_sha256": "d486b9f95cf2a4ac113a0b2a2f2766c0d9ccd5c1f1f1c929ad7694e70c59b880",
+      "started_at": "2026-11-24T19:29:18.564960+00:00",
+      "tooling_source_sha256": "7b47881edfa3a3f8ca6af1d8c14f4726ac74cf9ad46efe85a5d74a18ada6baea",
+      "torch_cuda": "13.2",
+      "unobserved": {
+        "attention_backend": "adapter default/auto; actual backend not observed",
+        "runtime_config": "not observed; hooks not approved",
+        "runtime_eos": "not observed; comparison normalization uses declared EOS2"
+      },
+      "verification": {
+        "arm_hashes_counts_order_verified": true,
+        "arms": {
+          "V0": 100,
+          "V1": 100,
+          "V2": 100,
+          "V3": 100
+        },
+        "engine": "vllm",
+        "frozen_lock_replay_verified": true,
+        "gpu_name": "Tesla T4",
+        "no_agreement_metrics_calculated": true,
+        "payload_hashes_verified": true,
+        "source_commit": "c7eb064e5a02875327fe95b562a493a17222647a",
+        "source_manifest_verified": true,
+        "status": "verified",
+        "tooling_hashes_verified": true,
+        "worker_elapsed_seconds": 716.1160331430001
+      },
+      "versions": {
+        "numpy": "2.4.6",
+        "tokenizers": "0.23.3",
+        "torch": "2.14.0+cu132",
+        "transformers": "5.20.2",
+        "vllm": "0.33.0"
+      },
+      "worker_receipt_sha256": "717b0273b27994dd0a55e448808fa4492a1ba929b8a4b0e5406cb1e1d80e9685"
+    }
+  },
+  "status": "complete_verified"
+}

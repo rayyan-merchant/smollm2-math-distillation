@@ -253,6 +253,429 @@ Implemented eval/final_eval.py, scripts/final_eval.py, docs/final_evaluation.md 
 Updated main to merged PR #26 at 9556b66. H15 done and schema-v2 gate/source bindings verified with manifest 65c036ef700fdc06bdebef86ce526ed2ebe7b4f1223440a20671246cfda957c8. Exported 50 dev and 204 test rows locally, plus 254 question-only rows. 44,000 independent checks; 141 parameter tests pass with private acceptance; scoped Ruff passes. Determinism, disjoint templates/seeds, baseline identity/golds, precision, uniqueness, grammar, isolation and all export manifest bindings pass. T2.9 marked done via tracker. Created verified HO-09 DRAFT containing only the question-only artifact hash and aggregate evidence. Gold/catalogs/packet remain local and ignored; no data uploaded or model evaluation run. Human question-only upload/publication and Riya acknowledgement remain.
 
 
+## 2026-11-23 — T2.5 complete; T2.6 real 100-item agreement fails
+
+Updated latest main and verified HO-03/04/06. T2.5 execution acceptance recorded on main at 095756d with explicit user instruction; original poor accuracy/format evidence and later predeclared probes retained. Added tested 100-item agreement runner on PR #27. First private free T4 attempt completed HF100 then vLLM failed forked-CUDA initialization; preserved safe failure receipt, added explicit spawn (same method as prior successful evaluator), and reran both engines with identical IDs/prompts/token hashes/config/canonical sources. Version 2 COMPLETE: both engines100, sealed source/worker/payload/receipts and exact frozen environment locks verify. Formal agreement 1/100 (1%) vs required97%; HF99 and vLLM98 missing extractions, 99 disagreeing IDs saved; missing pairs never agree. CLI correctly exits1. T2.6 remains partial pending team review/remediation of strict output compliance, fresh pinned paired acceptance, and PR review. 108 evaluator tests and scoped Ruff pass; additional scorer/prompt/test-lock checks191 passed/11 optional skips. Task graph/docs pass. No raw output, gold, private catalog or prompt committed; no test/final evaluation or paid compute. Gate A/HO-07 remain blocked.
+
+## 2026-11-25 — T2.6 registered diagnostic completed (Rija)
+
+Following the user's explicit LAUNCH and subsequent review-and-work instruction,
+both original private version-1 sessions completed on Tesla T4. Downloaded HF,
+reverified both payloads/locks/source hashes and all eight 100-item arms, and ran
+the single frozen analysis invocation after RESULTS READY. Exact actual inlet
+hashes, arm orders/batch sizes and output hashes/counts verify. The 70-file
+preservation snapshot retains 69 unchanged files and only the approved
+record-only generation.py exception. No retry, replacement session or new arm.
+
+Registered result: R3 / replay-nondeterministic, naming vLLM. Token replay:
+HF 100/100, vLLM 92/100. Batch sensitivity matches: HF 84/100, vLLM 93/100;
+order matches: HF 87/100, vLLM 85/100; cross-engine reference matches: 83/100.
+Strict corrected numeric agreement is 0/100 in every registered comparison.
+This is diagnostic evidence, not formal gate acceptance or a kernel-cause claim.
+
+Evidence: results/runs/t26-self-agreement-results-01.json (exact aggregate),
+t26-self-agreement-execution-01.json (sanitized execution/verification receipt),
+and t26-self-agreement-review-01.md (interpretation, limits and unexecuted next
+protocol proposal, including a draft Rayyan review request). Raw outputs/token
+arrays remain private outside Git. Frozen parser/capture/decision fixture
+validation: 29 passed, 144 unrelated tests deselected. No inference rerun.
+
+BL-0007, PR #27, scorer, prompts, configs, locks and gates remain unchanged.
+The frozen R3 rule requires escalation. Rayyan's environment/determinism review
+and separate approval for previously excluded runtime-capture hooks and any
+follow-up GPU protocol are needed before another run. Numeric output-format
+compliance remains a separate blocker. No remote Git publication or team message
+was sent; this result commit is local only.
+
+## 2026-11-25 — T2.6 follow-up 02 proposal drafted (Rija)
+
+At the user's request, prepared a detailed non-executable proposal and JSON plan
+for runtime configuration capture plus a controlled V1 multiprocessing comparison.
+Version-specific official vLLM 0.33.0 documentation/source identifies
+VLLM_ENABLE_V1_MULTIPROCESSING as a candidate distinct from the retained spawn
+start method. Current official batch-invariance requirements exclude the recorded
+T4 capability 7.5 path from this proposal. These findings motivate review, not a
+claim that the candidate fixes replay or numeric answer agreement.
+
+Proposed six arms: vLLM MP=1 reference/replay, vLLM MP=0 reference/replay, and HF
+reference/replay, in three fixed-order serial sessions. Same sealed 100-item
+request, fp16, batch4, seed0, max512, model pins and frozen environment locks.
+Draft specifies observer provenance/required fields, exact validity/outcome
+precedence, resource/quota ceilings, queue/failure boundaries and no retries.
+Rayyan owns the environment/T4 support/accessor review; Rija owns diagnostic
+implementation and review. New instrumentation approval, CPU fixtures, FREEZE
+and a separate LAUNCH are explicitly pending. No code or GPU execution changed.
+
+Files: results/runs/t26-followup-proposal-02-DRAFT.md and
+results/runs/t26-followup-plan-02-DRAFT.json. Verified JSON consistency, six unique
+arms, completion/token/runtime/quota arithmetic, source-evidence hashes, exact
+request/model binding and original 70-file preservation (69 unchanged plus the
+already-approved generation.py exception). Documentation-only change; no new
+inference, result reanalysis, tests or human approvals claimed. Source links are
+in the proposal. BL-0007, gates, governance and frozen study 01 remain unchanged.
+
+## 2026-11-26 — supplied review integrated; format pilot drafted (Rija)
+
+Integrated the user's source-level review of Study 02. Retrieved the cited
+vLLM 0.33.0 and Transformers 5.22.2 upstream release files without executing them
+and recorded upstream-only hashes/capture points in
+t26-observer-source-review-02-DRAFT.json. Effective core-client type, returned
+post-update EngineCoreRequest sampling settings and HF decoding-dispatch capture
+are proposed. Installed package hashes and runtime support remain unverified.
+When explicitly asked about observer implementation, the user selected “Review
+updated proposal first.” No implementation approval or human signoff inferred.
+
+Prepared a separate one-candidate format-pilot proposal/JSON plan: 48 development
+validation questions disjoint from the original formal 100 and reviewed prior
+exposure inventory; no IDs selected yet. Current prompt control versus a final-line
+instruction without a numeric example/boxed placeholder, paired across engines,
+12 counterbalanced blocks of four; 192 planned completions. Specifies strict
+numeric validity, matching valid pairs, truncation, correctness, constant-answer
+red flags and independent human review. Existing scorer, formal 100-item checker,
+production prompts/system A and token cap remain unchanged. Team governance
+review, implementation approval, fixtures, FREEZE and separate pilot LAUNCH are
+required; this is neither T2.8 nor D19 adoption.
+
+Confirmed PR #27 still OPEN at cdbffcc61dc29cb78953542cee94b4986e6badcc. Counting
+correction 2c3854b remains local and ready for separately authorized peer-reviewed
+integration; no PR/blocker edit, push or merge. User-reported label counts 73/75
+and original truncations 9/8 are attributed, not falsely reported as fresh analysis.
+Original private prediction hashes still match the frozen plan.
+
+Resource conflict documented: format-pilot conservative reservation 14,600 seconds
+plus Study 02 14,800 totals 29,400 seconds (8 h 10 m), beyond the last recorded full
+six-hour quota. Prioritize format-pilot GPU review and recheck actual accounting
+and fresh quota before any later Study 02 submission; CPU/source reviews can
+progress independently. No combined launch approval, paid compute or silent cap cut.
+
+Validated JSON/prompt hashes, sample/design arithmetic, balanced block schedule,
+resource totals, upstream-versus-installed provenance and unchanged original-file
+hashes. Documentation-only work; no new GPU run, scoring, observer code, test data
+access, team message or publication. Drafts remain for the user's review.
+
+## 2026-11-26 — adopted approved two-lead work distribution (Rija)
+
+At the user's instruction, fetched and reviewed main at
+18351e6a54b4ac2f8dfe6e315e8eb588959c3294, including active role files, historical
+Riya notice, ownership/task graph, handoff/gate rules and coordination instructions.
+The prior shared Rija/Riya execution arrangement is superseded by this approved
+two-lead distribution: Rayyan owns data/licensing/teacher/pools/training and shared
+environments/utilities; Rija owns evaluation/inference/quantization/analysis and
+clean-clone validation. This checkout's ignored local identity is now rija. New
+work is attributed only to the active owner; Riya's historical evidence is retained.
+
+Preserved all existing task branches, including the frozen diagnostic branch,
+and integrated origin/main on rija/two-lead-integration (merge 73446bf). No frozen
+study source, preregistration or plan differs from its c7eb064 bytes. Existing
+T5.3 and former Riya T3.4 work remain on their preserved task branches; their
+acceptance/integration is not inferred from readiness on this checkout. Rayyan
+now owns review and completion of the former data deliverables. No new approval,
+acknowledgement, handoff publication or task completion was fabricated.
+
+Session owe/readiness checked under rija. T2.6 remains the immediate critical
+workstream; format-pilot/observer drafts retain their pending review status.
+Future governance requires both active humans; ordinary implementation review
+comes from the other active lead. Existing acceptance thresholds, test locks and
+FREEZE/separate LAUNCH requirements remain in force.
+
+Validation after integration: graph definitions pass (73 tasks, 26 handoffs,
+10 gates, 19 decisions; no deadlocks); TASKS documentation is in sync;
+31 coordination tests passed in 176.90 seconds, including all three migration
+regressions. No remote push, GPU execution or governance edit was performed here.
+
+## 2026-11-26 — format-pilot review clarification revision 2 (Rija)
+
+Applied the supplied three-point review to both Markdown and JSON pilot drafts.
+Added a per-engine stop when the unrounded paired candidate-minus-control
+correctness CI95 upper bound is below zero (10,000 paired draws, seed0); a bound
+at zero does not trigger and a non-trigger does not prove noninferiority. Actual
+GPU model fields are required. Different models label cross-engine counts as
+hardware-confounded and exclude them from readiness; missing fields are invalid,
+and matching but non-T4 models are a protocol deviation. All measured flags/counts
+remain visible even if an earlier routing rule fails.
+
+Added a whole-chain quota guard before spending pilot quota. Pilot reservation
+14,600 seconds leaves only 7,000 from an unused 21,600-second allowance. Retaining
+the historical formal worker's recorded 3,500-second cap, the same provisional
+multiplier2 and buffer600 gives a provisional formal reserve of 7,600. Together
+22,200 exceeds the unused full allowance by600. This is not feasibility proof for
+a future formal configuration: its actual reviewed plan/accounting may need more.
+GPU launch therefore remains NO_GO pending verified current quota/accounting and
+a complete pilot-plus-formal reservation. No silent cap cuts, assumed refresh,
+paid scaling or counting Study02 quota twice. CPU-only implementation can be
+approved separately; Study02 remains source/CPU review only.
+
+Fetched main and verified 18351e6 is already an ancestor of this integration
+checkout; local identity is rija. No governance or frozen study edits. Verified
+revision-2 JSON/Markdown routing/resource agreement, unchanged prompt hashes,
+historical worker cap binding, unselected sample and no-launch flags. User review
+recommended implementation after clarifications; explicit Rija CPU implementation
+approval is still pending under the previous review-first decision. No sample
+selection, implementation, new tests, scoring, FREEZE or GPU submission occurred.
+A SHA256 review bundle will supply the machine-readable artifacts with this commit.
+
+## 2026-11-26 — reviewed PR30 and repaired/merged PR31 (Rija)
+
+User requested review and merge of both PRs if sound. PR30 was already merged at
+29e404956341c3ea72d09a1726ad12e60d4ef59d. Independently audited all five pinned
+metadata records and six raw source files against pins, sizes and SHA256 receipts;
+two collector tests and scoped Ruff pass. T1.2's raw-material deliverable is valid;
+H2 publishability review remains separate and unfinished.
+
+PR31's full POSIX-string sorting changed the original Linux digest for nested
+prefix names (a.txt alongside a/child.txt). Added an independent fixed historical
+hash regression and Windows-path simulation: two compatibility cases failed on
+the original PR. Prepared a one-line repair sorting case-sensitive relative path
+components while serializing POSIX separators. The user explicitly confirmed
+Rayyan approved the prepared patch, satisfying both-active-lead review for the
+coordination-code amendment. No historical published hash or artifact byte changed.
+
+All 37 coordination tests passed in the reviewed snapshot (175.34 seconds).
+Rebased review code matched that snapshot exactly; final 11 focused licence/hash/
+team checks passed, plus scoped Ruff, graph validation and task-document checks.
+HO-06 verifies all three published artifact hashes. Windows-authored blocker CRLF
+bytes remain unchanged; CRLF-aware whitespace checks pass.
+
+Rayyan concurrently updated the PR to resolve its progress-log conflict and
+preserve line endings. Fetched those commits, retained them, and fast-forward
+pushed only the approved repair as 8d0308256191ff3e639741f84ba13ab1461b786a.
+Recorded an APPROVED GitHub review as Srijaali and merged PR31 with an exact-head
+check. Verified MERGED at 6f1c5a14942f1ba745390b61ddb12122dc4f678a; fetched and
+integrated that main into this local Rija integration branch. Other local task
+branches/pilot drafts/frozen evidence are preserved. No GPU run or data edit.
+
+Post-merge readiness still lists Rayyan's HO-03 acknowledgement and open BL-0010.
+The repair/review/merge condition is now met; Rayyan must verify on his host and
+close his blocker, acknowledge HO-03 after review/verification, then rerun T3.4
+readiness. No acknowledgement, blocker closure, licence signoff or T3.4 completion
+was fabricated by this review. The separate pilot CPU approval remains pending.
+
+## 2026-11-26 — T2.6 exploratory root-cause investigation (Rija)
+
+User's attached request explicitly authorized saved-validation CPU diagnostics,
+an isolated experimental extractor, tests and reviewable proposals. Current main
+was integrated through 441f42d. Readiness still reports BL-0007; no formal task
+start/finish, blocker closure, governance change, Gate A signature or HO-07 publish.
+
+Implemented experimental_extraction.py and extraction_forensics.py separately
+from the approved scorer. Preserved local checkpoints/audits v1–v4. Final v4
+reprocesses 1,000 saved outputs with sealed hashes, validation-only gold, actual
+Study 01 token hashes and unchanged correctness comparison. Original strict
+numeric coverage is 0/100 each; final experimental HF 55 / vLLM 58; matching 50/100,
+both-valid 54, conditional 50/54. Mathematical correctness 5/100 and 6/100. Independent
+human extraction labels are pending; FP/FN rates remain null. Reproduced all seven
+Study 01 token comparisons, including replay HF 100 / vLLM 92 and cross-engine 83.
+Verified the saved request's question text matches all 100 locked validation IDs.
+
+Added CPU-only format_pilot.py planning/rendering/analysis safeguards and
+runtime_source_audit.py installed-source hashing without engine imports. Revision 3
+separately proposes the user's natural-language candidate, preserving revision 2.
+Synthetic checks do not select real 48 IDs or implement/authorize a GPU worker.
+The provisional pilot + formal 22,200 s exceeds six hours by 600 s; accounting remains
+unconfirmed. No new inference packages were installed into the owned GPU stacks.
+
+Evidence: full CPU suite910 passed / 16 skipped (before final source helper/quality
+additions); final focused 99 passed / 265 deselected; earlier scorer/evaluator/stats/
+prompts/lock scope 525 passed / 11 skipped; explicit real-validation scorer checks
+2 passed (500 gold conversions correct, 500 digit mutations rejected); scoped Ruff
+passes. Original scorer, prompts, generation adapter and formal 97 threshold unchanged.
+
+Detailed 17-section report: docs/t26_root_cause_investigation_20261126.md.
+Recommend both-human review of canonical HF student evaluation plus separate
+vLLM substitution qualification; no policy adoption performed. Real pilot,
+Study 02 observer/source verification, independent labels and formal acceptance
+remain pending. Private raw inputs and review packet now also have a durable
+hash-manifested copy outside Git at Desktop/tiny math/private-evidence/t26-20261126.
+Eight files from an older separate probe temp directory are unavailable; recover
+that exposure inventory before development-sample freeze. No remote push, upload,
+paid compute, training, teacher generation or final/test access occurred.
+
+## 2026-11-26 — proposed canonical HF recovery package (Rija)
+
+Built on ae1e2f1 and integrated latest main aaca1d2 (HO-09 acknowledgement) by
+merge ed36e71; re-fetched main before delivery. Current BL-0007/T2.6/task/gate/
+handoff states and production scorer, prompts, generation and 97/100 comparator
+remain unchanged. No governance patch applied or actual approvals recorded.
+
+Prepared exact ten-file governance diff in docs/t26_recovery_governance_PROPOSED.patch,
+with D20/D21 left TBD, separate deferred T2.6 qualification and new T2.10/T2.11/H19
+canonical path to T2.7/Gate A/HO-07. Isolated shadow validation: 76 tasks, 26 handoffs,
+10 gates, 21 decisions, no deadlocks; generated task docs and git apply --check pass.
+Documented the necessary future scripted BL-0007 scope transition; did not execute it.
+
+Implemented isolated canonical_hf.py worker/capture/receipt guards, hf_prepare.py
+refusing sample selection without complete jointly attested exclusions, hf_recovery.py
+four-cell analysis and fixed replay metrics, extraction_review.py gold-blind human
+label preparation/adjudication/precision-recall aggregation. Uses shared hash/seed/IO
+helpers. Original grammar stays unchanged; frozen-hash guard prevents relabeling a
+new policy as the original scorer. Real T4 compatibility and active policy/Gate A
+integration remain pending approval and runtime evidence.
+
+Recovered the missing probe's 20 question IDs from its sealed archive/hash-bound
+request, all inside original 100. Verified failed T2.6 v1 IDs match the same 100.
+Known exclusions union 100; available 400 before new runs, but complete=false until
+both humans attest no other exposures. No real sample selected. Prepared private
+UTF-8 gold-blind development sheets: 139 unique texts map to all 1,000 saved outputs,
+76 algorithm-accepted and 63 rejected; both strata included, duplicate mappings kept.
+No human labels filled. Independent confirmation criteria are proposed, not approved.
+
+Single HF-only pilot proposal uses exact revision 3 text, 48 pairs/96 generations,
+original scorer primary plus frozen experimental secondary, no 47/48 cross-engine
+screen. Fresh canonical qualification proposes 100 reference + 100 repeat, exact
+100/100 tokens; approved reference reuse can avoid extra confirmation generations.
+Provisional recovery cap reservation 14,600 s; recovery+baseline base caps 43,800 s,
+actual accounting/schedule and conditional changed-configuration requalification
+still need review. Study 02 is deferred with zero recovery reservation.
+
+Validation: full-suite checkpoint 938 passed / 16 skipped including 37 coordination tests;
+final non-coordination suite 904 passed / 16 skipped; final focused 29 passed; scoped Ruff
+and whitespace checks pass. Approved scorer real-validation acceptance 2 passed;
+experimental grammar independently re-scored 500 converted gold solutions with 500
+correct and 500 digit mutations with 0 correct. This uses the established scorer test
+conversion, not a substitute for Rayyan's absent shared training converter. No test
+gold, GPU job, paid resource, teacher/training generation, handoff publication or
+remote push. Review entry point: docs/t26_recovery_decision_proposal.md. Human
+approvals, development/independent labels, source/snapshot/runtime verification,
+FREEZE/LAUNCH and real acceptance remain pending.
+
+## 2026-11-27 — Rija review and merge of PR #32
+
+Reviewed exact head 26adad05775942196fe7771e924825bac9f64dd8 and approved
+implementation/evidence integration, under the user's review-and-merge instruction.
+PR #32 merged as f3f3c084a992f734183ce1152c2d8f9d5e69f24c, preserving the
+runtime source commits and failed attempts. No blocking implementation findings.
+Independent review checks: 112 focused tests; 729 Git-backed non-coordination
+tests passed, 16 skipped; 37 coordination tests passed. Scoped Ruff, task rendering
+and graph checks passed. Initial archive-only evaluator failures were caused by
+missing Git metadata and passed when rerun in the real checkout.
+
+Verified committed summary/waterfall hashes and sizes against the manifest and
+receipt count partitions: 6,973 processed = 6,850 provisionally kept + 123 excluded;
+144 review pairs = 104 test + 40 validation. Recorded runtime log reports 28 tests
+passed. This review did not independently rerun embeddings or label private pairs.
+
+T3.4 stays partial. BL-0012 and H17 remain unresolved: both leads must review the
+non-exact validation flags against the existing acceptance rule; human pair review
+is separate. No exclusions, thresholds, task states or governance were changed.
+Integrated main into the HF recovery proposal branch without applying its proposed
+governance amendment. No GPU jobs launched.
+Post-merge integration check at a8cabaec90dfbfb396617c258ec36fd580b8de61:
+932 non-coordination tests passed, 16 skipped; whitespace check passed.
+
+## 2026-11-27 — Independent recovery review from Rayyan's downstream perspective
+
+At the user's request, reviewed actual local recovery commit 1b60ed7 and current
+main f3f3c08. Existing identity remains Rija; this agent review records no Rayyan
+human approval. Recovery branch is not pushed, so external human inspection still
+needs review-branch publication. Report: docs/t26_independent_recovery_review_20261127.md.
+
+Architecture recommended for approval; implementation requires four concrete fixes
+before freeze: confirmation prefrozen scorer binding, rejection of bounded/qualified
+declarations, actual attention-mask validation/comparison, and secondary correctness
+harm routing. Correct outdated absent-converter claim and clarify D20/D21 staging.
+Reproducers/aggregate receipts under results/runs/t26-independent-review-20261127/.
+No audited implementation or historical result changed.
+
+Independent scorer/evaluator/coordination suite: 430 passed, zero failures/skips,
+including real-validation opt-in. Shared-converter experimental check: all 500 gold
+solutions correct, zero of 500 digit mutations correct. Replayed saved-output audit:
+strict 0/100; experimental coverage 55/58; matching 50/100, conditional 50/54;
+accuracy 5/100 and 6/100; Study 01 counts reproduced. Packet hashes match: 139 texts,
+1000 occurrences, 76 accepted/63 rejected; both label sheets blank. Recovered probe
+hashes and 20-ID subset verified; known exclusion union100, not human completeness.
+Isolated proposed governance patch: exact post-image hashes match, 76 tasks,
+26 handoffs, 10 gates, 21 decisions, no deadlocks; generated task docs pass.
+Compute cap arithmetic verified; accounting/available quota and new runtime remain
+unverified. GPU remains blocked. No governance/state/locked-data edits, real labels,
+launch, blocker transition, gate signature, handoff publication or remote push.
+
+## 2026-11-27 — Final recovery corrections (CPU preparation only)
+
+Implemented the four review fixes: complete prefrozen scoring-source/dependency and
+receipt/transcript checks with retained confirmation provenance; explicit-numeric-v2
+qualified/bounded answer rejection; actual batch/mask/left-pad/replay validation;
+secondary D-B correctness harm review while C-A remains primary. Original grammar
+copied byte-for-byte to experimental_extraction_v1.py; original results untouched.
+
+Prepared inactive versioned scoring registry/config and guarded operational Gate A
+runner; MATH-500 symbolic/percentage semantics retained. Live readiness refuses
+T2.7 before reading inputs or writing a report. Primary evaluator/final/V6 activation,
+selected native goldens and real acceptance remain pending D20/D21/task authorization;
+this is not a completed operational handoff. Corrected D20-before-pilot/D21-after-pilot
+wording in a separate exact v2 governance proposal, not applied. Used actual shared
+gsm8k_convert.py for acceptance. No Rayyan-owned code or live governance/state changed.
+
+Full CPU: 1016 passed,14 skipped with real-converter acceptance enabled; final
+scorer/evaluator:436 passed,2 opt-in skips. Scoped Ruff/format/whitespace pass.
+Both policies:500/500 converted gold correct,0/500 digit mutations correct.
+Original reproducer now stops on the all-zero mask; all four cases have regressions.
+Valid synthetic runtime/transcript passes; wrong runtime/decoding is rejected.
+No installed T4 qualification claimed. V2 patch shadow:76 tasks,26 handoffs,10 gates,
+21 decisions,no deadlocks; generated docs and patch-application checks pass.
+
+New development re-score on the original100: HF54 valid/vLLM57,49 matching pairs,
+49/53 conditional,5/6 correct unchanged. Across1000 outputs,10 acceptances become
+rejections;no new acceptances or numeric changes. Final private packet v4 maps139
+texts to1000 occurrences,75 accepted/64 rejected;labels blank. Previous packets,
+historical55/58 audit, original strict0/100 and protected source/state hashes preserved.
+Anonymous manifests/results:results/runs/t26-corrections-20261127/. Runbook:
+docs/t26_recovery_corrections_20261127.md. No real sampling,GPU launch,human labels,
+approvals,blocker transition,gate pass,HO-07 publication or remote push. Exact review
+branch publication command is prepared for the human; no private outputs/keys staged.
+
+## 2026-11-27 — Recovery joint-approval and execution preparation
+
+Prepared docs/t26_joint_approval_actions_20261127.md: exact D20 patch/hash and named
+approval statements, publication authorization, owner/artifact/action/evidence
+checklist, inventory attestations, runtime/snapshot/quota checks and exact separate
+pilot preparation/FREEZE/LAUNCH commands. No approval statement completed for a human.
+
+Checked clean correction HEAD cdd53ab against fetched main f3f3c08; all intended
+recovery/review commits are local. Publication scan of91 changed paths found no
+restricted file candidates, credential-pattern matches or files over1MB. No staged
+private data. Exact v2 patch remains unapplied and apply-check passes.
+
+Created separate private Rija-A and Rayyan-B zip deliveries, each containing only
+its assigned139-row blank CSV and a reviewer-only labeling guide. Verified archive
+membership/hashes; no gold/engine/algorithm columns or coordinator key. Nothing
+sent or uploaded. Original review packet preserved.
+
+Actual local check: Python3.12.4/Darwin,Torch2.7.0,no CUDA,Transformers/Tokenizers
+absent. Source audit INCOMPLETE. Cached pinned snapshot has five tokenizer/config
+files but no safetensors. This is not the approved T4 stack; no model constructed.
+Current provider quota/availability cannot be verified through this local runtime.
+Receipt:results/runs/t26-approval-preparation-20261127/readiness.json. Existing CPU
+test receipts preserved; no implementation changed or new GPU job. Stopped at real
+publication authorization,joint D20 approval,inventory/runtime/resource prerequisites;
+no push,decision/state mutation,blocker closure,freeze,launch,gate orHO-07 action.
+
+## 2026-11-27 — PR #34 and private validation assessment review
+
+Reviewed exact PR34 head c05c66c and supplied private CSV SHA25678cfff75190a642445ae237706e93ca59aa19d71152b453be32fb525b578f33e.
+Read all40 train/validation text pairs without using gold or predictions; agree on
+all24 KEEP/16 REMOVE actions. Verified exact source hash,unique pair/text membership
+against locked train/val and all39 lexical pairs/scores. Reproduced supported decision
+CSV hash5707cb85df80aebc7acd5afbe5b7a24553a556d86db4408661cc3b76b25f12e3.
+Seven recorded embedding scores were not recomputed and original144-pair queue was
+not available here. No test-pair semantic review. Conservative exclusions do not
+prove shared original source. Private per-pair agent reasoning is outside Git;
+human columns/live decisions remain unchanged.
+
+Exact-head targeted155 tests pass; graph73tasks/26handoffs/10gates/19decisions,
+render and scoped Ruff pass. Independently checked zero train/val ID and normalized
+exact overlaps. D8/source/threshold/split rules unchanged. Technical recommendation:
+approve clarification and private actions, pending Rija's explicit human approval.
+PR itself and main still show T3.4 partial/BL-0012 open; projected6868/105 counts are
+not applied. All104 test pairs remain H17-unresolved. No GitHub approval/merge made.
+
+Fetched/integrated main595e0f3 by merge703929a, preserving recovery work. Official
+replacement HO-01 is DRAFT with all5 hashes verified; no publication observed or
+acknowledgement recorded. Optional decontam extra and append-only API notes are
+the only audited artifact drift; locks/inputs/setup and original GPU evidence match.
+Receipt:results/runs/pr34-rija-review-20261127.json. Recovery remains next priority;
+D20 and review-branch publication authorizations are still pending, no GPU launch.
+
+
 ## 2026-11-27 — Refreshed HO-01 verified and acknowledged
 
 Verified published replacement from main d7eecad: READY, published by Rayyan, all
@@ -261,3 +684,131 @@ unchanged locks and historical GPU caveats. Under the user instruction to verify
 and acknowledge after publication, ran official handoff.py verify and ack as Rija.
 Only acked_by changed logically; published body and registered artifacts preserved.
 No GPU job, T3.4 completion, H17 approval or HO-07 publication is implied.
+
+## 2026-11-27 — Rija approval confirmed; PR #34 merged
+
+User explicitly confirmed Rija approval. All three supplied private CSVs match the
+reviewed proposal, independent-assessment and exact decision hashes; all40 pairs and
+24keep/16remove actions match. Recorded APPROVED GitHub reviews as Srijaali.
+Rayyan concurrently resolved progress/rayyan.md merge conflict; inspected updated
+01301b6 preserving both histories and unchanged detection policy/implementation.
+Merged PR34 as2e6beca with exact-head protection, then integrated main locally.
+
+HO-01 acknowledgement236c7d7 is on main, using official verify/ack scripts; all5
+registered hashes match and published body is logically preserved. No recovery
+implementation was pushed to main. Rayyan still applies the authorized validation
+decisions and records derived outputs before scripted BL-0012/T3.4 completion.
+No test decisions/H17 completion, D20 approval, GPU launch or HO-07 publication.
+Sanitized record:results/runs/pr34-approval-and-merge-20261127.json.
+
+## 2026-11-27 — Joint D20 approval and initial extraction labels received
+
+Recorded explicit named Rayyan Merchant and Rija Ali approvals of exact D20 patch
+SHA256 552154e971ae7f805ba1cdc2a7b86a64ad0d4fbebb106cff7acf8b9da4c37d47.
+Both approvals retain historical failed T2.6, separate unresolved97/100 substitution,
+post-pilot D21 and separate FREEZE/LAUNCH. No experimental-scorer adoption or GPU
+permission inferred. Exact patch unchanged; isolated latest-base graph/render pass
+with76tasks/26handoffs/10gates/21decisions. Active governance remains unapplied under
+the prior publication-only restriction. Receipt:t26-D20-joint-approval-20261127.json.
+
+Preserved user Numbers original and both completed CSV originals privately with
+hashes. Native export was unavailable (Apple Events denied; computer-use permission
+not granted); user supplied reviewer_a.csv, so no native conversion was used.
+Both CSVs validate against final139-text development packet: complete unique IDs,
+raw-output hashes/texts and label schema. No gold read or original labels modified.
+126 cases agree without uncertainty;13 need adjudication:10 differing signatures
+and3 matching uncertain cases. Existing aggregator returns AWAITING_ADJUDICATION.
+
+Prepared private adjudication-13-cases.csv with raw text and both sealed initial
+label sets, no gold/engine/algorithm columns, blank consensus columns. Kept all
+originals; no consensus labels invented. Independent-review attestations and actual
+human completion timestamps remain unsupplied, not inferred from file metadata.
+Anonymous receipt:t26-development-review-submissions-20261127.json. Development
+review does not constitute independent extraction acceptance or production adoption.
+Integrated approved main52a4a0b; Rayyan's T3.4 completion is preserved separately.
+No main merge/push, blocker closure, source-policy activation or GPU job this turn.
+
+## 2026-11-27 — Extraction development adjudication validated
+
+Received13-case adjudication SHA256cb7948dbe2ad0d4fa38319679ce8dadfce25433458d0658aa11802879b76864b.
+All expected case IDs, hashes, raw outputs and both initial-label columns match;
+all13 rationales present; submitted consensus2accept/11reject, no uncertainty.
+Preserved originals privately and ran the existing aggregation without changing
+labels or consulting gold. Status COMPLETE_LABELS on139 unique historical texts.
+
+Development results:74 faithful accepted,1 false positive/unsafe qualified-answer
+acceptance,44 missed eligible declarations,20 correct refusals. Precision74/75
+(98.67%),recall74/118(62.71%). Proposed criteria not satisfied; this is development,
+not independent confirmation, no production adoption. Source/label hashes retained
+in results/runs/t26-adjudicated-development-review-20261127.json; private diagnostics
+contain the case text, no private rows committed.
+
+Documented synthetic reproduction: Answer:42 followed on a later line by a closing
+approximately42 statement is still accepted by explicit-numeric-v2. The final
+qualifier is outside the recognized declaration span. This is extraction judgment,
+not a false-positive definition based on mathematical correctness. No parser change,
+threshold relaxation or further prompt search performed. Current experimental
+grammar is not production-ready; original scorer remains the pilot's primary arm.
+Human independence attestations/actual completion times remain unsupplied. D20
+joint approval stays recorded; active adoption,FREEZE/LAUNCH and GPU evidence remain
+separate. No governance application,blocker closure,GPU job or HO-07 publication.
+
+## 2026-11-28 — bounded experimental scorer V3 correction
+
+Preserved V1/V2, all original human labels and adjudications. Inspected all 44 fixed
+human-consensus misses and the unsafe later-qualified declaration. Implemented
+separate explicit-numeric-v3; gold-blind development replay gives TP94/FP0/FN24/TN21,
+100% observed precision and 79.66% recall. Twenty eligible answers recovered and
+one unsafe acceptance rejected; recall remains below the proposed90% floor.
+Do not adopt V3; use original-scorer primary/fallback for pilot joint review, V3 only
+as an explicitly frozen descriptive secondary after review. No final test access,
+GPU execution, D21 selection, blocker closure or HO-07 publication. D20 human
+approvals exist but origin/main still lacks adoption; governance human PR workflow
+remains required. Details: docs/t26_v3_development_correction_20261128.md.
+
+## 2026-11-28 — D20 human adoption procedure and pilot prerequisites
+
+Prepared docs/t26_d20_human_adoption.sh (HUMAN RUN ONLY) and the exact commit,
+checks, PR approval, merge and conditional post-main blocker-scope procedure in
+docs/t26_d20_adoption_and_pilot_20261128.md. Verified the approved patch plus genuine
+D20 decision recording/D21 TBD in an isolated copy: 76 tasks,26 handoffs,10 gates,
+21 decisions,no deadlocks; render/check in sync. No active governance/state edits.
+PR35 OPEN/MERGEABLE but no GitHub reviews/checks recorded; origin/main52a4a0b
+still lacks D20. No architecture reapproval or new scorer development requested.
+Downloaded/verified seven native model/tokenizer config files against pinned
+revision and Git blob hashes. Xet weights stalled; supported HTTP fallback is
+progressing (CPU download only), with completion/hash verification still pending.
+Private snapshot path is private-evidence/t26-recovery/snapshots/SmolLM2-360M-Instruct-a10cc1512eabd3dde888204e902eca88bddb4951
+under Desktop/tiny math. Next check the existing HTTP download tool session41695
+or its completed file; never equate partial download with a verified snapshot.
+Both exposure completeness attestations, actual pinned GPU runtime, free quota,
+source/request FREEZE and separate LAUNCH remain outstanding. No sample selection,
+request generation, BL0007 transition, GPU execution, D21 selection or HO07 release.
+
+## 2026-11-28 — snapshot completed; adoption guard hardened
+
+All eight native snapshot files now verified against pinned revision and Git/LFS
+hashes, including model.safetensors723674912 bytes, SHA256e6bffe7435d7ddc10fd3b9a9efd429dafbacb1cb17015fb5562664e7532bf86e.
+No model loading/GPU execution. Saved partial private pilot bindings without
+selecting questions; missing final main source/runtime/inventory/quota remain null.
+Flagged helper assert-based guards, replaced with explicit failures, and verified
+tampered approved patch rejects in normal and optimized Python before git mutation.
+Human execution-delegation question pending; architecture approvals not re-requested.
+PR35 still lacks GitHub reviews and checks. No governance activation or state changes.
+
+## 2026-11-28 — PR35 observed-cache acceptance correction
+
+Reproduced Rayyan's P1 with synthetic, rehashed 200-row receipts: missing cache,
+cache disabled and static cache all previously accepted. Added a shared strict
+observed-cache validator to collect, transcript verification and replay analysis
+(and therefore Gate A bound_run). Require observed use_cache is exactly True and
+the actual supported transformers.cache_utils.DynamicCache class; never infer
+from generation defaults. Observer serializes absent cache as null, not NoneType.
+Regressions preserve cache-object forwarding and accept a valid dynamic positive.
+Focused scorer/evaluator run489passed; directory digest6passed on Mac, with its
+source/test identical to main. Cannot reproduce native Windows behavior here;
+no unrelated coordination change made. Full final-head acceptance will be recorded
+on PR35 before requesting re-review. Actual installed T4 source/accessor verification
+remains a separate prerequisite. No GPU, new scorer, governance amendment, merge,
+blocker transition or HO07 publication. Evidence:
+results/runs/t26-observed-cache-correction-20261128.json.

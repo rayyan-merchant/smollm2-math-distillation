@@ -1,0 +1,61 @@
+{
+  "date": "2026-11-28",
+  "passed": 570,
+  "skipped": [
+    {
+      "test": "test_real_pinned_default_is_native_equivalent",
+      "reason": "Set TINYMATH_PROMPT_TOKENIZER_CHECK=1 for real pinned tokenizer checks"
+    },
+    {
+      "test": "test_real_tokenizer_matches_all_twelve_golden_prompts",
+      "reason": "Set TINYMATH_PROMPT_TOKENIZER_CHECK=1 for real pinned tokenizer checks"
+    },
+    {
+      "test": "test_real_training_render_has_same_prompt_and_native_end_of_turn[What is 2 + 3?-default]",
+      "reason": "Set TINYMATH_PROMPT_TOKENIZER_CHECK=1 for real pinned tokenizer checks"
+    },
+    {
+      "test": "test_real_training_render_has_same_prompt_and_native_end_of_turn[What is 2 + 3?-math]",
+      "reason": "Set TINYMATH_PROMPT_TOKENIZER_CHECK=1 for real pinned tokenizer checks"
+    },
+    {
+      "test": "test_real_training_render_has_same_prompt_and_native_end_of_turn[A box holds 4 rows of 3 beads. How many beads are there?-default]",
+      "reason": "Set TINYMATH_PROMPT_TOKENIZER_CHECK=1 for real pinned tokenizer checks"
+    },
+    {
+      "test": "test_real_training_render_has_same_prompt_and_native_end_of_turn[A box holds 4 rows of 3 beads. How many beads are there?-math]",
+      "reason": "Set TINYMATH_PROMPT_TOKENIZER_CHECK=1 for real pinned tokenizer checks"
+    },
+    {
+      "test": "test_real_training_render_has_same_prompt_and_native_end_of_turn[Half of 18 is how much?-default]",
+      "reason": "Set TINYMATH_PROMPT_TOKENIZER_CHECK=1 for real pinned tokenizer checks"
+    },
+    {
+      "test": "test_real_training_render_has_same_prompt_and_native_end_of_turn[Half of 18 is how much?-math]",
+      "reason": "Set TINYMATH_PROMPT_TOKENIZER_CHECK=1 for real pinned tokenizer checks"
+    },
+    {
+      "test": "test_real_locked_exemplar_ids_and_selection_rule",
+      "reason": "Real locked exemplar check requires a usable HO-06"
+    }
+  ],
+  "failed": 0,
+  "command": "TINYMATH_SCORER_ACCEPTANCE=1 python3.12 -m pytest tests/test_scorer.py tests/test_evaluator.py tests/test_no_test_access.py tests/test_prompts.py -q",
+  "shared_converter": "tinymath.data.gsm8k_convert.convert_solution; required import, no fallback",
+  "validation_only": true,
+  "gold_correct": 500,
+  "digit_mutation_correct": 0,
+  "acceptance_policies": [
+    "legacy-v1",
+    "explicit-numeric-v3"
+  ],
+  "MATH500_checks": "synthetic symbolic/percentage regressions; no final dataset access",
+  "lint": "all touched Python files passed Ruff",
+  "graph": "73 tasks, 26 handoffs, 10 gates, 19 decisions; no deadlocks",
+  "versions": {
+    "math-verify": "0.9.0",
+    "sympy": "1.14.0",
+    "numpy": "2.2.1"
+  },
+  "full_repository_suite": "Interrupted; final focused suite is reported, not a full-suite claim."
+}

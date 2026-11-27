@@ -14,6 +14,7 @@ decision_after:
   D9:  ["T3.2@partial"]
   D18: ["T3.5@partial"]
   D19: [T2.8]
+  D21: [T2.10]
 
 tasks:
   # ---------------------------------------------------------------- Phase 0
@@ -34,8 +35,11 @@ tasks:
   T2.3: {title: Prompts, lead: rija, kind: agent, compute: cpu, handoffs_in: [HO-02], decisions: [D3, D5], after_partial: {handoffs: [HO-04, HO-06]}}
   T2.4: {title: Scorer, lead: rija, kind: agent, compute: cpu, handoffs_in: [HO-02], decisions: [D4]}
   T2.5: {title: Evaluator, lead: rija, kind: agent, compute: gpu, needs: [T2.3, T2.4], handoffs_in: [HO-01, HO-03, HO-04, HO-06]}
-  T2.6: {title: Engine agreement, lead: rija, kind: agent, compute: gpu, needs: [T2.5]}
-  T2.7: {title: Gate A runner, lead: rija, kind: agent, compute: gpu, needs: [T2.4, T2.5, T2.6], handoffs_in: [HO-06]}
+  T2.6: {title: "Deferred HF-vLLM substitution qualification (historical failure preserved)", lead: rija, kind: agent, compute: gpu, needs: [T2.5], decisions: [D20]}
+  T2.7: {title: Canonical HF Gate A runner, lead: rija, kind: agent, compute: gpu, needs: [T2.4, T2.5, T2.11, H19], handoffs_in: [HO-06], decisions: [D20, D21]}
+  T2.10: {title: HF-only paired development pilot, lead: rija, kind: agent, compute: gpu, needs: [T2.5], handoffs_in: [HO-06], decisions: [D20]}
+  T2.11: {title: Canonical HF fixed-condition qualification, lead: rija, kind: agent, compute: gpu, needs: [T2.10], handoffs_in: [HO-04, HO-06], decisions: [D20, D21]}
+  H19: {title: "Human: independent extraction-policy acceptance", lead: rija, support: [rayyan], kind: human, compute: cpu, needs: [T2.11], decisions: [D20, D21]}
   T2.8: {title: Baselines V0 and V1 on validation, lead: rija, kind: agent, compute: gpu, needs: [T2.7], gates: [GATE_A], decisions: [D1, D3, D5]}
   T2.9: {title: Parameterized test set framework, lead: rija, support: [rayyan], kind: agent, compute: cpu, handoffs_in: [HO-02], after_partial: {needs: [H15]}}
   H15: {title: "Human: review param templates; second person solves 20 by hand", lead: rija, support: [rayyan], kind: human, needs: ["T2.9@partial"]}

@@ -1,0 +1,23 @@
+schema_version: 1
+status: PROPOSED_NOT_ACTIVE
+protocol: tinymath-hf-canonical-v1
+engine: hf
+prompt_version: null  # D21: original-v1 or natural-language-r3
+scorer_version: null  # D21: legacy-v1 or explicit-numeric-v2
+system: default
+approvals: {rija: null, rayyan: null}
+decisions: {D20: null, D21: null}
+new_grammar_review: null  # independent_confirmation or no_new_grammar
+templates:
+  original-v1: |-
+    Solve the following math problem. Reason step by step, then give the final numerical answer in the form \boxed{answer}.
+
+    Problem: {question}
+  natural-language-r3: |-
+    Solve the following math problem step by step.
+
+    Show your calculations clearly.
+
+    Write your final numerical answer on a separate line starting with "The final answer is", followed by the number you calculated.
+
+    Problem: {question}

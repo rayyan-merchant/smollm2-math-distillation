@@ -1,0 +1,110 @@
+{
+  "artifacts_sha256": {
+    "results/runs/t26-corrections-20261127/corrected-grammar-audit.json": "13fd8e2ed80c82c23f09ae590e7798f2369694d1158b105ad7c2fe043bea75c3",
+    "results/runs/t26-corrections-20261127/development-review-packet-v3.json": "61ca611fe523bcb1aeada49ce5cd67685811af7b2e24e1e8877d513e45dcddd7",
+    "results/runs/t26-corrections-20261127/development-review-packet-v4.json": "ae2dace2516a50d9437df5c200e2511c11548be3b8edd65fec8ff9efa573a897",
+    "results/runs/t26-corrections-20261127/governance-v2.json": "b5e8852b2082cc7fd18125942e8cab738930ce2f60449b8a1ca07e87dd5133c4",
+    "results/runs/t26-corrections-20261127/shared-converter-acceptance.json": "230c523ec044fa74558741ab448be43f6620f408b5418ca30a42c977089816c5"
+  },
+  "branch_pushed": false,
+  "date": "2026-11-27",
+  "final_private_packet_checks": {
+    "file_hashes_match": true,
+    "manifest_hash_matches": true,
+    "reviewer_a.csv": {
+      "labels_blank": true,
+      "no_forbidden_columns": true,
+      "rows": 139
+    },
+    "reviewer_b.csv": {
+      "labels_blank": true,
+      "no_forbidden_columns": true,
+      "rows": 139
+    }
+  },
+  "final_scorer_evaluator": {
+    "errors": 0,
+    "failures": 0,
+    "junit_sha256": "f2ed1d75f2cbb0378d5402a39fb9c11571999c2dadafdeab97d1084f46f2b2a8",
+    "passed": 436,
+    "seconds": 21.552,
+    "skipped": 2,
+    "tests": 438
+  },
+  "full_cpu": {
+    "errors": 0,
+    "failures": 0,
+    "junit_sha256": "f824c3a5d8153006e014197f9ed5e31e298c912fddeddb0a4538e196bde9ab63",
+    "passed": 1016,
+    "seconds": 198.689,
+    "skipped": 14,
+    "source_note": "Full implementation suite checkpoint; final scorer/evaluator run also covers the subsequently extended positive runtime fixture.",
+    "tests": 1030
+  },
+  "full_cpu_command": "PYTHONPATH=src:/private/tmp/t26-forensic-deps:/private/tmp/tinymath-decontam-deps PYTHONDONTWRITEBYTECODE=1 TINYMATH_SCORER_ACCEPTANCE=1 python3.12 -m pytest -q",
+  "full_log_sha256": "aa58333a51a883ef69742d40886e5355e1fcb084425b179ce3d2a6ac8ca6063a",
+  "gate_report_written": false,
+  "governance_applied": false,
+  "gpu_launched": false,
+  "handoff_published": false,
+  "human_approvals_recorded": false,
+  "human_labels_supplied": false,
+  "implementation_sha256": {
+    "configs/eval/canonical_hf_v1.yaml": "0114bdf69b28b1618300fd06a6439eaaf8c2f86dc6f1e10703b8e34a5471ca4e",
+    "docs/t26_recovery_corrections_20261127.md": "c8fbccfee6ad4718eee35e012638b1886caac42aa8effb3e404bc94a30891a7b",
+    "scripts/gate_a.py": "3d0940a86b03cb392b4eaca5a333d4ec9d02d25cdb39d34ce0108f91ccbff945",
+    "src/tinymath/eval/canonical_hf.py": "b46423cdf33eef50916eb3145fd56286606197fd0e9a0fe75903b498da69e689",
+    "src/tinymath/eval/experimental_extraction.py": "9351a1f85a6d728f750cfc133d1520b220b1abe3b5b4865a4a979c5f784e9f16",
+    "src/tinymath/eval/experimental_extraction_v1.py": "9aa66f022f2e135a257e9d8577c895dad06c4e4ba33bd1f1e691db0f641faaea",
+    "src/tinymath/eval/extraction_review.py": "61f81420cf1cb3212aeddeb34412c6de097f671b8b25e42494b9186ce1ba45fe",
+    "src/tinymath/eval/gate_a_v2.py": "ffe40383887391cd710b7979c30fd0af3a2755bcb6b9605edc4fc39790ff0935",
+    "src/tinymath/eval/hf_recovery.py": "472ed448ed476f4607ae8f8252fcccf4f9ac73ae69f95516acea4fcef41673ce",
+    "src/tinymath/eval/scoring_policy.py": "06f0287c3645a5e08f50df3926e3558af87fe74d8fd6fe9733ce5f601e50456d",
+    "tests/test_evaluator.py": "6565d3e609cc7066613df3c9c0528309bbb91696936da452feba63069f0ffb7c",
+    "tests/test_scorer.py": "5f098b3cb43a98afe0f70a8043b4b964fba02a845cb9ae02aac7c04229889ae5"
+  },
+  "lead": "rija",
+  "operational_consumer_activation": "PENDING_JOINT_D20_D21_TASK_AUTHORIZATION_AND_PRIMARY_CONSUMER_ALIGNMENT",
+  "origin_main": "f3f3c084a992f734183ce1152c2d8f9d5e69f24c",
+  "original_reproducer_log_sha256": "efceaca3a916687007220562785105a4f3195c6d78da54f9b5567d824c00e491",
+  "patch_apply_check": "passed",
+  "preservation": {
+    "DECISIONS.md": true,
+    "blockers/BL-0007.md": true,
+    "configs/prompts.yaml": true,
+    "docs/t26_recovery_governance_PROPOSED.patch": true,
+    "docs/t26_root_cause_investigation_20261126.md": true,
+    "gates/gates.yaml": true,
+    "historical_grammar_exact_bytes": true,
+    "old_development_files": true,
+    "old_development_manifest": true,
+    "results/runs/t26-forensic-audit-20261126-v4.json": true,
+    "results/runs/t26-independent-review-20261127/checks.json": true,
+    "src/tinymath/eval/engine_agreement.py": true,
+    "src/tinymath/eval/generation.py": true,
+    "src/tinymath/eval/prompts.py": true,
+    "src/tinymath/eval/scorer.py": true,
+    "state/tasks/T2.6.yaml": true,
+    "tasks.yaml": true,
+    "tests/golden_prompts.txt": true
+  },
+  "python": "Python 3.12.4",
+  "readiness_guard_log_sha256": "bd5472397b1ae7c323ba6b95b600f9b00d7c97b3a1d309df64d2bf1d34eb2ab3",
+  "real_sample_selected": false,
+  "regressions": {
+    "attention_masks": "missing/all-zero/nonbinary/dimension/right-padding/pad-count rejected; valid variable-length masks pass",
+    "original_reproducer": "unchanged script exits1 at all-zero mask with required ValueError; dedicated tests independently cover all four cases",
+    "prefrozen_source_mismatch": "rejected before confirmation packet creation; extractor, normalizer, dependency, receipt, transcript variants tested",
+    "qualified_answer_cases": "19 negative and9 positive cases passed",
+    "runtime_receipts": "wrong GPU/effective decoding rejected; valid synthetic bound transcript accepted; this is not installed GPU evidence",
+    "secondary_harm": "D-B CI[-1,-1] routes SECONDARY_CORRECTNESS_HARM_STOP_FOR_REVIEW; C-A remains primary"
+  },
+  "reviewed_base": "11aac87f6d1c97d83f4dda5c1653f60ceb0ddc60",
+  "ruff": "passed",
+  "scope": "AUTHORIZED_CPU_CORRECTIONS_AND_INACTIVE_GATE_PREPARATION",
+  "scoped_format": "passed",
+  "versions": {
+    "pytest": "9.0.3",
+    "pyyaml": "6.0.3"
+  }
+}

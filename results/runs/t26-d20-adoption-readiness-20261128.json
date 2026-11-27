@@ -1,0 +1,56 @@
+{
+  "date": "2026-11-28",
+  "approved_patch_sha256": "552154e971ae7f805ba1cdc2a7b86a64ad0d4fbebb106cff7acf8b9da4c37d47",
+  "joint_approvals_recorded": true,
+  "governance_adopted_on_main": false,
+  "remote_main": "52a4a0b5c336137dd141590b311cca0a7e689f4d",
+  "PR": {
+    "number": 35,
+    "state": "OPEN",
+    "mergeable": "MERGEABLE",
+    "github_reviews": 0,
+    "github_status_checks": 0,
+    "tracked_CI_workflow_present": false
+  },
+  "isolated_adoption_check": {
+    "D20": "DECIDED",
+    "D21": "TBD",
+    "tasks": 76,
+    "handoffs": 26,
+    "gates": 10,
+    "decisions": 21,
+    "deadlocks": false,
+    "render_in_sync": true
+  },
+  "human_adoption_script": {
+    "path": "docs/t26_d20_human_adoption.sh",
+    "sha256": "44b8a897ee329677f2eaa77f2601faaf0c82099df75a34adf443e30ea9456f50",
+    "bash_syntax_check": "PASS",
+    "executed_by_agent": false,
+    "tampered_patch_rejected_normal_and_optimized_python": true
+  },
+  "pilot_policy_scope": {
+    "primary": "legacy-v1",
+    "secondary": "explicit-numeric-v3",
+    "secondary_role": "DESCRIPTIVE_ONLY",
+    "production_adoption_v3": false,
+    "further_extractor_development": false
+  },
+  "exposure_attestations_complete": false,
+  "sample_selected": false,
+  "request_prepared": false,
+  "actual_GPU_runtime_verified": false,
+  "actual_quota_verified": false,
+  "BL0007_transition_executed": false,
+  "FREEZE_approved": false,
+  "LAUNCH_approved": false,
+  "GPU_executed": false,
+  "snapshot": {
+    "revision": "a10cc1512eabd3dde888204e902eca88bddb4951",
+    "native_files_verified": 8,
+    "complete_native_snapshot": true,
+    "weight_hash_verified": true,
+    "runtime_compatibility_verified": false,
+    "verification_receipt": "results/runs/t26-pinned-snapshot-20261128.json"
+  }
+}

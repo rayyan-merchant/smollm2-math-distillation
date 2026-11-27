@@ -7,7 +7,7 @@ gates:
     requires_tasks: [T2.2]
     tag: splits-locked
   GATE_A:
-    title: Evaluation harness correct
+    title: "Canonical HF evaluation harness valid (Gate A v2; D20/D21)"
     signers: [rayyan, rija]
     requires_tasks: [T2.7]
     tag: gate-a-passed

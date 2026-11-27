@@ -1,0 +1,121 @@
+{
+  "scope": "EXPOSED_DEVELOPMENT_ONLY",
+  "n": 139,
+  "human_eligible": 118,
+  "human_ineligible": 21,
+  "results": {
+    "explicit-numeric-v2": {
+      "tp": 74,
+      "fp": 1,
+      "fn": 44,
+      "tn": 20,
+      "precision": 0.9866666666666667,
+      "recall": 0.6271186440677966,
+      "f1": 0.7668393782383419,
+      "precision_wilson95": [
+        0.9282646257525621,
+        0.997642509566863
+      ],
+      "recall_wilson95": [
+        0.5371517183693184,
+        0.7090696050538803
+      ],
+      "f1_bootstrap95": [
+        0.6951871657754011,
+        0.8285714285714286
+      ],
+      "unsafe_acceptances": 1,
+      "remaining_false_negatives": 44
+    },
+    "explicit-numeric-v3": {
+      "tp": 94,
+      "fp": 0,
+      "fn": 24,
+      "tn": 21,
+      "precision": 1.0,
+      "recall": 0.7966101694915254,
+      "f1": 0.8867924528301887,
+      "precision_wilson95": [
+        0.9607365374237544,
+        1.0
+      ],
+      "recall_wilson95": [
+        0.7151753531939933,
+        0.8593410681268034
+      ],
+      "f1_bootstrap95": [
+        0.8380952380952381,
+        0.9279354713565239
+      ],
+      "unsafe_acceptances": 0,
+      "remaining_false_negatives": 24
+    }
+  },
+  "changed_accept_reject": 21,
+  "changed_results_including_rejection_status": 26,
+  "independent_confirmation": false,
+  "production_adoption": false,
+  "ci_caveat": "Descriptive text-level intervals on exposed, correlated development outputs; not independent confirmation or population guarantees.",
+  "source_sha256": {
+    "src/tinymath/eval/experimental_extraction.py": "9351a1f85a6d728f750cfc133d1520b220b1abe3b5b4865a4a979c5f784e9f16",
+    "src/tinymath/eval/experimental_extraction_v3.py": "5318eab48abd685aac811d3f9ce5138b5d4f2fc160f22e092d8b06ecbcad727a",
+    "src/tinymath/eval/scoring_policy.py": "c91a781358b1541e2cd368608ee9361461736d8ce572f22df45aa4b1fdc12b08",
+    "src/tinymath/eval/development_review.py": "d165357fec7fdff3bafe3e9450e49083550841d5df833dd481ff5c578544fd4f",
+    "src/tinymath/eval/hf_recovery.py": "0ddc0adba2e007351b89d6aa9a7f6ffb83499d0e999175a32c9acb03ec7ac60d"
+  },
+  "label_sha256": {
+    "reviewer_a.original.csv": "e7328970d16812fc8da2bf9256c6f3ade9a4e0f506af807fd661abae3db3758b",
+    "reviewer_b.original.csv": "03df88bfefc0861d3cde66308a8b7239a48e7a235518ea060732826e72a69fbe",
+    "adjudication.original.completed.csv": "cb7948dbe2ad0d4fa38319679ce8dadfce25433458d0658aa11802879b76864b"
+  },
+  "false_negative_categories": [
+    {
+      "category": "Unrecognized explicit conclusion",
+      "n": 15,
+      "recovered": 12,
+      "remaining": 3
+    },
+    {
+      "category": "Contextual quantities",
+      "n": 8,
+      "recovered": 0,
+      "remaining": 8
+    },
+    {
+      "category": "Arithmetic declaration",
+      "n": 8,
+      "recovered": 0,
+      "remaining": 8
+    },
+    {
+      "category": "Quantity noun mistaken for placeholder",
+      "n": 8,
+      "recovered": 8,
+      "remaining": 0
+    },
+    {
+      "category": "Background multiplication x",
+      "n": 1,
+      "recovered": 0,
+      "remaining": 1
+    },
+    {
+      "category": "Placeholder box",
+      "n": 1,
+      "recovered": 0,
+      "remaining": 1
+    },
+    {
+      "category": "Lexical qualification false alarm",
+      "n": 2,
+      "recovered": 0,
+      "remaining": 2
+    },
+    {
+      "category": "Attached metric unit",
+      "n": 1,
+      "recovered": 0,
+      "remaining": 1
+    }
+  ]
+}

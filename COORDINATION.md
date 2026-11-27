@@ -10,7 +10,7 @@ Goal: nobody starts work on an input that does not exist yet, nobody silently wo
 | **Handoffs** | A task's output given to another lead, with sha256 of every artifact | `handoffs/registry.yaml` (definitions), `handoffs/HO-xx.md` (records) | Producer (agent drafts, human publishes); consumer's human acknowledges |
 | **Gates** | Explicit human sign-offs, some with git tags that lock artifacts | `gates/gates.yaml`, `gates/state/` | Signers' humans |
 | **Blockers** | A recorded reason someone cannot proceed; stops `check_ready` for the tasks it names | `blockers/BL-xxxx.md` | Whoever is blocked opens; the person waited on (or the opener) closes |
-| **Decisions** | The 19 pre-declared choices; TBD blocks every task that needs them | `DECISIONS.md` | Both active leads humans |
+| **Decisions** | Versioned pre-declared choices; TBD blocks every task that needs them | `DECISIONS.md` | Both active leads humans |
 
 Enforcement is by script, not by trust: `check_ready.py` refuses to let a task start or finish while any prerequisite, handoff, gate, decision or blocker is unmet; `check_ownership.py` (pre-commit hook) refuses commits to someone else's files; `validate.py` proves the graph has no deadlocks.
 
@@ -162,3 +162,6 @@ Self-consumers are omitted. The producing owner still needs the required tasks, 
 Rayyan owns data, licences, teacher generation, pools and training. Rija owns evaluation, verifier, quantization, analysis and final delivery. Existing H12-riya is now Rayyan's data-report task.
 Each OMI-2/Qwen3 audit retains 105 sampled examples: Rayyan labels 53, Rija 52, assigned before labels are read. Contamination decisions and error analysis retain their two-person review requirements.
 Optional X work waits for Gate E and the required core results. Task thresholds, data restrictions, budget rules, freeze/tag locks and experiment-specific launch approvals remain in force.
+
+## Canonical evaluation transition (joint D20; D21 follows the pilot)
+Retain historical T2.6 failure and old protocol. T2.6 becomes deferred substitution qualification, retaining 97/100. HO-07 uses T2.10/T2.11/H19/T2.7 and canonical Gate A v2 instead. BL-0007 directly blocks T2.7/HO-07: after jointly approved D20 and its graph land, Rija must use blocker.py to open a replacement scoped only to unresolved T2.6, then close BL-0007 as superseded by the approved architecture (never as a passing run). Preserve both records and cite the exact approval/amendment commit. No current state file is manually edited or T2.6 falsely marked done. Both humans review new grammar/protocol; one eligible signer still verifies/signs the actual gate, then its tag and normal HO-07 publish/ack apply.

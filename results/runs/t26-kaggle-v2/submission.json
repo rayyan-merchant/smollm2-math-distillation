@@ -1,0 +1,16 @@
+{
+  "contains_gold": false,
+  "contains_test_files": false,
+  "engines": [
+    "hf",
+    "vllm"
+  ],
+  "kernel": "syedarijaali/tinymath-t26-engine-agreement",
+  "n": 100,
+  "payload_bytes": 105965,
+  "payload_sha256": "c7f6ad9b1c8c5b6f72a82d6bee0c1ca80ad92be08eeb40e969a7d28e730b7991",
+  "private": true,
+  "source_commit": "42424bbb07e34a24d76a8731f61ec1c8ab86477a",
+  "timeout_seconds": 3500,
+  "worker_sha256": "956987a06edfc60bf5e73287fe55ab93760e4b1eae5513f52b176da26116e686"
+}
