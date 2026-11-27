@@ -1,0 +1,59 @@
+{
+  "cpu_verification": {
+    "command": "python -m pytest tests/test_decontam.py tests/test_decontam_cli.py tests/test_no_test_access.py tests/coord/test_directory_digest.py -q -p no:cacheprovider",
+    "ruff": "passed",
+    "tests_failed": 0,
+    "tests_passed": 106,
+    "tests_skipped": 0
+  },
+  "input_projection": {
+    "base64_bytes": 1837320,
+    "compressed_bytes": 1377988,
+    "heldout_counts": {
+      "gsm8k_test": 1319,
+      "gsm8k_val": 500,
+      "math500": 500,
+      "param_dev": 50,
+      "param_test": 204
+    },
+    "heldout_fields": [
+      "id",
+      "question"
+    ],
+    "pool_rows": 6973,
+    "sha256": "99821b0647cd3ba4a23e0a1259958e10dba867bd79cc96c71839fd2030047d05",
+    "source_pool_sha256": "c4c8041600302ea7ede9b2e52997926b47d9643b641ec477d53ad7f21fd98af1",
+    "training_fields": [
+      "id",
+      "problem",
+      "solution"
+    ]
+  },
+  "local_versions": {
+    "datasketch": "2.0.0",
+    "numpy": "2.2.6",
+    "scipy": "1.15.3"
+  },
+  "real_acceptance_run": false,
+  "source_files": {
+    "configs/decontam.yaml": "8de6534c1e823c9eb6e2c10304e9fe13aa18d92ecff9cabd5fc0dcc164e7eba3",
+    "envs/kaggle/t34-validation/run.py": "0eb9b240bbf6e8f523838b4a0af3509c0458024d924e1022faa981606ff03799",
+    "scripts/decontam.py": "a7a8db365e0f42449f802b3ee512fdf3ce0b18f1720d18f5e2a5528cd53d37de",
+    "src/tinymath/decontam/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/tinymath/decontam/cli.py": "cbaaf00e532b92a013880da94f1bbdaa48336a93bd1e75bf6e605c85aa153ff3",
+    "src/tinymath/decontam/embed.py": "62e0012c527217ff114fd6d180f2b6e28b836d5591f02095df105c6dbd602a2b",
+    "src/tinymath/decontam/minhash.py": "f51a57b7921ff4f4ece666b4f1c5e35e2e8d8f8e901956880b60983f8a5d8d68",
+    "src/tinymath/decontam/ngram.py": "d9cedd94aa6e2fa6a0df31d5c359d40175955ca2538d31cf01cddd02a7e91e07",
+    "src/tinymath/decontam/normalize.py": "1f2c2cf667de78019d67dc0733ff214b12c94245c26cf3ff10876d1bbefc6442",
+    "src/tinymath/decontam/run.py": "efff24635ad7db88e0f7c93cebfd4dc92651fc09510b8d266702163cff593403"
+  },
+  "status": "partial",
+  "task": "T3.4",
+  "unverified": [
+    "real pinned SentenceTransformer CPU construction/inference",
+    "actual human-pool decontamination counts",
+    "review queue size and validation flags",
+    "Kaggle runtime package versions"
+  ],
+  "upload_or_launch_authorized": false
+}

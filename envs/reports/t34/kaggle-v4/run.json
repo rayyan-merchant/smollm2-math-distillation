@@ -1,0 +1,40 @@
+{
+  "elapsed_seconds": 210.78124265800002,
+  "embedding_device": "cpu",
+  "gpu_names": [
+    "Tesla T4",
+    "Tesla T4"
+  ],
+  "heldout_answers_present": false,
+  "input_content_sha256": "4fc8d6b081af11bf364c1de9de908d1831dafd370d67540b6cb605d8b6531234",
+  "input_sha256": "99821b0647cd3ba4a23e0a1259958e10dba867bd79cc96c71839fd2030047d05",
+  "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+  "python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]",
+  "source_commit": "8fa08e3c40ac5a0de66b968f7918890d27c216e5",
+  "source_sha256": "720219ef1b202111fa618392875cb3715dd67adacfeecff518ce1bd072618793",
+  "status": "acceptance_run_completed",
+  "summary": {
+    "auto_method_counts": {},
+    "auto_removed_rows": 0,
+    "embedding_mode": "real_cpu",
+    "heldout_counts": {
+      "gsm8k_test": 1319,
+      "gsm8k_val": 500,
+      "math500": 500,
+      "param_dev": 50,
+      "param_test": 204
+    },
+    "input_rows": 6973,
+    "kept_rows": 6850,
+    "pool": "human",
+    "removed_rows": 123,
+    "review_excluded_rows": 123,
+    "review_method_counts": {
+      "embedding_cosine": 7,
+      "masked_minhash_jaccard": 2,
+      "word_8gram": 143
+    },
+    "review_pairs": 144,
+    "unreviewed_pairs": 144
+  }
+}

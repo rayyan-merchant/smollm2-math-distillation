@@ -1,0 +1,12 @@
+{
+  "elapsed_seconds": 0.40232207299999345,
+  "embedding_device": "cpu",
+  "error": "AssertionError: ",
+  "heldout_answers_present": false,
+  "input_sha256": "99821b0647cd3ba4a23e0a1259958e10dba867bd79cc96c71839fd2030047d05",
+  "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+  "python": "3.13.18 (main, Oct 26 2026, 15:28:15) [GCC 13.3.0]",
+  "source_commit": "c8a9b19cea7e42fa79419db624c583bc5820324c",
+  "source_sha256": "720219ef1b202111fa618392875cb3715dd67adacfeecff518ce1bd072618793",
+  "status": "failed"
+}

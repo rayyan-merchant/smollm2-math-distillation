@@ -1,0 +1,13 @@
+{
+  "elapsed_seconds": 0.4630159960000242,
+  "embedding_device": "cpu",
+  "error": "FileNotFoundError: [Errno 2] No such file or directory: 'nvidia-smi'",
+  "heldout_answers_present": false,
+  "input_content_sha256": "4fc8d6b081af11bf364c1de9de908d1831dafd370d67540b6cb605d8b6531234",
+  "input_sha256": "99821b0647cd3ba4a23e0a1259958e10dba867bd79cc96c71839fd2030047d05",
+  "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+  "python": "3.13.18 (main, Oct 26 2026, 15:28:15) [GCC 13.3.0]",
+  "source_commit": "288922c1eb8357769c2963ed0d437d1d13396c02",
+  "source_sha256": "720219ef1b202111fa618392875cb3715dd67adacfeecff518ce1bd072618793",
+  "status": "failed"
+}

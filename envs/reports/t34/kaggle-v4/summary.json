@@ -1,0 +1,24 @@
+{
+  "auto_method_counts": {},
+  "auto_removed_rows": 0,
+  "embedding_mode": "real_cpu",
+  "heldout_counts": {
+    "gsm8k_test": 1319,
+    "gsm8k_val": 500,
+    "math500": 500,
+    "param_dev": 50,
+    "param_test": 204
+  },
+  "input_rows": 6973,
+  "kept_rows": 6850,
+  "pool": "human",
+  "removed_rows": 123,
+  "review_excluded_rows": 123,
+  "review_method_counts": {
+    "embedding_cosine": 7,
+    "masked_minhash_jaccard": 2,
+    "word_8gram": 143
+  },
+  "review_pairs": 144,
+  "unreviewed_pairs": 144
+}

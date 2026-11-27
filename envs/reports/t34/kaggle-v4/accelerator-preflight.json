@@ -1,0 +1,13 @@
+{
+  "nvidia_smi": "/opt/bin/nvidia-smi",
+  "path": "/opt/bin:/usr/local/nvidia/bin:/usr/local/cuda/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/tools/node/bin:/tools/google-cloud-sdk/bin",
+  "nvidia_devices": [
+    "/dev/nvidia-caps",
+    "/dev/nvidia1",
+    "/dev/nvidia0",
+    "/dev/nvidiactl",
+    "/dev/nvidia-uvm-tools",
+    "/dev/nvidia-uvm"
+  ],
+  "driver_present": true
+}

@@ -1,0 +1,49 @@
+{
+  "config": {
+    "embedding_cache": ".cache/decontam-embeddings",
+    "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+    "embedding_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "max_review_pairs": 300
+  },
+  "decisions_sha256": null,
+  "heldout_questions_sha256": "c0fe6a4e9deacd2159edcaaf75f3ed0fe60ac536a566f8e131376f4cc43c9ff7",
+  "input_sha256": "0d68f0a94eb2292dcd8a34754fe57b9790260c50c64d98f66e1aca37c8e55e87",
+  "library_versions": {
+    "datasketch": "2.0.0",
+    "numpy": "2.1.3",
+    "sentence-transformers": "6.2.0"
+  },
+  "outputs": {
+    "kept.jsonl": {
+      "sha256": "d6e60f1c38300292b784771bfcc16d7cb552318d989cb4d0f8948b8bc612bd5d",
+      "size": 3942976
+    },
+    "pool_waterfall.csv": {
+      "sha256": "9e7526180e8392d197e08443976886a97bc7e8a311471c1bd7001e5268b58315",
+      "size": 129
+    },
+    "removed.jsonl": {
+      "sha256": "e8499e6061787907bff07e5dcb30b625f48bff398b37ba1e5eaba23575e8d3a0",
+      "size": 68528
+    },
+    "review_queue.csv": {
+      "sha256": "830e3c07abce732e1b52a4f8b8449cf7463362ac7d6dc4020306622eec575ec4",
+      "size": 82879
+    },
+    "summary.json": {
+      "sha256": "d2edfb0d2348636240273171051129b4e54eb7affb6c264f4275603ad409c799",
+      "size": 506
+    }
+  },
+  "policy": {
+    "cosine_masked_exact_remove": 0.95,
+    "cosine_review": 0.9,
+    "exact_remove": true,
+    "jaccard_remove": 0.8,
+    "jaccard_review": 0.7,
+    "max_review_pairs": 300,
+    "schema_version": 1,
+    "shared_8grams_review": 1,
+    "shingle_words": 5
+  }
+}

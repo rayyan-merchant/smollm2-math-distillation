@@ -12,6 +12,7 @@ dependencies = ["pyyaml", "numpy"]
 [project.optional-dependencies]
 dev = ["pytest", "ruff", "build"]
 tokenizer = ["transformers"]
+decontam = ["datasketch", "sentence-transformers"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
