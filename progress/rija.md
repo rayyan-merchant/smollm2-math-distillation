@@ -700,3 +700,30 @@ implementation was pushed to main. Rayyan still applies the authorized validatio
 decisions and records derived outputs before scripted BL-0012/T3.4 completion.
 No test decisions/H17 completion, D20 approval, GPU launch or HO-07 publication.
 Sanitized record:results/runs/pr34-approval-and-merge-20261127.json.
+
+## 2026-11-27 — Joint D20 approval and initial extraction labels received
+
+Recorded explicit named Rayyan Merchant and Rija Ali approvals of exact D20 patch
+SHA256 552154e971ae7f805ba1cdc2a7b86a64ad0d4fbebb106cff7acf8b9da4c37d47.
+Both approvals retain historical failed T2.6, separate unresolved97/100 substitution,
+post-pilot D21 and separate FREEZE/LAUNCH. No experimental-scorer adoption or GPU
+permission inferred. Exact patch unchanged; isolated latest-base graph/render pass
+with76tasks/26handoffs/10gates/21decisions. Active governance remains unapplied under
+the prior publication-only restriction. Receipt:t26-D20-joint-approval-20261127.json.
+
+Preserved user Numbers original and both completed CSV originals privately with
+hashes. Native export was unavailable (Apple Events denied; computer-use permission
+not granted); user supplied reviewer_a.csv, so no native conversion was used.
+Both CSVs validate against final139-text development packet: complete unique IDs,
+raw-output hashes/texts and label schema. No gold read or original labels modified.
+126 cases agree without uncertainty;13 need adjudication:10 differing signatures
+and3 matching uncertain cases. Existing aggregator returns AWAITING_ADJUDICATION.
+
+Prepared private adjudication-13-cases.csv with raw text and both sealed initial
+label sets, no gold/engine/algorithm columns, blank consensus columns. Kept all
+originals; no consensus labels invented. Independent-review attestations and actual
+human completion timestamps remain unsupplied, not inferred from file metadata.
+Anonymous receipt:t26-development-review-submissions-20261127.json. Development
+review does not constitute independent extraction acceptance or production adoption.
+Integrated approved main52a4a0b; Rayyan's T3.4 completion is preserved separately.
+No main merge/push, blocker closure, source-policy activation or GPU job this turn.
