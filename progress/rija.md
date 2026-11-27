@@ -622,3 +622,29 @@ Anonymous manifests/results:results/runs/t26-corrections-20261127/. Runbook:
 docs/t26_recovery_corrections_20261127.md. No real sampling,GPU launch,human labels,
 approvals,blocker transition,gate pass,HO-07 publication or remote push. Exact review
 branch publication command is prepared for the human; no private outputs/keys staged.
+
+## 2026-11-27 — Recovery joint-approval and execution preparation
+
+Prepared docs/t26_joint_approval_actions_20261127.md: exact D20 patch/hash and named
+approval statements, publication authorization, owner/artifact/action/evidence
+checklist, inventory attestations, runtime/snapshot/quota checks and exact separate
+pilot preparation/FREEZE/LAUNCH commands. No approval statement completed for a human.
+
+Checked clean correction HEAD cdd53ab against fetched main f3f3c08; all intended
+recovery/review commits are local. Publication scan of91 changed paths found no
+restricted file candidates, credential-pattern matches or files over1MB. No staged
+private data. Exact v2 patch remains unapplied and apply-check passes.
+
+Created separate private Rija-A and Rayyan-B zip deliveries, each containing only
+its assigned139-row blank CSV and a reviewer-only labeling guide. Verified archive
+membership/hashes; no gold/engine/algorithm columns or coordinator key. Nothing
+sent or uploaded. Original review packet preserved.
+
+Actual local check: Python3.12.4/Darwin,Torch2.7.0,no CUDA,Transformers/Tokenizers
+absent. Source audit INCOMPLETE. Cached pinned snapshot has five tokenizer/config
+files but no safetensors. This is not the approved T4 stack; no model constructed.
+Current provider quota/availability cannot be verified through this local runtime.
+Receipt:results/runs/t26-approval-preparation-20261127/readiness.json. Existing CPU
+test receipts preserved; no implementation changed or new GPU job. Stopped at real
+publication authorization,joint D20 approval,inventory/runtime/resource prerequisites;
+no push,decision/state mutation,blocker closure,freeze,launch,gate orHO-07 action.
