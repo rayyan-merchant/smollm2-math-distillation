@@ -765,3 +765,22 @@ as an explicitly frozen descriptive secondary after review. No final test access
 GPU execution, D21 selection, blocker closure or HO-07 publication. D20 human
 approvals exist but origin/main still lacks adoption; governance human PR workflow
 remains required. Details: docs/t26_v3_development_correction_20261128.md.
+
+## 2026-11-28 — D20 human adoption procedure and pilot prerequisites
+
+Prepared docs/t26_d20_human_adoption.sh (HUMAN RUN ONLY) and the exact commit,
+checks, PR approval, merge and conditional post-main blocker-scope procedure in
+docs/t26_d20_adoption_and_pilot_20261128.md. Verified the approved patch plus genuine
+D20 decision recording/D21 TBD in an isolated copy: 76 tasks,26 handoffs,10 gates,
+21 decisions,no deadlocks; render/check in sync. No active governance/state edits.
+PR35 OPEN/MERGEABLE but no GitHub reviews/checks recorded; origin/main52a4a0b
+still lacks D20. No architecture reapproval or new scorer development requested.
+Downloaded/verified seven native model/tokenizer config files against pinned
+revision and Git blob hashes. Xet weights stalled; supported HTTP fallback is
+progressing (CPU download only), with completion/hash verification still pending.
+Private snapshot path is private-evidence/t26-recovery/snapshots/SmolLM2-360M-Instruct-a10cc1512eabd3dde888204e902eca88bddb4951
+under Desktop/tiny math. Next check the existing HTTP download tool session41695
+or its completed file; never equate partial download with a verified snapshot.
+Both exposure completeness attestations, actual pinned GPU runtime, free quota,
+source/request FREEZE and separate LAUNCH remain outstanding. No sample selection,
+request generation, BL0007 transition, GPU execution, D21 selection or HO07 release.
