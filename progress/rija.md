@@ -251,3 +251,13 @@ Implemented eval/final_eval.py, scripts/final_eval.py, docs/final_evaluation.md 
 ## 2026-11-22 — T2.9 reviewed final export complete; HO-09 drafted
 
 Updated main to merged PR #26 at 9556b66. H15 done and schema-v2 gate/source bindings verified with manifest 65c036ef700fdc06bdebef86ce526ed2ebe7b4f1223440a20671246cfda957c8. Exported 50 dev and 204 test rows locally, plus 254 question-only rows. 44,000 independent checks; 141 parameter tests pass with private acceptance; scoped Ruff passes. Determinism, disjoint templates/seeds, baseline identity/golds, precision, uniqueness, grammar, isolation and all export manifest bindings pass. T2.9 marked done via tracker. Created verified HO-09 DRAFT containing only the question-only artifact hash and aggregate evidence. Gold/catalogs/packet remain local and ignored; no data uploaded or model evaluation run. Human question-only upload/publication and Riya acknowledgement remain.
+
+
+## 2026-11-27 — Refreshed HO-01 verified and acknowledged
+
+Verified published replacement from main d7eecad: READY, published by Rayyan, all
+five artifact hashes match. Reviewed optional decontam extra, appended API notes,
+unchanged locks and historical GPU caveats. Under the user instruction to verify
+and acknowledge after publication, ran official handoff.py verify and ack as Rija.
+Only acked_by changed logically; published body and registered artifacts preserved.
+No GPU job, T3.4 completion, H17 approval or HO-07 publication is implied.
