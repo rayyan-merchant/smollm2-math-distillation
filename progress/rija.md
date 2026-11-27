@@ -812,3 +812,18 @@ on PR35 before requesting re-review. Actual installed T4 source/accessor verific
 remains a separate prerequisite. No GPU, new scorer, governance amendment, merge,
 blocker transition or HO07 publication. Evidence:
 results/runs/t26-observed-cache-correction-20261128.json.
+
+## 2026-11-28 — adopted D20 execution and pilot start
+
+Verified PR35 merged into origin/main9f151d4242ccb65211f596875925134cf2e66d5d;
+synchronized checkout. D20DECIDED/D21TBD. Under explicit post-merge human
+authorization, blocker.py opened BL0013 scoped only to unresolved T2.6 and closed
+BL0007 as governance-superseded scope, never as a passing run. Historical failure,
+corrected0/100 and97/100 substitution criterion remain preserved. check_ready T2.10
+passed and task.py started the pilot preparation. No T2.6 experiment attempted.
+Both genuine exposure completeness attestations remain requested; no sample chosen.
+Resource update is provisional: approximately60KaggleGPUhours, singleT4available,
+RTX4000unavailable; exact quota/accounting still required. Rayyan handles external
+API teacher generation separately; no teacher implementation/governance changed.
+Original scorer remains primary, V3 descriptive secondary only. No GPU,FREEZE,
+LAUNCH,D21 selection or HO07 publication.
