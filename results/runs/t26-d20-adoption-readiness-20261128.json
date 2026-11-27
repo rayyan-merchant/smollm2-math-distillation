@@ -24,9 +24,10 @@
   },
   "human_adoption_script": {
     "path": "docs/t26_d20_human_adoption.sh",
-    "sha256": "1818d9d21b434ad7507ecdf9bcd2fce7276ad59914eb72fc184856fe1571475b",
+    "sha256": "44b8a897ee329677f2eaa77f2601faaf0c82099df75a34adf443e30ea9456f50",
     "bash_syntax_check": "PASS",
-    "executed_by_agent": false
+    "executed_by_agent": false,
+    "tampered_patch_rejected_normal_and_optimized_python": true
   },
   "pilot_policy_scope": {
     "primary": "legacy-v1",
@@ -46,13 +47,10 @@
   "GPU_executed": false,
   "snapshot": {
     "revision": "a10cc1512eabd3dde888204e902eca88bddb4951",
-    "native_files_verified": 7,
-    "config_tokenizer_revision_and_git_blob_verified": true,
-    "weight_download": "HTTP_IN_PROGRESS; original Xet attempt interrupted after no transfer",
-    "expected_weight_bytes": 723674912,
-    "expected_weight_sha256": "e6bffe7435d7ddc10fd3b9a9efd429dafbacb1cb17015fb5562664e7532bf86e",
-    "weight_hash_verified": false,
+    "native_files_verified": 8,
+    "complete_native_snapshot": true,
+    "weight_hash_verified": true,
     "runtime_compatibility_verified": false,
-    "private_verification_manifest": "snapshots/snapshot-verification-20261128.json"
+    "verification_receipt": "results/runs/t26-pinned-snapshot-20261128.json"
   }
 }

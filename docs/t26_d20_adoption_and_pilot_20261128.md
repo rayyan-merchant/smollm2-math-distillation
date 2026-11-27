@@ -170,3 +170,9 @@ fields simply to pass validation. After genuine approval, the existing run comma
 in `docs/t26_joint_approval_actions_20261127.md` executes only the 96-generation
 pilot, followed by `hf_recovery` analysis. The next experimental result is this
 pilot. D21 and consumer alignment follow it, before a fresh canonical replay.
+
+Update: all eight native files are now downloaded and revision/content-hash verified,
+including the 723,674,912-byte weight file. See
+`results/runs/t26-pinned-snapshot-20261128.json`. Runtime compatibility remains
+unqualified. Adoption-helper safety checks now use explicit failures rather than
+`assert`; a tampered patch is rejected even under optimized Python.

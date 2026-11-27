@@ -784,3 +784,14 @@ or its completed file; never equate partial download with a verified snapshot.
 Both exposure completeness attestations, actual pinned GPU runtime, free quota,
 source/request FREEZE and separate LAUNCH remain outstanding. No sample selection,
 request generation, BL0007 transition, GPU execution, D21 selection or HO07 release.
+
+## 2026-11-28 — snapshot completed; adoption guard hardened
+
+All eight native snapshot files now verified against pinned revision and Git/LFS
+hashes, including model.safetensors723674912 bytes, SHA256e6bffe7435d7ddc10fd3b9a9efd429dafbacb1cb17015fb5562664e7532bf86e.
+No model loading/GPU execution. Saved partial private pilot bindings without
+selecting questions; missing final main source/runtime/inventory/quota remain null.
+Flagged helper assert-based guards, replaced with explicit failures, and verified
+tampered approved patch rejects in normal and optimized Python before git mutation.
+Human execution-delegation question pending; architecture approvals not re-requested.
+PR35 still lacks GitHub reviews and checks. No governance activation or state changes.
