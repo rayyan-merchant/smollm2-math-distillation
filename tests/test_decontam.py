@@ -191,6 +191,34 @@ def test_duplicate_ids_and_heldout_gold_are_rejected():
         )
 
 
+def test_validation_keep_cannot_override_unresolved_test_pair():
+    """Two independent held-out flags require two independent keep decisions."""
+    pool = [row("There are 18 red boxes")]
+    targets = {
+        "gsm8k_val": [{"id": "validation", "question": "There are 19 red boxes"}],
+        "gsm8k_test": [{"id": "test", "question": "There are 20 red boxes"}],
+    }
+    decisions = {("train", "gsm8k_val:validation"): "keep"}
+    kept, removed, queue = decontaminate(
+        pool,
+        targets,
+        Config(),
+        encode_fn=encoder,
+        decisions=decisions,
+    )
+    assert not kept and removed == pool
+    assert {q["heldout_id"] for q in queue} == {"gsm8k_val:validation", "gsm8k_test:test"}
+    decisions[("train", "gsm8k_test:test")] = "keep"
+    kept, removed, _ = decontaminate(
+        pool,
+        targets,
+        Config(),
+        encode_fn=encoder,
+        decisions=decisions,
+    )
+    assert kept == pool and not removed
+
+
 @pytest.mark.parametrize("common_words,extra_words,auto", [(11, 3, False), (12, 2, True)])
 def test_exact_jaccard_policy_boundaries(common_words, extra_words, auto):
     tokens = [f"token{chr(97 + i)}" for i in range(common_words)]

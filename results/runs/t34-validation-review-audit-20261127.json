@@ -1,0 +1,97 @@
+{
+  "H17_completed": false,
+  "approval_packet": {
+    "H17_completed": false,
+    "agent_action_disagreements": 0,
+    "apply_to_live_decisions": false,
+    "approvals": {
+      "rayyan": {
+        "decision_sha256": "5707cb85df80aebc7acd5afbe5b7a24553a556d86db4408661cc3b76b25f12e3",
+        "human": "Rayyan",
+        "independent_review_sha256": "9984df01f188fe224614451606c9d3609042a6a19d21a314afa96b692f35ca0e",
+        "queue_sha256": "830e3c07abce732e1b52a4f8b8449cf7463362ac7d6dc4020306622eec575ec4",
+        "recorded_at": "2026-11-27T12:29:18.123612+00:00",
+        "recorded_by": "rayyan agent under explicit user instruction",
+        "scope": "Exact 40 validation pairs: 24 KEEP / 16 REMOVE including both borderline conservative exclusions",
+        "source": "Explicit approval in Codex chat on 2026-11-27"
+      },
+      "rija": null
+    },
+    "blank_supported_decisions_sha256": "d37594b44b0fc5acbbe0274066e5dd1566b43d2d84b3ceb09490a1b36bbc14e2",
+    "borderline_conservative_removals": 2,
+    "independent_review_sha256": "9984df01f188fe224614451606c9d3609042a6a19d21a314afa96b692f35ca0e",
+    "proposed_supported_decisions_sha256": "5707cb85df80aebc7acd5afbe5b7a24553a556d86db4408661cc3b76b25f12e3",
+    "queue_sha256": "830e3c07abce732e1b52a4f8b8449cf7463362ac7d6dc4020306622eec575ec4",
+    "recommendations": {
+      "keep": 24,
+      "remove": 16
+    },
+    "rows": 40,
+    "source_proposal_sha256": "78cfff75190a642445ae237706e93ca59aa19d71152b453be32fb525b578f33e",
+    "status": "RAYYAN_APPROVED_AWAITING_RIJA",
+    "strong_inverse_or_template_removals": 14,
+    "test_pair_decisions_included": false
+  },
+  "category_counts": {
+    "borderline_template_similarity": 2,
+    "incidental_wording": 10,
+    "near_duplicate_inverse": 5,
+    "near_duplicate_template": 9,
+    "shared_math_topic": 14
+  },
+  "conditional_projection": {
+    "applied": false,
+    "baseline_excluded": 123,
+    "baseline_retained": 6850,
+    "proposed_validation_keep_pairs": 24,
+    "proposed_validation_remove_pairs": 16,
+    "requires_both_humans": true,
+    "unresolved_test_pairs": 104,
+    "unresolved_test_rows": 89,
+    "validation_keep_rows_still_excluded_by_test": 6,
+    "would_exclude_rows": 105,
+    "would_reinstate_rows": 18,
+    "would_retain_rows": 6868
+  },
+  "current_cpu_checks": {
+    "coord_validate": "passed",
+    "git_diff_check": "passed",
+    "gpu_runs_started": 0,
+    "pytest": {
+      "command": "python -m pytest tests/utils tests/test_decontam.py tests/test_decontam_cli.py tests/test_no_test_access.py envs/test_t34_validation.py tests/data/test_splits.py -q -p no:cacheprovider",
+      "failed": 0,
+      "passed": 155
+    },
+    "render_tasks_check": "passed",
+    "ruff_test_decontam": "passed"
+  },
+  "exact_pair_coverage": true,
+  "governance_approvals": {
+    "rayyan": {
+      "human": "Rayyan",
+      "reviewed_head": "1d4c1bac16d5e69cd670e20d5f07c85f1d8a75c1",
+      "reviewed_pr": 34,
+      "scope": "Exact T3.4 clarification only; D8 and H17 separation unchanged",
+      "source": "Explicit approval in Codex chat on 2026-11-27"
+    },
+    "rija": null
+  },
+  "human_decisions_approved": false,
+  "independent_agent_action_disagreements": 0,
+  "independent_agent_assessment": "Agrees on 24 keep / 16 remove recommendations; 2 removals remain borderline conservative judgments, not proven source duplicates.",
+  "issues": [],
+  "listed_removals_match": true,
+  "live_decisions_file_exists": false,
+  "original_queue_sha256": "830e3c07abce732e1b52a4f8b8449cf7463362ac7d6dc4020306622eec575ec4",
+  "proposed_csv_sha256": "78cfff75190a642445ae237706e93ca59aa19d71152b453be32fb525b578f33e",
+  "proposed_rows": 40,
+  "recommendation_counts": {
+    "KEEP": 24,
+    "REMOVE": 16
+  },
+  "status": "RAYYAN_APPROVED_AWAITING_RIJA_NOT_APPLIED",
+  "test_pairs_adjudicated": false,
+  "test_pairs_aggregate_only": 104,
+  "total_pairs": 144,
+  "validation_pairs": 40
+}
