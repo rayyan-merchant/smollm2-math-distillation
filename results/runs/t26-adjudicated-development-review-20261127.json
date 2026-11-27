@@ -1,0 +1,84 @@
+{
+  "GPU_launched": false,
+  "HO07_published": false,
+  "active_governance_amendment_applied": false,
+  "actual_human_completion_times_supplied": false,
+  "aggregation": {
+    "accepted": 75,
+    "confirmation_eligible": false,
+    "confirmation_receipt_sha256": null,
+    "confirmation_request_sha256": null,
+    "criteria_approved": false,
+    "criteria_match_prefrozen_hash": true,
+    "criteria_sha256": "968e988cbb89274a936a7a87e014ecacc05373ba13f211878586153adca1042b",
+    "disagreements": 13,
+    "distinct_human_reviewers_recorded": true,
+    "extractor_sha256": "9351a1f85a6d728f750cfc133d1520b220b1abe3b5b4865a4a979c5f784e9f16",
+    "fn": 44,
+    "fp": 1,
+    "human_eligible": 118,
+    "initial_label_agreement": 0.9064748201438849,
+    "labels_sha256": {
+      "a": "e7328970d16812fc8da2bf9256c6f3ade9a4e0f506af807fd661abae3db3758b",
+      "adjudication": "cb7948dbe2ad0d4fa38319679ce8dadfce25433458d0658aa11802879b76864b",
+      "b": "03df88bfefc0861d3cde66308a8b7239a48e7a235518ea060732826e72a69fbe"
+    },
+    "n": 139,
+    "precision": 0.9866666666666667,
+    "precision_wilson95": [
+      0.9282646257525621,
+      0.997642509566863
+    ],
+    "production_adoption_allowed": false,
+    "proposed_criteria_satisfied": false,
+    "recall": 0.6271186440677966,
+    "recall_wilson95": [
+      0.5371517183693184,
+      0.7090696050538803
+    ],
+    "review_evidence_qualifies": false,
+    "reviewers": [
+      "Rija Ali",
+      "Rayyan Merchant"
+    ],
+    "status": "COMPLETE_LABELS",
+    "support_sufficient": true,
+    "tn": 20,
+    "tp": 74,
+    "unsafe_acceptances": 1
+  },
+  "blocker_closed": false,
+  "date": "2026-11-27",
+  "grammar_version": "explicit-numeric-v2",
+  "human_independence_attestations_received": false,
+  "initial_review": {
+    "cases_requiring_adjudication": 13,
+    "different_signatures": 10,
+    "matching_but_uncertain": 3
+  },
+  "input_integrity": {
+    "adjudicated_accept": 2,
+    "adjudicated_reject": 11,
+    "all13_expected_cases_present": true,
+    "gold_consulted": false,
+    "human_labels_modified_by_agent": false,
+    "notes_present_in_all13": true,
+    "original_CSV_hashes_preserved": true,
+    "protected_ids_hashes_texts_and_initial_label_columns_unchanged": true,
+    "remaining_uncertain": 0
+  },
+  "interpretation": "Current experimental grammar is not ready for production adoption. These unique historical texts are development support, not independent question-level confirmation; proposed criteria were not approved/frozen for independent acceptance. Original scorer remains unchanged and primary for the proposed pilot. Do not relax criteria or auto-expand support.",
+  "joint_D20_approval_already_recorded": true,
+  "known_false_positive": {
+    "category": "qualified_closing_statement_after_recognized_exact_declaration",
+    "expected_under_submitted_human_consensus_policy": "reject",
+    "observed_answer": "42",
+    "observed_status": "valid",
+    "private_case_diagnostic_retained": true,
+    "reproducer_is_synthetic_not_a_model_prompt": true,
+    "source_sha256": "9351a1f85a6d728f750cfc133d1520b220b1abe3b5b4865a4a979c5f784e9f16",
+    "synthetic_reproducer": "Answer: 42\nSo the result is approximately 42."
+  },
+  "scope": "ADJUDICATED_DEVELOPMENT_TEXTS_NOT_INDEPENDENT_CONFIRMATION",
+  "scorer_changed": false
+}

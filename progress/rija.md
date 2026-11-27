@@ -727,3 +727,28 @@ Anonymous receipt:t26-development-review-submissions-20261127.json. Development
 review does not constitute independent extraction acceptance or production adoption.
 Integrated approved main52a4a0b; Rayyan's T3.4 completion is preserved separately.
 No main merge/push, blocker closure, source-policy activation or GPU job this turn.
+
+## 2026-11-27 — Extraction development adjudication validated
+
+Received13-case adjudication SHA256cb7948dbe2ad0d4fa38319679ce8dadfce25433458d0658aa11802879b76864b.
+All expected case IDs, hashes, raw outputs and both initial-label columns match;
+all13 rationales present; submitted consensus2accept/11reject, no uncertainty.
+Preserved originals privately and ran the existing aggregation without changing
+labels or consulting gold. Status COMPLETE_LABELS on139 unique historical texts.
+
+Development results:74 faithful accepted,1 false positive/unsafe qualified-answer
+acceptance,44 missed eligible declarations,20 correct refusals. Precision74/75
+(98.67%),recall74/118(62.71%). Proposed criteria not satisfied; this is development,
+not independent confirmation, no production adoption. Source/label hashes retained
+in results/runs/t26-adjudicated-development-review-20261127.json; private diagnostics
+contain the case text, no private rows committed.
+
+Documented synthetic reproduction: Answer:42 followed on a later line by a closing
+approximately42 statement is still accepted by explicit-numeric-v2. The final
+qualifier is outside the recognized declaration span. This is extraction judgment,
+not a false-positive definition based on mathematical correctness. No parser change,
+threshold relaxation or further prompt search performed. Current experimental
+grammar is not production-ready; original scorer remains the pilot's primary arm.
+Human independence attestations/actual completion times remain unsupplied. D20
+joint approval stays recorded; active adoption,FREEZE/LAUNCH and GPU evidence remain
+separate. No governance application,blocker closure,GPU job or HO-07 publication.
