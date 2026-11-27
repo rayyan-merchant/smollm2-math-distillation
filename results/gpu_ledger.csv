@@ -1,3 +1,4 @@
 run_id,provider,notebook,version,status,started_at,finished_at,worker_wall_seconds,worker_wall_hours,accelerator,cost_usd,evidence
 t25-kaggle-v1,Kaggle free tier,rayyannmerchant/tinymath-t25-evaluator,1,failed,2026-11-19T14:31:05.274488+00:00,2026-11-19T14:32:00.347069+00:00,55.075135888999995,0.015298648858055553,Tesla T4 x2 allocated; CUDA device 0 used,0,envs/reports/t25/kaggle-v1/run.json
 t25-kaggle-v2,Kaggle free tier,rayyannmerchant/tinymath-t25-evaluator,2,passed,2026-11-19T14:54:42.963659+00:00,2026-11-19T15:02:16.513999+00:00,453.55380134399996,0.12598716704,Tesla T4 x2 allocated; CUDA device 0 used,0,envs/reports/t25/kaggle-v2/run.json
+t34-kaggle-v4,Kaggle free tier,k230063riyabhart/tinymath-t34-decontamination,4,completed_pending_acceptance_review,,,210.78124265800002,0.05855034518277778,Tesla T4 x2 allocated; D8 embeddings on CPU,0,envs/reports/t34/kaggle-v4/run.json

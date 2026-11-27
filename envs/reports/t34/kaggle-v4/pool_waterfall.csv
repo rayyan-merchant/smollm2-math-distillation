@@ -1,0 +1,4 @@
+pool,stage,auto_flagged_rows,review_pairs
+human,embedding_cosine,0,7
+human,masked_minhash_jaccard,0,2
+human,word_8gram,0,143

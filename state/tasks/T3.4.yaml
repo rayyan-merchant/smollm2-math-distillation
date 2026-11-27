@@ -1,0 +1,15 @@
+id: T3.4
+status: partial
+lead: rayyan
+by: rayyan
+started: '2026-11-26T16:11:06Z'
+updated: '2026-11-27T04:02:17Z'
+partial_note: 'Actual Kaggle v4 completed in 210.781 seconds on Tesla T4 x2 with real
+  pinned CPU embeddings. Verified source/input provenance, installed versions and
+  all five output hashes (pool outputs reconstructed locally, not downloaded). 6973
+  input, 6850 provisional kept, 123 review-excluded; 144 unreviewed pairs (104 test,
+  40 val), zero auto-removals and exact overlaps. BL-0012: both leads review the nonzero-validation-flags
+  acceptance discrepancy; no D8/split/threshold changes or human review labels recorded.
+  H17 remains separate. Review PR #32 and aggregate verification, then resolve the
+  discrepancy before task.py done. Job is COMPLETE; no further GPU run is needed for
+  this review.'
