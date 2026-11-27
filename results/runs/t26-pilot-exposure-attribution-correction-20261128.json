@@ -1,0 +1,24 @@
+{
+  "blocker": "BL-0017",
+  "both_genuine_confirmations_verified": false,
+  "inventory_may_be_used_for_selection": false,
+  "inventory_sha256": "f6d533a42e16450ef3bfee14925ed1558360d045042ab5221af3fac10802dec7",
+  "original_receipt_preserved": true,
+  "original_receipt_sha256": "5e2b2d4fd61b89f6df8a1b434de370267bb9f24bb64d6ae0fc150540288bbc19",
+  "pilot_questions_selected": false,
+  "private_Rija_inventory_modified": false,
+  "rayyan_confirmation": {
+    "additional_ID_list_supplied": false,
+    "own_coverage_affirmed": true,
+    "scope": "Rayyan own inventory coverage only; not Rija",
+    "source": "Explicit response in this Codex chat on 2026-11-28 to the own-exposure coverage attestation question",
+    "verbatim_reply": "yes"
+  },
+  "rija_confirmation": {
+    "required": "Rija personally confirms her own exposures with genuine attributable source; reconcile any additions before complete=true",
+    "status": "NOT_INDEPENDENTLY_REVERIFIED"
+  },
+  "status": "SEPARATE_CONFIRMATIONS_REQUIRED_BEFORE_SELECTION",
+  "superseded_attribution_claim_receipt": "results/runs/t26-pilot-exposure-attestations-20261128.json",
+  "user_correction": "Rayyan said he did not previously confirm both leads had attested; he supplied a statement for each lead to confirm."
+}
