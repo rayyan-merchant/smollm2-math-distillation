@@ -838,3 +838,18 @@ prepared without selecting questions. Resource draft records approximately60hour
 only as an unverified human report, confirmed quota/multiplier/approvals null.
 T2.10 marked partial through task.py; BL0014 records actual missing human/runtime/
 resource inputs. No exact request is claimed until complete exposure attestations.
+
+Both exposure statements received: user supplied the reviewed-inventory statement
+with additional exposures NONE, explicitly clarified "both same response", and
+named Rayyan. Recorded separate signer entries with that exact conversation
+provenance; no fabricated signature files or claim of machine-verified human
+history. Reconciled inventory has unchanged100 exclusions, complete=true, new
+SHA256a77535ae6b414192d7aa8a4b0a41d4d38ca6197eb43db0a6d4a32a82ebc51a9c.
+Receipt: results/runs/t26-pilot-exposure-attestations-20261128.json. Private approved
+inventory and draft source/snapshot/scoring bindings are under
+/private/tmp/t26-hf-pilot-20261128. No question selected: actual runtime-bound
+bindings remain incomplete. BL0014 superseded through scripts by BL0015, which
+blocks the same T2.10 task only for remaining actual runtime/quota evidence;
+attestations are no longer outstanding. T2.10 remains partial, no manual state
+edit. Around60hours is still a provisional report, not exact account evidence.
+No FREEZE/LAUNCH, GPU session, inference generation or final-data access.

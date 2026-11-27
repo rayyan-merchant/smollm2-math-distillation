@@ -1,0 +1,19 @@
+{
+  "date": "2026-11-28",
+  "base_inventory_sha256": "f6d533a42e16450ef3bfee14925ed1558360d045042ab5221af3fac10802dec7",
+  "approved_inventory_sha256": "a77535ae6b414192d7aa8a4b0a41d4d38ca6197eb43db0a6d4a32a82ebc51a9c",
+  "attestation_record_sha256": "18effd97dd8c4373fa1dc8deb5ddc0b123eef6ef46ca521a4db46b7f3da641f9",
+  "humans": [
+    "Rija Ali",
+    "Rayyan Merchant"
+  ],
+  "human_statement": "I reviewed all validation generation/probing/prompt-tuning work I performed or commissioned. Additional exposures are NONE. After reconciliation, the inventory covers my exposures.",
+  "attribution": "User confirmed both same response and explicitly named Rayyan; each statement is recorded with that conversation provenance.",
+  "additional_exposures": 0,
+  "known_excluded_count": 100,
+  "eligible_before_pilot": 400,
+  "reconciled_complete": true,
+  "selection_performed": false,
+  "private_inventory": "/private/tmp/t26-hf-pilot-20261128/exposure-inventory-approved.json",
+  "GPU_executed": false
+}
