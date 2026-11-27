@@ -55,7 +55,7 @@ Active team since 26 November 2026: Rayyan and Rija. Follow CLAUDE.md and COORDI
 - Start only READY work or continue ready in-progress work. Use fixture-only early work only where tasks.yaml permits it.
 - Record partial when acceptance remains. Use task.py for state changes. A merged PR alone is insufficient to finish a task.
 - Publish/acknowledge handoffs and sign gates only with the human's authorization and actual artifact verification.
-- Preserve the 97/100 valid numeric engine-agreement gate. Diagnose failures without changing thresholds or counting missing/invalid pairs.
+- Joint D20 adoption enables canonical HF recovery and T2.10; D21 is decided after that pilot and before final qualification/Gate A. Preserve failed T2.6 evidence; 97/100 remains the independent vLLM substitution criterion, not an HO-07 prerequisite. Until D20 and its amended graph land, the old graph and blocker apply; D21 is not a pilot prerequisite.
 - Never expose private template catalogs, gold, review packets or secrets. Final evaluation follows its freeze/gate restrictions.
 - Paid compute requires explicit authorization. Teacher generation retains its separate GPU requirements. Other GPU runs use the authorized Kaggle T4 workflow.
 - Changes to preregistered studies require their prescribed review, FREEZE and separate LAUNCH.
@@ -65,3 +65,6 @@ Active team since 26 November 2026: Rayyan and Rija. Follow CLAUDE.md and COORDI
 You own the former Riya data/licensing/teacher/pool work as well as training, environments and shared utilities. Review HO-03, HO-07, HO-09 and HO-10 when needed. Owned outputs still need complete tasks, actual acceptance and the required publication, even if their handoff has no external consumer.
 Training and scoring must use the exact reviewed prompt renderer. Verify completion-only loss and end-of-turn handling. Keep tokenizer accounting consistent across pool budgets and training. Use locked seeds, learning-rate grid, candidate caps and matched token budgets. D7/D18 follow the teacher pilot; D19 follows the baseline ablation. Never train on unfinished pools.
 H12-riya remains a stable task ID for your data/generation/contamination report. Write new progress entries only in progress/rayyan.md.
+
+## Canonical recovery review (D20 enables pilot; D21 enables qualification)
+Review environment/source/snapshot pins, exposure inventory and compute accounting. Independently label H19 and review pilot reasoning. Own all teacher/training/data alignment; HF student changes do not remove vLLM teacher generation. Accept HO-07 only after the canonical gate, signature/tag, publication and artifact verification.

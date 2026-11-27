@@ -157,3 +157,6 @@ Code on your branch with tests passing; acceptance criteria met and shown by a t
 
 
 Team migration: see COORDINATION.md two-person transition dated 26 November 2026. New data and training work belongs to Rayyan; quantization and clean-clone work belongs to Rija. Both active humans approve future governance. This transition was explicitly authorized for direct integration by Rayyan.
+
+## Canonical recovery staging (joint D20 first; D21 after T2.10)
+After both human leads approve D20 and its graph amendment, T2.10 may run under its separately frozen/authorized pilot protocol. D21 records final prompt/scorer selection only after T2.10; T2.11 and operational Gate A require D21. The versioned protocol then governs canonical student evaluation. T2.6 remains a historically failed/deferred substitution qualification at 97/100, not a Gate A prerequisite. T2.10/T2.11/H19/T2.7 establish canonical HF correctness/replay/provenance. Model accuracy/format coverage are measured without a minimum for harness validity. The production prompt and scorer remain their old versions until the approved protocol adopts replacements; historical constants above document those original versions. No state, blocker or historical result is rewritten as passed.

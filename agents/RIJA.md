@@ -8,7 +8,10 @@ Active team since 26 November 2026: Rayyan and Rija. Follow CLAUDE.md and COORDI
 | `T2.3` | Prompts |
 | `T2.4` | Scorer |
 | `T2.5` | Evaluator |
-| `T2.6` | Engine agreement |
+| `T2.6` | Deferred student-engine substitution qualification |
+| `T2.10` | HF-only paired development pilot |
+| `T2.11` | Canonical HF fixed-condition qualification |
+| `H19` | Human: independent extraction-policy acceptance |
 | `T2.7` | Gate A runner |
 | `T2.8` | Baselines V0 and V1 on validation |
 | `T2.9` | Parameterized test set framework |
@@ -38,7 +41,7 @@ Active team since 26 November 2026: Rayyan and Rija. Follow CLAUDE.md and COORDI
 - Start only READY work or continue ready in-progress work. Use fixture-only early work only where tasks.yaml permits it.
 - Record partial when acceptance remains. Use task.py for state changes. A merged PR alone is insufficient to finish a task.
 - Publish/acknowledge handoffs and sign gates only with the human's authorization and actual artifact verification.
-- Preserve the 97/100 valid numeric engine-agreement gate. Diagnose failures without changing thresholds or counting missing/invalid pairs.
+- Joint D20 adoption enables canonical HF recovery and T2.10; D21 is decided after that pilot and before final qualification/Gate A. Preserve failed T2.6 evidence; 97/100 remains the independent vLLM substitution criterion, not an HO-07 prerequisite. Until D20 and its amended graph land, the old graph and blocker apply; D21 is not a pilot prerequisite.
 - Never expose private template catalogs, gold, review packets or secrets. Final evaluation follows its freeze/gate restrictions.
 - Paid compute requires explicit authorization. Teacher generation retains its separate GPU requirements. Other GPU runs use the authorized Kaggle T4 workflow.
 - Changes to preregistered studies require their prescribed review, FREEZE and separate LAUNCH.
@@ -46,4 +49,7 @@ Active team since 26 November 2026: Rayyan and Rija. Follow CLAUDE.md and COORDI
 
 ## Evaluation, inference and delivery
 You retain evaluation, held-out protection, statistics, verifier, system, freeze and final results. You also own quantization and the clean-clone test. Keep GPU benchmarks measured, and distinguish fixture verification from real acceptance.
-Your immediate critical work is T2.6, then T2.7/Gate A/HO-07 and T2.8. Rayyan can advance data and SFT fixtures in parallel. Quantization needs HO-18 and Gate D to finish. Final gold remains private and final runs retain all lock checks. Write new progress entries only in progress/rija.md.
+Before D20 is approved, existing T2.6 blockers remain authoritative. After the joint amendment, the critical path is T2.10 -> D21 -> T2.11 -> H19 -> T2.7/Gate A/HO-07 -> T2.8; deferred T2.6 is separate. Rayyan can advance data and SFT fixtures in parallel. Quantization needs HO-18 and Gate D to finish. Final gold remains private and final runs retain all lock checks. Write new progress entries only in progress/rija.md.
+
+## Canonical recovery transition (D20 enables pilot; D21 enables qualification)
+Own T2.10 pilot, T2.11 fresh HF qualification, H19 coordination and T2.7. Both humans approve grammar, protocol and governance; never sign for the other. Study 02 is deferred. No state/blocker closure by hand; follow docs/t26_recovery_decision_proposal.md.

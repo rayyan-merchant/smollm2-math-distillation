@@ -79,7 +79,7 @@ handoffs:
     name: evaluation-harness
     producer: rija
     consumers: [rayyan]
-    produced_by: [T2.3, T2.4, T2.5, T2.6, T2.7]
+    produced_by: [T2.3, T2.4, T2.5, T2.7, T2.10, T2.11, H19]
     gate: GATE_A
     requires_ack: true
     artifacts:
@@ -89,7 +89,16 @@ handoffs:
       - {path: configs/prompts.yaml, kind: git}
       - {path: tests/golden_prompts.txt, kind: git}
       - {path: reports/gate_a.json, kind: git}
-    how_to_consume: "Use eval/prompts.py::render for every prompt (training, teacher, evaluation) and eval/scorer.py for every correctness decision."
+      - {path: src/tinymath/eval/canonical_hf.py, kind: git}
+      - {path: src/tinymath/eval/scoring_policy.py, kind: git}
+      - {path: src/tinymath/eval/hf_recovery.py, kind: git}
+      - {path: src/tinymath/eval/extraction_review.py, kind: git}
+      - {path: src/tinymath/eval/experimental_extraction.py, kind: git}
+      - {path: configs/eval/canonical_hf_v1.yaml, kind: git}
+      - {path: src/tinymath/eval/gate_a_v2.py, kind: git}
+      - {path: src/tinymath/eval/hf_prepare.py, kind: git}
+      - {path: scripts/gate_a.py, kind: git}
+    how_to_consume: "Use the exact versioned prompt renderer and accepted scorer declared by configs/eval/canonical_hf_v1.yaml and reports/gate_a.json. HF is canonical for students; no vLLM substitution until T2.6 qualifies. Rayyan separately aligns teacher/training/data consumers; no raw gold or review packet in this handoff."
 
   HO-08:
     name: baselines-validation
