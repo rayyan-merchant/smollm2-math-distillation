@@ -152,3 +152,8 @@ Append only your own entries (one per task step). Format:
 - Rayyan explicitly authorized revocation/recreation. Ran official handoff.py revoke HO-01 with the actual hash-drift reason, then create HO-01 on current main f3f3c08. Completed generated body from reviewed preview; no frontmatter/hash edits.
 - Replacement routes to current consumer Rija and clears all acknowledgements. Preserves original T0.2 GPU provenance, lock/import/smoke evidence and caveats; appended T3.4 results are not fresh lock validation. No concrete rework indicated for completed T0.4/T2.5.
 - All five freshly generated artifact hashes match. Publication awaits Rayyan review of the exact committed DRAFT; Rija acknowledgement must follow actual publication. No GPU job or automatic task completion.
+
+## 2026-11-27 HO-01 draft verified on main; T3.5 rechecked
+- Main 595e0f3 contains the official replacement DRAFT and lifecycle receipt. All five hashes match; publication and all acknowledgements remain unset. Exact draft presented for separate Rayyan publication approval.
+- T3.5 remains blocked on draft publication, absent HO-07 and open BL-0007. Inspected remote T2.6 refs and PR #33; no adopted recovery/Luna transition or fresh runtime evidence. No GPU/API work.
+- Identified existing T7.1 partial work in PR #6 and its T5.6 finish dependency; local HO-05 raw directory is incomplete against its manifest. No duplicate drafts, false completion or private-data restoration. Details in docs/t35_prerequisite_status_20261127.md.
