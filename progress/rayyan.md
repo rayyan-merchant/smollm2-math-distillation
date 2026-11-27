@@ -178,3 +178,14 @@ Append only your own entries (one per task step). Format:
 - Authenticated read-only Kaggle list/status shows the known T3.4 notebook COMPLETE. Interactive browser inspection failed to initialize; no interactive-session or single-T4 availability claim. No GPU job started.
 - Discovered supported CLI quota command and captured exact authenticated API seconds: account namespace from mine k230063riyabhart, GPU 107779.768 seconds (29.9388244444h) remaining at 2026-11-27T21:41:46.242946Z / 28Nov02:41:46PKT. Other accounts/aggregate60h and charging multiplier unverified. CLI labels NvidiaTeslaT4 as T4x2, so it does not establish a single-T4 option.
 - BL-0015 remains open. Preparing an infrastructure-only capture proposal: no model construction/generation, data selection, package upgrades, uploads or pilot launch.
+
+## 2026-11-28 bounded infrastructure-only preflight prepared, not launched
+- Added a model-free capture collector and inert request template under envs/kaggle/t26-infrastructure-preflight. Proposed bounds: one physical Tesla T4, provider lifetime600s, outer worker240s, per-command60s; actual single-T4 selector/charging rule still required. No NvidiaTeslaT4 (documented T4x2) substitution or CUDA_VISIBLE_DEVICES masking.
+- Captures exact clean source, device/driver, Python/package versions, HF installed source audit, pip freeze and torch build/device metadata. Rejects dirty/source-mismatched checkout, multiple/non-T4 devices, overwrites and secret-bearing replay locks; captures mismatch/incomplete evidence without installing/upgrading packages. No models, tokenizer/weight downloads, data attachments, generation or question selection.
+- Eight synthetic CPU tests passed, scoped Ruff and diff checks passed. This is collector verification, not a Kaggle run or installed T4 compatibility result. BL-0015 remains open; genuine Rija exposure confirmation remains separately pending under BL-0017.
+
+
+## 2026-11-28 provider-supported infrastructure alternative prepared
+- Kaggle CLI maintainer issue1196 confirms ordinary NvidiaTeslaT4 provisions two physical T4s; single T4 is no longer supported. Preserved the original one-T4 request rather than treating it as dual-T4 permission. No GPU session launched.
+- Collector now accepts an explicit expected physical count (default remains one); requires every allocated device be Tesla T4 with driver evidence and torch-visible count match. Two-T4 proposal retains provider600s/worker240s/command60s, conservative reservation1200 GPU-seconds pending verified billing/full-lifetime accounting and separate resource authorization. No masking, models, installs, data or selection.
+- Twelve synthetic tests passed, scoped Ruff passed. Browser and native UI helper initialization both failed; interactive-session absence and charging rule remain unverified. BL-0015 and BL-0017 remain open. This does not qualify the pinned runtime or authorize the pilot.
