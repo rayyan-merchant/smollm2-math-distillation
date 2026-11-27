@@ -853,3 +853,28 @@ blocks the same T2.10 task only for remaining actual runtime/quota evidence;
 attestations are no longer outstanding. T2.10 remains partial, no manual state
 edit. Around60hours is still a provisional report, not exact account evidence.
 No FREEZE/LAUNCH, GPU session, inference generation or final-data access.
+
+## 2026-11-28 — separate personal exposure confirmation resolves attribution blocker
+
+Synced main64e2cd8 and honored Rayyan's correction of the earlier joint attribution.
+Preserved both disputed historical receipt and correction. Quarantined the prior
+private inventory rather than reuse it. Rija then directly provided the full named
+personal statement against inventoryf6d533a42e16450ef3bfee14925ed1558360d045042ab5221af3fac10802dec7,
+with additional exposures NONE. Reconciled that with Rayyan's existing own-coverage
+confirmation from main64e2cd8; recorded actual separate sources in
+results/runs/t26-pilot-personal-exposure-confirmations-20261128.json. No inferred
+joint signature or fabricated confirmation. Closed BL0017 through blocker.py.
+Private approved-personal inventory and source/snapshot bindings remain under
+/private/tmp/t26-hf-pilot-20261128; no question selection. BL0015 remains open for
+actual T4/runtime/driver/cache evidence and verified charging/resource planning.
+Read-only main evidence currently verifies only one account's107779.768GPU-seconds
+at its stated timestamp, not aggregate60hours or single-T4 availability/multiplier.
+
+Separately recorded genuine joint PR33 teacher-policy approval and finalized D11
+on its review branch at a4990b8 (D7/D18 actual choices and D21 stillTBD). Nine tests,
+graph/render and parameter-preservation checks pass. Posted authorized Rija policy
+approval on PR33, with no spend/API authority. Main advanced into a Rayyan-owned
+progress/rayyan.md append conflict; prepared exact additive preservation patch
+without modifying that owned log or impersonating Rayyan. PR33 not merged here;
+Rayyan must commit the log resolution preserving both sections. No teacher
+implementation, API request, credentials, GPU job or HO07 release.
