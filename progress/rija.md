@@ -684,3 +684,19 @@ unchanged locks and historical GPU caveats. Under the user instruction to verify
 and acknowledge after publication, ran official handoff.py verify and ack as Rija.
 Only acked_by changed logically; published body and registered artifacts preserved.
 No GPU job, T3.4 completion, H17 approval or HO-07 publication is implied.
+
+## 2026-11-27 — Rija approval confirmed; PR #34 merged
+
+User explicitly confirmed Rija approval. All three supplied private CSVs match the
+reviewed proposal, independent-assessment and exact decision hashes; all40 pairs and
+24keep/16remove actions match. Recorded APPROVED GitHub reviews as Srijaali.
+Rayyan concurrently resolved progress/rayyan.md merge conflict; inspected updated
+01301b6 preserving both histories and unchanged detection policy/implementation.
+Merged PR34 as2e6beca with exact-head protection, then integrated main locally.
+
+HO-01 acknowledgement236c7d7 is on main, using official verify/ack scripts; all5
+registered hashes match and published body is logically preserved. No recovery
+implementation was pushed to main. Rayyan still applies the authorized validation
+decisions and records derived outputs before scripted BL-0012/T3.4 completion.
+No test decisions/H17 completion, D20 approval, GPU launch or HO-07 publication.
+Sanitized record:results/runs/pr34-approval-and-merge-20261127.json.
