@@ -1,5 +1,31 @@
 {
+  "BL-0012_status": "closed",
   "H17_completed": false,
+  "actual_derived_counts": {
+    "H17_completed": false,
+    "auto_removed_rows": 0,
+    "canonical_exclusion_ast_matches": true,
+    "existing_human_decisions_preserved": 0,
+    "independent_membership_check": true,
+    "input_rows": 6973,
+    "kept_rows": 6868,
+    "method": "cached_verified_detection_replay_no_inference",
+    "new_gpu_or_embedding_execution": false,
+    "original_kaggle_v4_outputs_unchanged": true,
+    "reinstated_rows": 18,
+    "removed_rows": 105,
+    "review_excluded_rows": 105,
+    "review_pairs": 144,
+    "reviewed_validation_pairs": 40,
+    "test_rows_excluded": 89,
+    "unreviewed_pairs": 104,
+    "unreviewed_test_pairs": 104,
+    "validation_decisions": {
+      "keep": 24,
+      "remove": 16
+    },
+    "validation_keep_rows_still_excluded_by_test": 6
+  },
   "approval_packet": {
     "H17_completed": false,
     "agent_action_disagreements": 0,
@@ -15,7 +41,21 @@
         "scope": "Exact 40 validation pairs: 24 KEEP / 16 REMOVE including both borderline conservative exclusions",
         "source": "Explicit approval in Codex chat on 2026-11-27"
       },
-      "rija": null
+      "rija": {
+        "decision_sha256": "5707cb85df80aebc7acd5afbe5b7a24553a556d86db4408661cc3b76b25f12e3",
+        "github_login": "Srijaali",
+        "human": "Rija",
+        "reviewed_heads": [
+          "c05c66cfddeba06935b49a650a8b06bf504873ef",
+          "01301b6ac9f1060299086b0d19d4d80bb01f07bc"
+        ],
+        "scope": "Exact 24 KEEP / 16 REMOVE validation decisions including both borderline exclusions; T3.4 governance clarification",
+        "source": "Explicit APPROVED GitHub reviews on PR #34",
+        "submitted_at": [
+          "2026-11-27T12:43:01Z",
+          "2026-11-27T12:45:45Z"
+        ]
+      }
     },
     "blank_supported_decisions_sha256": "d37594b44b0fc5acbbe0274066e5dd1566b43d2d84b3ceb09490a1b36bbc14e2",
     "borderline_conservative_removals": 2,
@@ -28,10 +68,11 @@
     },
     "rows": 40,
     "source_proposal_sha256": "78cfff75190a642445ae237706e93ca59aa19d71152b453be32fb525b578f33e",
-    "status": "RAYYAN_APPROVED_AWAITING_RIJA",
+    "status": "BOTH_HUMANS_APPROVED_APPLICATION_PENDING",
     "strong_inverse_or_template_removals": 14,
     "test_pair_decisions_included": false
   },
+  "approval_packet_snapshot_stage": "approved before application; actual application is recorded separately",
   "category_counts": {
     "borderline_template_similarity": 2,
     "incidental_wording": 10,
@@ -40,7 +81,7 @@
     "shared_math_topic": 14
   },
   "conditional_projection": {
-    "applied": false,
+    "applied": true,
     "baseline_excluded": 123,
     "baseline_retained": 6850,
     "proposed_validation_keep_pairs": 24,
@@ -65,6 +106,7 @@
     "render_tasks_check": "passed",
     "ruff_test_decontam": "passed"
   },
+  "derived_output_receipt": "results/runs/t34-approved-validation-derived-20261127.json",
   "exact_pair_coverage": true,
   "governance_approvals": {
     "rayyan": {
@@ -74,14 +116,29 @@
       "scope": "Exact T3.4 clarification only; D8 and H17 separation unchanged",
       "source": "Explicit approval in Codex chat on 2026-11-27"
     },
-    "rija": null
+    "rija": {
+      "decision_sha256": "5707cb85df80aebc7acd5afbe5b7a24553a556d86db4408661cc3b76b25f12e3",
+      "github_login": "Srijaali",
+      "human": "Rija",
+      "reviewed_heads": [
+        "c05c66cfddeba06935b49a650a8b06bf504873ef",
+        "01301b6ac9f1060299086b0d19d4d80bb01f07bc"
+      ],
+      "scope": "Exact 24 KEEP / 16 REMOVE validation decisions including both borderline exclusions; T3.4 governance clarification",
+      "source": "Explicit APPROVED GitHub reviews on PR #34",
+      "submitted_at": [
+        "2026-11-27T12:43:01Z",
+        "2026-11-27T12:45:45Z"
+      ]
+    }
   },
-  "human_decisions_approved": false,
+  "governance_merged_commit": "2e6beca4a7b6a22ed86b6ae2edbc7f8633c19eab",
+  "human_decisions_approved": true,
   "independent_agent_action_disagreements": 0,
   "independent_agent_assessment": "Agrees on 24 keep / 16 remove recommendations; 2 removals remain borderline conservative judgments, not proven source duplicates.",
   "issues": [],
   "listed_removals_match": true,
-  "live_decisions_file_exists": false,
+  "live_decisions_file_exists": true,
   "original_queue_sha256": "830e3c07abce732e1b52a4f8b8449cf7463362ac7d6dc4020306622eec575ec4",
   "proposed_csv_sha256": "78cfff75190a642445ae237706e93ca59aa19d71152b453be32fb525b578f33e",
   "proposed_rows": 40,
@@ -89,9 +146,11 @@
     "KEEP": 24,
     "REMOVE": 16
   },
-  "status": "RAYYAN_APPROVED_AWAITING_RIJA_NOT_APPLIED",
+  "status": "BOTH_APPROVED_VALIDATION_APPLIED_T34_DONE_H17_UNFINISHED",
+  "task_status": "done",
   "test_pairs_adjudicated": false,
   "test_pairs_aggregate_only": 104,
   "total_pairs": 144,
+  "validation_decisions_applied": true,
   "validation_pairs": 40
 }

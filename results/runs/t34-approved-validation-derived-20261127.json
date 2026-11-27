@@ -1,0 +1,103 @@
+{
+  "acceptance_checks": {
+    "D8_row_and_config_unchanged": true,
+    "H17_completed": false,
+    "blocker_transition": "blocker.py close BL-0012",
+    "coord_validate": "passed: 73 tasks, 26 handoffs, 10 gates, 19 decisions; no deadlocks",
+    "finish_readiness": "READY before task.py done",
+    "locked_split_manifests_unchanged": true,
+    "original_v4_receipt_unchanged": true,
+    "render_tasks_check": "passed",
+    "ruff": "passed",
+    "targeted_cpu_tests_passed": 155,
+    "task_transition": "task.py done T3.4"
+  },
+  "approval_manifest_sha256": "b3b6de63192d36593d164f9e6377ea748af35050e4afce6b2159ee47125a4cdb",
+  "approvals": {
+    "rayyan": {
+      "decision_sha256": "5707cb85df80aebc7acd5afbe5b7a24553a556d86db4408661cc3b76b25f12e3",
+      "human": "Rayyan",
+      "independent_review_sha256": "9984df01f188fe224614451606c9d3609042a6a19d21a314afa96b692f35ca0e",
+      "queue_sha256": "830e3c07abce732e1b52a4f8b8449cf7463362ac7d6dc4020306622eec575ec4",
+      "recorded_at": "2026-11-27T12:29:18.123612+00:00",
+      "recorded_by": "rayyan agent under explicit user instruction",
+      "scope": "Exact 40 validation pairs: 24 KEEP / 16 REMOVE including both borderline conservative exclusions",
+      "source": "Explicit approval in Codex chat on 2026-11-27"
+    },
+    "rija": {
+      "decision_sha256": "5707cb85df80aebc7acd5afbe5b7a24553a556d86db4408661cc3b76b25f12e3",
+      "github_login": "Srijaali",
+      "human": "Rija",
+      "reviewed_heads": [
+        "c05c66cfddeba06935b49a650a8b06bf504873ef",
+        "01301b6ac9f1060299086b0d19d4d80bb01f07bc"
+      ],
+      "scope": "Exact 24 KEEP / 16 REMOVE validation decisions including both borderline exclusions; T3.4 governance clarification",
+      "source": "Explicit APPROVED GitHub reviews on PR #34",
+      "submitted_at": [
+        "2026-11-27T12:43:01Z",
+        "2026-11-27T12:45:45Z"
+      ]
+    }
+  },
+  "approved_packet_sha256": "5707cb85df80aebc7acd5afbe5b7a24553a556d86db4408661cc3b76b25f12e3",
+  "canonical_source_sha256": "efff24635ad7db88e0f7c93cebfd4dc92651fc09510b8d266702163cff593403",
+  "governance_merge_commit": "2e6beca4a7b6a22ed86b6ae2edbc7f8633c19eab",
+  "governance_pr": 34,
+  "input_sha256": "0d68f0a94eb2292dcd8a34754fe57b9790260c50c64d98f66e1aca37c8e55e87",
+  "live_decisions_sha256": "5707cb85df80aebc7acd5afbe5b7a24553a556d86db4408661cc3b76b25f12e3",
+  "no_final_pool_approval": true,
+  "original_manifest_sha256": "616c4d5ece456ecf0c7f9dd9ff3ff141ea3abf526488a991900314a1180ae1c8",
+  "original_summary_sha256": "d2edfb0d2348636240273171051129b4e54eb7affb6c264f4275603ad409c799",
+  "outputs": {
+    "kept.jsonl": {
+      "sha256": "0a349be24bd93c38f97f5c7a620ed9ec314f5586f4be95d017eaa6beb2a17682",
+      "size": 3952751
+    },
+    "pool_waterfall.csv": {
+      "sha256": "9e7526180e8392d197e08443976886a97bc7e8a311471c1bd7001e5268b58315",
+      "size": 129
+    },
+    "removed.jsonl": {
+      "sha256": "e786de688facb3bff1891bbc4450ab61ac2a33ac690a98a5e21d9bb5d707876d",
+      "size": 58753
+    },
+    "review_queue.csv": {
+      "sha256": "830e3c07abce732e1b52a4f8b8449cf7463362ac7d6dc4020306622eec575ec4",
+      "size": 82879
+    },
+    "summary.json": {
+      "sha256": "6ba3bf9af13bad2018b050f394968b8c2cdd4ca69da94df92dfea2d691d78759",
+      "size": 743
+    }
+  },
+  "pool_exports": "private ignored data/decontam/t34-approved-validation-20261127",
+  "previous_live_decisions_sha256": null,
+  "queue_sha256": "830e3c07abce732e1b52a4f8b8449cf7463362ac7d6dc4020306622eec575ec4",
+  "replay_script_sha256": "ee90c463f941337123eede390ff5a040453cf9c945568f39fa5b3a537d643efb",
+  "summary": {
+    "H17_completed": false,
+    "auto_removed_rows": 0,
+    "canonical_exclusion_ast_matches": true,
+    "existing_human_decisions_preserved": 0,
+    "independent_membership_check": true,
+    "input_rows": 6973,
+    "kept_rows": 6868,
+    "method": "cached_verified_detection_replay_no_inference",
+    "new_gpu_or_embedding_execution": false,
+    "original_kaggle_v4_outputs_unchanged": true,
+    "reinstated_rows": 18,
+    "removed_rows": 105,
+    "review_excluded_rows": 105,
+    "review_pairs": 144,
+    "reviewed_validation_pairs": 40,
+    "test_rows_excluded": 89,
+    "unreviewed_pairs": 104,
+    "unreviewed_test_pairs": 104,
+    "validation_decisions": {
+      "keep": 24,
+      "remove": 16
+    },
+    "validation_keep_rows_still_excluded_by_test": 6
+  }
+}

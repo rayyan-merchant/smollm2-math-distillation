@@ -1,8 +1,44 @@
 # T3.4 acceptance clarification and validation review
 
-Status: PROPOSED; Rayyan explicitly approved; Rija approval pending. Prepared 27 November 2026
-after the decontamination results were observed. This is not a pre-result
-declaration or an approval of any pool. BL-0012 remains open; T3.4 remains partial.
+Status: T3.4 DONE; BL-0012 CLOSED; validation decisions approved and applied.
+H17 and final training-pool approval remain unfinished. Prepared after results
+and adopted through both active human approvals and merged PR #34.
+
+## Current resolution after actual approvals
+
+Both active humans approved the exact packet and clarification. Rija's GitHub
+APPROVED reviews bind c05c66c and updated head 01301b6; PR #34 merged as
+2e6beca. The approval manifest records each real approver separately. The
+post-result clarification is adopted; no D8 threshold, automatic-removal rule,
+locked split or default unresolved exclusion changed.
+
+The supported live CSV now has exactly the approved 40 decisions and SHA256
+5707cb85df80aebc7acd5afbe5b7a24553a556d86db4408661cc3b76b25f12e3.
+There was no prior live decision file; no existing human decision was overwritten.
+The reviewed original packets retain their exact bytes and blank historical
+human columns; separate approval/application records supply actual authorization.
+
+Actual derived files contain 6,868 retained and 105 excluded records. Cached
+replay used the exact canonical exclusion expression, verified against its AST,
+and an independent membership calculation. Eighteen records were reinstated;
+six approved validation-KEEP records remain excluded by unresolved test flags.
+All 104 test pairs (89 training records) remain unresolved and excluded. No
+held-out test pair was semantically adjudicated. Outputs remain private under
+data/decontam/t34-approved-validation-20261127. Aggregate hashes and evidence:
+results/runs/t34-approved-validation-derived-20261127.json.
+
+Original Kaggle v4 inputs, source, policy and all five output hashes were checked
+again and preserved. The original 6,850/123 result is historical, not overwritten.
+No embeddings or GPU work were rerun. Targeted CPU tests: 155 passed; scoped
+Ruff, graph validation and render check passed. blocker.py closed BL-0012;
+check_ready.py T3.4 --finish returned READY; task.py done recorded T3.4 done.
+H17 and final training-pool approval remain unfinished.
+
+## Historical preparation record
+
+The following sections describe the pre-approval audit and proposed artifacts.
+Their pending/projection wording is historical; the current resolution above
+records actual approval, application and completion.
 
 ## Independently checked evidence
 

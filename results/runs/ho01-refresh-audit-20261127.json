@@ -73,6 +73,10 @@
     "sha256": "f7a69939c23fe1b247ace155aa385546b8ffdd4c394baffcd313f0a20004b1c5",
     "wheel": "tinymath-0.1.0-py3-none-any.whl"
   },
+  "consumer_ack_commit": "236c7d7",
+  "current_acked_by": {
+    "rija": "2026-11-27T12:43:38Z"
+  },
   "current_cpu_checks": {
     "coord_validate": "passed",
     "git_diff_check": "passed",
@@ -160,5 +164,5 @@
     "datasketch": "2.0.0",
     "sentence-transformers": "6.2.0"
   },
-  "status": "READY_VERIFIED_AWAITING_RIJA_ACK"
+  "status": "READY_VERIFIED_ACKNOWLEDGED_BY_RIJA"
 }
