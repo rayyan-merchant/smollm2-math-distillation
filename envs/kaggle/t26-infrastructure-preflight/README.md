@@ -5,12 +5,27 @@ CLI saved-job inventory found only completed T3.4; interactive session status is
 unverified because browser control could not initialize. Do not assume no live
 draft session. Confirm sessions before any allocation; never launch a duplicate.
 
-Proposed maximum: one physical Tesla T4, 600-second provider lifetime and an
-outer 240-second worker timeout. Free quota only; no paid fallback. Verify the
-actual single-T4 provider selector and charging rule before approval/launch.
-Installed CLI labels NvidiaTeslaT4 as T4x2: that selector is NOT approved here.
-Do not hide a second device with CUDA_VISIBLE_DEVICES to pretend single billing.
-If single T4 is unavailable, stop and obtain an explicit resource-plan amendment.
+## Provider constraint and replacement proposal
+
+The original single-physical-T4 request in approval-request-20261128.json is
+preserved as historical, but cannot be launched on the ordinary Kaggle pool.
+[Kaggle's maintainer clarification](https://github.com/Kaggle/kaggle-cli/issues/1196)
+says single T4 is no longer supported: NvidiaTeslaT4 provisions two physical
+T4s. NvidiaTeslaT4Highmem is admin-only. Masking a GPU does not change allocation.
+
+The replacement proposal explicitly requests two physical Tesla T4s, a
+600-second provider lifetime, outer worker timeout 240 seconds and command
+limits of 60 seconds. Reserve 1,200 GPU-seconds (20 GPU-minutes) conservatively
+at 2x allocation. This is a proposed reservation, NOT a verified Kaggle charging
+rule or an assertion that provisioning overhead is included in that bound.
+The provider charging rule and full-lifetime accounting must be established
+before launch. Free quota only; no paid fallback. This changes the earlier
+one-T4 / 600-GPU-second request and requires explicit resource authorization.
+It does not change the student pilot protocol or authorize pilot execution.
+
+No session has been launched. Browser and native UI helpers both failed to
+initialize, so global interactive-session absence remains unverified. CLI can
+check saved jobs and quota but does not prove no interactive draft is running.
 
 ## Scope
 
@@ -37,11 +52,12 @@ git status --short
 timeout --signal=TERM 240s python3 envs/kaggle/t26-infrastructure-preflight/collect.py \
   --infrastructure-only --repo "$PWD" \
   --expected-source-commit APPROVED_SOURCE_COMMIT \
+  --expected-physical-gpus 2 \
   --out /kaggle/working/t26-infra-APPROVED_RUN_ID
 ```
 
 Use a new output directory. The collector refuses source drift/dirty checkout,
-non-single-T4 hardware and overwriting output. It reports actual versions and
+hardware that differs from the explicitly requested T4 count and overwriting output. It reports actual versions and
 keeps incomplete evidence. CLI status and all five audit flags never imply pilot
 acceptance. Capture errors are not successful qualification.
 
@@ -65,6 +81,7 @@ genuine confirmation must be independently verified and additions reconciled.
 Never select 48 questions or mark an inventory complete merely from a reported
 both-leads assertion. FREEZE and separate pilot LAUNCH remain entirely separate.
 
-The adjacent request.PROPOSED.json is inert. Approving infrastructure capture
+The adjacent request.PROPOSED.json and original single-T4 approval request are inert historical proposals.
+The separate two-T4 request binds the replacement to exact tested source. Approving infrastructure capture
 does not approve the pilot, resource-rule changes, package installation or policy
 changes. Stop at the genuine hardware/account and human authorization boundaries.

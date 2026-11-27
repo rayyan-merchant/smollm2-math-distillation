@@ -55,13 +55,14 @@ def fixture(tmp_path, *, devices=1, dirty=False, lock="torch==2.15.0+cu132\n", a
     return repo, run, calls
 
 
-def execute(tmp_path, **kwargs):
+def execute(tmp_path, *, expected_physical_gpus=1, **kwargs):
     repo, run, calls = fixture(tmp_path, **kwargs)
     result = capture.collect(
         repo,
         tmp_path / "output",
         "fixture-commit",
         run=run,
+        expected_physical_gpus=expected_physical_gpus,
         versions=lambda: {k: PINS[k] for k in ("torch", "transformers", "tokenizers", "numpy")},
         python_version=lambda: PINS["python"],
     )
@@ -79,7 +80,7 @@ def test_single_t4_capture_remains_review_only(tmp_path):
 
 def test_two_gpus_stop_before_source_audit_or_torch_probe(tmp_path):
     result, calls = execute(tmp_path, devices=2)
-    assert result["status"] == "SINGLE_T4_NOT_PRESENT_STOP"
+    assert result["status"] == "EXPECTED_T4_ALLOCATION_NOT_PRESENT_STOP"
     assert not any("-c" in call or "tinymath.eval.runtime_source_audit" in call for call in calls)
 
 
@@ -136,3 +137,46 @@ def test_timeout_preserves_incomplete_receipt(tmp_path):
     assert result["status"] == "INCOMPLETE"
     assert (tmp_path / "output/receipt.json").exists()
     assert not result["model_constructed"] and not result["generation_performed"]
+
+
+def test_two_t4s_require_explicit_expected_allocation(tmp_path):
+    result, _ = execute(tmp_path, devices=2, expected_physical_gpus=2)
+    assert result["status"] == "CAPTURED_REVIEW_REQUIRED"
+    assert result["expected_physical_GPU_count"] == 2
+    assert len(result["GPU_devices"]) == 2
+    assert not result["model_constructed"] and not result["generation_performed"]
+
+
+def test_two_t4_request_rejects_single_device(tmp_path):
+    result, calls = execute(tmp_path, expected_physical_gpus=2)
+    assert result["status"] == "EXPECTED_T4_ALLOCATION_NOT_PRESENT_STOP"
+    assert not any("-c" in call for call in calls)
+
+
+def test_mixed_gpu_allocation_rejected(tmp_path):
+    repo, run, calls = fixture(tmp_path, devices=2)
+
+    def mixed(args):
+        result = run(args)
+        if "--format=csv,noheader" in args:
+            result.stdout = "Tesla T4, 580.178.04\nNVIDIA A100, 580.178.04\n"
+        return result
+
+    result = capture.collect(
+        repo,
+        tmp_path / "output",
+        "fixture-commit",
+        run=mixed,
+        expected_physical_gpus=2,
+    )
+    assert result["status"] == "EXPECTED_T4_ALLOCATION_NOT_PRESENT_STOP"
+    assert not any("-c" in call for call in calls)
+
+
+def test_invalid_gpu_count_rejected_before_output(tmp_path):
+    repo, run, calls = fixture(tmp_path)
+    with pytest.raises(ValueError, match="count"):
+        capture.collect(
+            repo, tmp_path / "output", "fixture-commit", run=run, expected_physical_gpus=3
+        )
+    assert not calls and not (tmp_path / "output").exists()

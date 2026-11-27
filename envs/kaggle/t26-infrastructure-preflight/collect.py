@@ -64,7 +64,18 @@ def real_runner(repo):
     return run
 
 
-def collect(repo, out, expected_commit, *, run=None, versions=None, python_version=None):
+def collect(
+    repo,
+    out,
+    expected_commit,
+    *,
+    expected_physical_gpus=1,
+    run=None,
+    versions=None,
+    python_version=None,
+):
+    if expected_physical_gpus not in (1, 2):
+        raise ValueError("expected physical GPU count must be 1 or 2")
     repo, out = Path(repo).resolve(), Path(out).resolve()
     if out.exists() or out.is_relative_to(repo):
         raise ValueError("fresh output directory outside the source checkout required")
@@ -81,6 +92,7 @@ def collect(repo, out, expected_commit, *, run=None, versions=None, python_versi
         "packages_installed_or_upgraded": False,
         "runtime_accessor_verified": False,
         "expected_source_commit": expected_commit,
+        "expected_physical_GPU_count": expected_physical_gpus,
         "expected_settings": expected,
     }
 
@@ -108,8 +120,10 @@ def collect(repo, out, expected_commit, *, run=None, versions=None, python_versi
         )
         devices = list(csv.reader(gpu.stdout.splitlines())) if not gpu.returncode else []
         report["GPU_devices"] = [[v.strip() for v in row] for row in devices]
-        if len(devices) != 1 or devices[0][0].strip() != "Tesla T4":
-            report["status"] = "SINGLE_T4_NOT_PRESENT_STOP"
+        if len(devices) != expected_physical_gpus or any(
+            len(row) != 2 or row[0].strip() != "Tesla T4" or not row[1].strip() for row in devices
+        ):
+            report["status"] = "EXPECTED_T4_ALLOCATION_NOT_PRESENT_STOP"
             return report
         report["python"] = (python_version or platform.python_version)()
         report["versions"] = (versions or installed_versions)()
@@ -163,7 +177,7 @@ def collect(repo, out, expected_commit, *, run=None, versions=None, python_versi
             and not probe.returncode
             and not report["lock_redacted"]
             and not any(report["command_exit_codes"].values())
-            and report.get("torch_build_device", {}).get("device_count") == 1
+            and report.get("torch_build_device", {}).get("device_count") == expected_physical_gpus
             and report.get("source_audit", {}).get("status") == "SOURCE_CAPTURED_REVIEW_REQUIRED"
         )
         report["status"] = (
@@ -187,8 +201,14 @@ def main():
     parser.add_argument("--repo", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--expected-source-commit", required=True)
+    parser.add_argument("--expected-physical-gpus", type=int, choices=(1, 2), default=1)
     args = parser.parse_args()
-    result = collect(args.repo, args.out, args.expected_source_commit)
+    result = collect(
+        args.repo,
+        args.out,
+        args.expected_source_commit,
+        expected_physical_gpus=args.expected_physical_gpus,
+    )
     print(json.dumps({"status": result["status"], "receipt": str(args.out / "receipt.json")}))
     raise SystemExit(0 if result["status"] == "CAPTURED_REVIEW_REQUIRED" else 2)
 
