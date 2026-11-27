@@ -147,3 +147,8 @@ Append only your own entries (one per task step). Format:
 ## 2026-11-27 T3.4 Rayyan approvals recorded; peer approval pending
 - Recorded Rayyan's explicit approval of the hash-bound 40-pair validation proposal and PR #34 acceptance clarification. Rija approval remains null; no live decisions, blocker closure, task completion or H17 sign-off. Original queue/proposal/independent review/decision bytes rehashed unchanged.
 - Rayyan authorized official HO-01 revocation and replacement DRAFT creation, with separate publication review still required. No previous acknowledgement may carry over.
+
+## 2026-11-27 HO-01 replacement DRAFT after explicit producer authorization
+- Rayyan explicitly authorized revocation/recreation. Ran official handoff.py revoke HO-01 with the actual hash-drift reason, then create HO-01 on current main f3f3c08. Completed generated body from reviewed preview; no frontmatter/hash edits.
+- Replacement routes to current consumer Rija and clears all acknowledgements. Preserves original T0.2 GPU provenance, lock/import/smoke evidence and caveats; appended T3.4 results are not fresh lock validation. No concrete rework indicated for completed T0.4/T2.5.
+- All five freshly generated artifact hashes match. Publication awaits Rayyan review of the exact committed DRAFT; Rija acknowledgement must follow actual publication. No GPU job or automatic task completion.
