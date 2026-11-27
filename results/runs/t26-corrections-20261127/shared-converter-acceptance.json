@@ -1,0 +1,16 @@
+{
+  "explicit-numeric-v2": {
+    "converter_sha256": "50da2df09c4cbfdf7b2f8246e1d8f6da106c2d2a0107c7c0192862aa94b80452",
+    "gold_correct": 500,
+    "mutations_correct": 0,
+    "n": 500,
+    "passed": true
+  },
+  "legacy-v1": {
+    "converter_sha256": "50da2df09c4cbfdf7b2f8246e1d8f6da106c2d2a0107c7c0192862aa94b80452",
+    "gold_correct": 500,
+    "mutations_correct": 0,
+    "n": 500,
+    "passed": true
+  }
+}

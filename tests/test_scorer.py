@@ -517,7 +517,12 @@ def test_development_review_deduplicates_exact_text_preserving_all_occurrences(t
     assert len(key[0]["occurrences"]) == 3
 
 
-def test_independent_review_can_qualify_only_with_frozen_criteria_and_distinct_reviewers(tmp_path):
+@pytest.mark.parametrize(
+    "damage", [None, "extractor", "normalizer", "dependency", "receipt", "mask"]
+)
+def test_independent_review_can_qualify_only_with_frozen_criteria_and_distinct_reviewers(
+    tmp_path, damage
+):
     import hashlib
     import json
 
@@ -532,18 +537,6 @@ def test_independent_review_can_qualify_only_with_frozen_criteria_and_distinct_r
     }
     criteria_sha = hashlib.sha256(json.dumps(criteria, sort_keys=True).encode()).hexdigest()
     source = tmp_path / "reference.jsonl"
-    source.write_text(
-        "\n".join(
-            json.dumps(
-                {
-                    "id": str(i),
-                    "variant": "reference",
-                    "raw_output": "Answer: 42" if i < 80 else "Reasoning has 43.",
-                }
-            )
-            for i in range(100)
-        )
-    )
     request = {
         "protocol": PROTOCOL,
         "revision": REVISION,
@@ -562,6 +555,20 @@ def test_independent_review_can_qualify_only_with_frozen_criteria_and_distinct_r
             for i in range(100)
         ],
     }
+    import importlib.metadata
+
+    from tests.test_evaluator import _canonical_factory
+    from tinymath.eval.canonical_hf import collect, file_hash
+    from tinymath.eval.scoring_policy import ROOT, SCORING_SOURCES
+
+    request["bindings"]["source_files"] = {p: file_hash(ROOT / p) for p in SCORING_SOURCES}
+    request["bindings"]["scoring_versions"] = {
+        p: importlib.metadata.version(p) for p in ("math-verify", "sympy", "numpy")
+    }
+    transcript, _ = collect(request, _canonical_factory, lambda _: None)
+    for row in transcript:
+        row["raw_output"] = "Answer: 42" if int(row["id"]) < 80 else "Reasoning has 43."
+    source.write_text("\n".join(json.dumps(row) for row in transcript))
     request_path, receipt_path = tmp_path / "request.json", tmp_path / "receipt.json"
     request_path.write_text(json.dumps(request))
     source_sha = hashlib.sha256(source.read_bytes()).hexdigest()
@@ -571,6 +578,7 @@ def test_independent_review_can_qualify_only_with_frozen_criteria_and_distinct_r
                 "status": "COMPLETE_NOT_GATE_ACCEPTANCE",
                 "request_sha256": digest(request),
                 "predictions_sha256": source_sha,
+                "bindings": request["bindings"],
             }
         )
     )
@@ -590,7 +598,31 @@ def test_independent_review_can_qualify_only_with_frozen_criteria_and_distinct_r
         ],
     }
     packet = tmp_path / "confirmation"
+    if damage:
+        if damage in {"extractor", "normalizer", "dependency"}:
+            name = {
+                "extractor": "experimental_extraction.py",
+                "normalizer": "scorer.py",
+                "dependency": "stats.py",
+            }[damage]
+            request["bindings"]["source_files"]["src/tinymath/eval/" + name] = "0" * 64
+            request_path.write_text(json.dumps(request))
+        elif damage == "receipt":
+            bad_receipt = json.loads(receipt_path.read_text())
+            bad_receipt["bindings"] = {}
+            receipt_path.write_text(json.dumps(bad_receipt))
+        else:
+            transcript[0]["attention_mask"] = [0]
+            source.write_text("\n".join(json.dumps(row) for row in transcript))
+            spec["sources"][0]["sha256"] = file_hash(source)
+        with pytest.raises(ValueError):
+            prepare(spec, packet)
+        assert not packet.exists()
+        return
     prepare(spec, packet)
+    manifest = json.loads((packet / "MANIFEST.json").read_text())
+    assert manifest["confirmation_provenance"]["request_file_sha256"] == file_hash(request_path)
+    assert manifest["confirmation_provenance"]["receipt_file_sha256"] == file_hash(receipt_path)
     for p in packet.glob("reviewer_*.csv"):
         _label_review(p)
     result = aggregate(
@@ -630,3 +662,75 @@ def test_review_accepts_utf8_bom_without_changing_hashed_unicode_output(tmp_path
         packet, packet / "reviewer_a.csv", packet / "reviewer_b.csv", _review_criteria()
     )
     assert result["tp"] == 1 and result["tn"] == 1
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Answer: at most 42",
+        "Answer: less than 42",
+        "Answer: at least 42",
+        "Answer: more than 42",
+        "Answer: approximately 42",
+        "Answer: no fewer than 42",
+        "Answer: up to 42",
+        "Answer: roughly 42",
+        "Answer: 42 or 43",
+        "Answer: x <= 42",
+        "Answer: ≥42",
+        "Answer: 42 ± 1",
+        "Answer: 42 +",
+        r"Maybe the answer is \boxed{42}.",
+        r"If the assumption holds, \boxed{42}.",
+        r"\boxed{42} approximately",
+        r"The answer could be \boxed{42}.",
+        r"Assuming that holds, \boxed{42}",
+        "Answer: 42\nFinal answer: 43",
+    ],
+)
+def test_corrected_grammar_rejects_qualified_bounds_and_malformed_values(text):
+    from tinymath.eval.experimental_extraction import experimental_extract
+
+    assert experimental_extract(text).answer is None
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Answer: 42",
+        r"\boxed{42}",
+        "The final answer is 42.",
+        "Answer: -42 dollars",
+        "Answer: 0.125",
+        "Answer: 1/2",
+        "Answer: 50%",
+        "Answer: There are 42 apples.",
+        r"The final answer is \boxed{42}.",
+    ],
+)
+def test_corrected_grammar_keeps_valid_exact_declarations(text):
+    from tinymath.eval.experimental_extraction import experimental_extract
+
+    assert experimental_extract(text).answer is not None
+
+
+def test_previous_experimental_grammar_preserved_and_dispatch_is_benchmark_specific():
+    import hashlib
+
+    from tinymath.eval.experimental_extraction_v1 import experimental_extract as old
+    from tinymath.eval.scoring_policy import EXPERIMENTAL, ROOT, score_with_policy
+
+    assert old("Answer: at most 42").answer == "42"
+    assert (
+        hashlib.sha256(
+            (ROOT / "src/tinymath/eval/experimental_extraction_v1.py").read_bytes()
+        ).hexdigest()
+        == "9aa66f022f2e135a257e9d8577c895dad06c4e4ba33bd1f1e691db0f641faaea"
+    )
+    assert not score_with_policy("Answer: at most 42", "42", "stop", policy=EXPERIMENTAL).correct
+    assert score_with_policy(
+        r"\boxed{50\%}", "50%", "stop", policy=EXPERIMENTAL, benchmark="math500"
+    ).correct
+    assert score_with_policy(
+        r"\boxed{x+1}", "x+1", "stop", policy=EXPERIMENTAL, benchmark="math500"
+    ).correct

@@ -7,7 +7,7 @@ import json
 import random
 from pathlib import Path
 
-from tinymath.eval.experimental_extraction import experimental_extract
+from tinymath.eval.experimental_extraction import GRAMMAR_VERSION, experimental_extract
 from tinymath.eval.scorer import _numeric_value, normalize_answer
 from tinymath.eval.stats import wilson_ci
 from tinymath.utils.io import sha256_file as sha
@@ -99,6 +99,7 @@ def prepare(spec: dict, out: Path) -> dict:
         raise ValueError("confirmation requires one output per unique question, not duplicate arms")
     random.Random(20261126).shuffle(items)
     independent_approved = False
+    confirmation_provenance = None
     if spec["scope"] == "independent_confirmation":
         approval = spec.get("independent_confirmation_approval", {})
         if (
@@ -106,11 +107,20 @@ def prepare(spec: dict, out: Path) -> dict:
             <= spec.keys()
         ):
             raise ValueError("confirmation needs frozen request/receipt/criteria bindings")
-        from tinymath.eval.canonical_hf import digest, validate_request
+        from tinymath.eval.canonical_hf import digest, validate_request, verify_transcript
+        from tinymath.eval.scoring_policy import verify_scoring_bindings
 
         request = json.loads(Path(spec["generation_request_path"]).read_text())
         receipt = json.loads(Path(spec["generation_receipt_path"]).read_text())
         validate_request(request)
+        verify_scoring_bindings(request["bindings"])
+        if receipt.get("bindings") != request["bindings"]:
+            raise ValueError("confirmation receipt/source bindings differ from frozen request")
+        source_path = Path(spec["sources"][0]["path"])
+        transcript = [
+            json.loads(line) for line in source_path.read_text().splitlines() if line.strip()
+        ]
+        verify_transcript(request, transcript)
         independent_approved = bool(
             request["kind"] == "replay"
             and receipt.get("status") == "COMPLETE_NOT_GATE_ACCEPTANCE"
@@ -129,6 +139,15 @@ def prepare(spec: dict, out: Path) -> dict:
                 "confirmation requires predeclared approved sample/request/criteria "
                 "and bound receipt"
             )
+        confirmation_provenance = {
+            "request_sha256": digest(request),
+            "request_file_sha256": sha(Path(spec["generation_request_path"])),
+            "receipt_file_sha256": sha(Path(spec["generation_receipt_path"])),
+            "predictions_sha256": sha(source_path),
+            "source_files": request["bindings"]["source_files"],
+            "scoring_versions": request["bindings"]["scoring_versions"],
+            "transcript_verified": True,
+        }
     out.mkdir(parents=True)
     for labeler in ("a", "b"):
         write_csv(
@@ -148,12 +167,14 @@ def prepare(spec: dict, out: Path) -> dict:
             json.dumps(spec, sort_keys=True).encode()
         ).hexdigest(),
         "extractor_sha256": sha(Path(__file__).with_name("experimental_extraction.py")),
+        "grammar_version": GRAMMAR_VERSION,
         "normalizer_sha256": sha(Path(__file__).with_name("scorer.py")),
         "criteria_sha256": spec.get("criteria_sha256"),
         "files": {p.name: sha(p) for p in out.iterdir() if p.is_file()},
         "gold_included": False,
         "human_labels_present": False,
         "independence_approved": independent_approved,
+        "confirmation_provenance": confirmation_provenance,
     }
     (out / "MANIFEST.json").write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n")
     return manifest
@@ -223,6 +244,16 @@ def aggregate(
         raise ValueError("normalization source changed since packet freeze")
     if sha(Path(__file__).with_name("experimental_extraction.py")) != manifest["extractor_sha256"]:
         raise ValueError("extractor changed since packet freeze")
+    if manifest["scope"] == "independent_confirmation":
+        from tinymath.eval.scoring_policy import verify_scoring_bindings
+
+        provenance = manifest.get("confirmation_provenance") or {}
+        if not provenance.get("transcript_verified") or not all(
+            provenance.get(k)
+            for k in ("request_sha256", "request_file_sha256", "receipt_file_sha256")
+        ):
+            raise ValueError("confirmation provenance missing")
+        verify_scoring_bindings(provenance)
     key = {r["review_id"]: r for r in json.loads((packet / "coordinator-key.json").read_text())}
     a, b = checked_labels(labels_a, key), checked_labels(labels_b, key)
     if set(a) != set(key) or set(b) != set(key):
@@ -311,6 +342,14 @@ def aggregate(
         "confirmation_eligible": independently_eligible,
         "criteria_approved": criteria.get("approved_by_both_leads") is True,
         "criteria_match_prefrozen_hash": criteria_frozen,
+        "criteria_sha256": manifest.get("criteria_sha256"),
+        "extractor_sha256": manifest["extractor_sha256"],
+        "confirmation_request_sha256": (manifest.get("confirmation_provenance") or {}).get(
+            "request_sha256"
+        ),
+        "confirmation_receipt_sha256": (manifest.get("confirmation_provenance") or {}).get(
+            "receipt_file_sha256"
+        ),
         "production_adoption_allowed": False,
         "review_evidence_qualifies": bool(
             satisfied

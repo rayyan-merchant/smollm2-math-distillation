@@ -117,6 +117,7 @@ def collect(
         results = generate(items)
         if len(results) != len(items):
             raise ValueError("exactly one result per submitted item required")
+        width = max(len(i["input_token_ids"]) for i in items)
         for identifier, expected, result in zip(call["ids"], items, results):
             allowed = {
                 "raw_output",
@@ -132,6 +133,7 @@ def collect(
                 raise ValueError("unexpected result fields; no gold or hidden metadata allowed")
             if result["input_token_ids"] != expected["input_token_ids"]:
                 raise ValueError("observed input tokens differ")
+            validate_mask(result, width)
             tokens = result["generated_token_ids"]
             if (
                 not isinstance(tokens, list)
@@ -172,6 +174,34 @@ def collect(
     }
 
 
+def validate_mask(row: dict, width: int) -> None:
+    """Validate actual, minimally left-padded native inputs without reconstructing text."""
+    mask = row.get("attention_mask")
+    inputs = row["input_token_ids"]
+    pad = row.get("left_pad_count")
+    if (
+        not isinstance(mask, list)
+        or len(mask) != width
+        or any(type(v) is not int or v not in (0, 1) for v in mask)
+        or type(pad) is not int
+        or pad != width - len(inputs)
+        or pad < 0
+        or mask != [0] * pad + [1] * len(inputs)
+        or not inputs
+    ):
+        raise ValueError("actual attention mask/left-padding/input dimensions differ")
+
+
+def validate_batch_masks(rows: list[dict]) -> None:
+    groups = {}
+    for row in rows:
+        groups.setdefault(row["call_index"], []).append(row)
+    for group in groups.values():
+        width = max(len(r["input_token_ids"]) for r in group)
+        for row in group:
+            validate_mask(row, width)
+
+
 def verify_transcript(request: dict, rows: list[dict]) -> None:
     calls = validate_request(request)
     expected = [
@@ -181,6 +211,7 @@ def verify_transcript(request: dict, rows: list[dict]) -> None:
     ]
     if [(r["call_index"], r["variant"], r["id"]) for r in rows] != expected:
         raise ValueError("saved transcript schedule/IDs/order differ")
+    validate_batch_masks(rows)
     items = {i["id"]: i for i in request["items"]}
     per_call = {}
     for row in rows:
@@ -207,6 +238,7 @@ def verify_transcript(request: dict, rows: list[dict]) -> None:
 
 
 def replay_analysis(rows: list[dict]) -> dict:
+    validate_batch_masks(rows)
     arms = {name: {} for name in ("reference", "replay")}
     for row in rows:
         if row["effective_generation_sha256"] != digest(row["effective_generation"]) or row[
@@ -225,6 +257,7 @@ def replay_analysis(rows: list[dict]) -> dict:
             "input_token_ids",
             "prompt_sha256",
             "left_pad_count",
+            "attention_mask",
             "effective_generation_sha256",
         ):
             if a[key] != b[key]:
@@ -505,6 +538,7 @@ def run(
         "scorer_version",
         "driver_version",
         "validation_sha256",
+        "scoring_versions",
     }
     if set(bindings) != required_bindings:
         raise ValueError("complete allowlisted provenance bindings required")
@@ -553,7 +587,11 @@ def run(
         "src/tinymath/utils/seeds.py",
         "configs/prompts.yaml",
         "configs/revisions.yaml",
+        "configs/eval/canonical_hf_v1.yaml",
     }
+    from tinymath.eval.scoring_policy import SCORING_SOURCES
+
+    must_bind.update(SCORING_SOURCES)
     if not must_bind <= bindings["source_files"].keys():
         raise ValueError("canonical source manifest incomplete")
     verify_files(ROOT, bindings["source_files"])

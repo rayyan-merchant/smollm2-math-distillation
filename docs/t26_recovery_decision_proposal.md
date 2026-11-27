@@ -29,8 +29,8 @@ values/date/approval references; this package does not decide for them.
 
 | Deliverable | Artifact |
 |---|---|
-| Exact governance diff | `docs/t26_recovery_governance_PROPOSED.patch` |
-| Base/post-image hashes and isolated graph validation | `results/runs/t26-recovery/governance-proposal.json` |
+| Exact governance diff | `docs/t26_recovery_governance_v2_PROPOSED.patch` |
+| Base/post-image hashes and isolated graph validation | `results/runs/t26-corrections-20261127/governance-v2.json` |
 | Revised acceptance suite | `docs/t26_gate_a_v2_proposed.md` |
 | Gold-blind guide and human procedure | `docs/t26_extraction_review_guide.md` |
 | Precision/recall criteria awaiting approval | `results/runs/t26-recovery/extraction-criteria-PROPOSED.json` |
@@ -38,6 +38,11 @@ values/date/approval references; this package does not decide for them.
 | Execution/provenance, commands and reuse | `docs/t26_canonical_hf_v1_proposed.md` |
 | Exposure inventory and compute | `results/runs/t26-recovery/exposure-inventory-proposed.json`, `compute-PROPOSED.json` |
 | Worker / CPU analysis / preparation / review aggregation | `src/tinymath/eval/{canonical_hf,hf_recovery,hf_prepare,extraction_review}.py` |
+
+The 27 November correction package and approval sequence are in
+`docs/t26_recovery_corrections_20261127.md`. D20 enables the approved pilot; D21
+is selected after T2.10 and before final qualification. The original governance
+patch and historical receipts remain preserved.
 
 Only Rija/shared implementation and draft files change. The governance patch is
 **not applied**. An isolated copy passes `validate.py` and `render_tasks.py --check`;
@@ -129,9 +134,9 @@ state edits, fake completion, threshold reduction or premature handoff.
 | Configuration selection and result schemas | Protocol/scorer/prompt IDs + hashes, strict validity separate from legacy marker failure, truncation and accuracy; all D1/D15 comparisons consistent | Rija; Rayyan selection consumers |
 | Handoffs/gates | HO-03/06 unchanged; HO-07 includes operational config/report, actual tasks/H19/gate/tag; later pool/freeze/final restrictions remain | Both, existing owners |
 
-`src/tinymath/data/gsm8k_convert.py` is not present in this checkout; real five-shot
-baseline preparation still requires Rayyan's producer implementation and its proper
-handoff/dependency readiness. Existing fixture conversion is not a substitute.
+`src/tinymath/data/gsm8k_convert.py` is present and tracked (T3.1). Use its actual
+shared conversion API for acceptance and few-shot preparation, with the normal
+handoff/dependency checks. The earlier absence claim was incorrect.
 Decontamination and other independently ready work may continue under today's graph.
 Study 02 and all nonessential vLLM investigations reserve **zero** recovery compute.
 

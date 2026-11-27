@@ -10,6 +10,17 @@ from fractions import Fraction
 
 from tinymath.eval.scorer import _group, _numeric_value, extract_answer, normalize_answer
 
+GRAMMAR_VERSION = "explicit-numeric-v2"
+# Exact declarations only. Apply the same context rule to prose and standalone boxes.
+_QUALIFIED = re.compile(
+    r"\b(?:at\s+(?:most|least)|(?:less|more|greater|fewer)\s+than|"
+    r"no\s+(?:more|less|fewer)|up\s+to|(?:upper|lower)\s+bound|"
+    r"approximately|approx|roughly|around|about|nearly|almost|maybe|perhaps|"
+    r"possibly|probably|likely|unlikely|if|unless|assuming|provided|conditional|"
+    r"might|may|could|should|estimate|estimated|uncertain|unsure|between)\b|[<>≤≥≈≠±~]",
+    re.I,
+)
+
 _DECL = re.compile(
     r"(?:^|(?<=[.!?}])\s+)[ \t]*(?:[-*] )?(?P<emphasis>\*\*|__)?"
     r"(?P<label>(?:the\s+)?(?:final(?:\s+numerical)?\s+answer|answer))"
@@ -46,6 +57,8 @@ class ExperimentalExtraction:
 
 def _payload(raw):
     value = raw.strip()
+    if _QUALIFIED.search(value):
+        return None, None, "ambiguous_or_qualified_payload"
     # Remove complete, unambiguous formatting wrappers, never internal operators.
     for left, right in [("**", "**"), ("__", "__"), (r"\(", r"\)"), (r"\[", r"\]")]:
         if value.startswith(left):
@@ -95,7 +108,7 @@ _ONE_NUMBER = re.compile(
 
 def _unique_declared_number(raw):
     """One complete numeric expression in explicit answer prose, or refuse."""
-    if re.search(
+    if _QUALIFIED.search(raw) or re.search(
         r"\b(?:or|instead|maybe|approximately|about|not|wrong|guess(?:ed|ing)?|think|perhaps|possibly|if|unable|unsure|uncertain|"
         r"example|question|problem|given|suppose|cannot|code|print|return|lambda|import|eval|exec|unknown)\b",
         raw,
@@ -169,6 +182,8 @@ def experimental_extract(text: str | None) -> ExperimentalExtraction:
         line_start = text.rfind("\n", 0, match.start()) + 1
         prefix = text[line_start : match.start()]
         tail = text[group[1] :].split("\n", 1)[0].lstrip(" .")
+        if _QUALIFIED.search(prefix) or _QUALIFIED.search(tail):
+            error = "ambiguous_or_qualified_payload"
         if re.search(r"\b(?:example|wrong|incorrect|not|ignore)\b", prefix, re.I):
             error = "contextual_or_negated_box"
         if re.match(r"(?:or|instead|is wrong|is incorrect)\b", tail, re.I):

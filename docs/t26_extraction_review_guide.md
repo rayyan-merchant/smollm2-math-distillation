@@ -6,9 +6,10 @@ confirmation criteria below require both-human approval before confirmation resu
 ## What reviewers receive
 
 Private sheets are at:
-`/Users/syedarijaali/Desktop/tiny math/private-evidence/t26-recovery/development-review-v2/`.
+`/Users/syedarijaali/Desktop/tiny math/private-evidence/t26-recovery/development-review-v4-explicit-numeric-v2/`.
 Give `reviewer_a.csv` only to reviewer A and `reviewer_b.csv` only to reviewer B,
-with this guide. Neither sheet includes gold, mathematical correctness, engine,
+with this guide. The corrected grammar is `explicit-numeric-v2`; previous packets remain historical.
+Neither sheet includes gold, mathematical correctness, engine,
 question IDs, algorithm extraction or acceptance category. Do not send old forensic
 CSV files: those contain validation gold. The new package is generated from raw
 prediction sources with an allowlist; it does not copy gold fields.
@@ -133,3 +134,8 @@ or unresolved disagreement cannot supply qualifying H19 evidence. Confirmation
 packet preparation also requires its frozen canonical request, bound receipt,
 reference-only source and both-human independent-sample approval; not a renamed
 development manifest. Exact source hashes are frozen before independent results.
+
+Confirmation now checks the complete frozen scoring dependency manifest and CPU
+package versions, exact request/receipt bindings and full reference/replay transcript
+before creating any packet. Request and receipt hashes remain in confirmation
+provenance and are propagated into the aggregate used by Gate A.

@@ -69,6 +69,9 @@ gold to extraction reviewers; any separate mathematical review must stay separat
 1. Invalid/incomplete sample, schedule, hashes, actual token/settings or hardware
    receipts -> INVALID; preserve partial evidence, no automatic retry.
 2. Primary C-A correctness CI upper bound <0 -> harm stop for joint review.
+   Secondary D-B correctness CI upper bound <0 -> explicit secondary harm stop;
+   a negative secondary point estimate also requires review. Neither can produce
+   an unqualified candidate-adoption recommendation.
 3. Negative primary correctness point estimate, constant-answer concentration or
    repetition flags -> review required, no automatic adoption. Report secondary
    scorer/prompt correctness losses to the same review; they do not disappear

@@ -82,12 +82,15 @@ with exactly these fields:
 `source_commit`, `source_files`, `model_files`, `tokenizer_files`,
 `generation_source_sha256`, `protocol_spec_sha256`, `sample_manifest_sha256`,
 `exclusion_inventory_sha256`, `criteria_sha256`, `prompt_version`, `scorer_version`,
-`driver_version`, `validation_sha256`. Source/snapshot maps contain relative paths
+`driver_version`, `validation_sha256`, `scoring_versions`. Source/snapshot maps contain relative paths
 and SHA256s. All safetensors/configs/tokenizer artifacts must be covered. The
 snapshot's Hub revision identity must be reviewed, not inferred from a directory
 name. No gold may enter bindings or request. Final source must be committed/clean.
 
-Source maps include the worker, renderer, original/candidate scorers, seed utility,
+`scoring_versions` separately freezes CPU Math-Verify, SymPy and NumPy versions;
+analysis refuses a mismatch. Source maps must include every `SCORING_SOURCES` path
+from `scoring_policy.py` (including comparator, statistics, review, analysis, native
+renderer and Gate A runner), the worker, original/candidate scorers, seed utility,
 configs and all runtime dependencies involved in the protocol. The source commit
 binds the remaining checkout. Record freeze/approval documents separately to avoid
 a request hashing itself recursively.
@@ -218,3 +221,11 @@ conditional work is not included in the base 43,800-second reservation. It must
 not be omitted merely to fit quota, and changing a live handoff uses its normal
 revoke/reissue lifecycle. Teacher/training/Q budgets remain Rayyan/Rija's separate
 whole-project resource responsibilities; this arithmetic covers recovery/baselines.
+
+
+27 November corrections: `explicit-numeric-v2` replaces the experimental candidate
+only; `experimental_extraction_v1.py` preserves its original bytes. Actual masks
+are now mandatory and validated against each batch and paired replay. D20 enables
+the pilot without D21; D21 fixes final prompt/scorer before T2.11. See the corrected
+runbook in `docs/t26_recovery_corrections_20261127.md`. The draft operational CLI is
+`scripts/gate_a.py`; its live readiness and APPROVED-policy guards remain closed.

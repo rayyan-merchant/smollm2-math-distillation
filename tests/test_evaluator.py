@@ -1738,6 +1738,7 @@ def _canonical_factory(request):
                 "n_output_tokens": 2,
                 "finish_reason": "stop",
                 "left_pad_count": 0,
+                "attention_mask": [1] * len(i["input_token_ids"]),
                 "effective_generation": {"do_sample": False, "eos_token_id": 2},
             }
             for i in items
@@ -2185,3 +2186,203 @@ def test_canonical_analysis_refuses_to_relabel_changed_scorer_as_original(tmp_pa
     with pytest.raises(ValueError, match="frozen scorer"):
         hf_recovery.main()
     assert not (tmp_path / "out.json").exists()
+
+
+@pytest.mark.parametrize("damage", ["missing", "zero", "nonbinary", "dimension", "right", "pad"])
+def test_canonical_masks_fail_closed_in_transcript_and_replay(damage):
+    from tinymath.eval.canonical_hf import collect, replay_analysis, verify_transcript
+
+    request = _canonical_packet("replay")
+    rows, _ = collect(request, _canonical_factory, lambda _: None)
+    row = rows[100]
+    if damage == "missing":
+        del row["attention_mask"]
+    elif damage == "zero":
+        row["attention_mask"] = [0, 0]
+    elif damage == "nonbinary":
+        row["attention_mask"] = [1, 2]
+    elif damage == "dimension":
+        row["attention_mask"] = [[1, 1]]
+    elif damage == "right":
+        row["attention_mask"] = [1, 0]
+    else:
+        row["left_pad_count"] = 1
+    for check in (lambda: verify_transcript(request, rows), lambda: replay_analysis(rows)):
+        with pytest.raises(ValueError, match="mask"):
+            check()
+
+
+def test_canonical_valid_variable_length_left_padded_batches_pass():
+    from tinymath.eval.canonical_hf import collect, replay_analysis, verify_transcript
+
+    request = _canonical_packet("replay")
+    request["items"][0]["selected"]["input_token_ids"] = [10]
+
+    def factory(req):
+        base = _canonical_factory(req)
+
+        def generate(items):
+            rows = base(items)
+            width = max(len(i["input_token_ids"]) for i in items)
+            for row in rows:
+                n = len(row["input_token_ids"])
+                row["left_pad_count"] = width - n
+                row["attention_mask"] = [0] * (width - n) + [1] * n
+            return rows
+
+        return generate
+
+    rows, _ = collect(request, factory, lambda _: None)
+    verify_transcript(request, rows)
+    assert rows[0]["attention_mask"] == [0, 1]
+    assert replay_analysis(rows)["fixed_condition_replay_passed"]
+
+
+def test_pilot_secondary_correctness_harm_prevents_adoption_recommendation():
+    from tinymath.eval.hf_recovery import pilot_analysis
+
+    gold = {str(i): str(i + 100) for i in range(48)}
+    rows = [
+        {
+            "id": i,
+            "variant": variant,
+            "raw_output": text,
+            "finish_reason": "stop",
+            "n_output_tokens": 5,
+        }
+        for i in gold
+        for variant, text in (
+            ("control", f"Answer: {gold[i]}"),
+            ("candidate", f"The final answer is {int(gold[i]) + 100}"),
+        )
+    ]
+    result = pilot_analysis(rows, gold, human_quality_passed=True)
+    assert result["paired_contrasts"]["correct"]["prompt_effect_original_scorer"]["difference"] == 0
+    assert result["paired_contrasts"]["correct"]["prompt_effect_experimental_scorer"]["ci95"] == [
+        -1,
+        -1,
+    ]
+    assert result["outcome"] == "SECONDARY_CORRECTNESS_HARM_STOP_FOR_REVIEW"
+    assert result["secondary_correctness_harm"] and not result["noninferiority_demonstrated"]
+
+
+def test_gate_v2_remains_inactive_and_preserves_exact_prompt_versions():
+    from tinymath.eval.gate_a_v2 import validate_policy
+
+    cfg = load_yaml(evaluator.ROOT / "configs/eval/canonical_hf_v1.yaml")
+    validate_policy(cfg)
+    with pytest.raises(PermissionError):
+        validate_policy(cfg, require_active=True)
+    cfg["templates"]["natural-language-r3"] += " Changed."
+    with pytest.raises(ValueError, match="prompt"):
+        validate_policy(cfg)
+
+
+def test_gate_v2_extraction_applicability_is_bound_to_qualification():
+    from tinymath.eval.canonical_hf import digest, file_hash
+    from tinymath.eval.gate_a_v2 import extraction_applicable
+    from tinymath.eval.scoring_policy import EXPERIMENTAL, ROOT
+
+    request = _canonical_packet("replay")
+    request["bindings"]["criteria_sha256"] = "frozen-criteria"
+    evidence = {
+        "review_evidence_qualifies": True,
+        "confirmation_request_sha256": digest(request),
+        "confirmation_receipt_sha256": "receipt",
+        "criteria_sha256": "frozen-criteria",
+        "extractor_sha256": file_hash(ROOT / "src/tinymath/eval/experimental_extraction.py"),
+    }
+    cfg = {"scorer_version": EXPERIMENTAL}
+    assert extraction_applicable(cfg, evidence, request, "receipt")
+    assert not extraction_applicable(cfg, evidence, request, "other-receipt")
+    assert not extraction_applicable(cfg, {}, request, "receipt")
+
+
+def test_gate_v2_rejects_runtime_receipt_mismatch_before_native_model_access(tmp_path):
+    import importlib.metadata
+
+    from tinymath.eval.canonical_hf import SETTINGS, digest, file_hash
+    from tinymath.eval.gate_a_v2 import bound_run
+    from tinymath.eval.scoring_policy import ROOT, SCORING_SOURCES
+
+    request = _canonical_packet("replay")
+    request["bindings"] = {
+        "source_files": {p: file_hash(ROOT / p) for p in SCORING_SOURCES},
+        "scoring_versions": {
+            p: importlib.metadata.version(p) for p in ("math-verify", "sympy", "numpy")
+        },
+        "source_commit": "synthetic",
+        "driver_version": "synthetic-driver",
+    }
+    path = tmp_path / "predictions.jsonl"
+    path.write_text("")
+    receipt = {
+        "status": "COMPLETE_NOT_GATE_ACCEPTANCE",
+        "request_sha256": digest(request),
+        "source_commit": "synthetic",
+        "bindings": request["bindings"],
+        "predictions_sha256": file_hash(path),
+        "versions": {p: SETTINGS[p] for p in ("torch", "transformers", "tokenizers", "numpy")},
+        "runtime": [{"gpu_name": "different-GPU"}],
+    }
+    with pytest.raises(ValueError, match="runtime"):
+        bound_run(request, receipt, path)
+    from tinymath.eval.canonical_hf import collect
+
+    rows, _ = collect(request, _canonical_factory, lambda _: None)
+    resolved = {
+        "do_sample": False,
+        "num_beams": 1,
+        "num_return_sequences": 1,
+        "max_new_tokens": 512,
+        "min_new_tokens": 0,
+        "eos_token_id": 2,
+        "pad_token_id": 2,
+        "use_cache": True,
+        "cache_implementation": "dynamic",
+        "disable_compile": True,
+        "repetition_penalty": 1.0,
+        "no_repeat_ngram_size": 0,
+        "forced_eos_token_id": None,
+        "forced_bos_token_id": None,
+        "suppress_tokens": None,
+        "begin_suppress_tokens": None,
+        "stop_strings": None,
+    }
+    for row in rows:
+        row["effective_generation"] = {
+            "generation_config": resolved,
+            "logits_processor": [],
+            "stopping_criteria": [],
+            "model_kwargs": {"use_cache": True},
+        }
+        row["effective_generation_sha256"] = digest(row["effective_generation"])
+    path.write_text("\n".join(json.dumps(r) for r in rows))
+    receipt["predictions_sha256"] = file_hash(path)
+    receipt["runtime"] = [
+        {
+            "gpu_name": "Tesla T4",
+            "gpu_capability": [7, 5],
+            "cuda": SETTINGS["cuda"],
+            "python": SETTINGS["python"],
+            "dtype": "torch.float16",
+            "attention": "eager",
+            "padding_side": "left",
+            "pad_token_id": 2,
+            "tokenizer_eos_token_id": 2,
+            "driver_version": "synthetic-driver",
+            "tf32_matmul": False,
+            "cudnn_benchmark": False,
+            "deterministic_algorithms": False,
+            "model_class": "synthetic.Model",
+            "parameter_dtype_counts": {"torch.float16": 1},
+        }
+    ]
+    assert len(bound_run(request, receipt, path)) == 200
+    for row in rows:
+        row["effective_generation"]["generation_config"]["do_sample"] = True
+        row["effective_generation_sha256"] = digest(row["effective_generation"])
+    path.write_text("\n".join(json.dumps(r) for r in rows))
+    receipt["predictions_sha256"] = file_hash(path)
+    with pytest.raises(ValueError, match="decoding"):
+        bound_run(request, receipt, path)

@@ -155,7 +155,9 @@ def pilot_analysis(rows: list[dict], gold: dict[str, str], *, human_quality_pass
         512,
     )
     primary_correctness = contrasts["correct"]["prompt_effect_original_scorer"]
+    secondary_correctness = contrasts["correct"]["prompt_effect_experimental_scorer"]
     harmful = primary_correctness["ci95"][1] < 0
+    secondary_harmful = secondary_correctness["ci95"][1] < 0
     quality_flag = (
         summaries["candidate_original"]["valid"] >= 2
         and summaries["candidate_original"]["distinct_numeric_values"] == 1
@@ -163,7 +165,13 @@ def pilot_analysis(rows: list[dict], gold: dict[str, str], *, human_quality_pass
     improved = contrasts["valid"]["prompt_effect_original_scorer"]["ci95"][0] > 0
     if harmful:
         outcome = "CORRECTNESS_HARM_STOP_FOR_REVIEW"
-    elif primary_correctness["difference"] < 0 or quality_flag:
+    elif secondary_harmful:
+        outcome = "SECONDARY_CORRECTNESS_HARM_STOP_FOR_REVIEW"
+    elif (
+        primary_correctness["difference"] < 0
+        or secondary_correctness["difference"] < 0
+        or quality_flag
+    ):
         outcome = "QUALITY_OR_CORRECTNESS_REVIEW_REQUIRED"
     elif not human_quality_passed:
         outcome = "AWAITING_HUMAN_REASONING_REVIEW"
@@ -178,6 +186,7 @@ def pilot_analysis(rows: list[dict], gold: dict[str, str], *, human_quality_pass
         "diagnostics": diagnostics,
         "outcome": outcome,
         "noninferiority_demonstrated": False,
+        "secondary_correctness_harm": secondary_harmful,
         "cross_engine_readiness_screen": None,
         "production_adoption_allowed": False,
         "gate_a_passed": False,
@@ -237,6 +246,8 @@ def main() -> None:
     args = parser.parse_args()
     request = json.loads(args.request.read_text())
     validate_request(request)
+    from tinymath.eval.scoring_policy import verify_scoring_bindings
+
     receipt = json.loads((args.run / "receipt.json").read_text())
     predictions = args.run / "predictions.jsonl"
     if (
@@ -255,6 +266,7 @@ def main() -> None:
             raise ValueError(
                 "analyze with the frozen scorer versions; do not relabel a new policy as original"
             )
+    verify_scoring_bindings(request["bindings"])
     rows = [json.loads(line) for line in predictions.read_text().splitlines() if line.strip()]
     verify_transcript(request, rows)
     from tinymath.data.loaders import load_split

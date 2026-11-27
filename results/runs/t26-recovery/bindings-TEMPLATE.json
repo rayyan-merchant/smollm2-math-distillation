@@ -8,6 +8,11 @@
   "protocol_spec_sha256": null,
   "sample_manifest_sha256": null,
   "scorer_version": null,
+  "scoring_versions": {
+    "math-verify": null,
+    "numpy": null,
+    "sympy": null
+  },
   "source_commit": null,
   "source_files": {},
   "tokenizer_files": {},

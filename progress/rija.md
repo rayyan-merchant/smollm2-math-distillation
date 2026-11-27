@@ -588,3 +588,37 @@ Isolated proposed governance patch: exact post-image hashes match, 76 tasks,
 Compute cap arithmetic verified; accounting/available quota and new runtime remain
 unverified. GPU remains blocked. No governance/state/locked-data edits, real labels,
 launch, blocker transition, gate signature, handoff publication or remote push.
+
+## 2026-11-27 — Final recovery corrections (CPU preparation only)
+
+Implemented the four review fixes: complete prefrozen scoring-source/dependency and
+receipt/transcript checks with retained confirmation provenance; explicit-numeric-v2
+qualified/bounded answer rejection; actual batch/mask/left-pad/replay validation;
+secondary D-B correctness harm review while C-A remains primary. Original grammar
+copied byte-for-byte to experimental_extraction_v1.py; original results untouched.
+
+Prepared inactive versioned scoring registry/config and guarded operational Gate A
+runner; MATH-500 symbolic/percentage semantics retained. Live readiness refuses
+T2.7 before reading inputs or writing a report. Primary evaluator/final/V6 activation,
+selected native goldens and real acceptance remain pending D20/D21/task authorization;
+this is not a completed operational handoff. Corrected D20-before-pilot/D21-after-pilot
+wording in a separate exact v2 governance proposal, not applied. Used actual shared
+gsm8k_convert.py for acceptance. No Rayyan-owned code or live governance/state changed.
+
+Full CPU: 1016 passed,14 skipped with real-converter acceptance enabled; final
+scorer/evaluator:436 passed,2 opt-in skips. Scoped Ruff/format/whitespace pass.
+Both policies:500/500 converted gold correct,0/500 digit mutations correct.
+Original reproducer now stops on the all-zero mask; all four cases have regressions.
+Valid synthetic runtime/transcript passes; wrong runtime/decoding is rejected.
+No installed T4 qualification claimed. V2 patch shadow:76 tasks,26 handoffs,10 gates,
+21 decisions,no deadlocks; generated docs and patch-application checks pass.
+
+New development re-score on the original100: HF54 valid/vLLM57,49 matching pairs,
+49/53 conditional,5/6 correct unchanged. Across1000 outputs,10 acceptances become
+rejections;no new acceptances or numeric changes. Final private packet v4 maps139
+texts to1000 occurrences,75 accepted/64 rejected;labels blank. Previous packets,
+historical55/58 audit, original strict0/100 and protected source/state hashes preserved.
+Anonymous manifests/results:results/runs/t26-corrections-20261127/. Runbook:
+docs/t26_recovery_corrections_20261127.md. No real sampling,GPU launch,human labels,
+approvals,blocker transition,gate pass,HO-07 publication or remote push. Exact review
+branch publication command is prepared for the human; no private outputs/keys staged.
