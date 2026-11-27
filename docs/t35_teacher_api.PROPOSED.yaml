@@ -1,6 +1,6 @@
 # Inert review artifact. Not configs/teacher.yaml and never a launch authority.
 schema_version: 1
-status: PROPOSED_NOT_ADOPTED
+status: JOINTLY_APPROVED_POLICY_PENDING_MAIN_MERGE
 execution_authorized: false
 provider: openai
 model: gpt-6-luna

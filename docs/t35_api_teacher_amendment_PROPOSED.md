@@ -1,7 +1,7 @@
 # API teacher amendment (PR #33, 28 November 2026)
 
-PROPOSED, not adopted on main. Rayyan requested the amendment; exact joint
-approval is pending. This is policy preparation, not implementation or paid-run
+Jointly approved in the current conversation on 28 November 2026; adoption on
+main follows the normal PR merge. Exact reviewed proposal: 3f0055448cbe435408498ad46ccd748df4dd9b48. This is policy preparation, not implementation or paid-run
 permission. Student recovery and teacher-policy review proceed independently.
 Actual T3.5 still needs usable HO-01/HO-03/HO-07 and decided D11. HO-01 is now
 READY/acknowledged; BL-0007 is superseded by Rija's T2.6-only BL-0013. Do not
@@ -122,8 +122,9 @@ within authorized attempts/budget. Incorrect answers are not retryable errors.
 ## Rija / agent next steps
 
 Review the exact PR #33 diff in D3/D11/D16/D18/D20, T3.5 and teacher routing/rules.
-Both humans approve before D11 is finalized DECIDED and adopted normally; the
-review branch deliberately leaves the replacement D11 TBD. D7/D18 still wait for
+Both human approvals are recorded in results/runs/t35-joint-policy-approval-20261128.json. D11 is
+finalized DECIDED on this review branch; actual adoption still requires merge.
+D7/D18 selections and student D21 remain TBD until their prescribed evidence. D7/D18 still wait for
 the measured pilot and Gate C. Existing student D20 approval does not approve
 this teacher change. Continue T2.10/T2.11/H19/T2.7 independently.
 

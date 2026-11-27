@@ -57,7 +57,7 @@ Active team since 26 November 2026: Rayyan and Rija. Follow CLAUDE.md and COORDI
 - Publish/acknowledge handoffs and sign gates only with the human's authorization and actual artifact verification.
 - Joint D20 adoption enables canonical HF recovery and T2.10; D21 is decided after that pilot and before final qualification/Gate A. Preserve failed T2.6 evidence; 97/100 remains the independent vLLM substitution criterion, not an HO-07 prerequisite. Until D20 and its amended graph land, the old graph and blocker apply; D21 is not a pilot prerequisite.
 - Never expose private template catalogs, gold, review packets or secrets. Final evaluation follows its freeze/gate restrictions.
-- Paid compute requires explicit stage authorization. Teacher API migration is proposed in PR #33 under D11/T3.5; paid API calls require separate USD/data-transfer approval. Other GPU runs retain the authorized Kaggle T4 workflow.
+- Paid compute requires explicit stage authorization. Teacher API migration follows jointly approved PR #33 under D11/T3.5; paid API calls require separate USD/data-transfer approval. Other GPU runs retain the authorized Kaggle T4 workflow.
 - Changes to preregistered studies require their prescribed review, FREEZE and separate LAUNCH.
 - Both humans review future governance changes. Ordinary implementation PRs need the other person's review. One eligible verified signature still passes a gate when its prerequisites and tag pass.
 
@@ -67,4 +67,4 @@ Training and scoring must use the exact reviewed prompt renderer. Verify complet
 H12-riya remains a stable task ID for your data/generation/contamination report. Write new progress entries only in progress/rayyan.md.
 
 ## Canonical recovery review (D20 enables pilot; D21 enables qualification)
-Review environment/source/snapshot pins, exposure inventory and compute accounting. Independently label H19 and review pilot reasoning. Own all teacher/training/data alignment; HF student changes do not decide teacher backend; proposed API teacher policy is governed separately by D11/T3.5 in PR #33. Accept HO-07 only after the canonical gate, signature/tag, publication and artifact verification.
+Review environment/source/snapshot pins, exposure inventory and compute accounting. Independently label H19 and review pilot reasoning. Own all teacher/training/data alignment; HF student changes do not decide teacher backend; jointly approved API teacher policy is governed separately by D11/T3.5 in PR #33. Accept HO-07 only after the canonical gate, signature/tag, publication and artifact verification.

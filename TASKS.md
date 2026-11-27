@@ -194,7 +194,7 @@ Pool definitions: **raw** = after hygiene and decontamination, no correctness ch
 
 ### T3.5 API teacher generation: pilot, then full run (CPU runner + paid API)
 - Coordination: lead **rayyan** | needs handoffs: HO-01, HO-03, HO-07 | needs decisions: D11 | to finish also needs: gates GATE_C; decisions D7, D18 | feeds handoff: HO-11
-- Proposed teacher amendment: PR #33; not effective on main before joint approval. Student-recovery work and this policy review proceed independently. No HO-07 requirement is removed for T3.5 execution.
+- Jointly approved teacher amendment: PR #33; effective on main after merge with D11 DECIDED. Student-recovery work and this policy review proceed independently. No HO-07 requirement is removed for T3.5 execution.
 - Files (future implementation): `teacher/gen.py`, `scripts/gen_teacher.py`, `scripts/teacher_pilot_report.py`, `configs/teacher.yaml`; proposed inert schema `docs/t35_teacher_api.PROPOSED.yaml`.
 - Input only `load_split('gsm8k_train')`; unchanged shared zero-shot/default-system message content, no solutions/gold/hints or held-out data. Send API messages, not serialized Qwen/SmolLM chat tokens. Settings and provenance come from adopted D11 and docs/t35_api_teacher_amendment_PROPOSED.md. Do not use the legacy HF teacher SHA as a cloud-model revision.
 - Pilot: 250 seeded train problems x four independent requests. Identical API settings in pilot/full. Full N/k from D18 and student length cap D7 are decided only from the real pilot at Gate C; prefer k=2, k=3 only if explicitly justified. D10 selection cap remains two.

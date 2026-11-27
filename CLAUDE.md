@@ -111,7 +111,7 @@ Two separate Python environments (training and serving stacks conflict on torch 
 | Name | Value |
 |---|---|
 | Student | `HuggingFaceTB/SmolLM2-360M-Instruct` |
-| Teacher | API model/settings from adopted D11; PR #33 proposes `gpt-6-luna`. Legacy Qwen HF pins are historical, not API provenance |
+| Teacher | API model/settings from adopted D11; PR #33 selects `gpt-6-luna`. Legacy Qwen HF pins are historical, not API provenance |
 | Split seed | 42; GSM8K train 7,473 -> 6,973 train / 500 val; test 1,319 |
 | Evaluation decoding | greedy, max_new_tokens 512, stop at EOS only |
 | Answer format | `\boxed{...}` or a clear 'The final answer is X' line |
@@ -161,5 +161,5 @@ Team migration: see COORDINATION.md two-person transition dated 26 November 2026
 ## Canonical recovery staging (joint D20 first; D21 after T2.10)
 After both human leads approve D20 and its graph amendment, T2.10 may run under its separately frozen/authorized pilot protocol. D21 records final prompt/scorer selection only after T2.10; T2.11 and operational Gate A require D21. The versioned protocol then governs canonical student evaluation. T2.6 remains a historically failed/deferred substitution qualification at 97/100, not a Gate A prerequisite. T2.10/T2.11/H19/T2.7 establish canonical HF correctness/replay/provenance. Model accuracy/format coverage are measured without a minimum for harness validity. The production prompt and scorer remain their old versions until the approved protocol adopts replacements; historical constants above document those original versions. No state, blocker or historical result is rewritten as passed.
 
-## API teacher amendment (PR #33; joint approval pending)
+## API teacher amendment (PR #33; jointly approved policy, adoption through merge)
 Teacher policy and student recovery are independent review streams. Active teacher execution follows adopted D11, separate stage spend/data-transfer approval and T3.5 readiness including usable HO-07. Local sampling/shard seeds do not imply hosted generation determinism; preserve raw API provenance/usage. Stable qwen3 pool paths and q-suffixed audit/gate IDs are compatibility identifiers, never model labels. Keep historical HF pins/locks and student D20/D21 unchanged; do not revalidate/revoke HO-01 or HO-04 merely for this proposal.
