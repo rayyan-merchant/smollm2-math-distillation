@@ -1,0 +1,54 @@
+{
+  "date": "2026-11-28",
+  "scope": "CPU preparation only; not T4 execution qualification",
+  "native_prompt_tests": {
+    "passed": 38,
+    "failed": 0,
+    "tokenizer_check_opt_in": true,
+    "locked_exemplar_check_opt_in": true,
+    "offline_cache": "verified pinned snapshot via isolated cache links",
+    "junit_sha256": "c9700740d3eec685343d6067dc4d0b55b74d2c22a23247620f923c3801a83da3"
+  },
+  "native_versions": {
+    "transformers": "5.22.2",
+    "tokenizers": "0.23.3",
+    "huggingface-hub": "2.5.0",
+    "safetensors": "0.8.0",
+    "regex": "2026.11.25"
+  },
+  "snapshot_receipt": "results/runs/t26-pinned-snapshot-20261128.json",
+  "all_eight_snapshot_hashes_reverified": true,
+  "CPU_HF_source": {
+    "stack": "hf",
+    "package": "transformers",
+    "expected_version": "5.22.2",
+    "installed_version": "5.22.2",
+    "files": {
+      "transformers/generation/utils.py": {
+        "sha256": "966f70ba83d94c9ce07b21150be49ff84b24eadbf9c47de052a1fb0f8ba38679",
+        "bytes": 243474
+      }
+    },
+    "runtime_accessor_verified": false,
+    "model_constructed": false,
+    "status": "SOURCE_CAPTURED_REVIEW_REQUIRED"
+  },
+  "CPU_accessor_AST": {
+    "method": "GenerationMixin._sample",
+    "parameters": [
+      "self",
+      "input_ids",
+      "logits_processor",
+      "stopping_criteria",
+      "generation_config",
+      "synced_gpus",
+      "streamer"
+    ],
+    "required_named_arguments_present": true
+  },
+  "canonical_GPU_runtime_verified": false,
+  "driver_verified": false,
+  "current_provider_quota_verified": false,
+  "model_constructed": false,
+  "GPU_executed": false
+}

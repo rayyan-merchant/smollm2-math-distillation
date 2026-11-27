@@ -827,3 +827,14 @@ RTX4000unavailable; exact quota/accounting still required. Rayyan handles extern
 API teacher generation separately; no teacher implementation/governance changed.
 Original scorer remains primary, V3 descriptive secondary only. No GPU,FREEZE,
 LAUNCH,D21 selection or HO07 publication.
+
+CPU preflight completed: isolated Transformers5.22.2/tokenizers0.23.3, offline
+verified snapshot cache, all38 native prompt/golden/training-exemplar checks pass.
+Rehashed all8snapshot files including weights. CPU installed generation source
+captured and _sample required named-argument AST checked; neither proves the actual
+T4 accessor, driver or canonical Py3.13.16/Torch2.15+cu132 stack. Evidence:
+results/runs/t26-pilot-native-preflight-20261128.json. Source/model hashes can be
+prepared without selecting questions. Resource draft records approximately60hours
+only as an unverified human report, confirmed quota/multiplier/approvals null.
+T2.10 marked partial through task.py; BL0014 records actual missing human/runtime/
+resource inputs. No exact request is claimed until complete exposure attestations.

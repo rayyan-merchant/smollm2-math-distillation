@@ -1,6 +1,17 @@
 id: T2.10
-status: in_progress
+status: partial
 lead: rija
 by: rija
 started: '2026-11-27T21:04:13Z'
-updated: '2026-11-27T21:04:13Z'
+updated: '2026-11-27T21:09:09Z'
+partial_note: 'D20 adopted at 9f151d4; authorized BL0007 scope transition complete,
+  unresolved T2.6 preserved in BL0013. All eight pinned snapshot hashes reverified;
+  38 native prompt/tokenizer/locked-train-exemplar tests passed on isolated CPU Transformers5.22.2/tokenizers0.23.3.
+  No pilot IDs selected. Next: both humans supply genuine complete exposure attestations
+  for inventory f6d533a42e16450ef3bfee14925ed1558360d045042ab5221af3fac10802dec7 (additional
+  IDs/runs or NONE); Rayyan/account holder supplies actual T4 pinned runtime/source/driver
+  receipt and exact Kaggle quota/accounting. Then reconcile exclusions and run python
+  -m tinymath.eval.hf_prepare --kind pilot with complete reviewed bindings; present
+  real request hashes for both FREEZE approvals and separate LAUNCH. Approx60 GPU-hours
+  and singleT4 are provisional user reports, not confirmed quota. No GPU or final
+  data access.'

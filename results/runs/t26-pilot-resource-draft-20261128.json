@@ -1,0 +1,49 @@
+{
+  "date": "2026-11-28",
+  "status": "DRAFT_NOT_RESOURCE_APPROVAL",
+  "user_report": {
+    "available_capacity": "approximately 60 Kaggle GPU-hours; exact accounting pending",
+    "GPU": "single T4 available",
+    "RTX4000": "unavailable",
+    "teacher_generation": "external API handled separately by Rayyan; outside this HF pilot plan"
+  },
+  "confirmed_quota_seconds": null,
+  "quota_checked_at": null,
+  "provider_account": null,
+  "charged_multiplier": null,
+  "actual_accounting_confirmed": false,
+  "both_resource_approvals": {
+    "rija": null,
+    "rayyan": null
+  },
+  "pilot": {
+    "questions": 48,
+    "generations": 96,
+    "worker_cap_seconds": 3500,
+    "projected_worker_seconds_historical_linear_range": [
+      448.74060293424003,
+      506.4605246447999
+    ],
+    "actual_pilot_runtime_measured": false
+  },
+  "later_HF_chain": {
+    "canonical_replay_generations": 200,
+    "canonical_replay_worker_cap_seconds": 3500,
+    "baseline_generations_without_unapproved_reuse": 2000,
+    "baseline_worker_cap_seconds": 14000,
+    "cap_feasibility_verified": false
+  },
+  "prior_resource_model": "results/runs/t26-recovery/compute-PROPOSED.json; previous multiplier2 reservations remain projections, not current accounting",
+  "primary_policy": "legacy-v1",
+  "secondary_policy": "explicit-numeric-v3",
+  "secondary_role": "DESCRIPTIVE_ONLY",
+  "GPU_launch_authorized": false,
+  "missing_for_FREEZE": [
+    "both reconciled exposure attestations",
+    "actual T4 runtime/source/accessor/driver receipt",
+    "exact timestamped free quota and charging rule",
+    "approved feasible whole-chain resource plan",
+    "actual bound48-question/96-generation request and sample digest",
+    "both exact FREEZE approvals; separate LAUNCH afterwards"
+  ]
+}
