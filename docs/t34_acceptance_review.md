@@ -1,6 +1,6 @@
 # T3.4 acceptance clarification and validation review
 
-Status: PROPOSED; both active human approvals pending. Prepared 27 November 2026
+Status: PROPOSED; Rayyan explicitly approved; Rija approval pending. Prepared 27 November 2026
 after the decontamination results were observed. This is not a pre-result
 declaration or an approval of any pool. BL-0012 remains open; T3.4 remains partial.
 
@@ -65,7 +65,7 @@ results/runs/t34-validation-review-audit-20261127.json.
 - data/decontam/T3.4_validation_decisions.BLANK.csv: same schema with blank decisions
   for the humans to fill instead if they disagree.
 - data/decontam/T3.4_validation_approval_PENDING.json: source/queue/packet hashes and
-  two null approval fields. It records no actual human approval.
+  Rayyan's explicit approval and a null Rija approval. It is not joint approval.
 
 The existing implementation consumes the three-column decision schema; it does
 not enforce two-human identity itself. The coordination review process supplies
@@ -101,3 +101,13 @@ future application must preserve any decisions added in the meantime.
    If readiness or acceptance fails, retain partial status.
 5. Keep H17 unfinished. No final training-pool approval, gate, handoff publication
    or other task completion follows automatically from this clarification.
+
+## Rayyan approval recorded 27 November 2026
+
+Rayyan explicitly approved the exact private decision packet (SHA256
+5707cb85df80aebc7acd5afbe5b7a24553a556d86db4408661cc3b76b25f12e3)
+and PR #34 clarification at reviewed head
+1d4c1bac16d5e69cd670e20d5f07c85f1d8a75c1. The original private packet
+bytes remain unchanged; the separate approval manifest records his instruction.
+Rija must independently review and approve both. No live decisions have been
+applied, no effective governance adoption is asserted, and H17 is unfinished.
