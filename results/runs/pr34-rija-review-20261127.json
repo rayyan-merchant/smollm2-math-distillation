@@ -1,0 +1,88 @@
+{
+  "BL0012_status": "open",
+  "GitHub_CI_checks_reported": false,
+  "GitHub_reviews_recorded": 0,
+  "H17_completed": false,
+  "HO01": {
+    "acknowledged_by_this_review": false,
+    "all_registered_hashes_match": true,
+    "artifacts": 5,
+    "main_status": "DRAFT",
+    "publication_observed": false
+  },
+  "PR": 34,
+  "PR_merged": false,
+  "Rayyan_approval_present_in_PR_record": true,
+  "T34_status": "partial",
+  "agent_counts": {
+    "keep": 24,
+    "remove": 16
+  },
+  "agent_recommendation_disagreement_rows": [],
+  "both_human_columns_blank": true,
+  "date": "2026-11-27",
+  "decision_csv_format_matches": [
+    {
+      "bom": false,
+      "newline": "'\\r\\n'"
+    }
+  ],
+  "embedding_scores_recomputed": false,
+  "human_approval_recorded_by_this_review": false,
+  "independent_split_check": {
+    "normalized_exact_question_overlaps": 0,
+    "scope": "TRAIN_AND_VALIDATION_ONLY_NO_TEST_SEMANTIC_REVIEW",
+    "shared_ids": 0,
+    "training_rows": 6973,
+    "validation_rows": 500
+  },
+  "lead": "rija",
+  "lexical_verification": {
+    "embedding_scores_recomputed": false,
+    "invalid_reported_score_rows": [],
+    "lexical_pairs_and_scores_match_packet": true,
+    "lexical_review_pairs_recomputed": 39,
+    "new_model_execution": false,
+    "reported_embedding_pairs": 7
+  },
+  "live_decisions_applied": false,
+  "new_GPU_jobs": 0,
+  "origin_main": "595e0f38662e1a0962506684d0293fe929b20f78",
+  "original_source_queue_available_locally": false,
+  "private_assessment_scope": "AGENT_TECHNICAL_REVIEW_NOT_HUMAN_SIGNATURE",
+  "private_review_completed": true,
+  "private_row_decisions_committed": false,
+  "projection_from_author_not_applied": {
+    "excluded": 105,
+    "keep_records_still_excluded_by_test": 6,
+    "reinstated": 18,
+    "retained": 6868,
+    "unresolved_test_pairs": 104
+  },
+  "recommendations_agree_on_all_40": true,
+  "refresh_independent_audit": {
+    "api_notes_append_only": true,
+    "base_project_unchanged": true,
+    "existing_extras_unchanged": true,
+    "lock_inputs_setup_and_original_GPU_receipts_preserved": true,
+    "only_new_extra": "decontam",
+    "registered_artifact_hash_mismatches": []
+  },
+  "reviewed_head": "c05c66cfddeba06935b49a650a8b06bf504873ef",
+  "rows": 40,
+  "source_sha256": "78cfff75190a642445ae237706e93ca59aa19d71152b453be32fb525b578f33e",
+  "supported_decision_hash_reproduced": true,
+  "test_log_sha256": "1a2322bae415ad784fafef14694a94e39d8206b1f813f0198ed51302ed68519d",
+  "test_pairs_semantically_reviewed": false,
+  "tests": {
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0,
+    "tests": 155
+  },
+  "tests_scope": "Exact PR head archived;155 targeted CPU checks, graph/render/Ruff pass",
+  "text_or_duplicate_error_rows": [],
+  "texts_match_locked_train_and_validation": true,
+  "unique_pairs": 40,
+  "verdict": "TECHNICALLY_RECOMMEND_APPROVAL_PENDING_EXPLICIT_RIJA_HUMAN_APPROVAL"
+}

@@ -648,3 +648,29 @@ Receipt:results/runs/t26-approval-preparation-20261127/readiness.json. Existing 
 test receipts preserved; no implementation changed or new GPU job. Stopped at real
 publication authorization,joint D20 approval,inventory/runtime/resource prerequisites;
 no push,decision/state mutation,blocker closure,freeze,launch,gate orHO-07 action.
+
+## 2026-11-27 — PR #34 and private validation assessment review
+
+Reviewed exact PR34 head c05c66c and supplied private CSV SHA25678cfff75190a642445ae237706e93ca59aa19d71152b453be32fb525b578f33e.
+Read all40 train/validation text pairs without using gold or predictions; agree on
+all24 KEEP/16 REMOVE actions. Verified exact source hash,unique pair/text membership
+against locked train/val and all39 lexical pairs/scores. Reproduced supported decision
+CSV hash5707cb85df80aebc7acd5afbe5b7a24553a556d86db4408661cc3b76b25f12e3.
+Seven recorded embedding scores were not recomputed and original144-pair queue was
+not available here. No test-pair semantic review. Conservative exclusions do not
+prove shared original source. Private per-pair agent reasoning is outside Git;
+human columns/live decisions remain unchanged.
+
+Exact-head targeted155 tests pass; graph73tasks/26handoffs/10gates/19decisions,
+render and scoped Ruff pass. Independently checked zero train/val ID and normalized
+exact overlaps. D8/source/threshold/split rules unchanged. Technical recommendation:
+approve clarification and private actions, pending Rija's explicit human approval.
+PR itself and main still show T3.4 partial/BL-0012 open; projected6868/105 counts are
+not applied. All104 test pairs remain H17-unresolved. No GitHub approval/merge made.
+
+Fetched/integrated main595e0f3 by merge703929a, preserving recovery work. Official
+replacement HO-01 is DRAFT with all5 hashes verified; no publication observed or
+acknowledgement recorded. Optional decontam extra and append-only API notes are
+the only audited artifact drift; locks/inputs/setup and original GPU evidence match.
+Receipt:results/runs/pr34-rija-review-20261127.json. Recovery remains next priority;
+D20 and review-branch publication authorizations are still pending, no GPU launch.
