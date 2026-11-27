@@ -1,0 +1,98 @@
+{
+  "artifacts": {
+    "results/runs/t26-independent-review-20261127/checks.json": "ca1141e94d8c0c3caa07db7167dc9c49da6b8b9e817a21ca9775a329597be145",
+    "results/runs/t26-independent-review-20261127/checks.py": "3c1997c59d4e624e98330ecea169e3f524ff641d9ce988e65d262e49cab81529",
+    "results/runs/t26-independent-review-20261127/shadow.json": "4630b3ee8c5446f493e9ff74e9adc6f215429f079a4b56db5f72c64cbd7bd3f1"
+  },
+  "blocker_transition_executed": false,
+  "branch_pushed": false,
+  "date": "2026-11-27",
+  "governance_applied": false,
+  "gpu_launched": false,
+  "historical_progress_log_hash_exemption": "progress/rija.md changed only for subsequent PR32/review entries; original checkpoint receipt remains preserved",
+  "human_approvals_recorded": false,
+  "main": "f3f3c084a992f734183ce1152c2d8f9d5e69f24c",
+  "real_sample_selected": false,
+  "review_base_commit": "c64d26a7891e8274d06ba3ab93dec515be6f146c",
+  "review_document_sha256": "8ee8f93b74ac67720414edf7fb7f4079cb17dfa9e3709d9a0ced357db624c102",
+  "reviewed_recovery_commit": "1b60ed7ad928765a9bffa6ab678564bb5fb00b55",
+  "role": "Rayyan-perspective technical review under Rija checkout; not human approval",
+  "saved_output_audit": {
+    "original_hf": {
+      "approved_valid": 0,
+      "experimental_correct": 5,
+      "experimental_valid": 55,
+      "n": 100
+    },
+    "original_pairs": {
+      "approved_gate_style": {
+        "both_valid": 0,
+        "conditional_on_both_valid": null,
+        "matching_valid_pairs": 0,
+        "n": 100,
+        "rate_over_all": 0.0,
+        "wilson95_conditional": null,
+        "wilson95_over_all": [
+          0.0,
+          0.03699480747600191
+        ]
+      },
+      "exact_token_identical_after_one_eos2": null,
+      "experimental_normalized_string": {
+        "both_valid": 54,
+        "conditional_on_both_valid": 0.9259259259259259,
+        "matching_valid_pairs": 50,
+        "n": 100,
+        "rate_over_all": 0.5,
+        "wilson95_conditional": [
+          0.8244564280657937,
+          0.9708189446763159
+        ],
+        "wilson95_over_all": [
+          0.40382982859014716,
+          0.5961701714098528
+        ]
+      },
+      "experimental_numeric_equivalence": {
+        "both_valid": 54,
+        "conditional_on_both_valid": 0.9259259259259259,
+        "matching_valid_pairs": 50,
+        "n": 100,
+        "rate_over_all": 0.5,
+        "wilson95_conditional": [
+          0.8244564280657937,
+          0.9708189446763159
+        ],
+        "wilson95_over_all": [
+          0.40382982859014716,
+          0.5961701714098528
+        ]
+      },
+      "raw_text_identical": 83
+    },
+    "original_vllm": {
+      "approved_valid": 0,
+      "experimental_correct": 6,
+      "experimental_valid": 58,
+      "n": 100
+    },
+    "study01_counts": true
+  },
+  "saved_output_audit_command": "PYTHONPATH=src:/private/tmp/t26-forensic-deps python3.12 -m tinymath.eval.extraction_forensics --manifest PRIVATE/t26-20261126/durable-inputs.json --private-out FRESH_PRIVATE_DIRECTORY --report FRESH_AGGREGATE_JSON",
+  "saved_output_audit_sha256": "fef3f63470d52eaf785cc72d7ad4e9487ef0eea2c56dceeb5dc6502ad3a3f2a3",
+  "test_junit_sha256": "f8bedfe15127962d466aea280517aced3d6984ce35c25dce036a1fb14a460a9d",
+  "test_log_sha256": "d4adba1756ae431741ecdb7589c3e19f1b6cdb15579d32cfa658bde1fc5c63f0",
+  "tests": {
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0,
+    "tests": 430
+  },
+  "tests_command": "PYTHONPATH=src:/private/tmp/t26-forensic-deps PYTHONDONTWRITEBYTECODE=1 TINYMATH_SCORER_ACCEPTANCE=1 python3.12 -m pytest tests/test_scorer.py tests/test_evaluator.py tests/coord -q",
+  "tests_seconds": 202.079,
+  "verdict": "ARCHITECTURE_APPROVE_IMPLEMENTATION_REQUIRES_CHANGES_GPU_BLOCKED",
+  "versions": {
+    "pytest": "9.0.3",
+    "pyyaml": "6.0.3"
+  }
+}

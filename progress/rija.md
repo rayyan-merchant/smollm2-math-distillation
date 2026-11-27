@@ -561,3 +561,30 @@ Integrated main into the HF recovery proposal branch without applying its propos
 governance amendment. No GPU jobs launched.
 Post-merge integration check at a8cabaec90dfbfb396617c258ec36fd580b8de61:
 932 non-coordination tests passed, 16 skipped; whitespace check passed.
+
+## 2026-11-27 — Independent recovery review from Rayyan's downstream perspective
+
+At the user's request, reviewed actual local recovery commit 1b60ed7 and current
+main f3f3c08. Existing identity remains Rija; this agent review records no Rayyan
+human approval. Recovery branch is not pushed, so external human inspection still
+needs review-branch publication. Report: docs/t26_independent_recovery_review_20261127.md.
+
+Architecture recommended for approval; implementation requires four concrete fixes
+before freeze: confirmation prefrozen scorer binding, rejection of bounded/qualified
+declarations, actual attention-mask validation/comparison, and secondary correctness
+harm routing. Correct outdated absent-converter claim and clarify D20/D21 staging.
+Reproducers/aggregate receipts under results/runs/t26-independent-review-20261127/.
+No audited implementation or historical result changed.
+
+Independent scorer/evaluator/coordination suite: 430 passed, zero failures/skips,
+including real-validation opt-in. Shared-converter experimental check: all 500 gold
+solutions correct, zero of 500 digit mutations correct. Replayed saved-output audit:
+strict 0/100; experimental coverage 55/58; matching 50/100, conditional 50/54;
+accuracy 5/100 and 6/100; Study 01 counts reproduced. Packet hashes match: 139 texts,
+1000 occurrences, 76 accepted/63 rejected; both label sheets blank. Recovered probe
+hashes and 20-ID subset verified; known exclusion union100, not human completeness.
+Isolated proposed governance patch: exact post-image hashes match, 76 tasks,
+26 handoffs, 10 gates, 21 decisions, no deadlocks; generated task docs pass.
+Compute cap arithmetic verified; accounting/available quota and new runtime remain
+unverified. GPU remains blocked. No governance/state/locked-data edits, real labels,
+launch, blocker transition, gate signature, handoff publication or remote push.
