@@ -140,3 +140,7 @@ Append only your own entries (one per task step). Format:
 - Rayyan explicitly authorized revocation/recreation. Ran official handoff.py revoke HO-01 with the actual hash-drift reason, then create HO-01 on current main f3f3c08. Completed generated body from reviewed preview; no frontmatter/hash edits.
 - Replacement routes to current consumer Rija and clears all acknowledgements. Preserves original T0.2 GPU provenance, lock/import/smoke evidence and caveats; appended T3.4 results are not fresh lock validation. No concrete rework indicated for completed T0.4/T2.5.
 - All five freshly generated artifact hashes match. Publication awaits Rayyan review of the exact committed DRAFT; Rija acknowledgement must follow actual publication. No GPU job or automatic task completion.
+
+## 2026-11-27 HO-01 published after separate exact-draft approval
+- Rayyan separately approved exact DRAFT commit 595e0f3, file SHA256 cca825f7d90c345b3790a9d0fa459fa11befda7143514da9abbe3dd399a19be6. Rechecked that hash before official handoff.py publish HO-01; approved body remains unchanged.
+- Record is READY, published_by rayyan; all five artifact hashes match, acknowledgements empty. Separate publication receipt records the transition after the body preview. Rija must personally verify and acknowledge after pulling main.
