@@ -1,0 +1,93 @@
+{
+  "date": "2026-11-29",
+  "task": "T5.3",
+  "status": "CPU_PREPARATION_COMPLETE_REAL_ACCEPTANCE_PENDING",
+  "tested_working_tree_base": "e74774d0fa8a364cd3e27e13cac77fd51a345d08",
+  "source_sha256": {
+    "src/tinymath/analysis/tables.py": "d5c5a34080a0752c59ca0810a77c78e5416cdfb30be5749ee1a61a99460eafcb",
+    "src/tinymath/analysis/figures.py": "f77bde146f553702b75040b7ada61b2b16a94ce1e6b0ced8a4e31470b01ce59e",
+    "scripts/make_tables.py": "5e38bbc7ae4196c31821521d803eef6a8bf4f0c03a775423f3917d52fc1534bd",
+    "scripts/make_figures.py": "1945c7939201b3ee17c1dd6c82ae9e5009393d6b6eb649a47c8bbe8eafe42b98",
+    "tests/test_stats.py": "a2aa4b476d94db920dba9a57751c7dfa13261f2ffed282255c37c26afd0c1e32",
+    "docs/reporting.md": "f6c3d02cb8402b26d68b84b84f584fca726d4fff78bc8a32c7814bdfcc516291"
+  },
+  "full_suite": {
+    "passed": 1101,
+    "skipped": 17,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 257.238,
+    "junit_sha256": "661e39bee406cbbdcaa1eff062ac1a1009ddff79700743c944efd437e41bbe5c",
+    "log_sha256": "960104daa75ad16d87c624e1945d68c14e8997cefcdbcf1fc56b6c218ffc1053"
+  },
+  "scoped_ruff": "passed",
+  "graph": "76 tasks, 26 handoffs, 10 gates, 21 decisions; no deadlocks",
+  "task_documentation": "in sync",
+  "production_guard": "Actual CLI rejected missing HO-19/20/21 before prediction loading; unit checks also forbid protected output paths and fixture-mode mismatch.",
+  "prototype_input_contract": "docs/reporting.md; actual handoff bindings/producer-side metadata exports remain for integration",
+  "fixture_preview": {
+    "root": "/var/folders/7t/knqybpc57xdgt9fk9pfb5l1r0000gn/T/tinymath-t53-review-20261129-oguadocs",
+    "results": "/var/folders/7t/knqybpc57xdgt9fk9pfb5l1r0000gn/T/tinymath-t53-review-20261129-oguadocs/results",
+    "tables": "/var/folders/7t/knqybpc57xdgt9fk9pfb5l1r0000gn/T/tinymath-t53-review-20261129-oguadocs/tables-final-source",
+    "figures": "/var/folders/7t/knqybpc57xdgt9fk9pfb5l1r0000gn/T/tinymath-t53-review-20261129-oguadocs/figures-final-source",
+    "input_manifest_sha256": "9463f1cc3ac14ea082bd83ca511845fa2c67acd5bbefd5b4390a55f7c2c9e953",
+    "artifacts": {
+      "tables-final-source/target.md": "60caf053cc82772ed0d6987f4e883c92ce2a9221d31f08df4c8d2b9969929449",
+      "tables-final-source/report.json": "87131bb1737e6dc1eb4c9e986ff3a0e1c4c4db5c3ff5692023a0076b654fcc5e",
+      "tables-final-source/table5_solver_vs_voting.csv": "a3df0501f63dfd9a048821200675da4a5081fa36377d24e8133719b641e48530",
+      "tables-final-source/table1_main.csv": "a1cea478e8be7e0ddb2994147ffff377d6fa7c874a4a90a8b77ec0a1648bf3c8",
+      "tables-final-source/table2_primary_differences.csv": "5081ec778db91eab677c37ef05bed86e1b678182e9ef1b7e9d86a27f3d262f12",
+      "tables-final-source/table3_pool_statistics.md": "027b275fdeec93f954445add86cd208530e8de4ded5d5271d8c0f05d790a6cdd",
+      "tables-final-source/table2_primary_differences.md": "17658e5985af488d526aae228852a71a3e73a22ad583ca0092566b05e027d049",
+      "tables-final-source/table1_main.md": "78610017600eed7f563588f0eb0fd53626a11fecb5494e32287708f519c810d9",
+      "tables-final-source/table5_solver_vs_voting.md": "64430aa21bbba766e465c641ac9279306c3bf08f65bc092cfaacceef6bab5914",
+      "tables-final-source/table6_quantization.csv": "c23187fa1496b02d6e198d37d32656a6643ed6d73ea17d650d279013c9ef4c3a",
+      "tables-final-source/table4_compute_cost.csv": "a336ecbec5cce5d5121f14221149b1e77931e628cc0dfe5d2ea7d80790053d41",
+      "tables-final-source/table4_compute_cost.md": "33d35476a970fd2412d18344fa2b40d5172ad011d51a454c872fe12db0859c6a",
+      "tables-final-source/table3_pool_statistics.csv": "1aa604f7a45749b9ebd43335df5334a135fc7e2a99bff8eb7d8e5d556421531c",
+      "tables-final-source/table6_quantization.md": "9f4ac7b3e727b00af32911ed79247f9094346d182de8bda3a48a6125d8ca19f4",
+      "figures-final-source/validation_vs_test.csv": "ef96a68f6fbdad6bc9d43c8e02baee2c690084a8039babf19ab2acb7b2c735a3",
+      "figures-final-source/accuracy_intervals.csv": "a1cea478e8be7e0ddb2994147ffff377d6fa7c874a4a90a8b77ec0a1648bf3c8",
+      "figures-final-source/error_categories.csv": "c6ad2241abebaaf482604e6784933d875930847d4ae6408785fe5cf01e313ce0",
+      "figures-final-source/accuracy_vs_output_tokens.csv": "2d8e81c7000c39e9e4faf48aeb536422a5d5c2f420e24b13290140541e9e4a46",
+      "figures-final-source/error_categories.png": "2b9b4b4c5c6186d7eaea8414aaaa688de1d950bfad50c415b7f3667287bd725c",
+      "figures-final-source/accuracy_vs_output_tokens.png": "7cd3a25113cb181ae31a4047b857d0211386048f1d78ebc97f8177980468cf5f",
+      "figures-final-source/validation_vs_test.svg": "3dcd580f79e1080ae77dd151cb42ffdcd0071a89975679c3090f2eb22e0f42a1",
+      "figures-final-source/accuracy_intervals.svg": "50c1f9178b113dd380e590cadaafe08e1e40fc5399c161f983921244e450d0f7",
+      "figures-final-source/accuracy_intervals.png": "3f882848135891e6adf0f4ac1c0c8abe81ab89fd289486cf657fb49cb18eaf6f",
+      "figures-final-source/validation_vs_test.png": "eeeca34c4f9bb04c9cf488e913ab76089e94fe9f40530538001c5b10ccc91b52",
+      "figures-final-source/figures.json": "a6945670df41803a89fe2ee53663e66b3aada66c1f03b05f8f0b23c71688e970",
+      "figures-final-source/accuracy_vs_output_tokens.svg": "a5bb4d24b8bbae2b8dd5eb0c5f7030267cd1669b1fc872945aeaeb1d7467f5dd",
+      "figures-final-source/error_categories.svg": "6da8f54bd9e7c0cec7f6104281e167f2350c71aa3c64b7fc8cc8d54e2fdf1510"
+    },
+    "synthetic_only": true,
+    "all_CSVs_individually_labeled": true
+  },
+  "outputs": {
+    "CSV_and_Markdown_tables": 6,
+    "PNG_SVG_CSV_figures": 4,
+    "D2_target_summary": true,
+    "source_and_method_provenance": true,
+    "all_fixture_CSVs_individually_labeled": true,
+    "visual_QA": "Four figure types inspected; clipping/overlapping labels corrected and renders rechecked."
+  },
+  "scientific_checks": [
+    "Paired IDs/expected seed support; no silent partial-support shrinkage",
+    "Existing validation run-log identity required when prediction rows omit seed",
+    "Frozen validation selection only; no test-driven model/reference selection",
+    "Seed-averaged bootstrap10000/seed0 with per-seed spread; parameterized template clustering",
+    "McNemar per binary seed; no pooling fractional seed averages or unqualified template-correlated pairs",
+    "Explicit missing values; zero accuracy and recorded free-tier cost remain measurable",
+    "No inferred GPU-hours, no double-counted ledger/run-log costs; no financial execution approval",
+    "Quantization conditions and model/request measurement scopes; vLLM performance separately labeled"
+  ],
+  "real_benchmark_or_gold_access": false,
+  "human_review_labels_created": false,
+  "new_GPU_jobs_launched": 0,
+  "HO22_published": false,
+  "remaining": [
+    "Rayyan peer review and merge of this implementation",
+    "Actual accepted HO-19/HO-20/HO-21 and hash-bound result/metadata adapters",
+    "Generate and verify real reports, finish T5.3 and follow normal HO-22 publication workflow"
+  ]
+}

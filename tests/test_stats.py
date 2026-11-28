@@ -368,3 +368,446 @@ def test_review_module_has_no_raw_dataset_loader_or_model_dependency():
     tree = ast.parse(__import__("inspect").getsource(module))
     imports = [n.module or "" for n in ast.walk(tree) if isinstance(n, ast.ImportFrom)]
     assert not any(n.startswith(("tinymath.data", "transformers", "torch")) for n in imports)
+
+
+@pytest.fixture
+def table_inputs(tmp_path):
+    """Question-free report fixtures: no benchmark dumps, gold, or model output."""
+    import hashlib
+    import json
+
+    root = tmp_path / 'results'
+    root.mkdir()
+    manifest = {
+        'schema_version': 1, 'fixture': True,
+        'configs': [{'id': 'V0', 'seeds': [0], 'fixed_reference': True},
+                    {'id': 'V2', 'seeds': [0, 1, 2]},
+                    {'id': 'V3a', 'seeds': [0, 1, 2]}],
+        'runs': [],
+    }
+
+    def reference(name, value):
+        path = root / name
+        path.write_text(value)
+        return {'path': name, 'sha256': hashlib.sha256(path.read_bytes()).hexdigest()}
+
+    manifest['selection'] = reference('selection.json', json.dumps(
+        {'basis': 'validation', 'frozen': True, 'reference': 'V0', 'best_model': 'V2'}))
+    for benchmark in ('gsm8k_test', 'math500', 'param_test'):
+        for cfg, seeds in [('V0', [0]), ('V2', [0, 1, 2])]:
+            for seed in seeds:
+                count = 1 if cfg == 'V0' else 3 + seed
+                rows = [{'id': f'fixture_{i}', 'config_id': cfg, 'seed': seed,
+                         'benchmark': benchmark, 'correct': i < count,
+                         'n_output_tokens': 8 + i, 'latency_s': .1}
+                        for i in range(10)]
+                source = reference(f'{cfg}-{benchmark}-{seed}.jsonl',
+                                   '\n'.join(json.dumps(r) for r in rows) + '\n')
+                manifest['runs'].append(dict(source, config=cfg, seed=seed,
+                                             split='test', benchmark=benchmark,
+                                             data_sha256='a' * 64,
+                                             evaluation_policy_sha256='b' * 64))
+    for cfg, seeds in [('V0', [0]), ('V2', [0, 1, 2])]:
+        for seed in seeds:
+            rows = [{'id': f'fixture_{i}', 'config_id': cfg, 'seed': seed,
+                     'correct': i < (3 if cfg == 'V0' else 4 + seed),
+                     'n_output_tokens': 9} for i in range(10)]
+            source = reference(f'{cfg}-validation-{seed}.jsonl',
+                               '\n'.join(json.dumps(r) for r in rows))
+            manifest['runs'].append(dict(source, config=cfg, seed=seed,
+                                         split='validation', benchmark='gsm8k_test',
+                                         data_sha256='c' * 64, evaluation_policy_sha256='b' * 64))
+    manifest['pool_statistics'] = reference('pools.csv',
+                                          'pool,stage,rows,completion_tokens,removed_rows\n'
+                                          'synthetic_human,converted,10,1000,0\n'
+                                          'synthetic_human,filtered,8,800,2\n')
+    manifest['template_map'] = reference('templates.csv', 'id,template_id\n' +
+                                         '\n'.join(f'fixture_{i},t{i // 2}' for i in range(10)))
+    manifest['gpu_ledger'] = reference('gpu.csv',
+                                      'run_id,worker_wall_hours,cost_usd\nsynthetic_job,1,0\n')
+    manifest['budget'] = reference('budget.json', json.dumps(
+        {'planned_paid_cap_usd': 40, 'reserve_usd': 10, 'hard_total_cap_usd': 50}))
+    manifest['error_categories'] = reference('errors.csv',
+                                           'category,count\narithmetic slip,3\nformat failure,2\n')
+    (root / 'report_inputs.json').write_text(json.dumps(manifest))
+    return root, manifest, reference
+
+
+def test_tables_seed_averaging_reference_reuse_missing_values_and_traceability(
+        table_inputs, tmp_path):
+    import json
+
+    from tinymath.analysis.tables import build_report, write_tables
+
+    root, _, _ = table_inputs
+    report = build_report(root)
+    main = report['tables']['table1_main']
+    best = next(r for r in main if r['config'] == 'V2' and r['benchmark'] == 'gsm8k_test')
+    assert best['accuracy_pp'] == pytest.approx(40)
+    assert best['seed_sd_pp'] == pytest.approx(10)
+    assert (best['seed_min_pp'], best['seed_max_pp']) == pytest.approx((30, 50))
+    target = report['target']
+    assert target['difference_pp'] == pytest.approx(30)
+    assert (target['per_seed_min_pp'], target['per_seed_max_pp']) == pytest.approx((20, 40))
+    assert set(target['mcnemar_p_by_seed']) == {'0', '1', '2'}
+    assert target['reference_reuse'] == 'single fixed reference reused'
+    assert all(r['status'] == 'not available' for r in main if r['config'] == 'V3a')
+    ledger = report['tables']['table4_compute_cost']
+    assert ledger[0]['gpu_hours'] is None  # never mislabel one worker-hour as GPU-hours
+    assert ledger[-1]['known_recorded_cost_usd'] == 0
+    assert ledger[-1]['unspent_recorded_cap_usd'] is None  # API ledger/completeness not supplied
+    assert ledger[-1]['hard_total_cap_usd'] == 50
+    assert report['tables']['table3_pool_statistics'][1]['rows'] == 8
+    assert report['val_test'][0]['validation_pp'] == pytest.approx(30)
+    assert report['sources']['V2-gsm8k_test-0.jsonl']['sha256']
+    assert report['run_inputs'][0]['seed'] == 0
+    out = tmp_path / 'tables'
+    write_tables(report, out)
+    assert len(list(out.glob('table*.csv'))) == 6
+    assert len(list(out.glob('table*.md'))) == 6
+    assert 'SYNTHETIC FIXTURE' in (out / 'table1_main.md').read_text()
+    assert 'not available' in (out / 'table1_main.csv').read_text()
+    assert 'synthetic_fixture' in (out / 'table1_main.csv').read_text()
+    assert json.loads((out / 'report.json').read_text())['fixture'] is True
+    with pytest.raises(FileExistsError):
+        write_tables(report, out)
+
+
+@pytest.mark.parametrize('difference,low,expected', [
+    (12, 10, 'reached'), (12, 9.99, 'reached in point estimate only'),
+    (10, 8, 'reached in point estimate only'), (9.99, 4, 'not reached'),
+])
+def test_report_target_boundary_rules(difference, low, expected):
+    from tinymath.analysis.tables import target_outcome
+    assert target_outcome({'status': 'available', 'difference_pp': difference,
+                           'ci_low_pp': low}) == expected
+    assert target_outcome({'status': 'not available'}) == 'not available'
+
+
+@pytest.mark.parametrize('damage', ['duplicate_id', 'mismatched_ids', 'seed', 'config',
+                                  'fractional_correct', 'nan', 'policy', 'duplicate_run',
+                                  'hash', 'seed_support', 'test_selection', 'escape'])
+def test_report_rejects_unsafe_or_unpaired_inputs(table_inputs, damage):
+    import json
+
+    from tinymath.analysis.tables import build_report
+
+    root, manifest, reference = table_inputs
+    entry = manifest['runs'][1]
+    rows = [json.loads(s) for s in (root / entry['path']).read_text().splitlines()]
+    if damage == 'duplicate_id':
+        rows.append(rows[0])
+    elif damage == 'mismatched_ids':
+        rows[0]['id'] = 'different'
+    elif damage == 'seed':
+        rows[0]['seed'] = 999
+    elif damage == 'config':
+        rows[0]['config_id'] = 'wrong'
+    elif damage == 'fractional_correct':
+        rows[0]['correct'] = .5
+    elif damage == 'nan':
+        rows[0]['n_output_tokens'] = float('nan')
+    elif damage == 'policy':
+        entry['evaluation_policy_sha256'] = 'c' * 64
+    elif damage == 'duplicate_run':
+        manifest['runs'].append(dict(entry))
+    elif damage == 'hash':
+        entry['sha256'] = '0' * 64
+    elif damage == 'seed_support':
+        manifest['configs'][0]['fixed_reference'] = False
+    elif damage == 'test_selection':
+        manifest['selection'] = reference('selection.json', json.dumps(
+            {'basis': 'test', 'frozen': True, 'reference': 'V0', 'best_model': 'V2'}))
+    elif damage == 'escape':
+        entry['path'] = '../outside.jsonl'
+    if damage in {'duplicate_id', 'mismatched_ids', 'seed', 'config', 'fractional_correct', 'nan'}:
+        entry.update(reference(entry['path'], '\n'.join(json.dumps(r) for r in rows)))
+    (root / 'report_inputs.json').write_text(json.dumps(manifest))
+    with pytest.raises(ValueError):
+        build_report(root)
+
+
+def test_report_does_not_invent_template_intervals_or_completions(table_inputs):
+    import json
+
+    from tinymath.analysis.tables import build_report
+    root, manifest, _ = table_inputs
+    del manifest['template_map']
+    (root / 'report_inputs.json').write_text(json.dumps(manifest))
+    report = build_report(root)
+    param = next(r for r in report['tables']['table1_main'] if r['config'] == 'V2'
+                 and r['benchmark'] == 'param_test')
+    assert param['ci_low_pp'] is None and param['accuracy_pp'] == pytest.approx(40)
+    param_comparison = next(r for r in report['tables']['table2_primary_differences']
+                            if r['left'] == 'V2' and r['benchmark'] == 'param_test')
+    assert param_comparison['mcnemar_p_by_seed'] is None
+    assert param['mean_generated_tokens'] is None
+    assert param['mean_candidates'] is None
+    assert any(r['status'] == 'not available' for r in report['tables']['table5_solver_vs_voting']
+               if r['config'] == 'majority_vote5')
+
+
+def test_report_cli_fixture_label_and_production_guard(table_inputs, tmp_path, monkeypatch):
+    import sys
+
+    from tinymath.analysis import tables
+    root, _, _ = table_inputs
+    out = tmp_path / 'cli-report'
+    monkeypatch.setattr(sys, 'argv', ['make_tables', '--fixtures', '--results', str(root),
+                                     '--out', str(out)])
+    tables.cli()
+    assert (out / 'report.json').is_file()
+    monkeypatch.setattr(sys, 'argv', ['make_tables', '--results', str(root),
+                                     '--out', str(tmp_path / 'real')])
+    with pytest.raises(SystemExit):
+        tables.cli()  # no real source access via arbitrary external root
+    monkeypatch.setattr(sys, 'argv', ['make_tables', '--fixtures', '--results',
+                                     str(tables.ROOT / 'results'),
+                                     '--out', str(tmp_path / 'bad')])
+    with pytest.raises(SystemExit):
+        tables.cli()
+
+
+def test_four_figures_use_shared_fixture_report_and_export_plot_data(table_inputs, tmp_path):
+    pytest.importorskip('matplotlib')
+    from tinymath.analysis.figures import write_figures
+    from tinymath.analysis.tables import build_report
+    root, _, _ = table_inputs
+    report = build_report(root)
+    out = tmp_path / 'figures'
+    write_figures(report, out)
+    assert len(list(out.glob('*.png'))) == len(list(out.glob('*.svg'))) == 4
+    assert len(list(out.glob('*.csv'))) == 4
+    assert 'SYNTHETIC FIXTURE' in (out / 'accuracy_intervals.svg').read_text()
+    assert (out / 'figures.json').is_file()
+    assert 'synthetic_fixture' in (out / 'accuracy_intervals.csv').read_text()
+
+
+def test_report_unknown_spend_is_not_a_zero_cost(table_inputs):
+    import json
+
+    from tinymath.analysis.tables import build_report
+
+    root, manifest, reference = table_inputs
+    manifest['gpu_ledger'] = reference('gpu.csv', 'run_id,cost_usd\nsynthetic_unknown,\n')
+    (root / 'report_inputs.json').write_text(json.dumps(manifest))
+    report = build_report(root)
+    assert report['tables']['table4_compute_cost'][-1]['known_recorded_cost_usd'] is None
+
+
+def test_report_all_missing_predictions_are_explicitly_unavailable(table_inputs):
+    import json
+
+    from tinymath.analysis.tables import build_report
+
+    root, manifest, _ = table_inputs
+    manifest['runs'] = []
+    (root / 'report_inputs.json').write_text(json.dumps(manifest))
+    report = build_report(root)
+    assert all(r['status'] == 'not available' for r in report['tables']['table1_main'])
+    assert report['target']['outcome'] == 'not available'
+
+
+def test_report_symlink_cannot_escape_results(table_inputs, tmp_path):
+    import json
+
+    from tinymath.analysis.tables import build_report
+
+    root, manifest, _ = table_inputs
+    outside = tmp_path / 'forbidden.jsonl'
+    outside.write_text('not a prediction')
+    (root / 'linked.jsonl').symlink_to(outside)
+    manifest['runs'][0]['path'] = 'linked.jsonl'
+    (root / 'report_inputs.json').write_text(json.dumps(manifest))
+    with pytest.raises(ValueError, match='within results'):
+        build_report(root)
+
+
+def test_report_merges_measured_run_logs_without_double_counting(table_inputs):
+    import json
+
+    from tinymath.analysis.tables import build_report
+
+    root, manifest, reference = table_inputs
+    manifest['run_logs'] = [reference('run.json', json.dumps(
+        {'run_id': 'synthetic_job', 'wall_time_s': 3600, 'gpu_hours': 2, 'cost_usd': 0}))]
+    (root / 'report_inputs.json').write_text(json.dumps(manifest))
+    ledger = build_report(root)['tables']['table4_compute_cost']
+    assert len(ledger) == 2  # measured run and budget, not two copies of the run
+    assert ledger[0]['gpu_hours'] == 2
+    assert ledger[0]['worker_wall_hours'] == 1
+    assert ledger[-1]['known_recorded_cost_usd'] == 0
+    manifest['run_logs'] = [reference('run.json', json.dumps(
+        {'run_id': 'synthetic_job', 'wall_time_s': 7200}))]
+    (root / 'report_inputs.json').write_text(json.dumps(manifest))
+    with pytest.raises(ValueError, match='conflicting'):
+        build_report(root)
+
+
+def test_report_measures_zero_accuracy_without_calling_it_missing(table_inputs):
+    import json
+
+    from tinymath.analysis.tables import build_report
+
+    root, manifest, reference = table_inputs
+    for entry in manifest['runs']:
+        rows = [json.loads(s) for s in (root / entry['path']).read_text().splitlines()]
+        for row in rows:
+            row['correct'] = False
+        entry.update(reference(entry['path'], '\n'.join(json.dumps(r) for r in rows)))
+    (root / 'report_inputs.json').write_text(json.dumps(manifest))
+    report = build_report(root)
+    row = next(r for r in report['tables']['table1_main'] if r['config'] == 'V2'
+               and r['benchmark'] == 'gsm8k_test')
+    assert row['status'] == 'available'
+    assert row['accuracy_pp'] == row['ci_low_pp'] == row['ci_high_pp'] == 0
+    assert row['seed_sd_pp'] == 0
+    assert report['target']['outcome'] == 'not reached'
+
+
+def test_real_reporting_checks_handoffs_before_reading_predictions(tmp_path, monkeypatch):
+    import subprocess
+    import sys
+
+    from tinymath.analysis import tables
+
+    def refuse(command, **kwargs):
+        assert command[-2:] == ['T5.3', '--finish']
+        raise subprocess.CalledProcessError(10, command)
+
+    def must_not_read(*args, **kwargs):
+        raise AssertionError('real results accessed before handoff acceptance')
+
+    monkeypatch.setattr(tables.subprocess, 'run', refuse)
+    monkeypatch.setattr(tables, 'build_report', must_not_read)
+    monkeypatch.setattr(sys, 'argv', ['make_tables', '--out',
+                                     str(tables.ROOT / 'reports/tables/guard-sentinel')])
+    with pytest.raises(subprocess.CalledProcessError):
+        tables.cli()
+
+
+def test_fixture_mode_rejects_real_marker_before_prediction_access(table_inputs, monkeypatch):
+    import json
+
+    from tinymath.analysis import tables
+
+    root, manifest, _ = table_inputs
+    manifest['fixture'] = False
+    (root / 'report_inputs.json').write_text(json.dumps(manifest))
+
+    def must_not_read(*args, **kwargs):
+        raise AssertionError('predictions read despite fixture marker mismatch')
+
+    monkeypatch.setattr(tables, 'load_runs', must_not_read)
+    with pytest.raises(PermissionError, match='no predictions read'):
+        tables.build_report(root, expected_fixture=True)
+
+
+def test_report_cost_totals_require_complete_unique_accounting(table_inputs):
+    import json
+
+    from tinymath.analysis.tables import build_report
+
+    root, manifest, reference = table_inputs
+    manifest['api_ledger'] = reference('api.csv', 'run_id,cost_usd\nsynthetic_api,4\n')
+    manifest['budget'] = reference('budget.json', json.dumps(
+        {'hard_total_cap_usd': 50, 'accounting_complete': True}))
+    (root / 'report_inputs.json').write_text(json.dumps(manifest))
+    budget = build_report(root)['tables']['table4_compute_cost'][-1]
+    assert budget['known_recorded_cost_usd'] == 4
+    assert budget['unspent_recorded_cap_usd'] == 46
+    manifest['api_ledger'] = reference('api.csv', 'run_id,cost_usd\nsynthetic_job,4\n')
+    (root / 'report_inputs.json').write_text(json.dumps(manifest))
+    with pytest.raises(ValueError, match='unique'):
+        build_report(root)
+
+
+@pytest.mark.parametrize('mismatch', [None, 'hardware', 'prompt_set_sha256', 'unit'])
+def test_quantization_table_preserves_measurements_and_rejects_confounds(table_inputs, mismatch):
+    import csv
+    import io
+    import json
+
+    from tinymath.analysis.tables import build_report
+
+    root, manifest, reference = table_inputs
+    rows = [{'config': cfg, 'engine': engine, 'metric': 'peak_memory', 'value': value,
+             'unit': 'MiB', 'batch_size': 1, 'hardware': 'synthetic_device',
+             'prompt_set_sha256': 'd' * 64}
+            for cfg, engine, value in [('V2', 'hf', 800), ('Q', 'hf', 400),
+                                       ('vllm_reference', 'vllm', 900)]]
+    if mismatch:
+        rows[1][mismatch] = 'e' * 64 if mismatch == 'prompt_set_sha256' else 'different'
+    stream = io.StringIO()
+    writer = csv.DictWriter(stream, list(rows[0]))
+    writer.writeheader()
+    writer.writerows(rows)
+    manifest['quant_metrics'] = reference('quant.csv', stream.getvalue())
+    (root / 'report_inputs.json').write_text(json.dumps(manifest))
+    if mismatch:
+        with pytest.raises(ValueError, match='conditions differ'):
+            build_report(root)
+    else:
+        report = build_report(root)
+        measurements = [r for r in report['tables']['table6_quantization']
+                        if r['section'] == 'performance']
+        assert measurements[1]['value'] == 400
+        assert 'separate vLLM' in measurements[2]['comparison_role']
+        assert 'quant.csv' in report['sources']
+
+
+def test_quantization_model_size_does_not_invent_request_conditions(table_inputs):
+    import json
+
+    from tinymath.analysis.tables import build_report
+
+    root, manifest, reference = table_inputs
+    manifest['quant_metrics'] = reference('size.csv',
+        'config,engine,metric,value,unit,scope,hardware,batch_size,prompt_set_sha256\n'
+        'V2,hf,size_on_disk,100,MiB,model,synthetic_device,,\n'
+        'Q,hf,size_on_disk,30,MiB,model,synthetic_device,,\n')
+    (root / 'report_inputs.json').write_text(json.dumps(manifest))
+    rows = build_report(root)['tables']['table6_quantization']
+    assert rows[-1]['value'] == 30
+    assert rows[-1]['batch_size'] == rows[-1]['prompt_set_sha256'] == 'not applicable'
+
+
+def test_reporting_cannot_write_into_locked_results(monkeypatch):
+    import sys
+
+    from tinymath.analysis import tables
+
+    def must_not_read(*args, **kwargs):
+        raise AssertionError('protected output accepted')
+
+    monkeypatch.setattr(tables, 'build_report', must_not_read)
+    monkeypatch.setattr(sys, 'argv', ['make_tables', '--out',
+                                     str(tables.ROOT / 'results/final/new-report')])
+    with pytest.raises(SystemExit):
+        tables.cli()
+
+
+@pytest.mark.parametrize('with_provenance', [False, True])
+def test_validation_seed_identity_requires_the_actual_run_log(table_inputs, with_provenance):
+    import json
+
+    from tinymath.analysis.tables import build_report
+
+    root, manifest, reference = table_inputs
+    entry = next(r for r in manifest['runs'] if r['split'] == 'validation')
+    rows = [json.loads(s) for s in (root / entry['path']).read_text().splitlines()]
+    for row in rows:
+        del row['seed']
+        row['run_id'] = 'synthetic_validation_s0'
+    entry.update(reference(entry['path'], '\n'.join(json.dumps(r) for r in rows)))
+    if with_provenance:
+        entry['run_metadata'] = reference('validation-log.json', json.dumps(
+            {'run_id': 'synthetic_validation_s0', 'config_id': 'V0', 'seed': 0}))
+    (root / 'report_inputs.json').write_text(json.dumps(manifest))
+    if with_provenance:
+        assert build_report(root)['val_test'][0]['config'] == 'V0'
+        entry['run_metadata'] = reference('validation-log.json', json.dumps(
+            {'run_id': 'synthetic_validation_s0', 'config_id': 'V0', 'seed': 1}))
+        (root / 'report_inputs.json').write_text(json.dumps(manifest))
+    with pytest.raises(ValueError, match='provenance'):
+        build_report(root)
