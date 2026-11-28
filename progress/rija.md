@@ -926,3 +926,19 @@ Official blocker.py closed onlyBL0018 because owned patch/source review and join
 adoption are complete. BL0015 staysopen for fresh actual runtime/accounting and
 resource prerequisites. No pilot or live-cache qualification claimed. The next
 model-free request remains inert pending separate exact resource authorization.
+
+## 2026-11-29 — exact model-free recapture authorized; staged, not launched
+
+Rija personally authorizes and explicitly reports Rayyan also authorizes exact
+request9dc36e23f7798c49982cf6c46b1181accc86ffd7930a481a01df85b78dbec642.
+Recorded genuine statements separately from historical inert request. Own-account
+quota check shows108000s remaining,0used/0reserved,pay-to-scale disabled. All
+successfully observed saved sessions terminal; four other status lookups returned
+404 and do not establish interactive absence. Asked human to confirm no competing
+interactive GPU draft, as required by approved request. Exact original source
+commit/tree objects and four allowlisted source blobs plus collector staged;
+CPU transport roundtrip/clean sparse-source proof pass. No models/data/credentials
+attached. Worker240s/provider600s/reservation1200s; no inference/training scope.
+Capture remains unsubmitted pending no-overlap confirmation and fresh quota
+recheck. Receipts: t26-native-runtime-capture-authorization-20261129.json and
+t26-native-runtime-capture-preflight-20261129.json under results/runs.

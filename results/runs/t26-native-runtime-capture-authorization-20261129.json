@@ -1,0 +1,19 @@
+{
+  "date": "2026-11-29",
+  "request": "results/runs/t26-native-runtime-recapture-request-20261129.json",
+  "request_sha256": "9dc36e23f7798c49982cf6c46b1181accc86ffd7930a481a01df85b78dbec642",
+  "stage": "MODEL_FREE_INFRASTRUCTURE_CAPTURE_ONLY",
+  "authorization_source": "Explicit user message in this conversation",
+  "authorization_verbatim": "I Rija Ali authorize the capture.\nRayyan Merchant also authorizes the capture.",
+  "approvals": {
+    "rija": "Rija Ali personally authorizes in user message",
+    "rayyan": "Rayyan Merchant authorization explicitly reported in same user message"
+  },
+  "worker_limit_seconds": 240,
+  "provider_session_limit_seconds": 600,
+  "conservative_quota_reservation_seconds": 1200,
+  "physical_T4_count": 2,
+  "inference_or_training_authorized": false,
+  "pilot_FREEZE_or_LAUNCH_authorized": false,
+  "launch_preconditions_still_enforced": true
+}
