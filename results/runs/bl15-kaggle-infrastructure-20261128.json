@@ -1,0 +1,56 @@
+{
+  "BL0015_closed": false,
+  "actual_runtime_pass": false,
+  "archive_sha256": "0a586ce65c0f795c03faf20e776a00aac676f3ab1f8d48316ed8aa441f173e3f",
+  "before_quota": {
+    "captured_at_utc": "2026-11-28T06:19:31.786952+00:00",
+    "pay_to_scale_enabled": false,
+    "reserved_seconds": 0.0,
+    "total_seconds": 108000.0,
+    "used_seconds": 0.0
+  },
+  "charging_primary_source": {
+    "author": "Dustin",
+    "comment_id": 1995818,
+    "published": "2022-10-19T20:20:45.020000",
+    "rule_paraphrase": "One notebook-runtime hour on two T4s consumes one GPU-quota hour; historical provider statement; compare with actual account usage.",
+    "url": "https://www.kaggle.com/discussions/product-feedback/361104"
+  },
+  "code_files": [
+    "envs/kaggle/t26-infrastructure-preflight/collect.py",
+    "src/tinymath/eval/canonical_hf.py",
+    "src/tinymath/eval/runtime_source_audit.py",
+    "src/tinymath/__init__.py",
+    "src/tinymath/eval/__init__.py"
+  ],
+  "conservative_reserved_GPU_seconds": 1200,
+  "data_or_models_attached": false,
+  "latest_provider_observation": {
+    "at_utc": "2026-11-28T06:31:57.290914+00:00",
+    "pay_to_scale_enabled": false,
+    "reserved_seconds": 0.0,
+    "status": "QUEUED",
+    "used_seconds": 0.0
+  },
+  "limitations": [
+    "No actual T4 receipt yet: job is queued",
+    "Published charging statement is dated; actual account delta will be measured after terminal status",
+    "Source capture alone does not claim live decoding/cache verification"
+  ],
+  "live_decoder_cache_verification_claimed": false,
+  "metadata_sha256": "69caa941bf3dd663f63c6d2bad4dbc55b4b57e45da22d1cc378bd21931bb5d18",
+  "notebook": "k230063riyabhart/tinymath-bl15-infrastructure",
+  "pilot_launched": false,
+  "provider_runtime_limit_requested_seconds": 600,
+  "publication_authorization": {
+    "human": "Rayyan Merchant",
+    "reply_verbatim": "Authorize BL-0015 evidence and verified closure publication",
+    "scope": "Evidence, Rayyan progress and official blocker closure on main only after actual requirements pass"
+  },
+  "source_commit": "36cfcaae02a718429376989ef5f7326cea104623",
+  "source_transport_local_verification": "Original commit object, clean sparse Git checkout and five exact code files verified; no other code/data blobs transferred",
+  "status": "SUBMITTED_QUEUED_NOT_ACCEPTED",
+  "version": 1,
+  "worker_limit_seconds": 240,
+  "wrapper_sha256": "973ea3e14050c0614c0a532ed250fac779976b910f82dbdbda161d1a40790cda"
+}
