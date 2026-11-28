@@ -173,6 +173,23 @@ Append only your own entries (one per task step). Format:
 - 155 targeted tests passed again (20.95s), scoped Ruff and diff checks passed, coordination validate and render_tasks --check passed. Closed BL-0012 with blocker.py; check_ready.py T3.4 --finish READY; task.py done recorded actual acceptance evidence. No direct state edits.
 - Independently confirmed HO-01 READY and Rija acknowledgement on main at 236c7d7. T3.5 still needs genuine HO-07/BL-0007 resolution; Luna remains a draft proposal.
 
+
+## 2026-11-27 T3.5 readiness checked; Luna proposal only
+- Rayyan authorized code preparation only if T3.5 can start without blockers, with an API key to follow in ignored .env. Refreshed main and ran check_ready.py T3.5: BLOCKED by HO-01 hash drift, absent HO-07 and its open BL-0007/T2.6 acceptance condition. Confirmed the HO-01 mismatch exists on main, not just the working branch; it follows my merged T3.4 pyproject/API-note changes.
+- Current task/D11 still specify Qwen3. Recorded the readiness/migration blockers and wrote docs/t35_luna_batch_proposal.md for both active leads to review, using the project decision-documentation workflow. It preserves the four-candidate pilot, provisional two-candidate full-run preference pending D18, train-only input, measured token usage and all scorer/gate restrictions.
+- No task start or implementation, .env/key read, prompt bundle, API request, upload or paid run. Existing .env ignore rule checked. Proposed batch preparation/submission/ingestion/retry/export contract and acceptance tests are documentation only; no scientific settings changed and no acceptance inferred.
+
+## 2026-11-28 API teacher amendment prepared independently of student recovery
+- Rayyan requested exact policy updates so Rija and her agent can review API generation. Rebased the single PR #33 proposal commit onto main 6e9324d, preserving main history and its Rija-owned BL-0013. Allocated teacher-policy BL-0014 using blocker.py; old branch-only BL-0013 record was never adopted on main.
+- Proposed coordinated D3 teacher clause, replacement D11, D16 API billing, D18 cost/throughput sizing and D20 teacher-backend wording; student recovery rules, D8/D10/D14, HO-07 execution dependency, Gate C, D7/D18 timing and USD40+10 cap retained. D11 remains TBD on this branch pending exact joint adoption; no Rija approval invented.
+- Added inert proposed API config and dated official-documentation/pricing review. No model API, key read, data upload, request bundle, spend, implementation, task completion, gate signoff or handoff lifecycle action. Historical HF teacher pin, env locks and HO-01/HO-04 artifacts unchanged.
+- Routing/provenance explicitly distinguishes actual API teacher from legacy qwen3 container paths and q-suffixed task/gate IDs. Canonical student pilot work continues independently; actual teacher execution still needs accepted HO-07 and separate bounded spend/data-transfer authorization.
+- Verification: graph validates (76 tasks/26 handoffs/10 gates/21 decisions, no deadlocks), task documentation in sync, 9 coordination/directory regressions pass, diff checks and explicit protected-artifact/unchanged-decision assertions pass. T3.5 remains blocked by HO-07, pending replacement D11 and branch-only BL-0014. Student dependencies unchanged.
+
+## 2026-11-28 teacher blocker reservation synchronized with concurrent main
+- Concurrent student work allocated main BL-0014/BL-0015 before the draft teacher ID was shared. Preserved those records exactly during rebase; branch-only draft teacher BL-0014 was not adopted. Registered actual teacher-policy BL-0016 on current main via blocker.py and normal-hook commit da4e510, with no policy adoption or student blocking.
+- Updated PR #33 references and review notification to BL-0016. D11 remains pending exact joint approval; no paid/API actions. Original private credentials were never accessed.
+
 ## 2026-11-28 exposure attribution correction and read-only Kaggle evidence
 - User explicitly disputed the previous both-leads attestation attribution. Preserved the historical receipt; opened BL-0017 through blocker.py to prevent question selection until genuine separate confirmations/reconciliation. Rayyan replied yes to his own coverage question; recorded that exact reply for Rayyan only. Rija confirmation remains unverified, not fabricated or denied.
 - Authenticated read-only Kaggle list/status shows the known T3.4 notebook COMPLETE. Interactive browser inspection failed to initialize; no interactive-session or single-T4 availability claim. No GPU job started.
