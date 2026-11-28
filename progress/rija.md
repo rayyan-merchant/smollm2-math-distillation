@@ -909,3 +909,14 @@ in results/runs/t26-native-runtime-joint-approval-20261129.json and D20 change l
 D21 remains TBD. Adoption becomes shared policy only on PR38 merge. Historical
 locks/evidence and original failed T2.6 remain unchanged. No new GPU execution,
 pilot FREEZE/LAUNCH, scorer adoption, blocker closure or handoff publication.
+
+Full post-application CPU suite:1065passed/17skipped, no failures,254.95s.
+Initial collection failed from incomplete temporary datasketch installation;
+restored the pinned2.0.0 into a separate temporary CPU dependency directory and
+reran the entire suite successfully. Graph/render/scoped Ruff/whitespace passed;
+historical locks and HO01/HO02 unchanged. Acceptance receipt:
+results/runs/t26-native-runtime-adoption-acceptance-20261129.json. Prepared only
+a new model-free infrastructure request, exact adopted source b84aacb, original
+collector from36cfcaa,240s worker/600s provider cap/1200s conservative quota
+reservation, physicalT4x2. Request is NOT authorized or launched; exact SHA256
+9dc36e23f7798c49982cf6c46b1181accc86ffd7930a481a01df85b78dbec642.
