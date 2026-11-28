@@ -1,0 +1,24 @@
+{
+  "date": "2026-11-29",
+  "status": "PROPOSED_RESOURCE_ARITHMETIC_NOT_APPROVAL",
+  "student_scope": "HF pilot plus fixed-condition replay plus remaining V0/V1 baseline arms; excludes training, teacher API, verifier and quantization",
+  "worker_caps_seconds": {
+    "pilot": 3500,
+    "replay": 3500,
+    "remaining_baselines": 14000
+  },
+  "published_T4x2_quota_multiplier": 1,
+  "multiplier_source": "Kaggle provider reply topic361104/comment1995818; actual account use from current authorized capture remains pending",
+  "recovery_quota_reservation_seconds": 7600,
+  "recovery_plus_baselines_quota_reservation_seconds": 22800,
+  "previous_multiplier2_reservations_seconds": {
+    "recovery": 14600,
+    "recovery_plus_baselines": 43800
+  },
+  "interpretation": "Safety reservations from worker caps plus original buffers; not measured native-stack inference runtimes. Changing quota multiplier does not lower worker or scientific acceptance limits.",
+  "measured_new_native_HF_inference_runtime": null,
+  "actual_capture_accounting": "pending",
+  "whole_chain_resource_review_approved": false,
+  "pilot_FREEZE_approved": false,
+  "pilot_LAUNCH_approved": false
+}

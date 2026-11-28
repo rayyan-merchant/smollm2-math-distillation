@@ -942,3 +942,14 @@ attached. Worker240s/provider600s/reservation1200s; no inference/training scope.
 Capture remains unsubmitted pending no-overlap confirmation and fresh quota
 recheck. Receipts: t26-native-runtime-capture-authorization-20261129.json and
 t26-native-runtime-capture-preflight-20261129.json under results/runs.
+
+User confirmed no other interactive GPU session on syedarijaali. Rechecked fresh
+quota:108000s available,0used/reserved,pay-to-scale disabled. Submitted exactly
+one private model-free capture, version1 at syedarijaali/tinymath-native-runtime-
+capture-20261129,240s worker/600s provider cap requested,1200s quota reservation.
+Provider saved metadata confirms exact image/GPU requested, private, internetoff,
+no dataset/model/kernel/competition attachments. Current observations QUEUED,
+quota0used/0reserved; no runtime pass asserted. Evidence:
+results/runs/t26-native-runtime-capture-20261129.json. No duplicate job or pilot.
+Prepared resource arithmetic at published1x: recovery7600s, recovery+baselines
+22800s; safety caps only, not measured inference time or resource approval.
