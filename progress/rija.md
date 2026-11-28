@@ -878,3 +878,23 @@ progress/rayyan.md append conflict; prepared exact additive preservation patch
 without modifying that owned log or impersonating Rayyan. PR33 not merged here;
 Rayyan must commit the log resolution preserving both sections. No teacher
 implementation, API request, credentials, GPU job or HO07 release.
+
+## 2026-11-29 — PR38 independent runtime review (T2.10)
+
+Reviewed a7bee3db87dfb5d3c414164ca167123c1dc90da1 and exact patch SHA256
+0e7c4306fab310663b8eb7d22de5fd76a847166faaa18535b3e50a93c017c3b6.
+No blocking technical defect found. Verified patch before/after bytes, seven
+saved smoke artifacts, five executed-source bindings, overlay lock and unchanged
+eight inherited pip conflicts. Independently retrieved official HF5.20.2/5.22.2
+sources: installed new source hash matches; _sample and cache preparation ASTs
+identical; generate difference is flash-attention/static-cache handling, outside
+eager/dynamic policy. Exact patched snapshot passed246 evaluator/validator CPU
+tests after correcting archive Git context. Graph/render/scoped Ruff passed.
+CRLF warnings are nonblocking; original hash-bound evidence bytes preserved.
+Moved seven ignored local utility bytecode files to reversible /private/tmp
+quarantine after proving only those extras caused mismatch. HO01 five and HO02
+two artifact hashes verify; read-only Rayyan T4.1 readiness nowREADY here.
+No active evaluator patch applied, no human approval asserted, no blocker closed,
+no GPU job/install/model run or pilot launch. Joint exact-runtime adoption and
+fresh runtime bindings, then request FREEZE/separate LAUNCH remain required.
+Evidence: results/runs/t26-pr38-rija-technical-review-20261129.json.
