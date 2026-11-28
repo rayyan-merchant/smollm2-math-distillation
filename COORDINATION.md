@@ -29,7 +29,7 @@ Some decisions can only be made after a task produces its output. These prerequi
 | Close a blocker | only when its human says the cause is removed | yes |
 | Fill a DECISIONS row | no | both active leads |
 | Upload to / download from shared storage | no | yes |
-| Run GPU jobs, run `final_eval.py`, rent compute | no | yes |
+| Run GPU jobs, submit paid API batches, run `final_eval.py`, rent compute | no | yes |
 | Change governance files | no | yes, via PR both active leads approve |
 
 ## 3. Handoff lifecycle
@@ -65,7 +65,7 @@ Some decisions can only be made after a task produces its output. These prerequi
 | HO-11 | Rayyan | Rija | Teacher pilot report (informational) | GATE_C |
 | HO-12 | Rayyan | Owner-internal | Human pool | GATE_POOL_HUMAN |
 | HO-13 | Rayyan | Owner-internal | OMI-2 pools (V3a raw, V4a verified) | GATE_POOL_OMI2 |
-| HO-14 | Rayyan | Owner-internal | Qwen3 pools (V3b raw, V4b verified) | GATE_POOL_QWEN3 |
+| HO-14 | Rayyan | Owner-internal | Own-teacher pools (V3b raw, V4b verified; legacy qwen3 path) | GATE_POOL_QWEN3 |
 | HO-15 | Rayyan | Rija | Training compute estimate (informational) | |
 | HO-16-V2 ... V4b | Rayyan | Rija | Trained checkpoints and selection file, one per config | |
 | HO-18 | Rija | Rayyan | Frozen configs | GATE_D |
@@ -165,3 +165,6 @@ Optional X work waits for Gate E and the required core results. Task thresholds,
 
 ## Canonical evaluation transition (joint D20; D21 follows the pilot)
 Retain historical T2.6 failure and old protocol. T2.6 becomes deferred substitution qualification, retaining 97/100. HO-07 uses T2.10/T2.11/H19/T2.7 and canonical Gate A v2 instead. BL-0007 directly blocks T2.7/HO-07: after jointly approved D20 and its graph land, Rija must use blocker.py to open a replacement scoped only to unresolved T2.6, then close BL-0007 as superseded by the approved architecture (never as a passing run). Preserve both records and cite the exact approval/amendment commit. No current state file is manually edited or T2.6 falsely marked done. Both humans review new grammar/protocol; one eligible signer still verifies/signs the actual gate, then its tag and normal HO-07 publish/ack apply.
+
+## API teacher policy (PR #33; separate joint adoption)
+Rayyan owns API-teacher policy/implementation/spend accounting; Rija reviews scorer/protocol integration and exact governance changes. Teacher-policy review proceeds independently of student recovery, while actual T3.5 still requires accepted HO-07. Stable qwen3 paths/IDs are compatibility labels; API records/reports state actual model/provider and source=teacher_api. Existing 105-item audits and 53/52 human assignments remain unchanged. No key, architecture approval or CPU compute classification authorizes paid API execution; explicit per-stage request/USD/data-transfer authorization and D16 whole-chain reservations remain required.

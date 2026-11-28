@@ -49,7 +49,7 @@ tasks:
   T3.2: {title: OpenMathInstruct-2 ingest, lead: rayyan, kind: agent, compute: cpu, needs: [T2.1], handoffs_in: [HO-06], after_partial: {decisions: [D9]}}
   T3.3: {title: Format hygiene, lead: rayyan, kind: agent, compute: cpu, handoffs_in: [HO-07]}
   T3.4: {title: Decontamination, lead: rayyan, kind: agent, compute: cpu, handoffs_in: [HO-03, HO-06], decisions: [D8]}
-  T3.5: {title: "Teacher generation (pilot, then full run)", lead: rayyan, kind: agent, compute: gpu, handoffs_in: [HO-01, HO-03, HO-07], decisions: [D11], after_partial: {gates: [GATE_C], decisions: [D7, D18]}}
+  T3.5: {title: "API teacher generation (pilot, then full run)", lead: rayyan, kind: agent, compute: cpu, handoffs_in: [HO-01, HO-03, HO-07], decisions: [D11], after_partial: {gates: [GATE_C], decisions: [D7, D18]}}
   T3.6: {title: Answer verification, lead: rayyan, kind: agent, compute: cpu, needs: [T3.1, T3.2], handoffs_in: [HO-07]}
   T3.7: {title: Consistency screening and audit sheets, lead: rayyan, kind: agent, compute: cpu, needs: [T3.6], handoffs_in: [HO-10]}
   T3.8: {title: Deduplication, lead: rayyan, kind: agent, compute: cpu, needs: [T3.4]}

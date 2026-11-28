@@ -1,0 +1,54 @@
+# Inert review artifact. Not configs/teacher.yaml and never a launch authority.
+schema_version: 1
+status: JOINTLY_APPROVED_POLICY_PENDING_MAIN_MERGE
+execution_authorized: false
+provider: openai
+model: gpt-6-luna
+immutable_snapshot: null
+endpoint: /v1/responses
+transport: batch
+completion_window: 24h
+request:
+  reasoning: {effort: none}
+  temperature: 0.7
+  top_p: 1.0
+  max_output_tokens: 768
+  store: false
+  tools: []
+  tool_choice: none
+omitted_fields: [top_k, enable_thinking, seed, n, max_new_tokens]
+input:
+  split: gsm8k_train
+  prompt_id: zero_shot
+  system: default
+  include_gold: false
+  include_solutions: false
+  include_fewshot: false
+  serialize_hf_chat_template: false
+pilot:
+  problems: 250
+  candidates_per_problem: 4
+  local_selection_seed: 0
+  candidates_are_separate_requests: true
+full:
+  decision: D18_at_Gate_C
+  preferred_candidates_per_problem: 2
+  alternative_candidates_per_problem: 3
+  max_problems: 6973
+  min_problems: 2000
+training_candidates_per_problem_cap: 2
+local_shard_size: 250
+output_dir: data/teacher/gpt6_luna
+credential_env: OPENAI_API_KEY
+authorization_required_before_submit:
+  - accepted_HO_07_and_T3_5_readiness
+  - joint_D11_adoption
+  - explicit_stage_request_and_data_transfer_approval
+  - current_model_field_and_account_capability_verification
+  - price_snapshot_and_whole_chain_reservation
+  - numeric_stage_USD_and_attempt_caps
+stage_budget_usd: null
+max_attempts_per_candidate: null
+measured_API_access: false
+measured_teacher_quality: false
+hosted_sampling_deterministic: false
