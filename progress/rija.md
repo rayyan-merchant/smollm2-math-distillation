@@ -962,3 +962,50 @@ submission remains scheduled with original600s execution limit requested; no
 duplicate, cancellation, policy change, scope expansion or pilot launch. Once
 provider produces terminal output, verify allowlisted artifact hashes/source/
 versions/physical devices and before-after quota, then prepare exact FREEZE packet.
+
+## 2026-11-29 T5.3 partial — tables and figures CPU preparation
+
+- Files: analysis/tables.py and figures.py, make_tables/make_figures CLIs, reporting
+  guide, stats/reporting regression tests and t53-cpu-preparation receipt.
+- Built six Markdown/CSV tables, four PNG/SVG/data-CSV figures, D2 target summary
+  and input/source provenance. Fixture outputs are explicitly synthetic, including
+  every CSV. Missing values are not zeros; zero-performance models remain measurable.
+- Enforced IDs/seeds/policy hashes, frozen validation selections, seed-log identity,
+  template-cluster intervals and binary per-seed McNemar. Distinct cost/time units,
+  cost-log de-duplication and separately labeled quantization references preserve
+  source meaning. Request/model performance scopes avoid fabricated batch metadata.
+- Commands: pytest -q; scoped Ruff; coord validate and render_tasks --check; fixture
+  make_tables/make_figures CLI runs; actual production guard refusal before data.
+- Tests: full suite1101passed/17skipped,0failures; graph/render/Ruff/whitespace pass.
+  Four plot types visually checked and corrected; final source/artifact hashes match.
+- No real final-test/gold input read, real human labels fabricated, new GPU job
+  launched or handoff published. Runtime capture remains a separate queued job.
+- Next: Rayyan reviews code; after HO19/20/21 acceptance bind the actual results
+  and metadata contract, generate real tables/figures under reports/, run finish
+  checks, complete T5.3 and follow normal HO22 publication. Task marked partial
+  with official script; source artifacts and acceptance thresholds unchanged.
+
+## 2026-11-29 T2.10 partial — capture terminal evidence and owner correction
+
+- T5.3 CPU implementation/test receipt are published in PR41 (d79f2f9), awaiting
+  Rayyan review; that code is not adopted on main by this record.
+- Authorized model-free capture now terminalERROR. All adopted core versions, CUDA,
+  both T4s/driver and installed HF generation source match; all11 received artifact
+  hashes verified. Worker16.741s; account quota delta23.364s;0currentlyreserved.
+- Overall capture remains INCOMPLETE because generic token= redaction masks the
+  normal tiktoken==VERSION pin. Original version was lost; it is not guessed or
+  repaired in the old receipt. No live decoder/cache qualification is claimed.
+- Preserved original failed metadata under results/runs/t26-native-runtime-capture-
+  20261129/ and updated timeline JSON without dropping earlier observations.
+- Prepared docs/t26_capture_redaction_fix_PROPOSED.patch and review/runbook.
+  Patch688700618941d90abb85f1ef84ea736069ef65b0250c807663c287b987d437fd
+  preserves distribution pins only in trusted freeze output; generic log/query/URL
+  credential handling and full-freeze acceptance remain unchanged.
+- Tests:26CPU collector tests pass; scopedRuff and exact patch apply/after-file
+  SHA guards pass. Active Rayyan-owned files unchanged. No GPU retry or policy,
+  prompt, scorer, package, data, budget or gate change.
+- Official blocker.py opened BL0019 waiting on Rayyan to review/apply owned source
+  and publish corrected collector commit. BL0015 staysopen. Rija will then bind
+  the actual corrected source into a new reviewed capture request; old hash-bound
+  approval is not reused for the changed worker. Concise relay message and owner
+  commands are in docs/t26_capture_redaction_review_20261129.md.
