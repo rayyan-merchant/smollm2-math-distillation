@@ -1023,3 +1023,12 @@ removed. BL0015 staysopen. New exact request1de01346 is bound to corrected sourc
 and retains240s worker/600s provider caps and original1200s cumulative quota
 envelope (previous observed23.364s). No model/data/inference/training/pilot scope,
 no browser, and no retrospective change to the original failed receipt.
+
+Authorized backend retry submitted as version2 of the same private Kaggle capture.
+Before-submit API verified version1 terminalERROR, version1 current, exact reviewed
+source/request/wrapper hashes, account-used23.364s, reserved0, pay-to-scalefalse and
+sufficient remaining original cumulative envelope. Same pinned image, two T4s,
+internetoff, no model/data/kernel/competition attachments; provider600s/worker240s
+limits unchanged. Verified version2 metadata/status via API, initiallyQUEUED with
+no additional quota use. Receipt: results/runs/t26-native-runtime-retry-20261129.json.
+No browser used; no duplicate parallel retry, model, data, training or pilot.
