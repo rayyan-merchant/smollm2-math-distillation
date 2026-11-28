@@ -1009,3 +1009,17 @@ versions/physical devices and before-after quota, then prepare exact FREEZE pack
   the actual corrected source into a new reviewed capture request; old hash-bound
   approval is not reused for the changed worker. Concise relay message and owner
   commands are in docs/t26_capture_redaction_review_20261129.md.
+
+## 2026-11-29 T2.10 partial — scoped repair approved and backend retry bound
+
+Both Rija and Rayyan explicitly approved Rija's two-file ownership exception and
+retry, requiring backend/API only. Recorded genuine reply in retry authorization.
+Applied exact patch68870061, verified collector bdb56c75 and tests08191038 bytes;
+26 active-path CPU tests and scopedRuff passed. Normal ownership hook passed in
+explicitly delegated Rayyan owner context for just those two files; true Git
+author Rija and permanent .lead/ownership/roles unchanged. Published6a68171.
+Official blocker.py closed onlyBL0019, whose owner-review/application cause is
+removed. BL0015 staysopen. New exact request1de01346 is bound to corrected source
+and retains240s worker/600s provider caps and original1200s cumulative quota
+envelope (previous observed23.364s). No model/data/inference/training/pilot scope,
+no browser, and no retrospective change to the original failed receipt.
