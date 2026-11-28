@@ -953,3 +953,12 @@ quota0used/0reserved; no runtime pass asserted. Evidence:
 results/runs/t26-native-runtime-capture-20261129.json. No duplicate job or pilot.
 Prepared resource arithmetic at published1x: recovery7600s, recovery+baselines
 22800s; safety caps only, not measured inference time or resource approval.
+
+Provider queue persisted for over20minutes after submission. Latest saved receipt
+at20:18:51UTC/01:18:51PKT29November: QUEUED,0quota-used/0reserved,108000s available,
+pay-to-scalefalse. Official execution log empty. Runtime evidence remains absent,
+not failed or passed; BL0015 staysopen and T2.10 stayspartial. Existing single
+submission remains scheduled with original600s execution limit requested; no
+duplicate, cancellation, policy change, scope expansion or pilot launch. Once
+provider produces terminal output, verify allowlisted artifact hashes/source/
+versions/physical devices and before-after quota, then prepare exact FREEZE packet.
