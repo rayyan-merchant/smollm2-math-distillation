@@ -208,3 +208,16 @@ Append only your own entries (one per task step). Format:
 - Authenticated forums topics show361104 retrieved provider reply1995818: one T4x2 notebook-runtime hour consumes one quota hour. Preserved dated primary-source reference; actual account usage delta remains to measure.
 - Submitted private k230063riyabhart/tinymath-bl15-infrastructure version1 with NvidiaTeslaT4 and CLI timeout600s, worker240s, conservative1200GPU-second reservation. Exact source36cfcaa transported as five code blobs plus original Git commit/tree metadata; local clean-checkout and hashes verified. No models, data attachments, network or installs.
 - Job QUEUED at receipt time, zero quota used/reserved. BL0015 remains open: real runtime/source/device receipts and applicable bindings review still required. No pilot, selection, paid execution or acceptance pass. See results/runs/bl15-kaggle-infrastructure-20261128.json.
+
+
+## 2026-11-28 BL0015 preflight bootstrap failure repaired; bounded retry
+- Version1 ended ERROR before collector execution: /kaggle/temp did not exist and bootstrap mkdir omitted parents=True. Actual quota7.209seconds, reserved0, paid scaling disabled; no runtime acceptance evidence.
+- Fixed source-directory parent creation only. Exact bootstrap tested in fresh missing-parent tree: original commit, clean sparse checkout and all five source hashes pass. Collector/source36cfcaa, frozen pins and job scope unchanged.
+- Submitted same private notebook version2 under existing authorization, timeout600s/worker240s, no models/data/network/installs. Prior terminal run released resources before retry; total conservative quota reservation remains within1200seconds. BL0015 stays open pending genuine output.
+
+
+## 2026-11-28 BL0015 real v2 receipt verified: installed stack differs from frozen pins
+- Version2 provider COMPLETE; worker returned2 with MISMATCH_OR_INCOMPLETE_REVIEW_REQUIRED. All collector artifact hashes, exact source36cfcaa and five transported code hashes verified. Both devices TeslaT4, driver580.178.04; Python3.13.16 and tokenizers0.23.3 match.
+- Actual torch2.11.0+cu130 versus required2.15.0+cu132; transformers5.20.2 versus5.22.2; numpy2.1.3 versus2.5.4; torch CUDA13.0 versus13.2. Installed HF source hash differs from reviewed5.22.2. No live accessor/cache acceptance claimed.
+- V2 wrapper22.9763seconds; both attempts consumed38.36quota seconds total. Terminal COMPLETE and quota reserved0 confirm release; paid scaling remainsfalse. No models, questions, generation, installs or pilot launch.
+- BL0015 remains open honestly. Current preflight authorization forbids package installation/network; provisioning exact frozen packages needs its own approved scope. Do not substitute the observed versions or mark T2.10 done. Small genuine receipts and verification are under results/runs/bl15-kaggle-v2; full lock/logs retained in ignored cache.
