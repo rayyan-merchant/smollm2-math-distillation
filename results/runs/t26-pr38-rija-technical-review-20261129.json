@@ -1,0 +1,60 @@
+{
+  "date": "2026-11-29",
+  "reviewer_role": "Rija evaluation agent; technical review, not human approval",
+  "PR": 38,
+  "reviewed_commit": "a7bee3db87dfb5d3c414164ca167123c1dc90da1",
+  "patch_sha256": "0e7c4306fab310663b8eb7d22de5fd76a847166faaa18535b3e50a93c017c3b6",
+  "verdict": "NO_BLOCKING_TECHNICAL_FINDING; JOINT_HUMAN_RUNTIME_ADOPTION_PENDING",
+  "patch_applied_to_active_owned_code": false,
+  "exact_patch_before_after_hashes_verified": true,
+  "saved_smoke_evidence_files_verified": 7,
+  "executed_source_bindings_verified": 5,
+  "overlay_lock_hash_verified": true,
+  "baseline_and_overlay_pip_check_byte_identical": true,
+  "inherited_dependency_conflicts": 8,
+  "no_clean_whole_environment_claim": true,
+  "official_HF_source_review": {
+    "5.20.2_sha256": "7944240ff1ee27a7b3acc16571b7a480cc14f16e7222aeb1a79d289ebc96e3ea",
+    "5.22.2_sha256": "966f70ba83d94c9ce07b21150be49ff84b24eadbf9c47de052a1fb0f8ba38679",
+    "installed_5_20_2_receipt_matches_official_source": true,
+    "sample_AST_identical": true,
+    "prepare_cache_for_generation_AST_identical": true,
+    "generate_difference": "5.22.2 retains the attention mask for flash attention plus static cache; proposed eager attention/dynamic cache does not use this condition.",
+    "post_resolution_observer_call_and_dynamic_cache_path_reviewed": true,
+    "live_decoder_cache_qualified": false
+  },
+  "CPU_tests": {
+    "tests": 246,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 23.226,
+    "scope": "All tests/test_evaluator.py and native overlay validator guard tests against exact patched archived source with correct Git context; no native T4 execution",
+    "junit_sha256": "a7807e57161462fdfe846832caf738578e917801a8cd73d4207dd23c2ec93799",
+    "setup_attempts": "Earlier archive-only test attempts failed from missing/inherited Git context. Corrected snapshot Git metadata and reran all 246 cases successfully; no PR code fix was needed."
+  },
+  "other_checks": {
+    "graph": "76 tasks, 26 handoffs, 10 gates, 21 decisions; no deadlocks",
+    "task_docs": "in sync",
+    "scoped_ruff": "passed",
+    "default_git_diff_check": "CRLF lines reported as trailing whitespace in two inputs and one hash-bound raw quota receipt",
+    "git_diff_check_cr_at_eol": "passed; nonblocking line-ending portability; original evidence bytes preserved"
+  },
+  "local_handoff_repair": {
+    "quarantined_ignored_pyc_files": 7,
+    "tracked_files_changed": false,
+    "HO01_verified_artifact_hashes": 5,
+    "HO02_verified_artifact_hashes": 2,
+    "T4_1_readiness": "READY",
+    "quarantine_manifest_sha256": "7dd7302adb6ef25ec5bc2107cdf04e9a0286be890e93bc23e707d17fa1182c4e"
+  },
+  "remaining": [
+    "Both named humans approve exact runtime amendment and patch; this technical verdict is not a human sign-off.",
+    "Apply approved owned evaluator/source-audit patch through normal joint runtime adoption; preserve historical locks and failed receipts.",
+    "Capture and review actual adopted-source runtime bindings; qualify live dynamic-cache behavior as required.",
+    "Rebind exact pilot request, review whole-chain resources, obtain genuine joint FREEZE and separate LAUNCH."
+  ],
+  "blockers_closed": [],
+  "GPU_jobs_started": 0,
+  "GPU_smoke_reexecuted_by_reviewer": false,
+  "production_training_or_pilot_started": false
+}

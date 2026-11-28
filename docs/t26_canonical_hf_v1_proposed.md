@@ -12,7 +12,7 @@ remain unchanged. Current tasks/blockers still prohibit real execution.
 | Student | HuggingFaceTB/SmolLM2-360M-Instruct, revision `a10cc1512eabd3dde888204e902eca88bddb4951`; every loaded safetensors and config file hash-bound |
 | Tokenizer | Same pinned revision, all JSON/vocab/merges/model/template files hashed; native template hash and actual unpadded input IDs verified |
 | Prompt/scorer | D21 records exact selected template and candidate/accepted extraction source hashes; default system A. Teacher's native system stays separate |
-| Python/stack | Proposed historical HF stack: Python 3.13.16, Torch 2.15.0+cu132, Transformers 5.22.2, Tokenizers 0.23.3, NumPy 2.5.4, CUDA 13.2. Actual installed sources/versions still need review; do not upgrade or edit Rayyan's environments silently |
+| Python/stack | Proposed Kaggle-native HF stack (amendment): Python 3.13.16, Torch 2.11.0+cu130, Transformers 5.20.2, Tokenizers 0.23.3, NumPy 2.1.3, CUDA 13.0. Actual installed sources/versions still need review; do not upgrade or edit Rayyan's environments silently |
 | Hardware | Tesla T4; actual capability, driver, GPU and CUDA receipt. Driver must match the frozen binding |
 | Precision/attention | Explicit fp16 and eager attention; observed actual parameter dtype/config attention. Eager is a single explicit canonical path, not a new backend sweep |
 | Generation | Greedy, do_sample=False, beams 1, one return, max512 new tokens, min_new 0, repetition_penalty 1, no repeat-ngram rule, no forced/suppressed tokens/stop strings; EOS 2 only, PAD 2, BOS 1 |
@@ -21,7 +21,7 @@ remain unchanged. Current tasks/blockers still prohibit real execution.
 | Cache | Fresh dynamic cache for each generation call; use_cache=True; no passed past_key_values or cross-call cache reuse. Actual cache class captured at decoding dispatch |
 | Numerical flags | TF32 matmul=False, deterministic algorithms=False, cuDNN benchmark=False, compilation disabled; actual flags and whitelisted CUDA/hash/CUBLAS environment recorded. This does not guarantee determinism |
 
-Installed-source review targets Transformers 5.22.2's class-dispatched `_sample`
+Installed-source review targets Transformers 5.20.2's class-dispatched `_sample`
 call after default/config/logits-processor/stopping-criteria resolution. The adapter
 records the resolved configuration and processor/criteria classes/fields without
 changing forwarded arguments/tensors/call counts. It restores the class method

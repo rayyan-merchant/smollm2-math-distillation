@@ -1667,7 +1667,7 @@ def test_runtime_source_audit_does_not_substitute_upstream_or_import_engines(mon
     target = tmp_path / 'transformers/generation/utils.py'
     target.parent.mkdir(parents=True)
     target.write_text('# synthetic installed source\n')
-    dist = SimpleNamespace(version='5.22.2', locate_file=lambda p: tmp_path / p)
+    dist = SimpleNamespace(version='5.20.2', locate_file=lambda p: tmp_path / p)
     monkeypatch.setattr(audit.importlib.metadata, 'distribution', Mock(return_value=dist))
     result = audit.capture('hf')
     assert result['status'] == 'SOURCE_CAPTURED_REVIEW_REQUIRED'
@@ -1676,7 +1676,7 @@ def test_runtime_source_audit_does_not_substitute_upstream_or_import_engines(mon
     dist.version = '0.0'
     assert audit.capture('hf')['status'] == 'INCOMPLETE'
     target.unlink()
-    dist.version = '5.22.2'
+    dist.version = '5.20.2'
     assert audit.capture('hf')['status'] == 'INCOMPLETE'
 
 
@@ -2066,7 +2066,7 @@ def test_real_hf_adapter_with_cpu_fixtures_captures_padding_eos_and_resolved_dis
         get_device_name=lambda _: "Tesla T4",
         get_device_capability=lambda _: (7, 5),
     )
-    torch.version = SimpleNamespace(cuda="13.2")
+    torch.version = SimpleNamespace(cuda="13.0")
     torch.float16 = "torch.float16"
     torch.backends = SimpleNamespace(
         cuda=SimpleNamespace(matmul=SimpleNamespace(allow_tf32=False)),

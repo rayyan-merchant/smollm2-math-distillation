@@ -1,0 +1,27 @@
+{
+  "date": "2026-11-29",
+  "tested_runtime_application_commit": "b84aacb6bc0a3a94bd32a25d2b9bf55a5562303d",
+  "approved_patch_sha256": "0e7c4306fab310663b8eb7d22de5fd76a847166faaa18535b3e50a93c017c3b6",
+  "full_suite": {
+    "passed": 1065,
+    "skipped": 17,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 254.925,
+    "junit_sha256": "63c6181eeb5f9f8b668fe39dfadd4ee16547807a08e81f0278c2a059742a274b",
+    "log_sha256": "9b2ead47ccbdac8b79405dcb4fcadef6733117778556c171db291e527e1029f9",
+    "initial_collection_failure": "Incomplete pre-existing temporary datasketch installation; installed pinned datasketch2.0.0 into isolated /private/tmp directory, then reran full suite successfully."
+  },
+  "graph": "76 tasks, 26 handoffs, 10 gates, 21 decisions; no deadlocks",
+  "render": "TASKS.md in sync",
+  "scoped_ruff": "passed",
+  "working_changes_whitespace": "passed",
+  "historical_locks_HO01_HO02": "unchanged from origin/main",
+  "governance_ownership_hook": "passed with user-authorized TINYMATH_ALLOW_GOVERNANCE=1",
+  "pending_capture_request": "results/runs/t26-native-runtime-recapture-request-20261129.json",
+  "pending_capture_request_sha256": "9dc36e23f7798c49982cf6c46b1181accc86ffd7930a481a01df85b78dbec642",
+  "GPU_jobs_launched": 0,
+  "blockers_closed": [],
+  "D21": "TBD",
+  "HO07": "not published"
+}

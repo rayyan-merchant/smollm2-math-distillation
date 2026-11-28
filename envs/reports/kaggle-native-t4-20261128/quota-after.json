@@ -1,0 +1,9 @@
+{
+  "at_utc": "2026-11-28T18:38:47.377036+00:00",
+  "status": "COMPLETE",
+  "used_seconds_total": 125.374,
+  "reserved_seconds": 0.0,
+  "remaining_seconds": 107874.626,
+  "pay_to_scale_enabled": false,
+  "this_job_quota_seconds": 87.014
+}

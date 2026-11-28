@@ -1,0 +1,5 @@
+# Measured core constraints; proposed, not a validated training lock.
+torch==2.11.0+cu130
+transformers==5.20.2
+tokenizers==0.23.3
+numpy==2.1.3

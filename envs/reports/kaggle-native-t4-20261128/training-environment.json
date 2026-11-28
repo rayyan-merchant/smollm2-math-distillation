@@ -1,0 +1,205 @@
+{
+  "artifact_hashes": {
+    "baseline-pip-check.txt": "8c396e985d12fcb4cd5ec775a094659a511cc98143f6a55937423a745e83e293",
+    "create-overlay.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "freeze-overlay.txt": "e99c478dd2df15169a9f544603276dcb828597edfacd5ee08ee3bdfb5b91af28",
+    "install-overlay.txt": "d85166a8abc2ccb529e2fcc98105feaaa5bc080bd5d49fdef508fcc3dac2eb62",
+    "overlay-core-versions.txt": "66a971c419f66523e98760f4b6ba2d9cc8a2397816bfc057ee69ff984263d903",
+    "overlay-pip-check.txt": "8c396e985d12fcb4cd5ec775a094659a511cc98143f6a55937423a745e83e293",
+    "overlay.lock.txt": "e99c478dd2df15169a9f544603276dcb828597edfacd5ee08ee3bdfb5b91af28",
+    "physical-GPUs.txt": "3a65de28eb4acd54164950b76b71c5fd3c6418585da5fedc65ecefd52d0f80fc",
+    "ruff-version.txt": "773f0ef311f89fca4363d46ab94f339dcbc4e61fb6d0ca6e6fcad0ea7dfd84bc",
+    "training-smoke.json": "b951a6321358b248fa5b8322721303d4e791549b96964071ec36c0bef19a046a",
+    "training-smoke.txt": "94e9485b88e93e7f344c33b62240f70f32bd5679eaeaa0c7a03bb8676fc335b4"
+  },
+  "base_versions": {
+    "numpy": "2.1.3",
+    "tokenizers": "0.23.3",
+    "torch": "2.11.0+cu130",
+    "transformers": "5.20.2"
+  },
+  "benchmark_data_read": false,
+  "canonical_evaluator_qualified": false,
+  "command_exit_codes": {
+    "baseline-pip-check": 1,
+    "create-overlay": 0,
+    "freeze-overlay": 0,
+    "install-overlay": 0,
+    "overlay-core-versions": 0,
+    "overlay-pip-check": 1,
+    "physical-GPUs": 0,
+    "ruff-version": 0,
+    "training-smoke": 0
+  },
+  "downloaded_model_weights": false,
+  "finished_at_utc": "2026-11-28T18:35:50.459931+00:00",
+  "installed_overlay_distributions": [
+    {
+      "archive_sha256": "be0b4117e4442801f1e0ba2052ef2c813d2b5a5ca351a5d82bc0e9cffc30e3ed",
+      "name": "trl",
+      "version": "1.17.1"
+    },
+    {
+      "archive_sha256": "55348a9a4a21bfd99cf8c7b32fe67b4030ae5c2a05738e03c1747f65fa6ec283",
+      "name": "bitsandbytes",
+      "version": "0.50.2"
+    },
+    {
+      "archive_sha256": "be7d84ba0d0b12392f5b53260cdb3e6d7b7ef4b80c29da90a89b5a1f6db7102f",
+      "name": "mlflow",
+      "version": "3.18.0"
+    },
+    {
+      "archive_sha256": "3703e7c4885354027fa84409d762a596a2906d1fd4deb78361876bd905a76194",
+      "name": "math-verify",
+      "version": "0.9.0"
+    },
+    {
+      "archive_sha256": "2cd025509b2e15721b426fc70fd946d71f43b3db3b08e946dfec2d696d911690",
+      "name": "ruff",
+      "version": "0.17.4"
+    },
+    {
+      "archive_sha256": "aebb77d52ce269e25028e4bea89ddb14d242ba36bcf7b636496fb5fd9728d234",
+      "name": "latex2sympy2_extended",
+      "version": "1.11.0"
+    },
+    {
+      "archive_sha256": "93715e152061e0ecabcc9aa70330b296141a806de9da6b2c29cff8703b00608f",
+      "name": "mlflow-skinny",
+      "version": "3.18.0"
+    },
+    {
+      "archive_sha256": "bd756183ee73ec5964a806e2f8cb87cc13689252a51cf09833b25cf9df110d42",
+      "name": "mlflow-tracing",
+      "version": "3.18.0"
+    },
+    {
+      "archive_sha256": "fe3835eb8d33daece0e799090eda89719dbccee7aa39ef94eed3818cafa5a7e8",
+      "name": "antlr4-python3-runtime",
+      "version": "4.13.2"
+    },
+    {
+      "archive_sha256": "0efed3de4340a9e84c1d7899ab99bca43bb548bffb29236cef85ed99b09040be",
+      "name": "databricks-sdk",
+      "version": "0.171.0"
+    },
+    {
+      "archive_sha256": "68fcf75693e961f3af26683b23c4b9a8fb6b64de17d20d0c37b95e8de7ab2ed8",
+      "name": "flask-cors",
+      "version": "6.0.5"
+    },
+    {
+      "archive_sha256": "d66b0832aa8755c1a84892937282df0befb16c97e5a64aeebd68be9c5e323f53",
+      "name": "GitPython",
+      "version": "3.2.1"
+    },
+    {
+      "archive_sha256": "67073e15955400952c6565cc3e707c554a4eea2e428946f7a4c162fab9bd9bcf",
+      "name": "gitdb",
+      "version": "4.0.12"
+    },
+    {
+      "archive_sha256": "820db6289754c181007a150db1f7fff544b94142b556d12e3ebc777a7bf36c71",
+      "name": "graphene",
+      "version": "3.4.3"
+    },
+    {
+      "archive_sha256": "fb0eaaad81c558325f037a79dab7c6dd568cd17196030fb5c46fc4996948cc42",
+      "name": "graphql-core",
+      "version": "3.2.14"
+    },
+    {
+      "archive_sha256": "c9b22bd28b170ba1fe674c74384a8ff30a76c8e26f88ac3aa1584dd3179953e5",
+      "name": "graphql-relay",
+      "version": "3.2.0"
+    },
+    {
+      "archive_sha256": "bd249d0b3f7972f7432f0a6b6ff3b3ee2d129f70cd1ff6c09a9dd9e29a2b88e3",
+      "name": "gunicorn",
+      "version": "26.2.0"
+    },
+    {
+      "archive_sha256": "a3b68953fc62fbbbfe15cd6c48bef9d8072a267234c647121c31ec466e35e8e8",
+      "name": "huey",
+      "version": "3.5.4"
+    },
+    {
+      "archive_sha256": "03a7ca1b43f89fd5b965d5975902bb2515c0c86e2428b456836e9a6149c6235a",
+      "name": "opentelemetry-proto",
+      "version": "1.45.2"
+    },
+    {
+      "archive_sha256": "5b2eb1bc49392c74a38db04481e2d110f97d9a72d6ae38fbd698aa7a865a9070",
+      "name": "skops",
+      "version": "0.16.0"
+    },
+    {
+      "archive_sha256": "c106e05d5a61449cf6ba9a1e650227ecfb141590d2a98412103ff35d89fc7b2f",
+      "name": "smmap",
+      "version": "5.0.3"
+    }
+  ],
+  "no_new_pip_check_violations": true,
+  "overlay_core_versions": {
+    "numpy": "2.1.3",
+    "tokenizers": "0.23.3",
+    "torch": "2.11.0+cu130",
+    "transformers": "5.20.2"
+  },
+  "physical_GPUs": [
+    [
+      "Tesla T4",
+      "580.178.04"
+    ],
+    [
+      "Tesla T4",
+      "580.178.04"
+    ]
+  ],
+  "source_proof": {
+    "files_sha256": {
+      "constraints.PROPOSED.txt": "bb094b6ae12dbc4a810432cf0e3ee28e72c9ecafeb2d73ec216182c2f6e16f84",
+      "profile.PROPOSED.json": "65a9f5a8f3165c7ed257b7802e47ff90063aa08c96ff647c7dcfc6849fef4b02",
+      "training-overlay.PROPOSED.txt": "9efb5b1cfab44a91258db0fd14c1eff9245d2d69b9dafbc8d8850a19902a429f",
+      "training_smoke.py": "c38b28668218de6c12f1423858b7cb0fa544207fa7480e3e85221f644a5d84a3",
+      "validate_training.py": "f238bb51923ac0dc63d7011712f2ac7d054c6d49793fd98491037d9a4fdd8e18"
+    },
+    "source_commit": "4be9006480ae4505da9225da6de5e292861e7976"
+  },
+  "started_at_utc": "2026-11-28T18:34:29.671627+00:00",
+  "status": "TRAINING_ENV_SMOKE_PASSED",
+  "system_packages_modified": false,
+  "training_smoke": {
+    "SFTConfig_signature": "(output_dir: str | None = None, per_device_train_batch_size: int = 8, num_train_epochs: float = 3.0, max_steps: int = -1, learning_rate: float = 2e-05, lr_scheduler_type: transformers.trainer_utils.SchedulerType | str = 'linear', lr_scheduler_kwargs: dict | str | None = None, warmup_steps: float = 0, optim: transformers.training_args.OptimizerNames | str = 'adamw_torch_fused', optim_args: str | None = None, weight_decay: float = 0.0, adam_beta1: float = 0.9, adam_beta2: float = 0.999, adam_epsilon: float = 1e-08, optim_target_modules: None | str | list[str] = None, gradient_accumulation_steps: int = 1, average_tokens_across_devices: bool = True, max_grad_norm: float = 1.0, label_smoothing_factor: float = 0.0, bf16: bool | None = None, fp16: bool = False, bf16_full_eval: bool = False, fp16_full_eval: bool = False, tf32: bool | None = None, gradient_checkpointing: bool = True, gradient_checkpointing_kwargs: dict[str, typing.Any] | str | None = None, torch_compile: bool = False, torch_compile_backend: str | None = None, torch_compile_mode: str | None = None, use_liger_kernel: bool = False, liger_kernel_config: dict[str, bool] | None = None, use_cache: bool = False, neftune_noise_alpha: float | None = None, torch_empty_cache_steps: int | None = None, auto_find_batch_size: bool = False, logging_strategy: transformers.trainer_utils.IntervalStrategy | str = 'steps', logging_steps: float = 10, logging_first_step: bool = False, log_on_each_node: bool = True, logging_nan_inf_filter: bool = True, include_num_input_tokens_seen: str | bool = 'no', log_level: str = 'passive', log_level_replica: str = 'warning', disable_tqdm: bool | None = None, report_to: None | str | list[str] = 'none', run_name: str | None = None, project: str = 'huggingface', trackio_space_id: str | None = None, trackio_bucket_id: str | None = None, trackio_static_space_id: Union[str, NoneType, Literal[False]] = None, eval_strategy: transformers.trainer_utils.IntervalStrategy | str = 'no', eval_steps: float | None = None, eval_delay: float = 0, per_device_eval_batch_size: int = 8, prediction_loss_only: bool = False, eval_on_start: bool = False, eval_do_concat_batches: bool = True, eval_use_gather_object: bool = False, eval_accumulation_steps: int | None = None, include_for_metrics: list[str] = <factory>, batch_eval_metrics: bool = False, save_only_model: bool = False, save_strategy: transformers.trainer_utils.SaveStrategy | str = 'steps', save_steps: float = 500, save_on_each_node: bool = False, save_total_limit: int | None = None, enable_jit_checkpoint: bool = False, push_to_hub: bool = False, hub_token: str | None = None, hub_private_repo: bool | None = None, hub_model_id: str | None = None, hub_strategy: transformers.trainer_utils.HubStrategy | str = 'every_save', hub_always_push: bool = False, hub_revision: str | None = None, load_best_model_at_end: bool = False, metric_for_best_model: str | None = None, greater_is_better: bool | None = None, ignore_data_skip: bool = False, restore_callback_states_from_checkpoint: bool = False, full_determinism: bool = False, seed: int = 42, data_seed: int | None = None, use_cpu: bool = False, accelerator_config: dict | str | None = None, parallelism_config: accelerate.parallelism_config.ParallelismConfig | None = None, dataloader_drop_last: bool = False, dataloader_num_workers: int = 0, dataloader_pin_memory: bool = True, dataloader_persistent_workers: bool = False, dataloader_prefetch_factor: int | None = None, dataloader_multiprocessing_context: str | None = None, dataloader_in_order: bool = True, remove_unused_columns: bool = True, label_names: list[str] | None = None, train_sampling_strategy: str = 'random', length_column_name: str = 'length', ddp_find_unused_parameters: bool | None = None, ddp_bucket_cap_mb: int | None = None, ddp_broadcast_buffers: bool | None = None, ddp_static_graph: bool | None = None, ddp_backend: str | None = None, ddp_timeout: int = 1800, fsdp: str | None = None, fsdp_config: dict[str, typing.Any] | str | None = None, deepspeed: dict | str | None = None, debug: str | list[transformers.debug_utils.DebugOption] = '', skip_memory_metrics: bool = True, do_train: bool = False, do_eval: bool = False, do_predict: bool = False, resume_from_checkpoint: str | None = None, local_rank: int = -1, model_init_kwargs: dict[str, typing.Any] | str | None = None, trust_remote_code: bool = False, router_aux_loss_coef: float | None = None, chat_template_path: str | None = None, dataset_text_field: str = 'text', dataset_kwargs: dict[str, typing.Any] | str | None = None, dataset_num_proc: int | None = None, eos_token: str | None = None, max_length: int | None = 1024, truncation_mode: str = 'keep_start', shuffle_dataset: bool = False, packing: bool = False, packing_strategy: str = 'bfd', padding_free: bool = False, pad_to_multiple_of: int | str | None = 'auto', eval_packing: bool | None = None, completion_only_loss: bool | None = None, assistant_only_loss: bool = False, loss_type: str = 'nll', activation_offloading: bool = False, pad_token: str | None = None) -> None",
+    "SFTTrainer_signature": "(model: 'str | PreTrainedModel | PeftModel', args: trl.trainer.sft_config.SFTConfig | transformers.training_args.TrainingArguments | None = None, data_collator: collections.abc.Callable[[list[typing.Any]], dict[str, typing.Any]] | None = None, train_dataset: datasets.arrow_dataset.Dataset | datasets.iterable_dataset.IterableDataset | None = None, eval_dataset: datasets.arrow_dataset.Dataset | datasets.iterable_dataset.IterableDataset | datasets.dataset_dict.DatasetDict | datasets.dataset_dict.IterableDatasetDict | dict[str, datasets.arrow_dataset.Dataset | datasets.iterable_dataset.IterableDataset] | None = None, processing_class: transformers.tokenization_utils_base.PreTrainedTokenizerBase | transformers.processing_utils.ProcessorMixin | None = None, compute_loss_func: collections.abc.Callable | None = None, compute_metrics: collections.abc.Callable[[transformers.trainer_utils.EvalPrediction], dict] | None = None, callbacks: list[transformers.trainer_callback.TrainerCallback] | None = None, optimizers: tuple[torch.optim.optimizer.Optimizer | None, torch.optim.lr_scheduler.LambdaLR | None] = (None, None), optimizer_cls_and_kwargs: tuple[type[torch.optim.optimizer.Optimizer], dict[str, typing.Any]] | None = None, preprocess_logits_for_metrics: collections.abc.Callable[[torch.Tensor, torch.Tensor], torch.Tensor] | None = None, quantization_config: 'BitsAndBytesConfig | None' = None, peft_config: 'PeftConfig | None' = None, formatting_func: collections.abc.Callable[[dict], str] | None = None)",
+    "allocated_physical_devices": 2,
+    "benchmark_data_read": false,
+    "bitsandbytes_GPU_optimizer_step_verified": true,
+    "canonical_evaluator_qualified": false,
+    "completion_only_mask_and_supervised_EOS_verified": true,
+    "downloaded_model_weights": false,
+    "global_steps": 2,
+    "parameter_dtype": "torch.float32",
+    "parameters_updated": true,
+    "random_model_parameters": 12384,
+    "scope": "synthetic_environment_smoke_only",
+    "status": "PASSED",
+    "synthetic_loss": 3.4507617950439453,
+    "training_autocast": "float16",
+    "versions": {
+      "accelerate": "1.15.0",
+      "bitsandbytes": "0.50.2",
+      "datasets": "4.8.5",
+      "math-verify": "0.9.0",
+      "mlflow": "3.18.0",
+      "numpy": "2.1.3",
+      "ruff": "0.17.4",
+      "tokenizers": "0.23.3",
+      "torch": "2.11.0+cu130",
+      "transformers": "5.20.2",
+      "trl": "1.17.1"
+    },
+    "visible_compute_devices": 1
+  }
+}

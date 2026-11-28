@@ -878,3 +878,45 @@ progress/rayyan.md append conflict; prepared exact additive preservation patch
 without modifying that owned log or impersonating Rayyan. PR33 not merged here;
 Rayyan must commit the log resolution preserving both sections. No teacher
 implementation, API request, credentials, GPU job or HO07 release.
+
+## 2026-11-29 — PR38 independent runtime review (T2.10)
+
+Reviewed a7bee3db87dfb5d3c414164ca167123c1dc90da1 and exact patch SHA256
+0e7c4306fab310663b8eb7d22de5fd76a847166faaa18535b3e50a93c017c3b6.
+No blocking technical defect found. Verified patch before/after bytes, seven
+saved smoke artifacts, five executed-source bindings, overlay lock and unchanged
+eight inherited pip conflicts. Independently retrieved official HF5.20.2/5.22.2
+sources: installed new source hash matches; _sample and cache preparation ASTs
+identical; generate difference is flash-attention/static-cache handling, outside
+eager/dynamic policy. Exact patched snapshot passed246 evaluator/validator CPU
+tests after correcting archive Git context. Graph/render/scoped Ruff passed.
+CRLF warnings are nonblocking; original hash-bound evidence bytes preserved.
+Moved seven ignored local utility bytecode files to reversible /private/tmp
+quarantine after proving only those extras caused mismatch. HO01 five and HO02
+two artifact hashes verify; read-only Rayyan T4.1 readiness nowREADY here.
+No active evaluator patch applied, no human approval asserted, no blocker closed,
+no GPU job/install/model run or pilot launch. Joint exact-runtime adoption and
+fresh runtime bindings, then request FREEZE/separate LAUNCH remain required.
+Evidence: results/runs/t26-pr38-rija-technical-review-20261129.json.
+
+## 2026-11-29 — jointly approved native-runtime application (T2.10)
+
+User explicitly reports Rija and Rayyan approve exact runtime amendment/patch
+SHA2560e7c4306fab310663b8eb7d22de5fd76a847166faaa18535b3e50a93c017c3b6.
+Rechecked all before-file hashes, applied only the exact four-file patch and
+verified every approved after-file hash. Recorded genuine reported joint approval
+in results/runs/t26-native-runtime-joint-approval-20261129.json and D20 change log;
+D21 remains TBD. Adoption becomes shared policy only on PR38 merge. Historical
+locks/evidence and original failed T2.6 remain unchanged. No new GPU execution,
+pilot FREEZE/LAUNCH, scorer adoption, blocker closure or handoff publication.
+
+Full post-application CPU suite:1065passed/17skipped, no failures,254.95s.
+Initial collection failed from incomplete temporary datasketch installation;
+restored the pinned2.0.0 into a separate temporary CPU dependency directory and
+reran the entire suite successfully. Graph/render/scoped Ruff/whitespace passed;
+historical locks and HO01/HO02 unchanged. Acceptance receipt:
+results/runs/t26-native-runtime-adoption-acceptance-20261129.json. Prepared only
+a new model-free infrastructure request, exact adopted source b84aacb, original
+collector from36cfcaa,240s worker/600s provider cap/1200s conservative quota
+reservation, physicalT4x2. Request is NOT authorized or launched; exact SHA256
+9dc36e23f7798c49982cf6c46b1181accc86ffd7930a481a01df85b78dbec642.

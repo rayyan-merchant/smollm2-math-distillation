@@ -1,0 +1,19 @@
+{
+  "candidate_inputs_sha256": "9efb5b1cfab44a91258db0fd14c1eff9245d2d69b9dafbc8d8850a19902a429f",
+  "core_constraints_sha256": "bb094b6ae12dbc4a810432cf0e3ee28e72c9ecafeb2d73ec216182c2f6e16f84",
+  "evidence": "results/runs/kaggle-native-training-smoke-20261128.json",
+  "inherited_base_pip_check_clean": false,
+  "lock_scope": "21 overlay distributions only; depends on measured native base, not a standalone full lock",
+  "lock_sha256": "e99c478dd2df15169a9f544603276dcb828597edfacd5ee08ee3bdfb5b91af28",
+  "new_dependency_violations": 0,
+  "provider_docker_image_reported": "gcr.io/kaggle-private-byod/python@sha256:fc720c15545eb096a510e1f085b17fc118387a007599424d953a4f327b71cacf",
+  "reference_profile_sha256_at_execution": "65a9f5a8f3165c7ed257b7802e47ff90063aa08c96ff647c7dcfc6849fef4b02",
+  "requirements_before_real_training": [
+    "Adopt/review runtime amendment and Rija owned code",
+    "Verify native base on each fresh session",
+    "Implement/validate actual SFT script and native prompt/token masking under T4.1",
+    "Required handoffs, pool and training-task readiness before real-data training"
+  ],
+  "source_commit": "4be9006480ae4505da9225da6de5e292861e7976",
+  "status": "OVERLAY_LOCK_WRITTEN_AFTER_ACTUAL_GPU_SMOKE"
+}
