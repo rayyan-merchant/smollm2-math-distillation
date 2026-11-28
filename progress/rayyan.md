@@ -189,3 +189,9 @@ Append only your own entries (one per task step). Format:
 ## 2026-11-28 teacher blocker reservation synchronized with concurrent main
 - Concurrent student work allocated main BL-0014/BL-0015 before the draft teacher ID was shared. Preserved those records exactly during rebase; branch-only draft teacher BL-0014 was not adopted. Registered actual teacher-policy BL-0016 on current main via blocker.py and normal-hook commit da4e510, with no policy adoption or student blocking.
 - Updated PR #33 references and review notification to BL-0016. D11 remains pending exact joint approval; no paid/API actions. Original private credentials were never accessed.
+
+## 2026-11-28 exposure attribution correction and read-only Kaggle evidence
+- User explicitly disputed the previous both-leads attestation attribution. Preserved the historical receipt; opened BL-0017 through blocker.py to prevent question selection until genuine separate confirmations/reconciliation. Rayyan replied yes to his own coverage question; recorded that exact reply for Rayyan only. Rija confirmation remains unverified, not fabricated or denied.
+- Authenticated read-only Kaggle list/status shows the known T3.4 notebook COMPLETE. Interactive browser inspection failed to initialize; no interactive-session or single-T4 availability claim. No GPU job started.
+- Discovered supported CLI quota command and captured exact authenticated API seconds: account namespace from mine k230063riyabhart, GPU 107779.768 seconds (29.9388244444h) remaining at 2026-11-27T21:41:46.242946Z / 28Nov02:41:46PKT. Other accounts/aggregate60h and charging multiplier unverified. CLI labels NvidiaTeslaT4 as T4x2, so it does not establish a single-T4 option.
+- BL-0015 remains open. Preparing an infrastructure-only capture proposal: no model construction/generation, data selection, package upgrades, uploads or pilot launch.
