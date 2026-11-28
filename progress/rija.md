@@ -878,3 +878,36 @@ progress/rayyan.md append conflict; prepared exact additive preservation patch
 without modifying that owned log or impersonating Rayyan. PR33 not merged here;
 Rayyan must commit the log resolution preserving both sections. No teacher
 implementation, API request, credentials, GPU job or HO07 release.
+
+## 2026-11-28 — authenticated Kaggle evidence for BL-0015
+
+At the user's request searched the actual syedarijaali account with official
+KaggleCLI2.2.5 and existing authentication (no token contents printed). Safari
+computer-use access denied; safe CLI fallback worked. At03:30:47PKT the account
+has103457.277GPU-seconds remaining (28h44m17.277s) of108000, used4542.723,
+reserved0, pay-to-scalefalse; reset timestamp05:00PKT28November. User screenshot
+28h44m corroborates rounded display. Other-account/aggregate60h not inferred.
+Four saved TinyMath jobs COMPLETE. Downloaded only environment/device receipts,
+never predictions/gold. Historical HF freeze hash matches current env/train.txt,
+with Python3.13.16/Torch2.15+cu132/HF5.22.2/tokenizers0.23.3/NumPy2.5.4;
+nvidia-smi shows2TeslaT4s/driver580.178.04. Detailed saved metadata identifies an
+immutable image for future preflight, not a current allocation or new observer
+cache qualification. Documented T4x2 does not establish quota charging multiplier.
+Appended only the user-requested verified-evidence narrative to BL0015; exact
+frontmatter metadata fingerprint unchanged, stillopen. Evidence:
+results/runs/t26-BL0015-kaggle-verification-20261128.json. Actual runtime/source/
+accessor/cache and charging rule still unverified; no GPU/API/model run, upload,
+selection, FREEZE or LAUNCH. AI screenshot credits are for Kaggle Benchmarks,
+not teacher API spend. Quota arithmetic, provenance/unknown separation, metadata
+preservation, graph/render and whitespace checks pass.
+
+### Post-reset quota and provider-rule follow-up
+
+Fresh 17:00:27 PKT query: syedarijaali now has 30h remaining, 0 used/reserved,
+pay-to-scale disabled, next reset 5 December 05:00 PKT. Preserved the pre-reset
+28h44m screenshot/API observation separately. Retrieved the original provider
+reply confirming the historical T4x2 1x quota rule; actual accounting is not
+claimed. Main records Rayyan's authorized private infrastructure capture; our
+read-only status request was denied kernels.get. Its current status and actual
+outputs must come from its owner. No duplicate launch or cancellation. Updated
+the BL-0015 evidence receipt and narrative only; state remains open and unchanged.

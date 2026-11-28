@@ -1,0 +1,208 @@
+{
+  "date": "2026-11-28",
+  "blocker": "BL-0015",
+  "status": "QUOTA_EVIDENCE_COMPLETE_RUNTIME_AND_CHARGING_STILL_OPEN",
+  "authenticated_account": "syedarijaali",
+  "account_identity_source": "authenticated mine TinyMath notebook references",
+  "quota": {
+    "checked_at_utc": "2026-11-28T12:00:27.429352+00:00",
+    "checked_at_Asia_Karachi": "2026-11-28T17:00:27.429352+05:00",
+    "GPU": {
+      "used_seconds": 0.0,
+      "total_seconds": 108000.0,
+      "remaining_seconds": 108000.0,
+      "remaining_hours": 30.0,
+      "reserved_seconds": 0.0,
+      "unreserved_seconds": 108000.0,
+      "pay_to_scale_enabled": false
+    },
+    "quota_refresh_at_utc": "2026-12-05T00:00:00+00:00",
+    "quota_refresh_at_Asia_Karachi": "2026-12-05T05:00:00+05:00"
+  },
+  "screenshot": {
+    "filename": "Screenshot 2026-11-28 at 3.24.32\u202fAM.png",
+    "sha256": "bc1a7c6ef9472005e28b571098a7adb84ce35e619b7996811732eedec0fa6f01",
+    "displayed_GPU_remaining": "28h 44m",
+    "displayed_GPU_total": "30h",
+    "displayed_AI_quotas_scope": "Kaggle Benchmarks, not teacher API budget",
+    "classification": "pre-reset historical observation; not current remaining quota"
+  },
+  "saved_TinyMath_run_count": 4,
+  "saved_TinyMath_runs": [
+    {
+      "ref": "syedarijaali/tinymath-t25-format-probes",
+      "status": "KernelWorkerStatus.COMPLETE",
+      "last_run_time": "2026-11-21T19:07:51.803000"
+    },
+    {
+      "ref": "syedarijaali/tinymath-t26-engine-agreement",
+      "status": "KernelWorkerStatus.COMPLETE",
+      "last_run_time": "2026-11-22T19:02:00.640000"
+    },
+    {
+      "ref": "syedarijaali/tinymath-t26-self-agreement-hf",
+      "status": "KernelWorkerStatus.COMPLETE",
+      "last_run_time": "2026-11-24T20:07:21.523000"
+    },
+    {
+      "ref": "syedarijaali/tinymath-t26-self-agreement-vllm",
+      "status": "KernelWorkerStatus.COMPLETE",
+      "last_run_time": "2026-11-24T19:29:15.317000"
+    }
+  ],
+  "all_listed_saved_jobs_complete": true,
+  "saved_metadata_defaults_not_hardware_evidence": true,
+  "historical_HF_environment": {
+    "notebook": "syedarijaali/tinymath-t26-self-agreement-hf",
+    "last_run_time": "2026-11-24T20:07:21.523000",
+    "python_version": "3.13.16",
+    "GPU": "Tesla T4",
+    "capability": [
+      7,
+      5
+    ],
+    "torch_cuda": "13.2",
+    "versions": {
+      "torch": "2.15.0+cu132",
+      "transformers": "5.22.2",
+      "numpy": "2.5.4"
+    },
+    "tokenizers_from_matching_freeze": "tokenizers==0.23.3",
+    "requirements_sha256": "9eced710c6b17b6c00304d079124120aad17d1bf6e466adf7915c9a42b849622",
+    "matches_current_env_train_lock": true,
+    "observed_driver": "580.178.04",
+    "nvidia_smi_reported_CUDA": "13.0",
+    "observed_GPU_count": 2,
+    "device_type": "Tesla T4",
+    "classification": "HISTORICAL_ONLY; not current allocation or new observer/cache qualification"
+  },
+  "historical_environment_only_downloads": true,
+  "prediction_or_gold_files_downloaded": false,
+  "current_runtime_source_accessor_cache_verified": false,
+  "current_single_T4_option_verified": false,
+  "current_GPU_allocation_verified": false,
+  "charging_multiplier": null,
+  "actual_charging_rule_verified": false,
+  "whole_chain_resource_plan_approved": false,
+  "other_accounts_currently_verified": false,
+  "aggregate_60_hours_verified": false,
+  "provider_docs": "https://www.kaggle.com/docs/notebooks",
+  "documented_accelerator": "T4x2; documentation is not current account availability or billing proof",
+  "Safari_access": "Denied by computer-use permission; used official authenticated CLI instead",
+  "data_uploaded": false,
+  "teacher_API_calls": 0,
+  "blocker_state_changed": false,
+  "remaining": [
+    "Actual pinned T4 source/accessor/cache/device/driver evidence from the existing authorized private infrastructure capture; owner must publish sanitized terminal outputs because this account cannot read it.",
+    "Confirm the actual allocation/accounting against the dated published 1x quota rule using before/after account usage; published rule found, actual measurement pending.",
+    "Reviewed whole-chain resource plan and exact source-bound request FREEZE, then separate LAUNCH."
+  ],
+  "evidence_SHA256": {
+    "t26-kaggle-authenticated-readonly-20261128.json": "556ca085584ec16a5f1203a55fb396be6668286e54fa574a38b98c32af884306",
+    "t26-kaggle-output-metadata.json": "22a5a6635297759e01f986c3549d3734b5a97235084b071eebd8b54dd14b7454",
+    "t26-kaggle-historical-environment-summary.json": "b089d064a40eca229c12b4936fcaec2724826cee313b4f735c0acb2683a28d74",
+    "t26-kaggle-final-quota.json": "f7086367b78037a35518fb7dd8f243beb9a324df3f892405702f00e6a2043f6d",
+    "t26-kaggle-saved-session-metadata.json": "f12b3ca7502be2f4f95beb6159fd1bf41db6fbc0b25a65819820954e1ef0a958",
+    "t26-kaggle-quota-observation-033047.json": "e3ee6bfb87a20947e9148222d23a45a101a7efbd4a3ba289c91c4169709d6dd5",
+    "t26-kaggle-charging-provider-reply.json": "4d3d77bdc9a149789771f1751cc092767d93318e5d011c5f16467d159438a281",
+    "t26-existing-infra-status-observation.json": "14a7e5290daa428f43e55e8a9ec047270b8272e3c2e350b6029ffcb22f78b5d2"
+  },
+  "saved_kernel_metadata": [
+    {
+      "notebook": "syedarijaali/tinymath-t26-self-agreement-hf",
+      "scope": "saved kernel metadata only; not an interactive runtime query",
+      "metadata": {
+        "ref": "syedarijaali/tinymath-t26-self-agreement-hf",
+        "current_version_number": 1,
+        "docker_image": "gcr.io/kaggle-private-byod/python@sha256:fc720c15545eb096a510e1f085b17fc118387a007599424d953a4f327b71cacf",
+        "machine_shape": "NvidiaTeslaT4",
+        "enable_gpu": true
+      }
+    },
+    {
+      "notebook": "syedarijaali/tinymath-t26-engine-agreement",
+      "scope": "saved kernel metadata only; not an interactive runtime query",
+      "metadata": {
+        "ref": "syedarijaali/tinymath-t26-engine-agreement",
+        "current_version_number": 2,
+        "docker_image": "gcr.io/kaggle-private-byod/python@sha256:fc720c15545eb096a510e1f085b17fc118387a007599424d953a4f327b71cacf",
+        "machine_shape": "NvidiaTeslaT4",
+        "enable_gpu": true
+      }
+    }
+  ],
+  "saved_HF_image_digest": "gcr.io/kaggle-private-byod/python@sha256:fc720c15545eb096a510e1f085b17fc118387a007599424d953a4f327b71cacf",
+  "saved_HF_version": 1,
+  "saved_metadata_vs_running_session_note": "Detailed saved metadata supplies historical GPU/image settings; it does not prove a current interactive allocation or installed observer execution.",
+  "quota_observations": [
+    {
+      "classification": "pre-reset; corroborates supplied screenshot",
+      "observation": {
+        "checked_at_utc": "2026-11-27T22:30:47.489774+00:00",
+        "checked_at_Asia_Karachi": "2026-11-28T03:30:47.489774+05:00",
+        "GPU": {
+          "used_seconds": 4542.723,
+          "total_seconds": 108000.0,
+          "remaining_seconds": 103457.277,
+          "remaining_hours": 28.7381325,
+          "reserved_seconds": 0.0,
+          "unreserved_seconds": 103457.277,
+          "pay_to_scale_enabled": false
+        },
+        "quota_refresh_at_utc": "2026-11-28T00:00:00+00:00",
+        "quota_refresh_at_Asia_Karachi": "2026-11-28T05:00:00+05:00"
+      }
+    },
+    {
+      "classification": "post-reset; latest authenticated observation",
+      "observation": {
+        "checked_at_utc": "2026-11-28T12:00:27.429352+00:00",
+        "checked_at_Asia_Karachi": "2026-11-28T17:00:27.429352+05:00",
+        "GPU": {
+          "used_seconds": 0.0,
+          "total_seconds": 108000.0,
+          "remaining_seconds": 108000.0,
+          "remaining_hours": 30.0,
+          "reserved_seconds": 0.0,
+          "unreserved_seconds": 108000.0,
+          "pay_to_scale_enabled": false
+        },
+        "quota_refresh_at_utc": "2026-12-05T00:00:00+00:00",
+        "quota_refresh_at_Asia_Karachi": "2026-12-05T05:00:00+05:00"
+      }
+    }
+  ],
+  "published_charging_rule": {
+    "url": "https://www.kaggle.com/discussions/product-feedback/361104",
+    "topic_id": 361104,
+    "comment_id": 1995818,
+    "author": "Dustin",
+    "published": "2022-10-19T20:20:45.020000",
+    "retrieved_at_utc": "2026-11-28T12:00:46.087326+00:00",
+    "source": "official authenticated Kaggle discussion API",
+    "paraphrase": "One hour of notebook runtime using T4x2 consumes one hour of GPU quota.",
+    "documented_quota_hours_per_notebook_hour": 1,
+    "limitation": "Dated provider statement; current allocation/account-delta measurement remains pending."
+  },
+  "existing_authorized_infrastructure_capture": {
+    "notebook": "k230063riyabhart/tinymath-bl15-infrastructure",
+    "source_commit": "36cfcaae02a718429376989ef5f7326cea104623",
+    "receipt": "results/runs/bl15-kaggle-infrastructure-20261128.json",
+    "last_shared_provider_observation": {
+      "at_utc": "2026-11-28T06:31:57.290914+00:00",
+      "pay_to_scale_enabled": false,
+      "reserved_seconds": 0.0,
+      "status": "QUEUED",
+      "used_seconds": 0.0
+    },
+    "current_status_verified_by_this_account": false,
+    "status_access_observation": {
+      "checked_at_utc": "2026-11-28T11:59:48.328522+00:00",
+      "observer_account": "syedarijaali",
+      "status_access": false,
+      "provider_error": "Permission 'kernels.get' was denied"
+    },
+    "next_action": "Rayyan publishes terminal status, runtime output and before/after account usage from the existing private capture. Do not launch a duplicate."
+  },
+  "GPU_jobs_started_by_this_verification": 0
+}
