@@ -195,3 +195,9 @@ Append only your own entries (one per task step). Format:
 - Authenticated read-only Kaggle list/status shows the known T3.4 notebook COMPLETE. Interactive browser inspection failed to initialize; no interactive-session or single-T4 availability claim. No GPU job started.
 - Discovered supported CLI quota command and captured exact authenticated API seconds: account namespace from mine k230063riyabhart, GPU 107779.768 seconds (29.9388244444h) remaining at 2026-11-27T21:41:46.242946Z / 28Nov02:41:46PKT. Other accounts/aggregate60h and charging multiplier unverified. CLI labels NvidiaTeslaT4 as T4x2, so it does not establish a single-T4 option.
 - BL-0015 remains open. Preparing an infrastructure-only capture proposal: no model construction/generation, data selection, package upgrades, uploads or pilot launch.
+
+
+## 2026-11-28 PR33 API teacher policy adopted after verified log preservation
+- Rayyan explicitly approved the exact 17-line log-only coordination update (patch SHA256 15f3aa74a62f316bd5e5c72135d53e8ef825364f0c4d889e80268e6cd3562d08). Normal ownership hooks passed; both original log sections preserved byte-for-byte. Update main9ff188a removed the append conflict; approved PR33 head92c3fcb merged as16b8d8ce98bf52b0c4b23b028cf8a4bce249b126.
+- Reviewed policy a4990b8 previously passed nine CPU tests with UTF8 enabled; final log-only resolution passed graph validation, renderer and diff checks. No scientific settings changed during resolution. D11 is now DECIDED on main; D7/D18 selections and D21 remain TBD.
+- Closed policy-only BL0016 using blocker.py after actual adoption. T3.5 still requires Rija HO07 and separate paid-stage/request/data-transfer authority. BL0017 is closed from separate attributable confirmations; BL0015 remains open for actual runtime/accounting evidence. No API/GPU job, spending, implementation or task completion.
