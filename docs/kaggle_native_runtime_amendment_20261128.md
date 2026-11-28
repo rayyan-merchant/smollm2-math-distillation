@@ -1,4 +1,4 @@
-# Kaggle-native runtime amendment — proposed 28 November 2026
+# Kaggle-native runtime amendment â€” proposed 28 November 2026
 
 Rayyan requested alignment with the measured Kaggle image for future training.
 This is a reviewable proposal, not adoption or a passing BL-0015 receipt.
@@ -96,3 +96,17 @@ files are not yet present. The new profile is preparation only.
 
 No new GPU run, install, data transfer, model download, task completion or handoff
 action was performed by preparing this amendment.
+
+## Applying the reviewed patch
+
+The patch uses zero context so the patch artifact itself passes whitespace checks.
+Before application, verify every current target file SHA256 against target_files
+before_sha256 in the proposal audit; stop if any differs. Then use:
+
+```sh
+git apply --unidiff-zero --check docs/kaggle_native_runtime_PROPOSED.patch
+git apply --unidiff-zero docs/kaggle_native_runtime_PROPOSED.patch
+```
+
+The regenerated patch produces exactly the same target bytes exercised by the
+51 passing synthetic tests; reapplication and all after-file hashes were checked.

@@ -7,7 +7,8 @@
     "measured_profile_constraints_and_receipt_binding": "passed",
     "patch_apply_check": "passed",
     "patched_isolated_snapshot_tests_passed": 51,
-    "pytest_seconds": 5.98
+    "pytest_seconds": 5.98,
+    "zero_context_reapply_produces_identical_tested_code_bytes": "passed"
   },
   "Rayyan_runtime_change_requested": true,
   "Rija_approval": null,
@@ -15,7 +16,8 @@
   "full_generate_AST_identical": false,
   "installed_5_20_2_hash_matches_official_tag": true,
   "live_observer_cache_compatibility_verified": false,
-  "patch_sha256": "fa1c41eecf6efc7bde2e401fc49341a99f41a5eab47ac476c2c98efc19cdb305",
+  "patch_format": "zero-context; requires git apply --unidiff-zero and exact before-file SHA256 guards",
+  "patch_sha256": "90c6948cde0387531f0f5b7446419ed9a139e26c5f27cbf6234c935a1684e334",
   "sample_AST_identical_between_reviewed_versions": true,
   "status": "PROPOSAL_STATIC_REVIEW_NOT_ADOPTION",
   "target_files": {

@@ -1,78 +1,36 @@
+--- a/docs/t26_canonical_hf_v1_proposed.md
++++ b/docs/t26_canonical_hf_v1_proposed.md
+@@ -15 +15 @@
+-| Python/stack | Proposed historical HF stack: Python 3.13.16, Torch 2.15.0+cu132, Transformers 5.22.2, Tokenizers 0.23.3, NumPy 2.5.4, CUDA 13.2. Actual installed sources/versions still need review; do not upgrade or edit Rayyan's environments silently |
++| Python/stack | Proposed historical HF stack: Python 3.13.16, Torch 2.11.0+cu130, Transformers 5.20.2, Tokenizers 0.23.3, NumPy 2.1.3, CUDA 13.0. Actual installed sources/versions still need review; do not upgrade or edit Rayyan's environments silently |
+@@ -24 +24 @@
+-Installed-source review targets Transformers 5.22.2's class-dispatched `_sample`
++Installed-source review targets Transformers 5.20.2's class-dispatched `_sample`
 --- a/src/tinymath/eval/canonical_hf.py
 +++ b/src/tinymath/eval/canonical_hf.py
-@@ -43,11 +43,11 @@
-     "use_cache": True,
-     "cache_implementation": "dynamic",
-     "gpu_name": "Tesla T4",
+@@ -46,2 +46,2 @@
 -    "transformers": "5.22.2",
 -    "torch": "2.15.0+cu132",
 +    "transformers": "5.20.2",
 +    "torch": "2.11.0+cu130",
-     "tokenizers": "0.23.3",
+@@ -49,2 +49,2 @@
 -    "numpy": "2.5.4",
 -    "cuda": "13.2",
 +    "numpy": "2.1.3",
 +    "cuda": "13.0",
-     "python": "3.13.16",
-     "tf32_matmul": False,
-     "cudnn_benchmark": False,
 --- a/src/tinymath/eval/runtime_source_audit.py
 +++ b/src/tinymath/eval/runtime_source_audit.py
-@@ -7,7 +7,7 @@
- from pathlib import Path
- 
- TARGETS = {
+@@ -10 +10 @@
 -    "hf": ("transformers", "5.22.2", ["transformers/generation/utils.py"]),
 +    "hf": ("transformers", "5.20.2", ["transformers/generation/utils.py"]),
-     "vllm": (
-         "vllm",
-         "0.33.0",
 --- a/tests/test_evaluator.py
 +++ b/tests/test_evaluator.py
-@@ -1667,7 +1667,7 @@
-     target = tmp_path / 'transformers/generation/utils.py'
-     target.parent.mkdir(parents=True)
-     target.write_text('# synthetic installed source\n')
+@@ -1670 +1670 @@
 -    dist = SimpleNamespace(version='5.22.2', locate_file=lambda p: tmp_path / p)
 +    dist = SimpleNamespace(version='5.20.2', locate_file=lambda p: tmp_path / p)
-     monkeypatch.setattr(audit.importlib.metadata, 'distribution', Mock(return_value=dist))
-     result = audit.capture('hf')
-     assert result['status'] == 'SOURCE_CAPTURED_REVIEW_REQUIRED'
-@@ -1676,7 +1676,7 @@
-     dist.version = '0.0'
-     assert audit.capture('hf')['status'] == 'INCOMPLETE'
-     target.unlink()
+@@ -1679 +1679 @@
 -    dist.version = '5.22.2'
 +    dist.version = '5.20.2'
-     assert audit.capture('hf')['status'] == 'INCOMPLETE'
- 
- 
-@@ -2066,7 +2066,7 @@
-         get_device_name=lambda _: "Tesla T4",
-         get_device_capability=lambda _: (7, 5),
-     )
+@@ -2069 +2069 @@
 -    torch.version = SimpleNamespace(cuda="13.2")
 +    torch.version = SimpleNamespace(cuda="13.0")
-     torch.float16 = "torch.float16"
-     torch.backends = SimpleNamespace(
-         cuda=SimpleNamespace(matmul=SimpleNamespace(allow_tf32=False)),
---- a/docs/t26_canonical_hf_v1_proposed.md
-+++ b/docs/t26_canonical_hf_v1_proposed.md
-@@ -12,7 +12,7 @@
- | Student | HuggingFaceTB/SmolLM2-360M-Instruct, revision `a10cc1512eabd3dde888204e902eca88bddb4951`; every loaded safetensors and config file hash-bound |
- | Tokenizer | Same pinned revision, all JSON/vocab/merges/model/template files hashed; native template hash and actual unpadded input IDs verified |
- | Prompt/scorer | D21 records exact selected template and candidate/accepted extraction source hashes; default system A. Teacher's native system stays separate |
--| Python/stack | Proposed historical HF stack: Python 3.13.16, Torch 2.15.0+cu132, Transformers 5.22.2, Tokenizers 0.23.3, NumPy 2.5.4, CUDA 13.2. Actual installed sources/versions still need review; do not upgrade or edit Rayyan's environments silently |
-+| Python/stack | Proposed historical HF stack: Python 3.13.16, Torch 2.11.0+cu130, Transformers 5.20.2, Tokenizers 0.23.3, NumPy 2.1.3, CUDA 13.0. Actual installed sources/versions still need review; do not upgrade or edit Rayyan's environments silently |
- | Hardware | Tesla T4; actual capability, driver, GPU and CUDA receipt. Driver must match the frozen binding |
- | Precision/attention | Explicit fp16 and eager attention; observed actual parameter dtype/config attention. Eager is a single explicit canonical path, not a new backend sweep |
- | Generation | Greedy, do_sample=False, beams 1, one return, max512 new tokens, min_new 0, repetition_penalty 1, no repeat-ngram rule, no forced/suppressed tokens/stop strings; EOS 2 only, PAD 2, BOS 1 |
-@@ -21,7 +21,7 @@
- | Cache | Fresh dynamic cache for each generation call; use_cache=True; no passed past_key_values or cross-call cache reuse. Actual cache class captured at decoding dispatch |
- | Numerical flags | TF32 matmul=False, deterministic algorithms=False, cuDNN benchmark=False, compilation disabled; actual flags and whitelisted CUDA/hash/CUBLAS environment recorded. This does not guarantee determinism |
- 
--Installed-source review targets Transformers 5.22.2's class-dispatched `_sample`
-+Installed-source review targets Transformers 5.20.2's class-dispatched `_sample`
- call after default/config/logits-processor/stopping-criteria resolution. The adapter
- records the resolved configuration and processor/criteria classes/fields without
- changing forwarded arguments/tensors/call counts. It restores the class method
