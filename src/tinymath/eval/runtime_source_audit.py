@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 
 TARGETS = {
-    "hf": ("transformers", "5.22.2", ["transformers/generation/utils.py"]),
+    "hf": ("transformers", "5.20.2", ["transformers/generation/utils.py"]),
     "vllm": (
         "vllm",
         "0.33.0",

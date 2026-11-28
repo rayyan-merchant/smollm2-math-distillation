@@ -898,3 +898,14 @@ No active evaluator patch applied, no human approval asserted, no blocker closed
 no GPU job/install/model run or pilot launch. Joint exact-runtime adoption and
 fresh runtime bindings, then request FREEZE/separate LAUNCH remain required.
 Evidence: results/runs/t26-pr38-rija-technical-review-20261129.json.
+
+## 2026-11-29 — jointly approved native-runtime application (T2.10)
+
+User explicitly reports Rija and Rayyan approve exact runtime amendment/patch
+SHA2560e7c4306fab310663b8eb7d22de5fd76a847166faaa18535b3e50a93c017c3b6.
+Rechecked all before-file hashes, applied only the exact four-file patch and
+verified every approved after-file hash. Recorded genuine reported joint approval
+in results/runs/t26-native-runtime-joint-approval-20261129.json and D20 change log;
+D21 remains TBD. Adoption becomes shared policy only on PR38 merge. Historical
+locks/evidence and original failed T2.6 remain unchanged. No new GPU execution,
+pilot FREEZE/LAUNCH, scorer adoption, blocker closure or handoff publication.
