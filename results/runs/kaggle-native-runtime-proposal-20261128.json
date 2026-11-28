@@ -8,21 +8,24 @@
     "patch_apply_check": "passed",
     "patched_isolated_snapshot_tests_passed": 51,
     "pytest_seconds": 5.98,
+    "runtime_source_targets_still_identical_to_51_test_snapshot": true,
     "zero_context_reapply_produces_identical_tested_code_bytes": "passed"
   },
+  "HO02_restoration_evidence": "results/runs/ho02-bytecode-restoration-20261128.json",
   "Rayyan_runtime_change_requested": true,
   "Rija_approval": null,
   "active_owned_sources_changed": false,
   "full_generate_AST_identical": false,
   "installed_5_20_2_hash_matches_official_tag": true,
   "live_observer_cache_compatibility_verified": false,
+  "native_training_smoke_evidence": "results/runs/kaggle-native-training-smoke-20261128.json",
   "patch_format": "zero-context; requires git apply --unidiff-zero and exact before-file SHA256 guards",
-  "patch_sha256": "90c6948cde0387531f0f5b7446419ed9a139e26c5f27cbf6234c935a1684e334",
+  "patch_sha256": "0e7c4306fab310663b8eb7d22de5fd76a847166faaa18535b3e50a93c017c3b6",
   "sample_AST_identical_between_reviewed_versions": true,
   "status": "PROPOSAL_STATIC_REVIEW_NOT_ADOPTION",
   "target_files": {
     "docs/t26_canonical_hf_v1_proposed.md": {
-      "after_sha256": "463be07372a6adf1ae6138735a4bdabcd4126144a7ff3500a55e1ff77071c0a3",
+      "after_sha256": "aa57da79237cf5f78923ee930aceed6f6a76db12e02b6dd90b04330f52350ca2",
       "before_sha256": "751cd439e157706d04e7e72d8fa91ca13bb64b62f3da37fc1af3ec29bab771cc"
     },
     "src/tinymath/eval/canonical_hf.py": {

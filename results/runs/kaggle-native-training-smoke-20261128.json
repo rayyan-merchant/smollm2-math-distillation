@@ -1,0 +1,106 @@
+{
+  "GPU_resources_released": true,
+  "all_overlay_archive_hashes_present": true,
+  "benchmark_data_read": false,
+  "bitsandbytes_GPU_optimizer_step_verified": true,
+  "canonical_evaluator_qualified": false,
+  "completion_only_mask_and_supervised_EOS_verified": true,
+  "core_versions_unchanged": {
+    "numpy": "2.1.3",
+    "tokenizers": "0.23.3",
+    "torch": "2.11.0+cu130",
+    "transformers": "5.20.2"
+  },
+  "driver_scope": "Only child uses CUDA_VISIBLE_DEVICES=0; physical allocation remains two T4s",
+  "evidence_files": {
+    "envs/reports/kaggle-native-t4-20261128/baseline-pip-check.txt": {
+      "bytes": 650,
+      "sha256": "8c396e985d12fcb4cd5ec775a094659a511cc98143f6a55937423a745e83e293"
+    },
+    "envs/reports/kaggle-native-t4-20261128/overlay-pip-check.txt": {
+      "bytes": 650,
+      "sha256": "8c396e985d12fcb4cd5ec775a094659a511cc98143f6a55937423a745e83e293"
+    },
+    "envs/reports/kaggle-native-t4-20261128/physical-GPUs.txt": {
+      "bytes": 42,
+      "sha256": "3a65de28eb4acd54164950b76b71c5fd3c6418585da5fedc65ecefd52d0f80fc"
+    },
+    "envs/reports/kaggle-native-t4-20261128/quota-after.json": {
+      "bytes": 248,
+      "sha256": "60da6ca94bb0a98747aed3e22be2399a0a670deaaeaa89c6d4a5bb57e6ed2343"
+    },
+    "envs/reports/kaggle-native-t4-20261128/training-environment.json": {
+      "bytes": 13670,
+      "sha256": "ced5e71ff1e384090435c91bd962a8f58ca9304d43f59b1d5202cfd9b9567aff"
+    },
+    "envs/reports/kaggle-native-t4-20261128/training-smoke.json": {
+      "bytes": 7501,
+      "sha256": "b951a6321358b248fa5b8322721303d4e791549b96964071ec36c0bef19a046a"
+    },
+    "envs/reports/kaggle-native-t4-20261128/wrapper.json": {
+      "bytes": 788,
+      "sha256": "aa83c20c13a99022da9d50858ef917f647cfcc8a15085f1b04498e613169fe00"
+    }
+  },
+  "global_steps": 2,
+  "inherited_base_dependency_violations_unchanged": 8,
+  "installed_training_versions": {
+    "accelerate": "1.15.0",
+    "bitsandbytes": "0.50.2",
+    "datasets": "4.8.5",
+    "math-verify": "0.9.0",
+    "mlflow": "3.18.0",
+    "numpy": "2.1.3",
+    "ruff": "0.17.4",
+    "tokenizers": "0.23.3",
+    "torch": "2.11.0+cu130",
+    "transformers": "5.20.2",
+    "trl": "1.17.1"
+  },
+  "model_weights_downloaded": false,
+  "new_dependency_violations": 0,
+  "notebook": "k230063riyabhart/tinymath-native-training-smoke",
+  "overlay_distributions": 21,
+  "overlay_lock": {
+    "path": "envs/kaggle/native-t4-20261128/training-overlay.lock.txt",
+    "sha256": "e99c478dd2df15169a9f544603276dcb828597edfacd5ee08ee3bdfb5b91af28"
+  },
+  "parameters_updated": true,
+  "physical_GPUs": [
+    [
+      "Tesla T4",
+      "580.178.04"
+    ],
+    [
+      "Tesla T4",
+      "580.178.04"
+    ]
+  ],
+  "production_SFT_implemented_or_qualified": false,
+  "provider_docker_image_reported": "gcr.io/kaggle-private-byod/python@sha256:fc720c15545eb096a510e1f085b17fc118387a007599424d953a4f327b71cacf",
+  "quota": {
+    "at_utc": "2026-11-28T18:38:47.377036+00:00",
+    "pay_to_scale_enabled": false,
+    "remaining_seconds": 107874.626,
+    "reserved_seconds": 0.0,
+    "status": "COMPLETE",
+    "this_job_quota_seconds": 87.014,
+    "used_seconds_total": 125.374
+  },
+  "random_model_parameters": 12384,
+  "source_proof": {
+    "files_sha256": {
+      "constraints.PROPOSED.txt": "bb094b6ae12dbc4a810432cf0e3ee28e72c9ecafeb2d73ec216182c2f6e16f84",
+      "profile.PROPOSED.json": "65a9f5a8f3165c7ed257b7802e47ff90063aa08c96ff647c7dcfc6849fef4b02",
+      "training-overlay.PROPOSED.txt": "9efb5b1cfab44a91258db0fd14c1eff9245d2d69b9dafbc8d8850a19902a429f",
+      "training_smoke.py": "c38b28668218de6c12f1423858b7cb0fa544207fa7480e3e85221f644a5d84a3",
+      "validate_training.py": "f238bb51923ac0dc63d7011712f2ac7d054c6d49793fd98491037d9a4fdd8e18"
+    },
+    "source_commit": "4be9006480ae4505da9225da6de5e292861e7976"
+  },
+  "status": "SYNTHETIC_T4_TRAINING_ENVIRONMENT_PASSED",
+  "system_packages_modified": false,
+  "top_level_distribution_hashes_match_official_release_metadata": true,
+  "version": 1,
+  "visible_compute_devices": 1
+}

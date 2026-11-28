@@ -111,3 +111,21 @@ git apply --unidiff-zero docs/kaggle_native_runtime_PROPOSED.patch
 
 The regenerated patch produces exactly the same target bytes exercised by the
 51 passing synthetic tests; reapplication and all after-file hashes were checked.
+
+
+## Completed Rayyan-owned prerequisite repairs
+
+HO-02's two original hashes now verify after bytecode quarantine and44 utility
+tests; T4.1 is READY without replacing the handoff or its acknowledgements.
+The missing packages have been installed and validated in an isolated real T4
+environment, with a genuine21-distribution overlay lock and unchanged core pins.
+Completion-only masking, supervised EOS, two fp16-autocast SFT updates on a tiny
+random model and a bitsandbytes GPU optimizer update passed. Source/archive
+hashes and all11 driver artifacts were independently verified. Resources are
+released. Evidence: results/runs/kaggle-native-training-smoke-20261128.json.
+The8 inherited base pip-check warnings remain unchanged and are recorded.
+
+These results address environment compatibility using synthetic fixtures only.
+They do not implement the production trainer, qualify canonical inference,
+authorize a pilot or adopt this runtime amendment. Rija's review/application of
+the owned-code patch and the normal joint amendment remain the next boundary.

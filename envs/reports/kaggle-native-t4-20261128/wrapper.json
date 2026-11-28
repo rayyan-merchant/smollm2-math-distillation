@@ -1,0 +1,17 @@
+{
+  "worker_returncode": 0,
+  "wrapper_seconds": 80.98717927932739,
+  "source_proof": {
+    "source_commit": "4be9006480ae4505da9225da6de5e292861e7976",
+    "files_sha256": {
+      "validate_training.py": "f238bb51923ac0dc63d7011712f2ac7d054c6d49793fd98491037d9a4fdd8e18",
+      "training_smoke.py": "c38b28668218de6c12f1423858b7cb0fa544207fa7480e3e85221f644a5d84a3",
+      "profile.PROPOSED.json": "65a9f5a8f3165c7ed257b7802e47ff90063aa08c96ff647c7dcfc6849fef4b02",
+      "constraints.PROPOSED.txt": "bb094b6ae12dbc4a810432cf0e3ee28e72c9ecafeb2d73ec216182c2f6e16f84",
+      "training-overlay.PROPOSED.txt": "9efb5b1cfab44a91258db0fd14c1eff9245d2d69b9dafbc8d8850a19902a429f"
+    }
+  },
+  "physical_GPU_allocation": 2,
+  "downloaded_model_weights": false,
+  "benchmark_data_read": false
+}

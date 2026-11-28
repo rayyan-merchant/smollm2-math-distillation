@@ -256,6 +256,7 @@
     }
   ],
   "core_constraints": "envs/kaggle/native-t4-20261128/constraints.PROPOSED.txt",
+  "followup_real_GPU_evidence": "results/runs/kaggle-native-training-smoke-20261128.json",
   "installed_or_GPU_qualified": false,
   "physical_T4_count": 2,
   "planned_provider_seconds": 600,

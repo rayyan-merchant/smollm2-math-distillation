@@ -2,7 +2,7 @@
 +++ b/docs/t26_canonical_hf_v1_proposed.md
 @@ -15 +15 @@
 -| Python/stack | Proposed historical HF stack: Python 3.13.16, Torch 2.15.0+cu132, Transformers 5.22.2, Tokenizers 0.23.3, NumPy 2.5.4, CUDA 13.2. Actual installed sources/versions still need review; do not upgrade or edit Rayyan's environments silently |
-+| Python/stack | Proposed historical HF stack: Python 3.13.16, Torch 2.11.0+cu130, Transformers 5.20.2, Tokenizers 0.23.3, NumPy 2.1.3, CUDA 13.0. Actual installed sources/versions still need review; do not upgrade or edit Rayyan's environments silently |
++| Python/stack | Proposed Kaggle-native HF stack (amendment): Python 3.13.16, Torch 2.11.0+cu130, Transformers 5.20.2, Tokenizers 0.23.3, NumPy 2.1.3, CUDA 13.0. Actual installed sources/versions still need review; do not upgrade or edit Rayyan's environments silently |
 @@ -24 +24 @@
 -Installed-source review targets Transformers 5.22.2's class-dispatched `_sample`
 +Installed-source review targets Transformers 5.20.2's class-dispatched `_sample`

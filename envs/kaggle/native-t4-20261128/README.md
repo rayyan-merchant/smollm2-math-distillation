@@ -63,3 +63,28 @@ project venv now redirects its bytecode to `.cache/pycache`. Other development
 sessions should likewise set `PYTHONPYCACHEPREFIX` outside source/tests (or set
 `PYTHONDONTWRITEBYTECODE=1`) before imports or tests. Both hashes still matched
 after44 utility tests; T4.1 readiness is now READY. This does not start that task.
+
+
+## Actual T4 result and frozen overlay
+
+Private Kaggle notebook k230063riyabhart/tinymath-native-training-smoke version1
+passed the isolated diagnostic at source4be9006. The five additions imported at
+the exact candidate versions, all four base constraints stayed fixed, completion
+masking/EOS checks passed and two fp16-autocast SFT steps updated parameters on a
+random12,384-parameter model. A bitsandbytes8bit CUDA optimizer step also passed.
+The worker completed in80.987s;87.014quota seconds were used and resources released.
+Raw receipts are under envs/reports/kaggle-native-t4-20261128 and the verified
+summary is results/runs/kaggle-native-training-smoke-20261128.json.
+
+`training-overlay.lock.txt` is the genuine21-distribution overlay freeze written
+only after those checks. Pair it with `constraints.PROPOSED.txt` and a verified
+matching Kaggle base; it is not a standalone full-environment requirements file.
+`training-overlay.metadata.json` preserves source/input/lock hashes and the image
+reported by Kaggle. Recreate the isolated overlay from the frozen lock in each
+future authorized job rather than relying on a stopped session's temporary venv.
+
+The inherited base has8 pip-check warnings in unrelated packages. They are saved
+in the evidence and unchanged by this overlay: the claim is no NEW dependency
+violations, not a clean whole-image pip check. Production SFT, native student
+prompt masking, canonical inference/cache qualification, runtime amendment
+adoption and all task/pool gates remain separate.

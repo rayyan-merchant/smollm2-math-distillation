@@ -24,11 +24,13 @@
   "canonical_evaluator_qualified": false,
   "historical_env_locks_replaced": false,
   "human_request": "Rayyan requested alignment with measured Kaggle stack for future training",
+  "inherited_base_dependency_warnings": 8,
   "installed_hf_generation_source": {
     "bytes": 242701,
     "sha256": "7944240ff1ee27a7b3acc16571b7a480cc14f16e7222aeb1a79d289ebc96e3ea"
   },
   "live_decoder_cache_verified": false,
+  "missing_after_validated_overlay_setup": [],
   "observed_training_dependencies": {
     "PyYAML": "6.0.3",
     "accelerate": "1.15.0",
@@ -41,6 +43,7 @@
     "sympy": "1.14.0"
   },
   "old_v2_capture_relabelled_as_pass": false,
+  "overlay_is_ephemeral_recreate_in_each_authorized_job": true,
   "profile_id": "kaggle-native-t4-20261128-v1",
   "provider": {
     "accelerator": "NvidiaTeslaT4",
@@ -57,18 +60,22 @@
     "Both leads approve exact runtime amendment",
     "Rija reviews installed 5.20.2 source/observer/cache bindings and applies owned-code patch",
     "New source-bound infrastructure capture; preserve failed earlier receipt",
-    "Resolve training overlay without changing base constraints",
-    "Separate authorized tiny synthetic forward/backward/optimizer smoke and dependency imports; freeze resulting lock after actual passes",
     "Fresh request/source/runtime bindings; both FREEZE and separate pilot LAUNCH remain required"
   ],
   "status": "PROPOSED_NOT_ADOPTED",
-  "training_overlay_missing": [
+  "training_overlay_required_additions": [
     "trl",
     "bitsandbytes",
     "mlflow",
     "math-verify",
     "ruff"
   ],
-  "training_overlay_versions_resolved": false,
-  "training_smoke_passed": false
+  "training_overlay_versions_resolved": true,
+  "training_smoke_evidence": "results/runs/kaggle-native-training-smoke-20261128.json",
+  "training_smoke_passed": true,
+  "training_smoke_scope": "Random12,384-parameter model, synthetic word pairs, two fp16-autocast SFT steps and one bitsandbytes optimizer step; not production student training",
+  "validated_overlay_lock": {
+    "path": "envs/kaggle/native-t4-20261128/training-overlay.lock.txt",
+    "sha256": "e99c478dd2df15169a9f544603276dcb828597edfacd5ee08ee3bdfb5b91af28"
+  }
 }
