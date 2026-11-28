@@ -1,0 +1,18 @@
+# Discovery input only. Resolve under constraints.PROPOSED.txt in an isolated environment.
+# Pin/freeze added dependencies only after real compatibility and training smoke checks.
+# Discovery inputs. Exact versions are frozen only after Kaggle smoke tests pass.
+torch
+transformers
+trl
+datasets
+accelerate
+bitsandbytes
+mlflow
+math-verify
+sympy
+numpy
+pandas
+scikit-learn
+pyyaml
+pytest
+ruff

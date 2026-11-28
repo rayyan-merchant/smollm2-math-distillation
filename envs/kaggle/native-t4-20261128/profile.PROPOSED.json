@@ -1,0 +1,73 @@
+{
+  "base_image_observation": {
+    "devices": [
+      [
+        "Tesla T4",
+        "580.178.04"
+      ],
+      [
+        "Tesla T4",
+        "580.178.04"
+      ]
+    ],
+    "packages": {
+      "numpy": "2.1.3",
+      "tokenizers": "0.23.3",
+      "torch": "2.11.0+cu130",
+      "transformers": "5.20.2"
+    },
+    "python": "3.13.16",
+    "torch_cuda_build": "13.0"
+  },
+  "canonical_evaluator_qualified": false,
+  "historical_env_locks_replaced": false,
+  "human_request": "Rayyan requested alignment with measured Kaggle stack for future training",
+  "installed_hf_generation_source": {
+    "bytes": 242701,
+    "sha256": "7944240ff1ee27a7b3acc16571b7a480cc14f16e7222aeb1a79d289ebc96e3ea"
+  },
+  "live_decoder_cache_verified": false,
+  "observed_training_dependencies": {
+    "PyYAML": "6.0.3",
+    "accelerate": "1.15.0",
+    "datasets": "4.8.5",
+    "pandas": "2.3.3",
+    "peft": "0.21.2",
+    "pytest": "8.4.2",
+    "safetensors": "0.8.0",
+    "scikit-learn": "1.6.1",
+    "sympy": "1.14.0"
+  },
+  "old_v2_capture_relabelled_as_pass": false,
+  "profile_id": "kaggle-native-t4-20261128-v1",
+  "provider": {
+    "accelerator": "NvidiaTeslaT4",
+    "charging_source": "https://www.kaggle.com/discussions/product-feedback/361104#1995818",
+    "physical_gpu_count": 2,
+    "planned_model_device": "cuda:0",
+    "quota_hours_per_session_hour": 1
+  },
+  "reference_receipt": {
+    "path": "results/runs/bl15-kaggle-v2/receipt.json",
+    "sha256": "0465b40156dd0704adeacf09c693f9fcf271cd96c798acdeee96a5d60ca497cd"
+  },
+  "requirements_before_adoption": [
+    "Both leads approve exact runtime amendment",
+    "Rija reviews installed 5.20.2 source/observer/cache bindings and applies owned-code patch",
+    "New source-bound infrastructure capture; preserve failed earlier receipt",
+    "Resolve training overlay without changing base constraints",
+    "Separate authorized tiny synthetic forward/backward/optimizer smoke and dependency imports; freeze resulting lock after actual passes",
+    "Refresh HO-02 only via supported lifecycle if its independent readiness hash issue is confirmed",
+    "Fresh request/source/runtime bindings; both FREEZE and separate pilot LAUNCH remain required"
+  ],
+  "status": "PROPOSED_NOT_ADOPTED",
+  "training_overlay_missing": [
+    "trl",
+    "bitsandbytes",
+    "mlflow",
+    "math-verify",
+    "ruff"
+  ],
+  "training_overlay_versions_resolved": false,
+  "training_smoke_passed": false
+}
