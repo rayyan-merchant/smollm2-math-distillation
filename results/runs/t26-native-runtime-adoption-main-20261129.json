@@ -1,0 +1,14 @@
+{
+  "date": "2026-11-29",
+  "PR": 38,
+  "merged_main_commit": "00a869eec92f2e7f5f46b4afe0f9c1b357d902cb",
+  "runtime_approval_receipt": "results/runs/t26-native-runtime-joint-approval-20261129.json",
+  "acceptance_receipt": "results/runs/t26-native-runtime-adoption-acceptance-20261129.json",
+  "D20": "DECIDED",
+  "D21": "TBD",
+  "BL0018": "closed by official blocker.py after adopted review/application cause removed",
+  "BL0015": "open; fresh runtime/accounting evidence remains required",
+  "new_GPU_execution_authorized": false,
+  "pilot_launched": false,
+  "HO07": "not published"
+}

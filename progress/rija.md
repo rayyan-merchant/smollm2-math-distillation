@@ -920,3 +920,9 @@ a new model-free infrastructure request, exact adopted source b84aacb, original
 collector from36cfcaa,240s worker/600s provider cap/1200s conservative quota
 reservation, physicalT4x2. Request is NOT authorized or launched; exact SHA256
 9dc36e23f7798c49982cf6c46b1181accc86ffd7930a481a01df85b78dbec642.
+
+PR38 merged on main at00a869eec92f2e7f5f46b4afe0f9c1b357d902cb; verified D20DECIDED/D21TBD and approved patch hash.
+Official blocker.py closed onlyBL0018 because owned patch/source review and joint
+adoption are complete. BL0015 staysopen for fresh actual runtime/accounting and
+resource prerequisites. No pilot or live-cache qualification claimed. The next
+model-free request remains inert pending separate exact resource authorization.
