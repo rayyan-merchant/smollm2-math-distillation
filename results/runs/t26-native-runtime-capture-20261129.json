@@ -1,0 +1,270 @@
+{
+  "request_sha256": "9dc36e23f7798c49982cf6c46b1181accc86ffd7930a481a01df85b78dbec642",
+  "at_utc": "2026-11-28T19:58:27.988362+00:00",
+  "account": "syedarijaali",
+  "before_quota": {
+    "used_seconds": 0.0,
+    "total_seconds": 108000.0,
+    "reserved_seconds": 0.0,
+    "pay_to_scale_enabled": false
+  },
+  "interactive_absence_confirmation_verbatim": "Confirmed\u2014no other interactive GPU session is running",
+  "human_confirmation_source": "User reply to prelaunch no-overlap question in this conversation",
+  "provider_timeout_seconds": 600,
+  "worker_timeout_seconds": 240,
+  "conservative_quota_reservation_seconds": 1200,
+  "status": "QUEUED_WAITING_PROVIDER_NOT_ACCEPTED",
+  "ref": "/code/syedarijaali/tinymath-native-runtime-capture-20261129",
+  "url": "https://www.kaggle.com/code/syedarijaali/tinymath-native-runtime-capture-20261129",
+  "version": 1,
+  "kernel_id": 148155643,
+  "error": null,
+  "notebook": "syedarijaali/tinymath-native-runtime-capture-20261129",
+  "authorization_receipt": "results/runs/t26-native-runtime-capture-authorization-20261129.json",
+  "transport_proof": {
+    "request_sha256": "9dc36e23f7798c49982cf6c46b1181accc86ffd7930a481a01df85b78dbec642",
+    "source_commit": "b84aacb6bc0a3a94bd32a25d2b9bf55a5562303d",
+    "source_files": {
+      "src/tinymath/eval/canonical_hf.py": "ee7ee94fbab8497d4cd60600d7c99d9179a26f2025716510b064aa15564e9048",
+      "src/tinymath/eval/runtime_source_audit.py": "efcf9e0cfe64274c1f57e7403f69e7090f7af0d31994e2f952cd8d32cf6d71f5",
+      "src/tinymath/__init__.py": "2d077509f4b1a9983b6aee98776b3df2cad22fc408011f1aafccb5cdf18804be",
+      "src/tinymath/eval/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "collector_sha256": "c18c49558208b0ed44e3bacd440ba404861122de1bae9e5120ddae01413d88a9",
+    "genuine_git_objects_verified": 73,
+    "source_blob_count": 4,
+    "archive_bytes": 62886,
+    "archive_sha256": "c92fb450205647229d225da64ebb554352de91f8ce687e51d9e4c1b1c4563f53",
+    "local_sparse_checkout_clean": true,
+    "data_or_models_included": false
+  },
+  "provider_saved_metadata": {
+    "ref": "syedarijaali/tinymath-native-runtime-capture-20261129",
+    "current_version_number": 1,
+    "is_private": true,
+    "enable_gpu": true,
+    "enable_internet": false,
+    "enable_tpu": false,
+    "docker_image": "gcr.io/kaggle-private-byod/python@sha256:fc720c15545eb096a510e1f085b17fc118387a007599424d953a4f327b71cacf",
+    "machine_shape": "NvidiaTeslaT4",
+    "dataset_data_sources": [],
+    "kernel_data_sources": [],
+    "competition_data_sources": [],
+    "model_data_sources": [],
+    "checked_at_utc": "2026-11-28T20:02:49.724174+00:00"
+  },
+  "observations": [
+    {
+      "at_utc": "2026-11-28T19:58:53.139590+00:00",
+      "status": "KernelWorkerStatus.QUEUED",
+      "failure_message": null,
+      "quota_used_seconds": 0.0,
+      "quota_reserved_seconds": 0.0,
+      "quota_remaining_seconds": 108000.0,
+      "pay_to_scale_enabled": false
+    },
+    {
+      "at_utc": "2026-11-28T19:59:35.036052+00:00",
+      "status": "KernelWorkerStatus.QUEUED",
+      "failure_message": null,
+      "quota_used_seconds": 0.0,
+      "quota_reserved_seconds": 0.0,
+      "quota_remaining_seconds": 108000.0,
+      "pay_to_scale_enabled": false
+    },
+    {
+      "at_utc": "2026-11-28T20:00:25.677586+00:00",
+      "status": "KernelWorkerStatus.QUEUED",
+      "failure_message": null,
+      "quota_used_seconds": 0.0,
+      "quota_reserved_seconds": 0.0,
+      "quota_remaining_seconds": 108000.0,
+      "pay_to_scale_enabled": false
+    },
+    {
+      "at_utc": "2026-11-28T20:01:30.918756+00:00",
+      "status": "KernelWorkerStatus.QUEUED",
+      "failure_message": null,
+      "quota_used_seconds": 0.0,
+      "quota_reserved_seconds": 0.0,
+      "quota_remaining_seconds": 108000.0,
+      "pay_to_scale_enabled": false
+    },
+    {
+      "at_utc": "2026-11-28T20:02:29.978002+00:00",
+      "status": "KernelWorkerStatus.QUEUED",
+      "failure_message": null,
+      "quota_used_seconds": 0.0,
+      "quota_reserved_seconds": 0.0,
+      "quota_remaining_seconds": 108000.0,
+      "pay_to_scale_enabled": false
+    },
+    {
+      "at_utc": "2026-11-28T20:03:44.127091+00:00",
+      "status": "KernelWorkerStatus.QUEUED",
+      "failure_message": null,
+      "quota_used_seconds": 0.0,
+      "quota_reserved_seconds": 0.0,
+      "quota_remaining_seconds": 108000.0,
+      "pay_to_scale_enabled": false
+    },
+    {
+      "at_utc": "2026-11-28T20:04:37.731205+00:00",
+      "status": "KernelWorkerStatus.QUEUED",
+      "failure_message": null,
+      "quota_used_seconds": 0.0,
+      "quota_reserved_seconds": 0.0,
+      "quota_remaining_seconds": 108000.0,
+      "pay_to_scale_enabled": false
+    },
+    {
+      "at_utc": "2026-11-28T20:05:52.181527+00:00",
+      "status": "KernelWorkerStatus.QUEUED",
+      "failure_message": null,
+      "quota_used_seconds": 0.0,
+      "quota_reserved_seconds": 0.0,
+      "quota_remaining_seconds": 108000.0,
+      "pay_to_scale_enabled": false
+    },
+    {
+      "at_utc": "2026-11-28T20:06:48.025068+00:00",
+      "status": "KernelWorkerStatus.QUEUED",
+      "failure_message": null,
+      "quota_used_seconds": 0.0,
+      "quota_reserved_seconds": 0.0,
+      "quota_remaining_seconds": 108000.0,
+      "pay_to_scale_enabled": false
+    },
+    {
+      "at_utc": "2026-11-28T20:07:30.598623+00:00",
+      "status": "KernelWorkerStatus.QUEUED",
+      "failure_message": null,
+      "quota_used_seconds": 0.0,
+      "quota_reserved_seconds": 0.0,
+      "quota_remaining_seconds": 108000.0,
+      "pay_to_scale_enabled": false
+    },
+    {
+      "at_utc": "2026-11-28T20:08:22.840708+00:00",
+      "status": "KernelWorkerStatus.QUEUED",
+      "failure_message": null,
+      "quota_used_seconds": 0.0,
+      "quota_reserved_seconds": 0.0,
+      "quota_remaining_seconds": 108000.0,
+      "pay_to_scale_enabled": false
+    },
+    {
+      "at_utc": "2026-11-28T20:09:19.394545+00:00",
+      "status": "KernelWorkerStatus.QUEUED",
+      "failure_message": null,
+      "quota_used_seconds": 0.0,
+      "quota_reserved_seconds": 0.0,
+      "quota_remaining_seconds": 108000.0,
+      "pay_to_scale_enabled": false
+    },
+    {
+      "at_utc": "2026-11-28T20:10:16.218290+00:00",
+      "status": "KernelWorkerStatus.QUEUED",
+      "failure_message": null,
+      "quota_used_seconds": 0.0,
+      "quota_reserved_seconds": 0.0,
+      "quota_remaining_seconds": 108000.0,
+      "pay_to_scale_enabled": false
+    },
+    {
+      "at_utc": "2026-11-28T20:11:08.075049+00:00",
+      "status": "KernelWorkerStatus.QUEUED",
+      "failure_message": null,
+      "quota_used_seconds": 0.0,
+      "quota_reserved_seconds": 0.0,
+      "quota_remaining_seconds": 108000.0,
+      "pay_to_scale_enabled": false
+    },
+    {
+      "at_utc": "2026-11-28T20:12:26.967862+00:00",
+      "status": "KernelWorkerStatus.QUEUED",
+      "failure_message": null,
+      "quota_used_seconds": 0.0,
+      "quota_reserved_seconds": 0.0,
+      "quota_remaining_seconds": 108000.0,
+      "pay_to_scale_enabled": false
+    },
+    {
+      "at_utc": "2026-11-28T20:13:32.693360+00:00",
+      "status": "KernelWorkerStatus.QUEUED",
+      "failure_message": null,
+      "quota_used_seconds": 0.0,
+      "quota_reserved_seconds": 0.0,
+      "quota_remaining_seconds": 108000.0,
+      "pay_to_scale_enabled": false
+    },
+    {
+      "at_utc": "2026-11-28T20:14:36.261088+00:00",
+      "status": "KernelWorkerStatus.QUEUED",
+      "failure_message": null,
+      "quota_used_seconds": 0.0,
+      "quota_reserved_seconds": 0.0,
+      "quota_remaining_seconds": 108000.0,
+      "pay_to_scale_enabled": false
+    },
+    {
+      "at_utc": "2026-11-28T20:15:35.888574+00:00",
+      "status": "KernelWorkerStatus.QUEUED",
+      "failure_message": null,
+      "quota_used_seconds": 0.0,
+      "quota_reserved_seconds": 0.0,
+      "quota_remaining_seconds": 108000.0,
+      "pay_to_scale_enabled": false
+    },
+    {
+      "at_utc": "2026-11-28T20:16:46.470720+00:00",
+      "status": "KernelWorkerStatus.QUEUED",
+      "failure_message": null,
+      "quota_used_seconds": 0.0,
+      "quota_reserved_seconds": 0.0,
+      "quota_remaining_seconds": 108000.0,
+      "pay_to_scale_enabled": false
+    },
+    {
+      "at_utc": "2026-11-28T20:17:34.857898+00:00",
+      "status": "KernelWorkerStatus.QUEUED",
+      "failure_message": null,
+      "quota_used_seconds": 0.0,
+      "quota_reserved_seconds": 0.0,
+      "quota_remaining_seconds": 108000.0,
+      "pay_to_scale_enabled": false
+    },
+    {
+      "at_utc": "2026-11-28T20:18:51.412568+00:00",
+      "status": "KernelWorkerStatus.QUEUED",
+      "failure_message": null,
+      "quota_used_seconds": 0.0,
+      "quota_reserved_seconds": 0.0,
+      "quota_remaining_seconds": 108000.0,
+      "pay_to_scale_enabled": false
+    }
+  ],
+  "actual_runtime_pass": false,
+  "live_decoder_cache_verified": false,
+  "BL0015_closed": false,
+  "GPU_jobs_submitted": 1,
+  "inference_or_training_performed": false,
+  "worker_wrapper_sha256": "16107850ce464af96e87911612b6a5b0f0979b3daaca4095b457025a513e117a",
+  "CPU_transport_roundtrip": "passed",
+  "private_saved_script_is_retrievable_at_notebook_version": 1,
+  "latest_provider_observation": {
+    "at_utc": "2026-11-28T20:18:51.412568+00:00",
+    "status": "KernelWorkerStatus.QUEUED",
+    "failure_message": null,
+    "quota_used_seconds": 0.0,
+    "quota_reserved_seconds": 0.0,
+    "quota_remaining_seconds": 108000.0,
+    "pay_to_scale_enabled": false
+  },
+  "queue_elapsed_seconds_at_last_observation": 1223.424206,
+  "execution_log_available": false,
+  "execution_log_observation": "Official kernels_logs returned empty string during queue wait; no execution result available.",
+  "GPU_resources_reported_reserved_at_last_observation": 0,
+  "duplicate_submissions": 0,
+  "remaining_external_prerequisite": "Kaggle must start the already-authorized job and produce terminal output; then verify runtime/source hashes and actual quota delta before claiming acceptance."
+}

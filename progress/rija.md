@@ -926,3 +926,39 @@ Official blocker.py closed onlyBL0018 because owned patch/source review and join
 adoption are complete. BL0015 staysopen for fresh actual runtime/accounting and
 resource prerequisites. No pilot or live-cache qualification claimed. The next
 model-free request remains inert pending separate exact resource authorization.
+
+## 2026-11-29 — exact model-free recapture authorized; staged, not launched
+
+Rija personally authorizes and explicitly reports Rayyan also authorizes exact
+request9dc36e23f7798c49982cf6c46b1181accc86ffd7930a481a01df85b78dbec642.
+Recorded genuine statements separately from historical inert request. Own-account
+quota check shows108000s remaining,0used/0reserved,pay-to-scale disabled. All
+successfully observed saved sessions terminal; four other status lookups returned
+404 and do not establish interactive absence. Asked human to confirm no competing
+interactive GPU draft, as required by approved request. Exact original source
+commit/tree objects and four allowlisted source blobs plus collector staged;
+CPU transport roundtrip/clean sparse-source proof pass. No models/data/credentials
+attached. Worker240s/provider600s/reservation1200s; no inference/training scope.
+Capture remains unsubmitted pending no-overlap confirmation and fresh quota
+recheck. Receipts: t26-native-runtime-capture-authorization-20261129.json and
+t26-native-runtime-capture-preflight-20261129.json under results/runs.
+
+User confirmed no other interactive GPU session on syedarijaali. Rechecked fresh
+quota:108000s available,0used/reserved,pay-to-scale disabled. Submitted exactly
+one private model-free capture, version1 at syedarijaali/tinymath-native-runtime-
+capture-20261129,240s worker/600s provider cap requested,1200s quota reservation.
+Provider saved metadata confirms exact image/GPU requested, private, internetoff,
+no dataset/model/kernel/competition attachments. Current observations QUEUED,
+quota0used/0reserved; no runtime pass asserted. Evidence:
+results/runs/t26-native-runtime-capture-20261129.json. No duplicate job or pilot.
+Prepared resource arithmetic at published1x: recovery7600s, recovery+baselines
+22800s; safety caps only, not measured inference time or resource approval.
+
+Provider queue persisted for over20minutes after submission. Latest saved receipt
+at20:18:51UTC/01:18:51PKT29November: QUEUED,0quota-used/0reserved,108000s available,
+pay-to-scalefalse. Official execution log empty. Runtime evidence remains absent,
+not failed or passed; BL0015 staysopen and T2.10 stayspartial. Existing single
+submission remains scheduled with original600s execution limit requested; no
+duplicate, cancellation, policy change, scope expansion or pilot launch. Once
+provider produces terminal output, verify allowlisted artifact hashes/source/
+versions/physical devices and before-after quota, then prepare exact FREEZE packet.
