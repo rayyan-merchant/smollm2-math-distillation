@@ -1,4 +1,4 @@
-# Measured Kaggle-native T4 profile — proposed
+# Measured Kaggle-native T4 profile â€” proposed
 
 Core versions come from the real BL-0015 v2 receipt, not guessed compatibility.
 The historical train/serve locks were also validated on Kaggle, in isolated
@@ -34,3 +34,32 @@ open pending adoption, real acceptance and the applicable installed-source revie
 
 No GPU run, package installation, model download, pilot FREEZE/LAUNCH or task
 completion is authorized by these files.
+
+
+## Bounded synthetic training diagnostic
+
+`validate_training.py` verifies the exact five source/input hashes and measured
+core packages before creating a fresh system-site-packages virtual environment
+without ensurepip. It installs only the pinned candidate additions from
+`training-overlay.PROPOSED.txt`, using the core constraints and an isolated public
+PyPI configuration. It rejects core drift and any new pip-check violation.
+System Python is never modified. The worker limit is480s and provider cap600s.
+
+`training_smoke.py` discovers the installed SFT API, creates a tiny random Llama
+configuration and a local tokenizer, checks completion masking and supervised
+EOS, and runs two fp16-autocast SFT optimizer steps on synthetic word sequences.
+It also exercises one bitsandbytes8bit optimizer step. Both allocated T4s remain
+recorded; only the child uses CUDA_VISIBLE_DEVICES=0 for one compute device.
+This does not claim a single-GPU allocation, canonical inference qualification,
+production SFT completion, real-data training or model quality. No model weights,
+student/tokenizer files or benchmark data are downloaded. A genuine overlay lock
+is written only if the actual imports, mask checks and CUDA steps pass.
+
+## Keep handoff directories immutable during development
+
+HO-02's two published hashes were restored by quarantining11 ignored bytecode
+files; the tracked artifacts and acknowledgements were unchanged. The local
+project venv now redirects its bytecode to `.cache/pycache`. Other development
+sessions should likewise set `PYTHONPYCACHEPREFIX` outside source/tests (or set
+`PYTHONDONTWRITEBYTECODE=1`) before imports or tests. Both hashes still matched
+after44 utility tests; T4.1 readiness is now READY. This does not start that task.

@@ -1,4 +1,6 @@
 {
+  "HO02_verification_restored": true,
+  "T4_1_readiness_after_cache_repair": "READY",
   "base_image_observation": {
     "devices": [
       [
@@ -57,7 +59,6 @@
     "New source-bound infrastructure capture; preserve failed earlier receipt",
     "Resolve training overlay without changing base constraints",
     "Separate authorized tiny synthetic forward/backward/optimizer smoke and dependency imports; freeze resulting lock after actual passes",
-    "Refresh HO-02 only via supported lifecycle if its independent readiness hash issue is confirmed",
     "Fresh request/source/runtime bindings; both FREEZE and separate pilot LAUNCH remain required"
   ],
   "status": "PROPOSED_NOT_ADOPTED",

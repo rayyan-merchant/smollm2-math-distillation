@@ -76,11 +76,12 @@ setup/GPU authorization, run a tiny synthetic forward/backward/optimizer smoke;
 then freeze the genuine resulting package lock and metadata. No benchmark rows
 or production training are part of that smoke.
 
-T4.1 is independently blocked by HO-02 utility/test directory-hash mismatches in
-the current readiness check. Audit the actual cause and use the supported handoff
-lifecycle if refresh is needed; this amendment does not revoke it, inherit an
-acknowledgement or permit training through that block. Training implementation
-files are not yet present. The new profile is preparation only.
+HO-02 readiness was repaired without changing its artifacts:11 ignored bytecode
+files were quarantined and the local venv redirects future bytecode outside the
+hashed directories. Both published hashes verify after44 utility tests, and T4.1
+is READY. No revocation or acknowledgement change was needed. Training
+implementation files are not yet present; the profile and synthetic environment
+diagnostic do not mark T4.1 complete.
 
 ## Approval and acceptance sequence
 
