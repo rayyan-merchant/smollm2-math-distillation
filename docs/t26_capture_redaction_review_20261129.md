@@ -1,5 +1,14 @@
 # Capture redaction correction — owner review required
 
+**Adoption update (29 November):** Both leads explicitly authorized the scoped
+two-file exception and backend retry. The exact correction is applied and published
+at `6a68171e4ef62e7274da78f49b71cc9dacbff338`; all 26 tests and normal ownership
+checks passed. Permanent roles/ownership and true Rija authorship are unchanged.
+BL-0019 is closed through the official script. Backend-only version 2 was submitted
+under request `1de01346dd3aa8f3aab19829d187ac49d63bac5b0a1dc9e7d192924d2c8a49ba`.
+BL-0015 remains open pending actual complete capture evidence. The original owner
+action/proposal and failed receipts below remain historical evidence.
+
 The authorized model-free capture reached terminal ERROR. All approved core pins,
 CUDA, the two Tesla T4s, clean source commit and installed HF generation source
 matched. All command exits were zero. Its worker took 16.741 seconds; the account
