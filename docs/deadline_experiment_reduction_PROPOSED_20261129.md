@@ -1,8 +1,37 @@
-# Deadline experiment reduction — joint decision proposal
+# Accelerated execution — consolidated joint governance proposal
 
-Status: PROPOSED, not adopted. Prepared 29 November 2026 before training.
-Both Rayyan and Rija must approve the exact proposal and the consistent governance
-patch before execution. This document supplies neither approval nor spending authority.
+Status: PROPOSED, not adopted. Consolidated 30 November 2026 before training.
+This supersedes the 29 November reduction-only proposal in the same PR #47.
+Both leads must approve the exact `accelerated_execution_governance_PROPOSED.patch`
+before applying it. No authoritative governance is changed on this branch.
+This document supplies neither approval nor spending authority.
+
+HF pilot update: Rayyan reports all 96 generations completed and passed evidence
+verification. Rija owns independent human review and D21; no additional student
+experiment is requested. This update records the supplied result, not an
+independent inspection of the private outputs or T2.10 completion.
+
+## Preparation permission: three existing-tooling task rows
+
+Add only T3.14 (Rayyan, data/teacher fixtures for T3.3-T3.13), T4.7 (Rayyan,
+training-runner fixtures for T4.2-T4.4) and T6.6 (Rija, verifier/loop fixtures for
+T6.2-T6.3). Each needs only completed T0.3, is CPU-only and uses existing
+check_ready/task.py. Do not reopen done T3.4 or duplicate existing PR44 work.
+T4.7 also permits CPU-only alignment of the existing T4.1 config, guards and
+tests with adopted D6/D13; its real GPU acceptance remains unchanged.
+
+Original production task rows, handoff producers, gates and decision dependencies
+stay identical. Prep completion cannot satisfy them. Synthetic-only acceptance
+covers mocks, resume/errors and tests proving production entrypoints reject
+missing parent/stage approval before real data/model/network/output access.
+Actual identity/freshness, scorer/renderer integration, pool acceptance, D19,
+teacher pilot/full Gate C/D7/D18 conditions, spending/transfer/GPU approval and
+final-test freeze stay enforced. No new coordination subsystem is introduced.
+
+HO-07 becomes an integration/execution dependency for these components, while
+the new preparation task grants only isolated CPU coding and tests after adoption.
+
+## Matched core experiment reduction
 
 Keep all five trained targets: V2, V3a, V4a, V3b and V4b. Keep all primary
 comparisons, locked evaluation sets, D14 raw/verified completion-token matching,
@@ -39,6 +68,31 @@ expand only on a measured affordable projection. Maintain separate API and Kaggl
 resource ledgers while aggregating paid liabilities under D16. This does not approve
 D7, D18, any API submission, dataset upload or GPU launch.
 
-Approval requested from each lead: “I, [name], approve the exact deadline reduction
-proposal at [commit/file SHA256] for joint adoption with its consistent governance
-and implementation changes. This is not experiment launch or spending approval.”
+## Deadline transport alternative, subject to joint adoption
+
+Two sequential Batch windows can consume up to 48 hours before the intervening
+teacher-pilot review, training and final evaluation. That is a risk against the
+2 December deadline, not a measured queue-time forecast. Include a bounded
+standard synchronous Responses option in the same D11 amendment. Preserve exact
+model, messages, sampling, output cap, pilot size, scoring and provenance; fix
+one transport for pilot/full with no automatic fallback. Concurrency is at most
+four and no greater than verified actual RPM/TPM and observed latency permit.
+Honor Retry-After, bound SDK/explicit attempts together and reconcile ambiguous
+submissions without regenerating successful candidates.
+
+Proposed conditional standard caps are $2 for 1,000 pilot attempts and $7 only
+for a possible 2,000 x two full case, with no retry inside those envelopes.
+They are not actual costs or approval. Current account limits, provider token
+bounds, exact manifests, price/ledger evidence and remaining-chain reservation
+must pass before requesting stage execution. D7/D18 still follow actual pilot.
+
+Approval requested from each lead: “I, [name], approve the exact consolidated
+accelerated-execution patch SHA256 [hash] in PR #47: three fixture-only
+preparation tasks, matched fixed-LR/two-epoch/common-seed reduction and bounded
+D11 transport alternative, with all original production prerequisites preserved.
+This is governance adoption approval, not experiment launch or spending approval.”
+
+The patch includes consistent decision/task/human guidance and four focused
+regression tests. Actual code guards and selection/statistics implementations
+must be updated under the newly authorized prep tasks after adoption; until
+then production continues to refuse unavailable prerequisites/settings.

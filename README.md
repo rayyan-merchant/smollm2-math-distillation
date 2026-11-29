@@ -36,7 +36,8 @@ sequence and the output/approval boundaries.
 1. **Locked inputs:** download accepted artifacts from the private team storage
    registered in configs/storage.yaml; verify the relevant handoffs. Existing
    locked splits are not rebuilt. Parameterized catalogs/gold remain private.
-2. **Student evaluation:** Rija completes the frozen HF pilot, D21, canonical
+2. **Student evaluation:** Rayyan reports the HF pilot completed with all 96
+   generations evidence-verified; Rija completes independent human review, D21, canonical
    qualification/applicable H19 review, Gate A and HO-07, then validation baselines
    and D19. Historical failed T2.6 is preserved; no new HF/vLLM substitution study
    is part of the deadline execution plan.

@@ -1,0 +1,80 @@
+{
+  "status": "CONSOLIDATED_PROPOSED_AMENDMENT_NOT_ADOPTED",
+  "client_date": "2026-11-30",
+  "base_commit": "9f2fc6920721d5f54e74ef52289252645a3099a7",
+  "patch_sha256": "041adcc9db576f3f42f1b34eff27d2680d6e1b7ee49b8c15db4ae33fbfa8167e",
+  "human_approvals": {
+    "rayyan": null,
+    "rija": null
+  },
+  "pilot": {
+    "generations": 96,
+    "completion_and_evidence_verification_reported_by": "Rayyan in 30 November user instruction",
+    "private_outputs_independently_inspected_in_this_work": false,
+    "independent_human_review_and_D21_owner": "rija",
+    "task_marked_done_by_this_work": false
+  },
+  "prep_tasks_proposed": {
+    "T3.14": "rayyan: data/teacher fixtures",
+    "T4.7": "rayyan: training runner fixtures",
+    "T6.6": "rija: verifier/loop fixtures"
+  },
+  "preview_checks": {
+    "graph": "79 tasks/26 handoffs/10 gates/21 decisions, no deadlocks",
+    "task_document_sync": "passed",
+    "coordination_and_three_isolation_cases_passed": 13,
+    "additional_final_policy_consistency_case_passed": 1,
+    "total_passed": 14,
+    "skipped": 0,
+    "patch_apply_check": "passed on unchanged governance",
+    "review": "Independent scoped review; corrected historical Batch approval attribution in proposed D11; finding resolved",
+    "final_policy_and_graph_metadata_recheck": "3 passed/1 deselected in0.82s after final CPU SFT-alignment clarification; original isolation proof unchanged"
+  },
+  "PR44": {
+    "old_head": "36f8b764b555bbcdfaf693176818093387024b04",
+    "new_head": "660d7037fa97cbc3e3ce2705c61c8b0cb722baf8",
+    "code_tests_docs_receipt_state_identical": true,
+    "progress_both_sections_preserved": true,
+    "ownership_check": "passed",
+    "github_raw_api_mergeable": true,
+    "github_raw_api_mergeable_state": "clean",
+    "peer_review_requested": "Srijaali",
+    "peer_review_completed": false,
+    "merged": false
+  },
+  "PR45": {
+    "head": "c2d58e4b77fe667a24838db79b81d186274ced00",
+    "cpu_inspection": "no blocking finding",
+    "existing_reported_tests": "110 passed/9 skipped; inspected, not rerun",
+    "ready_for_cpu_peer_review": true,
+    "peer_review_requested": "Srijaali",
+    "peer_approval_recorded_by_this_work": false,
+    "gpu_acceptance_claimed": false
+  },
+  "deadline_transport_proposal": {
+    "batch_possible_sequential_windows_hours": 48,
+    "standard_max_concurrency": 4,
+    "actual_account_RPM_TPM_verified": false,
+    "pilot_attempts_no_retry": 1000,
+    "pilot_conditional_ceiling_usd": "1.5488",
+    "pilot_proposed_cap_usd": "2.00",
+    "possible_minimum_full_attempts_no_retry": 4000,
+    "full_conditional_ceiling_usd": "6.1952",
+    "full_proposed_cap_usd": "7.00",
+    "execution_authorized": false
+  },
+  "production_prerequisites_changed": false,
+  "active_governance_changed": false,
+  "api_calls": 0,
+  "gpu_jobs": 0,
+  "data_uploaded": false,
+  "files": {
+    "README.md": "e2938dc0d4b1a778400b4b564be1a58daa455e18cc1d9a5dcac9898dea42758d",
+    "jobs.md": "772bc2c2671266f57321dced362b6b0ca875b2efdea7ff8dba12bd4ccc27088f",
+    "docs/deadline_execution_board_20261129.md": "807a3a688621552b4acd38142f5e8bfb7754da14e4dc15de419cf0ba03215a25",
+    "docs/deadline_experiment_reduction_PROPOSED_20261129.md": "998f8bfe943313c19755c1f4cacb4991a2d5671a79aa3470f718f01e7411eaf8",
+    "docs/t35_execution_packet_20261129.md": "d6327bab44bab6484de4001cc943ce5f59c3ef808a8cc88819aca76fab82993a",
+    "docs/accelerated_execution_governance_PROPOSED.patch": "041adcc9db576f3f42f1b34eff27d2680d6e1b7ee49b8c15db4ae33fbfa8167e"
+  },
+  "T4_1_config_alignment": "Existing PR45 hardcodes old D6 grid; T4.7 explicitly permits fixture-only config/guard/test alignment after adoption. Real T4.1 acceptance unchanged."
+}
