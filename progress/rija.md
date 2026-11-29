@@ -1063,3 +1063,22 @@ Official script opened BL0020 for joint controller-side verified-readiness/remot
 question-only boundary review; no missing handoff substituted, answer data uploaded,
 guard bypassed or source-policy change implemented. Proposal and exact hashes:
 docs/t26_pilot_freeze_review_20261129.md. Not FREEZE-ready, not launched.
+
+## 2026-11-29 T2.10 partial — approved controller boundary implemented and CPU tested
+
+Recorded genuine Rija approval against Rayyan68ec72d scope/resource PLANNING.
+Implemented controller-verified-ho06-v1 in owned hf_prepare/canonical_hf only:
+actual official controller checks over complete coordination membership/tags,
+exact request/sample/source/run receipt, both FREEZE and separate LAUNCH binding,
+fresh pre-submission revalidation and one-shot marker,5min submission/24h queue
+limits,strict five-JSON payload rejecting data/gold/duplicate keys. No generic
+skip; all native runtime/model/tokenizer/cache/provenance guards retained.
+55 new boundary cases. Targeted676passed/4skipped; full repository CPU suite
+1128passed/9skipped(312.17s). Graph/docs/Ruff/whitespace passed. Full run had a
+long coordination simulation, then passed unchanged; no governance/harness fix.
+Evidence results/runs/t26-controller-boundary-implementation-20261129.json.
+Original48 IDs/prompts/tokens retained; old request intentionally not rebound to
+unreviewed/unmerged source. BL0020 remainsopen for actual implementation review/
+adoption,then scripted closure and final clean-main source rebind. No GPU job,
+upload,real READY receipt,FREEZE,LAUNCH,D21 or HO07 publication. Next Rayyan
+reviews exact PR46 implementation; both review final source before FREEZE.

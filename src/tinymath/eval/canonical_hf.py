@@ -529,6 +529,8 @@ def run(
     tokenizer_root: Path,
     out: Path,
     freeze: dict | None = None,
+    controller_preflight: dict | None = None,
+    submission: dict | None = None,
 ) -> None:
     validate_request(request)
     bindings = request["bindings"]
@@ -587,9 +589,29 @@ def run(
             "confirmed accounting/quota and reviewed whole-chain reservation required"
         )
     task = "T2.10" if request["kind"] == "pilot" else "T2.11"
-    subprocess.run([sys.executable, str(ROOT / "scripts/coord/check_ready.py"), task], check=True)
+    if controller_preflight is None:
+        if (submission is not None or "controller_preflight_sha256" in freeze
+            or "controller_preflight_sha256" in authorization):
+            raise PermissionError("controller evidence missing; no local fallback")
+        subprocess.run(
+            [sys.executable, str(ROOT / "scripts/coord/check_ready.py"), task], check=True
+        )
+    else:
+        from tinymath.eval.hf_prepare import (
+            validate_controller_approvals,
+            validate_controller_preflight,
+            validate_submission,
+        )
+
+        validate_controller_approvals(request, controller_preflight, freeze, authorization)
+        validate_controller_preflight(request, controller_preflight, root=ROOT)
+        if submission is None:
+            raise PermissionError("fresh one-run submission evidence required")
+        validate_submission(request, controller_preflight, freeze, authorization, submission)
     if out.exists() or out.resolve().is_relative_to(ROOT):
         raise ValueError("fresh private output directory required")
+    if controller_preflight is not None and out.name != controller_preflight["run_id"]:
+        raise ValueError("remote output must retain the single approved run name")
     if platform.python_version() != SETTINGS["python"]:
         raise ValueError("installed Python differs from frozen protocol")
     for package in ("torch", "transformers", "tokenizers", "numpy"):
@@ -616,6 +638,9 @@ def run(
     must_bind.update(SCORING_SOURCES)
     if not must_bind <= bindings["source_files"].keys():
         raise ValueError("canonical source manifest incomplete")
+    if (controller_preflight is not None
+        and "src/tinymath/eval/hf_prepare.py" not in bindings["source_files"]):
+        raise ValueError("controller implementation must be source-bound")
     verify_files(ROOT, bindings["source_files"])
     actual_commit = subprocess.check_output(
         ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True
@@ -668,6 +693,10 @@ def run(
                 "bindings": bindings,
                 "runtime": runtime,
                 "authorization_sha256": digest(authorization),
+                "controller_preflight_sha256": (
+                    digest(controller_preflight) if controller_preflight is not None else None
+                ),
+                "submission_sha256": digest(submission) if submission is not None else None,
                 "worker_elapsed_seconds": time.perf_counter() - started,
                 "predictions_sha256": file_hash(out / "predictions.jsonl"),
                 "versions": {
@@ -703,14 +732,34 @@ def main() -> None:
     parser.add_argument("--model-snapshot", type=Path, required=True)
     parser.add_argument("--tokenizer-snapshot", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--controller-preflight", type=Path)
+    parser.add_argument("--submission", type=Path)
+    parser.add_argument("--controller-payload", type=Path)
     args = parser.parse_args()
+    request = json.loads(args.request.read_text())
+    authorization = json.loads(args.authorization.read_text())
+    freeze = json.loads(args.freeze.read_text())
+    preflight = (
+        json.loads(args.controller_preflight.read_text()) if args.controller_preflight else None
+    )
+    submission = json.loads(args.submission.read_text()) if args.submission else None
+    if any(x is not None for x in (preflight, submission, args.controller_payload)):
+        if preflight is None or submission is None or args.controller_payload is None:
+            parser.error("complete controller receipt/submission/payload required")
+        from tinymath.eval.hf_prepare import validate_transfer_payload
+
+        validate_transfer_payload(
+            args.controller_payload, request, preflight, freeze, authorization, submission
+        )
     run(
-        json.loads(args.request.read_text()),
-        json.loads(args.authorization.read_text()),
+        request,
+        authorization,
         args.model_snapshot,
         args.tokenizer_snapshot,
         args.out,
-        json.loads(args.freeze.read_text()),
+        freeze,
+        preflight,
+        submission,
     )
 
 
