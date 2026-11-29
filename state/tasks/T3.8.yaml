@@ -1,0 +1,14 @@
+id: T3.8
+status: partial
+lead: rayyan
+by: rayyan
+started: '2026-11-29T02:36:06Z'
+updated: '2026-11-29T02:40:56Z'
+partial_note: Verified-branch dedup library implemented with existing D8 exact/MinHash-Jaccard/guarded
+  CPU embedding rules; seeded component representative and text-free per-method removal
+  provenance. Raw branch unchanged, unresolved/review-only similarities never merged.
+  All59 targeted synthetic acceptance and D8 regression tests pass; scoped Ruff passes.
+  No private data, model download, real pool export, GPU or threshold change. Evidence
+  results/runs/t38-deduplication-synthetic-acceptance-20261129.json. Implementation
+  ready for Rija peer review/merge; task remains partial pending review, not a completed
+  production pool.
