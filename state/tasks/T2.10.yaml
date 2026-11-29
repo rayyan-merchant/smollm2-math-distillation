@@ -3,15 +3,16 @@ status: partial
 lead: rija
 by: rija
 started: '2026-11-27T21:04:13Z'
-updated: '2026-11-27T21:09:09Z'
-partial_note: 'D20 adopted at 9f151d4; authorized BL0007 scope transition complete,
-  unresolved T2.6 preserved in BL0013. All eight pinned snapshot hashes reverified;
-  38 native prompt/tokenizer/locked-train-exemplar tests passed on isolated CPU Transformers5.22.2/tokenizers0.23.3.
-  No pilot IDs selected. Next: both humans supply genuine complete exposure attestations
-  for inventory f6d533a42e16450ef3bfee14925ed1558360d045042ab5221af3fac10802dec7 (additional
-  IDs/runs or NONE); Rayyan/account holder supplies actual T4 pinned runtime/source/driver
-  receipt and exact Kaggle quota/accounting. Then reconcile exclusions and run python
-  -m tinymath.eval.hf_prepare --kind pilot with complete reviewed bindings; present
-  real request hashes for both FREEZE approvals and separate LAUNCH. Approx60 GPU-hours
-  and singleT4 are provisional user reports, not confirmed quota. No GPU or final
-  data access.'
+updated: '2026-11-29T17:06:46Z'
+partial_note: 'Actual pilot t26-hf-pilot-20261129-01 completed on private Kaggle saved
+  version 3; source 9f2fc6920721d5f54e74ef52289252645a3099a7. Returned source/controller/FREEZE/LAUNCH/submission/runtime/cache/token/prediction
+  evidence verified before scoring: 48 questions, 96 generations, 24 calls. Frozen
+  analysis QUALITY_OR_CORRECTNESS_REVIEW_REQUIRED. Legacy-v1 primary control valid/correct
+  0/48 and 0/48, candidate 38/48 and 6/48; V3 descriptive control 32/48 and 3/48,
+  candidate 16/48 and 0/48. Manifest/results: results/runs/t26-hf-pilot-20261129-01.json.
+  Next Rija and Rayyan independently review all 96 outputs using /private/tmp/t26-hf-pilot-replacement-20261129-03/human-review/outputs.html
+  and fill their own reviewer JSON per README.md, resolve concerns, then jointly decide
+  D21 through the human workflow. No automatic prompt adoption, production V3, noninferiority
+  claim, further GPU run, Gate A or HO-07 publication. Versions 1/2 cancelled; overlapping
+  interactive session stopped before version 3; quota settled and actual successful-attempt
+  account delta 351.470 seconds, zero reserved after termination.'

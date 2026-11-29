@@ -1,0 +1,391 @@
+{
+  "analysis": {
+    "analysis_source_sha256": "ab06089c588a53b4ec28392082adeed0b1508eb1189df5c6fd92d04f459ea0ef",
+    "analysis_versions": {
+      "math-verify": "0.9.0",
+      "numpy": "2.2.1",
+      "sympy": "1.14.0"
+    },
+    "approved_controller_evidence": {
+      "authorization_sha256": "b135a0e249e455840110f87e6077c56f57a9d69126ccc5a689229595e39912a6",
+      "controller_preflight_sha256": "3edcf6b88d67d16cf8550462d1c488159c4c86c8eec54599e0aff78562ec85d8",
+      "freeze_sha256": "c37e7efa540e447a466fd61501004fb7a4ae64dc629404e158bda6ca813a5ccf",
+      "human_authorizations": {
+        "FREEZE": {
+          "rayyan": {
+            "human": "rayyan",
+            "record_sha256": "3cff138f20c1b8e858c003538726f028d40cc69bc658b9427fea7c201a6c37a7",
+            "reference": "Codex approval reply call_524768109ec54e7aa7fb809dfd5a2f2f question0; approvals/FREEZE-joint.json",
+            "stage": "FREEZE",
+            "subject_sha256": "34cd407def2a0276b167e9605d734174a103d2560dd66afcfe4f6ceefcdcd583"
+          },
+          "rija": {
+            "human": "rija",
+            "record_sha256": "3cff138f20c1b8e858c003538726f028d40cc69bc658b9427fea7c201a6c37a7",
+            "reference": "Codex approval reply call_524768109ec54e7aa7fb809dfd5a2f2f question0; approvals/FREEZE-joint.json",
+            "stage": "FREEZE",
+            "subject_sha256": "34cd407def2a0276b167e9605d734174a103d2560dd66afcfe4f6ceefcdcd583"
+          }
+        },
+        "LAUNCH": {
+          "rayyan": {
+            "human": "rayyan",
+            "record_sha256": "12815081360d94b9ee3b609da5161a71a2aad7ef51564225ac3ccbacd6a2f9c0",
+            "reference": "User-relayed separate Rayyan LAUNCH statement in this conversation after completed FREEZE; approvals/LAUNCH-rayyan.json",
+            "stage": "LAUNCH",
+            "subject_sha256": "c37e7efa540e447a466fd61501004fb7a4ae64dc629404e158bda6ca813a5ccf"
+          },
+          "rija": {
+            "human": "rija",
+            "record_sha256": "c5fd8a1a8b1354d565479eabdfc01fd035456c1d0845d8f0b389deffcff4df69",
+            "reference": "Direct user answer to request_user_input_async call_db13968ca3a741ca9b740be63c5cc93e question0; approvals/LAUNCH-rija.json",
+            "stage": "LAUNCH",
+            "subject_sha256": "c37e7efa540e447a466fd61501004fb7a4ae64dc629404e158bda6ca813a5ccf"
+          }
+        }
+      },
+      "submission_sha256": "14949e57869d9ff0b0841970a3f02d2e9876e5e8d376bb9be319697c951cbaca",
+      "validated_at_worker_start": 1795971292.3128235
+    },
+    "cells": {
+      "candidate_experimental": {
+        "accuracy": 0.0,
+        "accuracy_wilson95": [
+          0.0,
+          0.0741026511527422
+        ],
+        "correct": 0,
+        "distinct_numeric_values": 15,
+        "n": 48,
+        "numeric_format_failure_rate": 0.6666666666666667,
+        "valid": 16,
+        "valid_rate": 0.3333333333333333,
+        "valid_wilson95": [
+          0.2167660137089678,
+          0.47460153667527943
+        ]
+      },
+      "candidate_original": {
+        "accuracy": 0.125,
+        "accuracy_wilson95": [
+          0.05856971750400844,
+          0.24700727086054822
+        ],
+        "correct": 6,
+        "distinct_numeric_values": 30,
+        "n": 48,
+        "numeric_format_failure_rate": 0.20833333333333337,
+        "valid": 38,
+        "valid_rate": 0.7916666666666666,
+        "valid_wilson95": [
+          0.6574082647864651,
+          0.8826985220411018
+        ]
+      },
+      "control_experimental": {
+        "accuracy": 0.0625,
+        "accuracy_wilson95": [
+          0.021482843131227225,
+          0.1683569766274222
+        ],
+        "correct": 3,
+        "distinct_numeric_values": 28,
+        "n": 48,
+        "numeric_format_failure_rate": 0.33333333333333337,
+        "valid": 32,
+        "valid_rate": 0.6666666666666666,
+        "valid_wilson95": [
+          0.5253984633247204,
+          0.783233986291032
+        ]
+      },
+      "control_original": {
+        "accuracy": 0.0,
+        "accuracy_wilson95": [
+          0.0,
+          0.0741026511527422
+        ],
+        "correct": 0,
+        "distinct_numeric_values": 0,
+        "n": 48,
+        "numeric_format_failure_rate": 1.0,
+        "valid": 0,
+        "valid_rate": 0.0,
+        "valid_wilson95": [
+          0.0,
+          0.0741026511527422
+        ]
+      }
+    },
+    "cross_engine_readiness_screen": null,
+    "diagnostics": {
+      "candidate": {
+        "identical_full_output_max_count": 2,
+        "legacy_marker_format_failures": 1,
+        "placeholder_outputs": 0,
+        "repeated_line_outputs": 4,
+        "token_distribution": {
+          "max": 512,
+          "mean": 175.58333333333334,
+          "median": 179.0,
+          "min": 9,
+          "p95": 512.0
+        },
+        "truncated": 4
+      },
+      "control": {
+        "identical_full_output_max_count": 1,
+        "legacy_marker_format_failures": 48,
+        "placeholder_outputs": 0,
+        "repeated_line_outputs": 5,
+        "token_distribution": {
+          "max": 512,
+          "mean": 269.625,
+          "median": 226.5,
+          "min": 101,
+          "p95": 512.0
+        },
+        "truncated": 6
+      }
+    },
+    "gate_a_passed": false,
+    "noninferiority_demonstrated": false,
+    "outcome": "QUALITY_OR_CORRECTNESS_REVIEW_REQUIRED",
+    "paired_contrasts": {
+      "correct": {
+        "interaction": {
+          "ci95": [
+            -0.31302083333333286,
+            -0.08333333333333333
+          ],
+          "difference": -0.1875
+        },
+        "prompt_effect_experimental_scorer": {
+          "ci95": [
+            -0.14583333333333334,
+            0.0
+          ],
+          "difference": -0.0625
+        },
+        "prompt_effect_original_scorer": {
+          "ci95": [
+            0.041666666666666664,
+            0.22916666666666666
+          ],
+          "difference": 0.125
+        },
+        "scorer_effect_candidate_prompt": {
+          "ci95": [
+            -0.22916666666666666,
+            -0.041666666666666664
+          ],
+          "difference": -0.125
+        },
+        "scorer_effect_original_prompt": {
+          "ci95": [
+            0.0,
+            0.14583333333333334
+          ],
+          "difference": 0.0625
+        }
+      },
+      "output_tokens": {
+        "ci95": [
+          -139.58489583333335,
+          -47.33281250000001
+        ],
+        "difference": -94.04166666666667
+      },
+      "truncation": {
+        "ci95": [
+          -0.16666666666666666,
+          0.08333333333333333
+        ],
+        "difference": -0.041666666666666664
+      },
+      "valid": {
+        "interaction": {
+          "ci95": [
+            -1.3333333333333333,
+            -0.9166666666666666
+          ],
+          "difference": -1.125
+        },
+        "prompt_effect_experimental_scorer": {
+          "ci95": [
+            -0.5,
+            -0.16666666666666666
+          ],
+          "difference": -0.3333333333333333
+        },
+        "prompt_effect_original_scorer": {
+          "ci95": [
+            0.6666666666666666,
+            0.8958333333333334
+          ],
+          "difference": 0.7916666666666666
+        },
+        "scorer_effect_candidate_prompt": {
+          "ci95": [
+            -0.625,
+            -0.2708333333333333
+          ],
+          "difference": -0.4583333333333333
+        },
+        "scorer_effect_original_prompt": {
+          "ci95": [
+            0.5208333333333334,
+            0.7916666666666666
+          ],
+          "difference": 0.6666666666666666
+        }
+      }
+    },
+    "primary_scoring_policy": "legacy-v1",
+    "production_adoption_allowed": false,
+    "receipt_sha256": "af25735c6a34aa6e66ec0c31aaa79cd42626837a9632332d7d8ed31e67922c93",
+    "request_sha256": "9390e9a593a02c76ee6f0b9cec7a67cade538d088609671eee688a0760757fd6",
+    "scope": "HF_ONLY_DEVELOPMENT_NOT_GATE_ACCEPTANCE",
+    "scorer_source_sha256": {
+      "experimental_extraction.py": "9351a1f85a6d728f750cfc133d1520b220b1abe3b5b4865a4a979c5f784e9f16",
+      "experimental_extraction_v3.py": "5318eab48abd685aac811d3f9ce5138b5d4f2fc160f22e092d8b06ecbcad727a",
+      "scorer.py": "3a456496807c96474ef5f4a129526c0b253c8061047908e2a83707f5f040abae"
+    },
+    "secondary_correctness_harm": false,
+    "secondary_scoring_policy": "explicit-numeric-v3"
+  },
+  "compute": {
+    "account_quota_remaining_after_seconds": 106864.445,
+    "account_quota_used_after_seconds": 1135.555,
+    "actual_account_quota_delta_seconds": 351.47,
+    "charged_quota_is_account_meter_delta_not_physical_gpu_hours": true,
+    "earlier_interactive_usage_is_excluded_from_attempt3_delta": true,
+    "no_new_reservation_or_later_launch_authorized": true,
+    "physical_gpu_hours_over_wrapper_interval": 0.19207078826888888,
+    "physical_t4_count": 2,
+    "quota_reserved_after_seconds": 0.0
+  },
+  "d21": "TBD",
+  "evidence_files": [
+    {
+      "bytes": 277139,
+      "path": "/private/tmp/t26-hf-pilot-replacement-20261129-03/payload/request.json",
+      "sha256": "057e5ad4c0c6bbe7668dbf6bdbd3b406b3220d797f4347aa887ca350a3d92197"
+    },
+    {
+      "bytes": 8338,
+      "path": "/private/tmp/t26-hf-pilot-replacement-20261129-03/payload/preflight.json",
+      "sha256": "c929a7a6ec75211bc1cbe3b6aa73a4c2d1b5f3e516f77fc7ec219b38a66f1f6b"
+    },
+    {
+      "bytes": 1648,
+      "path": "/private/tmp/t26-hf-pilot-replacement-20261129-03/payload/freeze.json",
+      "sha256": "a7c85fa7f99fdd5363627d2669e47b25314b5d440ff936c93938f95f2b618330"
+    },
+    {
+      "bytes": 1517,
+      "path": "/private/tmp/t26-hf-pilot-replacement-20261129-03/payload/launch.json",
+      "sha256": "89bd1924e1746de86b19878d3fa0f3abf6daf253ca76107ffab7a6c825069a91"
+    },
+    {
+      "bytes": 556,
+      "path": "/private/tmp/t26-hf-pilot-replacement-20261129-03/payload/submission.json",
+      "sha256": "a06e6f93c4c005b16eceed81f89e1ccf6d4232e4bb09c453d04b2198f4032e87"
+    },
+    {
+      "bytes": 1413,
+      "path": "/private/tmp/t26-hf-pilot-replacement-20261129-03/submission.json",
+      "sha256": "1d23e5b8738f1ccae024acbf3cfb92458870ef2d375e78b1c8ab16eb3b33e929"
+    },
+    {
+      "bytes": 586596,
+      "path": "/private/tmp/t26-hf-pilot-replacement-20261129-03/output/t26-hf-pilot-20261129-01/predictions.jsonl",
+      "sha256": "6aa92ae7ba1f708c7b186a85345d93d6bdd386dc94328c6ec0b2f46aba9df3c0"
+    },
+    {
+      "bytes": 6999,
+      "path": "/private/tmp/t26-hf-pilot-replacement-20261129-03/output/t26-hf-pilot-20261129-01/receipt.json",
+      "sha256": "af25735c6a34aa6e66ec0c31aaa79cd42626837a9632332d7d8ed31e67922c93"
+    },
+    {
+      "bytes": 1001,
+      "path": "/private/tmp/t26-hf-pilot-replacement-20261129-03/output/t26-pilot-backend-wrapper.json",
+      "sha256": "4e21f1292e361454b895a899cb57a98a6a4248a85af373f7bc1e677dbd723e8b"
+    },
+    {
+      "bytes": 3410,
+      "path": "/private/tmp/t26-hf-pilot-replacement-20261129-03/independent-evidence-verification.json",
+      "sha256": "f2dcd551092750c3cfcda5e702326c13f738d7e47db198a190d6cc78bf67a42d"
+    },
+    {
+      "bytes": 7732,
+      "path": "/private/tmp/t26-hf-pilot-replacement-20261129-03/pilot-analysis.json",
+      "sha256": "43f850efc23f799c734183c91bb4eca3f9840faad8988de316e07b54d4e8d532"
+    },
+    {
+      "bytes": 476,
+      "path": "/private/tmp/t26-hf-pilot-replacement-20261129-03/quota-after-termination.json",
+      "sha256": "4ac57509cc94ed9028afa5f77efb3f6ff449e2143f4ef58e3cf564821d6e58bc"
+    },
+    {
+      "bytes": 106230,
+      "path": "/private/tmp/t26-hf-pilot-replacement-20261129-03/human-review/outputs.html",
+      "sha256": "01193221613fab8fceff8797a2489cf00820d808aad46d423dcf23aff8be46d0"
+    },
+    {
+      "bytes": 26341,
+      "path": "/private/tmp/t26-hf-pilot-replacement-20261129-03/human-review/reviewer_rija.json",
+      "sha256": "46c2f54c73466c84ecb17c645fa827db6e424b2563bbf58bd345c8abfb41393e"
+    },
+    {
+      "bytes": 26343,
+      "path": "/private/tmp/t26-hf-pilot-replacement-20261129-03/human-review/reviewer_rayyan.json",
+      "sha256": "793ed3809637f43dd0fbbab517095530ca824d9d09499cbbb0072f2f36b23405"
+    },
+    {
+      "bytes": 2025,
+      "path": "/private/tmp/t26-hf-pilot-replacement-20261129-03/human-review/README.md",
+      "sha256": "0b7a79717ec64ad8aa31b7317c8368e70dda8da44bdb461828f93f9f9a9c74db"
+    }
+  ],
+  "gate_a_passed": false,
+  "ho07_published": false,
+  "human_review": {
+    "completed": false,
+    "packet": "/private/tmp/t26-hf-pilot-replacement-20261129-03/human-review",
+    "predictions_sha256": "6aa92ae7ba1f708c7b186a85345d93d6bdd386dc94328c6ec0b2f46aba9df3c0",
+    "required": "Both leads independently review all 96 reasoning/answer-consistency outputs, resolve concerns and make genuine joint D21 decision."
+  },
+  "lead": "rija",
+  "limitations": [
+    "HF-only paired development pilot, not fresh canonical replay qualification or independent extraction confirmation.",
+    "Primary format/accuracy gains do not override quality or secondary-scoring review safeguards.",
+    "No noninferiority claim; no further scorer or prompt search.",
+    "No full-suite regression rerun claimed: no scientific implementation changed during execution."
+  ],
+  "production_scorer": "legacy-v1",
+  "provider": {
+    "account": "syedarijaali",
+    "notebook": "syedarijaali/tinymath-hf-pilot-20261129-01",
+    "previous_versions": "1 and 2 cancelled; attempts retained separately",
+    "status": "COMPLETE",
+    "version": 3
+  },
+  "recorded_at_utc": "2026-11-29T17:05:23.949320+00:00",
+  "run_id": "t26-hf-pilot-20261129-01",
+  "scientific_evidence_verified": true,
+  "source_commit": "9f2fc6920721d5f54e74ef52289252645a3099a7",
+  "status": "PARTIAL_AWAITING_HUMAN_REVIEW_AND_D21",
+  "task": "T2.10",
+  "v3": "descriptive secondary only; not adopted",
+  "worker": {
+    "bounded_bootstrap_and_worker_seconds": 345.727418884,
+    "calls": 24,
+    "inference_worker_seconds": 330.92565021200005,
+    "model_constructions": 1,
+    "n": 96,
+    "seed_resets": 25,
+    "worker_group_timeout": false,
+    "worker_returncode": 0
+  }
+}
