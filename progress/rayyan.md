@@ -267,3 +267,13 @@ Reviewed pinned4455c58 under explicit user instruction resolve and approve. Two-
 ## 2026-11-29 — T3.8 verified-branch deduplication implementation
 
 READY confirmed and task started through task.py. Added data/dedup.py using existing D8 normalization, genuine MinHash/shingle Jaccard and pinned CPU embedding helper. Automatic-only edges form connected clusters; one member selected using seeded local RNG with stable IDs. Raw branch is untouched; review-only similarities stay diagnostic, with no threshold/held-out/H17 changes. Text-free audit logs count removals by method with spanning-tree via_id provenance. Added30 synthetic cases for methods/thresholds/transitivity,order/seed determinism,raw pass-through,invalid rows/vectors,and cache-routing contract. Tests including existing D8 suites:59passed/0skipped/0failures,8.788s; changed Python Ruff passed. Real embedding execution,private data,pool export,GPU and paid API not used. Evidence results/runs/t38-deduplication-synthetic-acceptance-20261129.json; docs/t38_deduplication.md. Official task state partial pending Rija peer review/merge; no downstream completion claim.
+
+
+## 2026-11-30 T3.14 CPU preparation — rayyan
+
+Explicitly authorized after joint PR47-policy adoption through mergedPR49
+(df4eb8a). Offline scripted five-problem teacher request/submit/collect/resume/shard/report lifecycle; Question-only train schema, stable candidate IDs, bounded retry ledger and in-flight liability; Synthetic hygiene, accepted-score injection, consistency, seeded balancing and token-budget matching; Existing verified-only dedup reuse; no automatic cross-length-stratum filling; All production teacher/pool entrypoints retain original checks and fail closed without accepted integration.
+58 focused synthetic tests passed; changed-file lint passed. Source/files
+and scope in results/runs/t314_cpu_preparation-20261130.json. No real data/model,
+API/GPU/spending, production parent completion, human signoff or handoff.
+Remaining: No live provider adapter; standard/Batch capability and account limits remain unverified; HO-07, original parent readiness, D7/D18/Gate C and separate transfer/spend stage approval remain required; No accepted training pool, H16/H17 review or parent completion is implied. Peer review/main integration pending.
