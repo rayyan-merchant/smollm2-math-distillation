@@ -1177,3 +1177,24 @@ Publication preparation: removed two whitespace-only blank context markers from
 the proposed governance patch. git apply succeeds; resulting TASKS.md/DECISIONS.md
 bytes exactly match the graph/doc-validated temporary copies. No semantic change.
 Final publishable patch SHA256: 1d92f71f792993922895e1e443e532539df585a68c2889f485dd5d2a7bde5807.
+
+
+## 2026-11-30 T5.4 partial — synthetic error-analysis pipeline implemented
+
+READY task started officially. Added deterministic50/25/25 error sampler, aligned
+V0 comparison, blank two-labeler categories, original-content/source hashes,
+agreement/kappa/template summary and scorer-incident flag. Production module CLI
+checks official finish-readiness before results I/O, genuine final-summary/frozen
+hash pairing, exact one config/seed support and no overwrites/silent resampling.
+No raw test loader/model imports. T5.2's private final prediction schema now
+preserves question/template context during the already-human-authorized read,
+so analysis never needs an unauthorized raw test join; generation/scoring unchanged.
+Synthetic fixtures cover sampling/order, insufficiency, malformed/duplicate/mixed
+identities, label/content tampering, empty outputs, before-I/O blocked/stale/
+wrong-owner/already-done stops, source hashes, symlinks and round-trip summaries.
+90 statistics/error-analysis tests passed; initial421 evaluator/error/test-lock
+regressions passed plus1 new final-context regression passed separately. Ruff and
+module help checks pass. No full-suite claim, real final data, error sheet, labels,
+GPU/API run or handoff. Evidence results/runs/t54-error-analysis-preparation-20261130.json.
+Remaining peer review, accepted HO19/final predictions, actual D15/D1 identities,
+and genuine independent H18 labels/incident review. State stays partial.

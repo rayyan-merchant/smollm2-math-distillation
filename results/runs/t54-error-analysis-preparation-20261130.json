@@ -1,0 +1,48 @@
+{
+  "features": [
+    "Deterministic exact50GSM8K/25parameterized/25MATH500 error support, no outcome-driven substitutes",
+    "Same-question V0 comparison; conditional-on-best-errors interpretation",
+    "Two blank human label columns, eight specified categories, agreement/kappa and template breakdown",
+    "Immutable-row hashes, source result hashes/frozen-policy pairing, no overwrite or silent resample",
+    "Production sampling and summary readiness before result I/O, no raw dataset loader",
+    "Final evaluator exports question/template metadata during already authorized human final runs"
+  ],
+  "files": {
+    "src/tinymath/analysis/error_sample.py": "7b2c7595a7cbf29c52a3226427d83e581d8285879607d9fd2deebacc8fcdd002",
+    "src/tinymath/eval/final_eval.py": "3ec36a832749539feff9d524ab93cf140b5321570f4401b8086eec332642495d",
+    "tests/test_evaluator.py": "bf986b73891f0a8b2e7d71907f8981bab3f204786faae5bb629607de94621fc4",
+    "tests/test_stats.py": "e256cc53aad33bb542597afb268f0cb3562ef90bb17f4efe75a03a7d09971d9c"
+  },
+  "final_evaluation_executed": false,
+  "gpu_or_api_execution": false,
+  "human_labels_created": false,
+  "lead": "rija",
+  "lint": "passed on changed production files and statistics fixtures",
+  "real_final_data_read": false,
+  "remaining": [
+    "Peer review of this implementation",
+    "HO-19 accepted genuine final predictions after human-only final evaluation",
+    "Human supply accepted D15 best model and D1 reference config/seed IDs",
+    "Two independent H18 labelers and scorer-incident review before final summary/finish"
+  ],
+  "scope": "CPU_SYNTHETIC_PREPARATION_ONLY",
+  "status": "PARTIAL_PENDING_HO19_AND_GENUINE_H18_LABELS",
+  "task": "T5.4",
+  "tests": {
+    "additional_final_metadata_test": {
+      "deselected": 323,
+      "passed": 1,
+      "scope": "Synthetic final repository only"
+    },
+    "initial_error_evaluator_and_test_lock_regressions": {
+      "failed": 0,
+      "passed": 421,
+      "skipped": 0
+    },
+    "statistics_and_error_sampler": {
+      "failed": 0,
+      "passed": 90,
+      "skipped": 0
+    }
+  }
+}

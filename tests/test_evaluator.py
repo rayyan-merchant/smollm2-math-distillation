@@ -712,6 +712,27 @@ def test_final_first_fixture_run_succeeds_second_is_permanently_refused(final_re
     reader.assert_not_called()
 
 
+def test_final_predictions_preserve_error_review_context(final_repository):
+    from tinymath.eval import final_eval
+    from tinymath.utils.io import read_jsonl, sha256_file, write_jsonl
+
+    root, plan, _ = final_repository
+    path = root / 'data/param/param_test.jsonl'
+    rows = list(read_jsonl(path))
+    for row in rows:
+        row['template_id'] = 'synthetic_review_template'
+    write_jsonl(path, rows)
+    plan['datasets']['param_test']['sha256'] = sha256_file(path)
+    _final_refreeze(root, plan)
+    output, _ = final_eval.run_final(
+        'fixture', 0, root=root, tokenizer=Tokenizer(), generate_fn=_final_generator,
+    )
+    saved = list(read_jsonl(output / 'param_test.jsonl'))
+    assert [r['question'] for r in saved] == [r['question'] for r in rows]
+    assert all(r['template_id'] == 'synthetic_review_template' for r in saved)
+    assert all(r['correct'] is True for r in saved)
+
+
 def test_final_each_frozen_seed_can_run_once(final_repository):
     from tinymath.eval import final_eval
     root, _, _ = final_repository
