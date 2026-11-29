@@ -1032,3 +1032,17 @@ internetoff, no model/data/kernel/competition attachments; provider600s/worker24
 limits unchanged. Verified version2 metadata/status via API, initiallyQUEUED with
 no additional quota use. Receipt: results/runs/t26-native-runtime-retry-20261129.json.
 No browser used; no duplicate parallel retry, model, data, training or pilot.
+
+## 2026-11-29 T2.10 partial — backend retry completed and verified
+
+Version2 COMPLETE via Kaggle API only. Corrected collector returned0; all11
+artifact hashes, pinned core versions, installed HF source, clean source commit,
+both T4s/driver and exact transport/request bindings independently verified.
+Full unredacted freeze is retained privately with hash/size manifest. Original
+failed version1 remains unchanged. Retry account delta34.783s; cumulative58.147s
+within1200s envelope; reserved0 and pay-to-scale false. No model/data/generation
+or training, and no live cache/accessor/replay qualification claimed. Evidence:
+results/runs/t26-native-runtime-retry-20261129/verification.json. BL0015 remains
+open pending complete source-bound pilot prerequisites and review. Separate
+FREEZE and LAUNCH remain required. PR42 main merge awaits explicit authorization;
+its published head f3ec957 is unchanged while terminal evidence is saved locally.

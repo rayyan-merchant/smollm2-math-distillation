@@ -14,7 +14,7 @@
   "remaining_cumulative_envelope_seconds": 1176.636,
   "provider_timeout_seconds": 600,
   "worker_timeout_seconds": 240,
-  "status": "SUBMITTED_VERSION2_NOT_YET_RUNTIME_ACCEPTED",
+  "status": "COMPLETE_MODEL_FREE_CAPTURE_VERIFIED",
   "ref": "/code/syedarijaali/tinymath-native-runtime-capture-20261129",
   "url": "https://www.kaggle.com/code/syedarijaali/tinymath-native-runtime-capture-20261129",
   "version": 2,
@@ -66,6 +66,32 @@
       "pay_to_scale_enabled": false,
       "account_delta_since_retry_start_seconds": 0.0,
       "cumulative_account_delta_seconds": 23.364
+    },
+    {
+      "at_utc": "2026-11-28T23:39:55.964652+00:00",
+      "notebook": "syedarijaali/tinymath-native-runtime-capture-20261129",
+      "version": 2,
+      "status": "KernelWorkerStatus.COMPLETE",
+      "failure_message": null,
+      "account_quota_used_seconds": 58.147,
+      "account_quota_reserved_seconds": 0.0,
+      "account_quota_remaining_seconds": 107941.853,
+      "pay_to_scale_enabled": false,
+      "account_delta_since_retry_start_seconds": 34.783,
+      "cumulative_account_delta_seconds": 58.147
+    },
+    {
+      "at_utc": "2026-11-28T23:41:22.512684+00:00",
+      "notebook": "syedarijaali/tinymath-native-runtime-capture-20261129",
+      "version": 2,
+      "status": "KernelWorkerStatus.COMPLETE",
+      "failure_message": null,
+      "account_quota_used_seconds": 58.147,
+      "account_quota_reserved_seconds": 0.0,
+      "account_quota_remaining_seconds": 107941.853,
+      "pay_to_scale_enabled": false,
+      "account_delta_since_retry_start_seconds": 34.783,
+      "cumulative_account_delta_seconds": 58.147
     }
   ],
   "wrapper_sha256": "a237ff0c18116c16b4c1d2e74fd480731de6a1fe33dec38179cfcfc006ee6a57",
@@ -73,5 +99,20 @@
   "old_version1_failure_preserved": true,
   "model_data_inference_training_or_pilot": false,
   "browser_used": false,
-  "BL0015_closed": false
+  "BL0015_closed": false,
+  "terminal_verification": "results/runs/t26-native-runtime-retry-20261129/verification.json",
+  "after_quota": {
+    "at_utc": "2026-11-28T23:41:22.512684+00:00",
+    "notebook": "syedarijaali/tinymath-native-runtime-capture-20261129",
+    "version": 2,
+    "status": "KernelWorkerStatus.COMPLETE",
+    "failure_message": null,
+    "account_quota_used_seconds": 58.147,
+    "account_quota_reserved_seconds": 0.0,
+    "account_quota_remaining_seconds": 107941.853,
+    "pay_to_scale_enabled": false,
+    "account_delta_since_retry_start_seconds": 34.783,
+    "cumulative_account_delta_seconds": 58.147
+  },
+  "pilot_qualification": false
 }
