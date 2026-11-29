@@ -1,0 +1,120 @@
+{
+  "date": "2026-11-29",
+  "authorization_source": "Rayyan user message in this chat",
+  "authorization_verbatim": "make fresh and close it",
+  "scope": "Fresh model-free infrastructure capture and verified BL-0015 closure only if actual acceptance passes; no pilot launch",
+  "notebook": "k230063riyabhart/tinymath-bl15-native-fresh-20261129",
+  "version": 1,
+  "source_proof": {
+    "source_commit": "b84aacb6bc0a3a94bd32a25d2b9bf55a5562303d",
+    "code_files": [
+      "src/tinymath/eval/canonical_hf.py",
+      "src/tinymath/eval/runtime_source_audit.py",
+      "src/tinymath/__init__.py",
+      "src/tinymath/eval/__init__.py"
+    ],
+    "source_sha256": {
+      "src/tinymath/eval/canonical_hf.py": "ee7ee94fbab8497d4cd60600d7c99d9179a26f2025716510b064aa15564e9048",
+      "src/tinymath/eval/runtime_source_audit.py": "efcf9e0cfe64274c1f57e7403f69e7090f7af0d31994e2f952cd8d32cf6d71f5",
+      "src/tinymath/__init__.py": "2d077509f4b1a9983b6aee98776b3df2cad22fc408011f1aafccb5cdf18804be",
+      "src/tinymath/eval/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "archive_sha256": "855d29915d5560a06feb7b925f5af9f62b2e7195670ea1aac8228ec640a0fea3",
+    "objects": 73,
+    "other_source_or_data_blobs_transferred": false
+  },
+  "collector_commit": "36cfcaae02a718429376989ef5f7326cea104623",
+  "collector_sha256": "c18c49558208b0ed44e3bacd440ba404861122de1bae9e5120ddae01413d88a9",
+  "worker_seconds": 240,
+  "provider_seconds": 600,
+  "conservative_quota_reservation_seconds": 1200,
+  "quota_before": {
+    "at_utc": "2026-11-29T01:41:39.776182+00:00",
+    "used_seconds": 125.374,
+    "reserved_seconds": 0.0,
+    "total_seconds": 108000.0,
+    "paid": false
+  },
+  "known_accessible_prior_saved_jobs": "Both COMPLETE before launch",
+  "no_overlap_evidence": "Current account quota reserved=0 and known accessible saved jobs terminal; interactive absence was not independently enumerated",
+  "private_no_attachments_metadata_verified": true,
+  "saved_source_matches_local": true,
+  "source_transport_CPU_check": "passed",
+  "status": "V1_COLLECTOR_REDACTION_FALSE_POSITIVE_PRESERVED",
+  "duplicate_submissions": 0,
+  "BL0015_closed": false,
+  "model_data_install_or_generation": false,
+  "collector_status": "MISMATCH_OR_INCOMPLETE_REVIEW_REQUIRED",
+  "core_version_mismatches": {},
+  "failure": "Secret filter matched ordinary tiktoken== distribution pin; lock_redacted=True; collector returncode2",
+  "quota_after": {
+    "at_utc": "2026-11-29T01:46:55.738482+00:00",
+    "status": "COMPLETE",
+    "used_seconds": 145.893,
+    "reserved_seconds": 0.0,
+    "pay_to_scale_enabled": false,
+    "total_seconds": 108000.0
+  },
+  "resources_released": true,
+  "retry_collector_commit": "8d9125a9ea6d6ccd93dccb8b31f8e46bafd20e7d",
+  "evidence_files": {
+    "results/runs/bl15-native-fresh-v1-evidence-20261129/git-head.txt": {
+      "sha256": "b477e4419bd4d630b29f5ec459a412f3208a7ca6d4ce2bb5bb207c322a2386a3",
+      "bytes": 41
+    },
+    "results/runs/bl15-native-fresh-v1-evidence-20261129/git-status.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "results/runs/bl15-native-fresh-v1-evidence-20261129/gpu-query.txt": {
+      "sha256": "3a65de28eb4acd54164950b76b71c5fd3c6418585da5fedc65ecefd52d0f80fc",
+      "bytes": 42
+    },
+    "results/runs/bl15-native-fresh-v1-evidence-20261129/hf-lock-stderr.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "results/runs/bl15-native-fresh-v1-evidence-20261129/hf-lock.txt": {
+      "sha256": "b6596bd453e0b0c5674b1f971f41080ae6e758a3d661ef03a6127ca1e3c21c95",
+      "bytes": 18096
+    },
+    "results/runs/bl15-native-fresh-v1-evidence-20261129/hf-source.json": {
+      "sha256": "5eb70ed88162ee8bdf3bc3396ce8b5c85269e1c1c837843c1779d90c9f7f90e1",
+      "bytes": 401
+    },
+    "results/runs/bl15-native-fresh-v1-evidence-20261129/nvidia-smi.txt": {
+      "sha256": "fae526597050947f25d91636e8c7d936addd18f19d2e463c42eebe02252df674",
+      "bytes": 2057
+    },
+    "results/runs/bl15-native-fresh-v1-evidence-20261129/pip-show.txt": {
+      "sha256": "b4f422810d6055311af86614381e6aeae0da9fd6a659f666e0d0ce77078219b5",
+      "bytes": 52613
+    },
+    "results/runs/bl15-native-fresh-v1-evidence-20261129/python-version.txt": {
+      "sha256": "8a078b480fefb612930032cc46f81bc6d76b152bac4903485d0c5771f32219ad",
+      "bytes": 15
+    },
+    "results/runs/bl15-native-fresh-v1-evidence-20261129/receipt.json": {
+      "sha256": "4e2e51df2f4ef5521a8c8a6ec9f56f32aa22ab23f0f7bf1b0571207e4821af28",
+      "bytes": 3214
+    },
+    "results/runs/bl15-native-fresh-v1-evidence-20261129/source-audit-log.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "results/runs/bl15-native-fresh-v1-evidence-20261129/torch-build-device.txt": {
+      "sha256": "632e5b13b811d9d34f396ec4f172be59caa7bfd340c25146fc31180f55dc11af",
+      "bytes": 36
+    },
+    "results/runs/bl15-native-fresh-v1-evidence-20261129/transport-proof.json": {
+      "sha256": "1de149804755afd0e31513637e3323f87d92ec1aa0bcd76b1dd7ba6439b4d3db",
+      "bytes": 859
+    },
+    "results/runs/bl15-native-fresh-v1-evidence-20261129/worker.json": {
+      "sha256": "392ee673cb9ba686df320c0e539458a941babecb4c2c70a420a756996f3a3e39",
+      "bytes": 100
+    }
+  },
+  "actual_quota_delta_seconds": 20.519,
+  "source_and_all_11_output_hashes_verified": true
+}

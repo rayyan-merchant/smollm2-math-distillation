@@ -1,0 +1,18 @@
+{
+  "source_commit": "b84aacb6bc0a3a94bd32a25d2b9bf55a5562303d",
+  "code_files": [
+    "src/tinymath/eval/canonical_hf.py",
+    "src/tinymath/eval/runtime_source_audit.py",
+    "src/tinymath/__init__.py",
+    "src/tinymath/eval/__init__.py"
+  ],
+  "source_sha256": {
+    "src/tinymath/eval/canonical_hf.py": "ee7ee94fbab8497d4cd60600d7c99d9179a26f2025716510b064aa15564e9048",
+    "src/tinymath/eval/runtime_source_audit.py": "efcf9e0cfe64274c1f57e7403f69e7090f7af0d31994e2f952cd8d32cf6d71f5",
+    "src/tinymath/__init__.py": "2d077509f4b1a9983b6aee98776b3df2cad22fc408011f1aafccb5cdf18804be",
+    "src/tinymath/eval/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "archive_sha256": "855d29915d5560a06feb7b925f5af9f62b2e7195670ea1aac8228ec640a0fea3",
+  "objects": 73,
+  "other_source_or_data_blobs_transferred": false
+}
