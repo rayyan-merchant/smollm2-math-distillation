@@ -1100,3 +1100,14 @@ Same48 ordered sample and original prepared request verified unchanged; both
 prompts and legacy primary/V3 descriptive scorer sources unchanged. Evidence:
 results/runs/t26-pr46-integrity-corrections-20261129.json. Independent correction
 review remains; BL0020 open. No upload, FREEZE/LAUNCH initiation or GPU job.
+
+## 2026-11-29 T2.10 partial — adopted PR46 verified; official closure prepared
+
+User authorized final same-sample preparation after independent PR46 approval/
+merge de860cf1f0bac43db01e78ab8b9025f8148766fa. GitHub merge/approval and adopted
+source/test/runbook hashes verified. Official blocker.py closed onlyBL0020 for
+the adopted transport implementation cause. Closure publication is pending
+explicit main-push approval required by automatic approval review. The final
+private request will bind this closure commit once adopted on current main;
+actual controller preflight refuses unadopted source. Same48 IDs/prompts/tokens
+and scorer roles retained; no GPU upload, FREEZE or LAUNCH. D21/HO07 unchanged.
