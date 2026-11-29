@@ -18,7 +18,20 @@ from pathlib import Path
 
 def redact(text):
     text = re.sub(r"(https?://)[^\s/@]+@", r"\1<redacted>@", text)
-    return re.sub(r"(?i)((?:token|key|secret|password)=)(?!=)[^&\s]+", r"\1<redacted>", text)
+    return re.sub(r"(?i)((?:token|key|secret|password)=)[^&\s]+", r"\1<redacted>", text)
+
+
+def redact_freeze(text):
+    """Preserve exact distribution pins; sanitize every other freeze/log line.
+
+    This helper is for trusted `pip freeze` output only. General command logs
+    still use redact(), including credentials whose values start with '='.
+    """
+    pin = r"[A-Za-z0-9][A-Za-z0-9._-]*==v?[0-9][A-Za-z0-9.!+_-]*"
+    return "".join(
+        line if re.fullmatch(pin, line.rstrip("\r\n"), flags=re.I) else redact(line)
+        for line in text.splitlines(keepends=True)
+    )
 
 
 def expected_settings(repo):
@@ -133,7 +146,7 @@ def collect(
             [sys.executable, "-m", "pip", "show", "torch", "transformers", "tokenizers", "numpy"],
         )
         frozen = run([sys.executable, "-m", "pip", "freeze"])
-        safe_lock = redact(frozen.stdout)
+        safe_lock = redact_freeze(frozen.stdout)
         (out / "hf-lock.txt").write_text(safe_lock)
         (out / "hf-lock-stderr.txt").write_text(redact(frozen.stderr))
         report["lock_redacted"] = safe_lock != frozen.stdout

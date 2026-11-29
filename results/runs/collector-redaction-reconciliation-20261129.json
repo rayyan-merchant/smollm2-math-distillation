@@ -1,0 +1,60 @@
+{
+  "date": "2026-11-29",
+  "status": "FIXED_CPU_VERIFIED_PENDING_PEER_REVIEW",
+  "PR": 43,
+  "peer_PR": 42,
+  "peer_head": "f3ec957ed459e91190091118d609741f2ab54b77",
+  "before_collector_sha256": "2fb9ea4bb49757c635efee91fd6100080b34246763ef6d482f4c71a161ac47a5",
+  "after_collector_sha256": "bdb56c75dbae9fdc4a1ee4ba27176edfce92cfe6d05e23136a93b75280b03d7a",
+  "peer_proposed_patch_sha256": "688700618941d90abb85f1ef84ea736069ef65b0250c807663c287b987d437fd",
+  "peer_collector_and_26_tests_exact_bytes": true,
+  "baseline_new_credential_regressions_failed": 7,
+  "tests": {
+    "tests": "50",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "time": "0.598"
+  },
+  "junit_sha256": "d694211d011def6aca0767bf4ceb06f6f0c287f57984b231ce209378d8f246e9",
+  "scoped_ruff": "passed",
+  "non_redaction_AST_unchanged": true,
+  "historical_evidence_rescan": {
+    "collector_sha256": "bdb56c75dbae9fdc4a1ee4ba27176edfce92cfe6d05e23136a93b75280b03d7a",
+    "evidence": {
+      "v1": {
+        "files_hash_verified_and_rescanned": 14,
+        "bytes_unchanged": true,
+        "credentials_reported": false,
+        "quota_delta_seconds": 20.519
+      },
+      "v2": {
+        "files_hash_verified_and_rescanned": 16,
+        "bytes_unchanged": true,
+        "credentials_reported": false,
+        "quota_delta_seconds": 20.991
+      }
+    },
+    "total_own_account_delta_seconds": 41.51,
+    "rija_58_147_seconds": "User-reported separate syedarijaali account/run; not independently verified in current checkout; not added to own-account meter"
+  },
+  "quota_read_only_refresh": {
+    "at_utc": "2026-11-29T11:36:18.110121+00:00",
+    "account": "k230063riyabhart",
+    "used_seconds": 166.884,
+    "total_seconds": 108000.0,
+    "reserved_seconds": 0.0,
+    "pay_to_scale_enabled": false,
+    "scope": "read-only quota refresh; no GPU job launched; applies to this account only"
+  },
+  "new_GPU_jobs": 0,
+  "new_runtime_capture": false,
+  "old_runtime_receipts_modified": false,
+  "BL0015": "closed on main; no transition performed",
+  "main_BL0019": "open T4.1 upstream wait; unchanged",
+  "PR42_BL0019": "different unmerged closed T2.10 owner record; must be archived/reconciled by owner before merge",
+  "pilot_FREEZE_package": "Rija-owned private request not generated or approved here; exact pending actions documented",
+  "questions_selected": false,
+  "FREEZE_or_LAUNCH_approval": false,
+  "handoff_note": "docs/collector_redaction_reconciliation_20261129.md"
+}
