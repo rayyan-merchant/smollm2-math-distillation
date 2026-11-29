@@ -3,15 +3,18 @@ status: partial
 lead: rija
 by: rija
 started: '2026-11-27T21:04:13Z'
-updated: '2026-11-27T21:09:09Z'
-partial_note: 'D20 adopted at 9f151d4; authorized BL0007 scope transition complete,
-  unresolved T2.6 preserved in BL0013. All eight pinned snapshot hashes reverified;
-  38 native prompt/tokenizer/locked-train-exemplar tests passed on isolated CPU Transformers5.22.2/tokenizers0.23.3.
-  No pilot IDs selected. Next: both humans supply genuine complete exposure attestations
-  for inventory f6d533a42e16450ef3bfee14925ed1558360d045042ab5221af3fac10802dec7 (additional
-  IDs/runs or NONE); Rayyan/account holder supplies actual T4 pinned runtime/source/driver
-  receipt and exact Kaggle quota/accounting. Then reconcile exclusions and run python
-  -m tinymath.eval.hf_prepare --kind pilot with complete reviewed bindings; present
-  real request hashes for both FREEZE approvals and separate LAUNCH. Approx60 GPU-hours
-  and singleT4 are provisional user reports, not confirmed quota. No GPU or final
-  data access.'
+updated: '2026-11-29T21:56:16Z'
+partial_note: 'Actual pilot version 3 and frozen analysis remain verified in results/runs/t26-hf-pilot-20261129-01.json.
+  Both supplied 96-row AI-assisted drafts pass ID/hash/schema checks; labels/notes/findings
+  are identical. User relayed both-lead endorsement, then explicitly requested replacing
+  independent human reasoning review with the jointly accepted AI-assisted review.
+  Run-specific post-results addendum and exact governance patch prepared in docs/t26_pilot_review_method_amendment_20261130.md
+  and docs/t26_pilot_review_method_governance_PROPOSED.patch; request/evidence/checks
+  in results/runs/t26-pilot-review-method-request-20261130.json. Next actual human
+  prerequisite: human operator applies reviewed TASKS.md/DECISIONS.md patch using
+  the addendum commands, obtains genuine both-lead PR approval and merges; then verify
+  main and recheck official T2.10 finish eligibility under the amended review requirement.
+  No repeated independent labeling is requested under the proposed replacement. Original
+  drafts and negative findings preserved; no independent human review claimed. D21
+  remains TBD pending separate explicit prompt/scorer choice. No V3 adoption, new
+  GPU work, Gate A or HO-07 publication.'

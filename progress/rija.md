@@ -1111,3 +1111,69 @@ explicit main-push approval required by automatic approval review. The final
 private request will bind this closure commit once adopted on current main;
 actual controller preflight refuses unadopted source. Same48 IDs/prompts/tokens
 and scorer roles retained; no GPU upload, FREEZE or LAUNCH. D21/HO07 unchanged.
+
+
+## 2026-11-29 T2.10 partial — actual HF pilot complete; human review required
+
+Both genuine FREEZE approvals bind c37e7efa540e447a466fd61501004fb7a4ae64dc629404e158bda6ca813a5ccf;
+separate genuine LAUNCH records bind that FREEZE. Official controller submission
+checks passed before each explicitly user-authorized replacement. Saved versions
+1 and 2 are CANCEL_ACKNOWLEDGED; their receipts/observations remain private and
+preserved. The later screenshot identified a separate running interactive T4x2
+session: earlier account-meter increases cannot establish saved-version inference.
+User stopped it; quota stabilized before the third attempt. No duplicate jobs or
+scientific prompt/scorer/runtime changes were introduced.
+
+Saved version 3 completed on the approved private syedarijaali notebook, exact
+source 9f2fc6920721d5f54e74ef52289252645a3099a7. Returned controller, source,
+request, separate FREEZE/LAUNCH, submission, token/mask/cache/effective settings,
+runtime and prediction hashes verified before local gold access: 48 paired
+questions, 96 generations, 24 calls, one model construction, 25 seed resets.
+Worker 330.926 seconds; bounded bootstrap/worker 345.727 seconds; actual account
+meter delta 351.470 seconds, no quota reserved after termination. These timings
+are measured separately; provider charging is not inferred from physical GPUs.
+
+Frozen primary legacy-v1: control 0/48 valid and 0/48 correct; candidate 38/48
+valid and 6/48 correct. Descriptive V3: control 32/48 valid and 3/48 correct;
+candidate 16/48 valid and 0/48 correct. Candidate has four repetition flags and
+four truncations (control five and six). Frozen recommendation is
+QUALITY_OR_CORRECTNESS_REVIEW_REQUIRED; no automatic selection or noninferiority.
+Evidence/manifests and all paired intervals: results/runs/t26-hf-pilot-20261129-01.json.
+Private human packet has all 96 shuffled outputs, no gold/prompt identity/machine
+scores, two independent blank label files and a guide; no human labels fabricated.
+Next Rija and Rayyan complete reasoning/answer-consistency review, reconcile
+concerns and jointly decide D21. T2.10 remains partial; no production V3 adoption,
+T2.11 qualification, H19 acceptance, Gate A signature or HO-07 publication.
+No scientific code changed or full-suite rerun claimed for this actual execution.
+
+
+## 2026-11-30 T2.10 partial — requested review-method replacement prepared
+
+Both supplied reviewer JSONs passed 96-ID/run/prediction/HTML-hash/schema checks;
+labels, notes and findings are identical and their original AI-assisted DRAFT
+statements are preserved. User relayed both-lead acceptance, then explicitly
+requested replacing independent human review with the jointly accepted
+AI-assisted review, before any D21 choice. This is a run-specific post-results
+method amendment, not a claim that independent reviews occurred. Exact request,
+file hashes and counts: results/runs/t26-pilot-review-method-request-20261130.json.
+The new dated addendum defines the replacement, preserves all adverse findings,
+and discloses correlated evidence. Original frozen protocol/predictions/analysis
+and H19's independent extraction requirement remain unchanged. No further
+independent pilot labeling is requested under the proposed replacement.
+
+Prepared exact human governance diff for TASKS.md and DECISIONS.md change log:
+docs/t26_pilot_review_method_governance_PROPOSED.patch, SHA256
+e7d98e45d2b609428e4cee803722bed111b1989be0852dbf6508688168f0f7c1.
+Patch applied only to temporary copies: graph validation passed (76 tasks,
+26 handoffs,10 gates,21 decisions,no deadlocks), task documentation in sync,
+D21's TBD row and all graph definitions unchanged. No production-code change or
+new unit-test pass claimed. Human commit commands are in the dated addendum.
+Formal adoption requires CLAUDE.md section 5 human commit / genuine both-lead PR
+approval and merge. Task state stays partial via official scripts pending that
+adoption and finish check; D21 choice remains a separate subsequent action.
+No new GPU/API job, production scorer change, Gate A or HO-07 publication.
+
+Publication preparation: removed two whitespace-only blank context markers from
+the proposed governance patch. git apply succeeds; resulting TASKS.md/DECISIONS.md
+bytes exactly match the graph/doc-validated temporary copies. No semantic change.
+Final publishable patch SHA256: 1d92f71f792993922895e1e443e532539df585a68c2889f485dd5d2a7bde5807.
