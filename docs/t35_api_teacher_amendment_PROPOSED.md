@@ -143,3 +143,18 @@ upload, paid request, gate signature, handoff publication or task completion ran
 Machine-readable review: results/runs/t35-api-teacher-doc-review-20261128.json.
 Inert proposed configuration: docs/t35_teacher_api.PROPOSED.yaml. Neither file is
 account-access evidence or spending authorization.
+
+## Deadline transport alternative (joint amendment, 30 November)
+
+Only after genuine joint adoption, standard synchronous /v1/responses may replace
+Batch for a stage-frozen pilot/full chain. Preserve every adopted D11 scientific,
+train-only, pilot, scoring, provenance and cost-control requirement. Start with
+at most four concurrent requests and no more than actual verified account RPM/TPM
+and observed latency permit; honor Retry-After and reduce on throttling. No
+automatic transport fallback or SDK retry outside the approved attempt cap.
+Ambiguous submissions stop for reconciliation; successful candidates are reused.
+The chosen transport, exact messages/settings, concurrency, deadlines, token and
+attempt/USD caps, current account/pricing evidence and whole-chain reservation
+must be fixed in each separately authorized execution envelope. This is not a
+spending authorization, claim of access or measured throughput. D7/D18 remain
+pilot/Gate-C decisions. No other D11 requirement is relaxed.

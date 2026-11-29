@@ -115,7 +115,7 @@ Two separate Python environments (training and serving stacks conflict on torch 
 | Split seed | 42; GSM8K train 7,473 -> 6,973 train / 500 val; test 1,319 |
 | Evaluation decoding | greedy, max_new_tokens 512, stop at EOS only |
 | Answer format | `\boxed{...}` or a clear 'The final answer is X' line |
-| Seeds | sweeps 0; final trained configs 0, 1, 2 |
+| Seeds | common seed0; seed1 only after joint measured-throughput/resource approval for all five |
 | Budget-match tolerance | Target 2%, hard maximum 5% on total completion tokens; record any fallback above 2%; stop and ask if 5% cannot be met (D14) |
 | Candidates per problem | cap 2, identical for raw and verified |
 | Statistics | Wilson 95%; paired bootstrap 10,000 resamples, seed 0 |
@@ -163,3 +163,38 @@ After both human leads approve D20 and its graph amendment, T2.10 may run under 
 
 ## API teacher amendment (PR #33; jointly approved policy, adoption through merge)
 Teacher policy and student recovery are independent review streams. Active teacher execution follows adopted D11, separate stage spend/data-transfer approval and T3.5 readiness including usable HO-07. Local sampling/shard seeds do not imply hosted generation determinism; preserve raw API provenance/usage. Stable qwen3 pool paths and q-suffixed audit/gate IDs are compatibility identifiers, never model labels. Keep historical HF pins/locks and student D20/D21 unchanged; do not revalidate/revoke HO-01 or HO-04 merely for this proposal.
+
+## Synthetic preparation subtasks (deadline amendment)
+
+T3.14 (Rayyan), T4.7 (Rayyan) and T6.6 (Rija) permit CPU implementation,
+unit tests and mocked end-to-end interfaces only, independently of unavailable
+production prerequisites. Use existing task.py/check_ready; no new coordination
+engine. Existing ownership applies. T3.14 covers teacher runner/pilot reporting,
+format hygiene, verification, consistency, balancing, token matching and pool
+builders for T3.3-T3.13; do not reopen completed T3.4 or duplicate PR44 dedup.
+T4.7 covers T4.2-T4.4 runners and CPU alignment of the existing T4.1 configuration/guards/tests with adopted D6/D13; no T4.1 GPU acceptance is granted. T6.6 covers T6.2-T6.3 verifier/loop.
+
+Fixtures must be synthetic, local and deterministic; transport/scorer/renderer/
+trainer interfaces may be mocked. No real dataset/model/checkpoint access,
+network, paid API, GPU, private human review material, accepted-pool export or
+final-test access is granted. Fixture outputs remain separate from scientific
+outputs and are labeled synthetic. No new prompts/scorers/experiment variants.
+
+Every production CLI and callable execution entry must enforce the existing
+parent task's applicable start/finish readiness, actual identity/freshness and
+stage-specific scientific/resource/spending/transfer approval before real I/O.
+Start readiness alone does not authorize T3.5 full generation: Gate C/D7/D18 and
+its full-stage envelope still apply. Likewise retain training pool acceptance,
+D19, canonical integration, frozen checkpoint/verifier and final-test conditions.
+Do not use bare evaluate() as a substitute for its CLI freshness checks. Reject
+already-done parent reruns unless the supported reopen/stage authorization permits
+them. A fixture-mode option must never turn a real operation into authorized work.
+
+Prep acceptance requires component fixtures, restart/idempotency/error tests as
+applicable and regression tests proving blocked/wrong-owner/stale/unapproved real
+entries do not open data, construct models, dispatch requests or publish outputs.
+Document the production entrypoint inventory and real checks still pending.
+Prep done means CPU preparation only; it never completes a parent, clears its
+blocker, satisfies a gate/registry producer or publishes a handoff. Parents remain
+unchanged. Integrate accepted real renderer/scorer only after HO-07 verification;
+real production and acceptance are recorded under their original tasks.

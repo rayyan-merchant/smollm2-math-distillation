@@ -101,6 +101,12 @@ tasks:
   H12-riya: {title: "Human: write report sections (data, generation, contamination)", lead: rayyan, kind: human, after_partial: {handoffs: [HO-19, HO-21, HO-22]}}
   H12-rija: {title: "Human: write report sections (evaluation, statistics, verifier)", lead: rija, kind: human, after_partial: {handoffs: [HO-22, HO-23], needs: [H18]}}
 
+
+  # CPU fixture preparation only; original production prerequisites are unchanged.
+  T3.14: {title: "Synthetic preparation: data/teacher components T3.3-T3.13", lead: rayyan, kind: agent, compute: cpu, needs: [T0.3]}
+  T4.7: {title: "Synthetic preparation: training runners T4.2-T4.4", lead: rayyan, kind: agent, compute: cpu, needs: [T0.3]}
+  T6.6: {title: "Synthetic preparation: verifier/loop T6.2-T6.3", lead: rija, kind: agent, compute: cpu, needs: [T0.3]}
+
   # ---------------------------------------------------------------- Optional (only after Gate E)
   X1: {title: Data-scaling curve, lead: rayyan, kind: agent, compute: gpu, gates: [GATE_E], handoffs_in: [HO-19]}
   X2: {title: Curriculum loop, lead: rayyan, kind: agent, compute: gpu, gates: [GATE_E], handoffs_in: [HO-19]}
