@@ -34,6 +34,12 @@
       "passed": 1,
       "scope": "Synthetic final repository only"
     },
+    "final_combined_acceptance": {
+      "command": "pytest tests/test_stats.py tests/test_evaluator.py tests/test_no_test_access.py tests/coord/test_accelerated_preparation.py -q",
+      "failed": 0,
+      "passed": 490,
+      "scope": "statistics/error sampler, evaluator, test-access isolation and adopted governance-isolation tests"
+    },
     "initial_error_evaluator_and_test_lock_regressions": {
       "failed": 0,
       "passed": 421,
