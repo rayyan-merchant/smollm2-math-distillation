@@ -1,0 +1,28 @@
+{
+  "checked_at_utc": "2026-11-29T01:36:07.904854+00:00",
+  "repository_commit": "e74774d0fa8a364cd3e27e13cac77fd51a345d08",
+  "notebook": "syedarijaali/tinymath-native-runtime-capture-20261129",
+  "version": 1,
+  "current_CLI_namespace_confirmed_by_own_notebooks": "k230063riyabhart",
+  "live_status_query": "DENIED: Permission kernels.get",
+  "live_status": "UNKNOWN_ACCESS_DENIED",
+  "latest_committed_observation": {
+    "at_utc": "2026-11-28T20:18:51.412568+00:00",
+    "status": "KernelWorkerStatus.QUEUED",
+    "failure_message": null,
+    "quota_used_seconds": 0.0,
+    "quota_reserved_seconds": 0.0,
+    "quota_remaining_seconds": 108000.0,
+    "pay_to_scale_enabled": false
+  },
+  "request_authorization_hash_verified": true,
+  "target_source_hashes_verified_at_original_commit_and_current_HEAD": true,
+  "collector_hash_verified": true,
+  "remote_receipts_downloaded": false,
+  "actual_runtime_acceptance_verified": false,
+  "current_resource_release_verified": false,
+  "BL0015_closed": false,
+  "duplicate_jobs_submitted": 0,
+  "required_external_action": "Notebook owner syedarijaali must grant k230063riyabhart access to this private notebook, or provide its small terminal output receipts and timestamped before/after quota/resource-status evidence. Do not share passwords or tokens.",
+  "scope_limitation": "Model-free capture cannot establish live model decoder/cache behavior; do not infer it from imports or source hashes."
+}
