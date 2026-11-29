@@ -1,0 +1,98 @@
+{
+  "GPU_devices": [
+    [
+      "Tesla T4",
+      "580.178.04"
+    ],
+    [
+      "Tesla T4",
+      "580.178.04"
+    ]
+  ],
+  "artifact_hashes": {
+    "git-head.txt": "b477e4419bd4d630b29f5ec459a412f3208a7ca6d4ce2bb5bb207c322a2386a3",
+    "git-status.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "gpu-query.txt": "3a65de28eb4acd54164950b76b71c5fd3c6418585da5fedc65ecefd52d0f80fc",
+    "hf-lock-stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "hf-lock.txt": "b6596bd453e0b0c5674b1f971f41080ae6e758a3d661ef03a6127ca1e3c21c95",
+    "hf-source.json": "5eb70ed88162ee8bdf3bc3396ce8b5c85269e1c1c837843c1779d90c9f7f90e1",
+    "nvidia-smi.txt": "fae526597050947f25d91636e8c7d936addd18f19d2e463c42eebe02252df674",
+    "pip-show.txt": "b4f422810d6055311af86614381e6aeae0da9fd6a659f666e0d0ce77078219b5",
+    "python-version.txt": "8a078b480fefb612930032cc46f81bc6d76b152bac4903485d0c5771f32219ad",
+    "source-audit-log.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "torch-build-device.txt": "632e5b13b811d9d34f396ec4f172be59caa7bfd340c25146fc31180f55dc11af"
+  },
+  "command_exit_codes": {
+    "git-head": 0,
+    "git-status": 0,
+    "gpu-query": 0,
+    "nvidia-smi": 0,
+    "pip-show": 0,
+    "python-version": 0,
+    "source-audit-log": 0,
+    "torch-build-device": 0
+  },
+  "expected_physical_GPU_count": 2,
+  "expected_settings": {
+    "attention": "eager",
+    "batch_size": 4,
+    "cache_implementation": "dynamic",
+    "cuda": "13.0",
+    "cudnn_benchmark": false,
+    "deterministic_algorithms": false,
+    "disable_compile": true,
+    "dtype": "float16",
+    "eos_token_id": 2,
+    "gpu_name": "Tesla T4",
+    "max_new_tokens": 512,
+    "numpy": "2.1.3",
+    "pad_token_id": 2,
+    "padding_side": "left",
+    "python": "3.13.16",
+    "seed": 0,
+    "tf32_matmul": false,
+    "tokenizers": "0.23.3",
+    "torch": "2.11.0+cu130",
+    "transformers": "5.20.2",
+    "use_cache": true
+  },
+  "expected_source_commit": "b84aacb6bc0a3a94bd32a25d2b9bf55a5562303d",
+  "finished_at_utc": "2026-11-29T01:46:33.606978+00:00",
+  "generation_performed": false,
+  "git_clean": true,
+  "lock_redacted": true,
+  "mismatches": {},
+  "model_constructed": false,
+  "packages_installed_or_upgraded": false,
+  "python": "3.13.16",
+  "question_selection_performed": false,
+  "runtime_accessor_verified": false,
+  "source_audit": {
+    "expected_version": "5.20.2",
+    "files": {
+      "transformers/generation/utils.py": {
+        "bytes": 242701,
+        "sha256": "7944240ff1ee27a7b3acc16571b7a480cc14f16e7222aeb1a79d289ebc96e3ea"
+      }
+    },
+    "installed_version": "5.20.2",
+    "model_constructed": false,
+    "package": "transformers",
+    "runtime_accessor_verified": false,
+    "stack": "hf",
+    "status": "SOURCE_CAPTURED_REVIEW_REQUIRED"
+  },
+  "source_commit": "b84aacb6bc0a3a94bd32a25d2b9bf55a5562303d",
+  "started_at_utc": "2026-11-29T01:46:19.478673+00:00",
+  "status": "MISMATCH_OR_INCOMPLETE_REVIEW_REQUIRED",
+  "torch_build_device": {
+    "cuda": "13.0",
+    "device_count": 2
+  },
+  "versions": {
+    "numpy": "2.1.3",
+    "tokenizers": "0.23.3",
+    "torch": "2.11.0+cu130",
+    "transformers": "5.20.2"
+  }
+}
