@@ -1262,3 +1262,11 @@ preserved both progress sections and all reporting/error-analysis tests. 126 syn
 statistics/report/error-analysis tests passed, changed-file Ruff and ownership passed.
 No duplicate top-level tests. Production T5.3 stays partial pending HO-19/20/21;
 no actual final-result read, report generation, GPU or API execution.
+## 2026-11-30 T6.6 CPU preparation — rija
+
+Explicitly authorized after joint PR47-policy adoption through mergedPR49
+(df4eb8a). Existing safe calculator and C1-C5 verifier with default C1/C2/C3 and explicit boxed-only policy; Greedy-first batched conditional resampling, at most5 candidates, D12 fallback/tie rules; Tool-free majority-vote@5 and predeclared saved-stream comparison with actual versus algorithmic accounting; Bound source/input/policy/stage guards before real reader/model factory; one-use prepared backend; Structured traces, failed-generation preservation and no gold/data dependency under agent/.
+217 focused synthetic tests passed; changed-file lint passed. Source/files
+and scope in results/runs/t66_cpu_preparation-20261130.json. No real data/model,
+API/GPU/spending, production parent completion, human signoff or handoff.
+Remaining: Natural-language D21 selection must explicitly align boxed-only C3 before real V6 use; Existing greedy-only native generator needs a reviewed sampling-capable driver; none is silently substituted; HO-03/HO-07, checkpoint selection/D15, actual runtime and separate stage launch remain required; No T6.2/T6.3 production acceptance, validation tuning, final evaluation or GPU run is claimed. Peer review/main integration pending.

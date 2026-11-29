@@ -1,0 +1,41 @@
+{
+  "API_calls": 0,
+  "GPU_jobs": 0,
+  "base_adopted_main": "df4eb8a0c01849e8369fdf17e8b8469c3d877957",
+  "features": [
+    "Existing safe calculator and C1-C5 verifier with default C1/C2/C3 and explicit boxed-only policy",
+    "Greedy-first batched conditional resampling, at most5 candidates, D12 fallback/tie rules",
+    "Tool-free majority-vote@5 and predeclared saved-stream comparison with actual versus algorithmic accounting",
+    "Bound source/input/policy/stage guards before real reader/model factory; one-use prepared backend",
+    "Structured traces, failed-generation preservation and no gold/data dependency under agent/"
+  ],
+  "files": {
+    "scripts/run_v6.py": "5f8250ff87254da85fa775626a9aa168d93bebc5108a9dfe21bb5a5b4312dd9b",
+    "src/tinymath/agent/loop.py": "261503ca157e431cec8652990db1e3665447737ccef4023ef1e3476973513540",
+    "src/tinymath/agent/runtime.py": "994bc5bddef507453060d38d84a9e23ff9e98455aa970890f4034c9484bff7c2",
+    "src/tinymath/agent/verifier.py": "5cfdbf8050aef11998fccdb89c5b07377b90659976d6c4a42cf5553ce07950df",
+    "tests/test_loop.py": "c42e763ce1e7669b9daca0d757955c18ce32ec431363ecc6c184f0cfbf8975c9",
+    "tests/test_verifier.py": "c2923a46da9fdb104e74daba7f7897de9e915d20ef7d305fb2b5348441070a88"
+  },
+  "handoffs_published": false,
+  "human_approvals_fabricated": false,
+  "lead": "rija",
+  "lint": "passed on all changed Python files",
+  "parent_tasks_completed": false,
+  "prepared_by": "Codex on behalf of the named lead under explicit user authorization",
+  "real_dataset_or_model_access": false,
+  "remaining_production_acceptance": [
+    "Natural-language D21 selection must explicitly align boxed-only C3 before real V6 use",
+    "Existing greedy-only native generator needs a reviewed sampling-capable driver; none is silently substituted",
+    "HO-03/HO-07, checkpoint selection/D15, actual runtime and separate stage launch remain required",
+    "No T6.2/T6.3 production acceptance, validation tuning, final evaluation or GPU run is claimed"
+  ],
+  "scope": "SYNTHETIC_CPU_PREPARATION_ONLY",
+  "status": "CPU_ACCEPTANCE_PASSED_PEER_REVIEW_AND_MAIN_INTEGRATION_PENDING",
+  "task": "T6.6",
+  "tests": {
+    "failed": 0,
+    "passed": 217,
+    "xml": "/private/tmp/t66-recovery-final-tests.xml"
+  }
+}
