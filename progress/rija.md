@@ -1046,3 +1046,20 @@ results/runs/t26-native-runtime-retry-20261129/verification.json. BL0015 remains
 open pending complete source-bound pilot prerequisites and review. Separate
 FREEZE and LAUNCH remain required. PR42 main merge awaits explicit authorization;
 its published head f3ec957 is unchanged while terminal evidence is saved locally.
+
+## 2026-11-29 T2.10 partial — exact pilot request prepared, backend boundary blocked
+
+Synchronized main; D20 DECIDED/D21 TBD, BL0015 closed. Preserved main BL0019
+T4.1 and archived colliding branch-only collector record. Retained approved robust
+collector fix; provided PR43 reconciliation diff. Native5.20.2 tokenizer rendered
+48 unexposed validation pairs/96 planned generations from genuine complete inventory;
+all8 snapshot hashes verified, no gold in request, legacy primary/V3 descriptive.
+305CPU tests passed/1 skipped (few-shot exemplar selection); no model/GPU inference.
+Backend quota refreshed107941.853s remaining/0reserved/paidfalse. Proposed resource
+plan24600s nominal/49200s conservative2x caps; approvals remain pending. Exact
+source-bound private request and public manifest saved. CPU clean-export preflight
+proved unchanged remote worker fails HO06 full-directory artifact verification.
+Official script opened BL0020 for joint controller-side verified-readiness/remote
+question-only boundary review; no missing handoff substituted, answer data uploaded,
+guard bypassed or source-policy change implemented. Proposal and exact hashes:
+docs/t26_pilot_freeze_review_20261129.md. Not FREEZE-ready, not launched.
