@@ -1145,3 +1145,30 @@ Next Rija and Rayyan complete reasoning/answer-consistency review, reconcile
 concerns and jointly decide D21. T2.10 remains partial; no production V3 adoption,
 T2.11 qualification, H19 acceptance, Gate A signature or HO-07 publication.
 No scientific code changed or full-suite rerun claimed for this actual execution.
+
+
+## 2026-11-30 T2.10 partial — requested review-method replacement prepared
+
+Both supplied reviewer JSONs passed 96-ID/run/prediction/HTML-hash/schema checks;
+labels, notes and findings are identical and their original AI-assisted DRAFT
+statements are preserved. User relayed both-lead acceptance, then explicitly
+requested replacing independent human review with the jointly accepted
+AI-assisted review, before any D21 choice. This is a run-specific post-results
+method amendment, not a claim that independent reviews occurred. Exact request,
+file hashes and counts: results/runs/t26-pilot-review-method-request-20261130.json.
+The new dated addendum defines the replacement, preserves all adverse findings,
+and discloses correlated evidence. Original frozen protocol/predictions/analysis
+and H19's independent extraction requirement remain unchanged. No further
+independent pilot labeling is requested under the proposed replacement.
+
+Prepared exact human governance diff for TASKS.md and DECISIONS.md change log:
+docs/t26_pilot_review_method_governance_PROPOSED.patch, SHA256
+e7d98e45d2b609428e4cee803722bed111b1989be0852dbf6508688168f0f7c1.
+Patch applied only to temporary copies: graph validation passed (76 tasks,
+26 handoffs,10 gates,21 decisions,no deadlocks), task documentation in sync,
+D21's TBD row and all graph definitions unchanged. No production-code change or
+new unit-test pass claimed. Human commit commands are in the dated addendum.
+Formal adoption requires CLAUDE.md section 5 human commit / genuine both-lead PR
+approval and merge. Task state stays partial via official scripts pending that
+adoption and finish check; D21 choice remains a separate subsequent action.
+No new GPU/API job, production scorer change, Gate A or HO-07 publication.

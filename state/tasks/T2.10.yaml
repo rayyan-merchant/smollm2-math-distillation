@@ -3,16 +3,18 @@ status: partial
 lead: rija
 by: rija
 started: '2026-11-27T21:04:13Z'
-updated: '2026-11-29T17:06:46Z'
-partial_note: 'Actual pilot t26-hf-pilot-20261129-01 completed on private Kaggle saved
-  version 3; source 9f2fc6920721d5f54e74ef52289252645a3099a7. Returned source/controller/FREEZE/LAUNCH/submission/runtime/cache/token/prediction
-  evidence verified before scoring: 48 questions, 96 generations, 24 calls. Frozen
-  analysis QUALITY_OR_CORRECTNESS_REVIEW_REQUIRED. Legacy-v1 primary control valid/correct
-  0/48 and 0/48, candidate 38/48 and 6/48; V3 descriptive control 32/48 and 3/48,
-  candidate 16/48 and 0/48. Manifest/results: results/runs/t26-hf-pilot-20261129-01.json.
-  Next Rija and Rayyan independently review all 96 outputs using /private/tmp/t26-hf-pilot-replacement-20261129-03/human-review/outputs.html
-  and fill their own reviewer JSON per README.md, resolve concerns, then jointly decide
-  D21 through the human workflow. No automatic prompt adoption, production V3, noninferiority
-  claim, further GPU run, Gate A or HO-07 publication. Versions 1/2 cancelled; overlapping
-  interactive session stopped before version 3; quota settled and actual successful-attempt
-  account delta 351.470 seconds, zero reserved after termination.'
+updated: '2026-11-29T21:56:16Z'
+partial_note: 'Actual pilot version 3 and frozen analysis remain verified in results/runs/t26-hf-pilot-20261129-01.json.
+  Both supplied 96-row AI-assisted drafts pass ID/hash/schema checks; labels/notes/findings
+  are identical. User relayed both-lead endorsement, then explicitly requested replacing
+  independent human reasoning review with the jointly accepted AI-assisted review.
+  Run-specific post-results addendum and exact governance patch prepared in docs/t26_pilot_review_method_amendment_20261130.md
+  and docs/t26_pilot_review_method_governance_PROPOSED.patch; request/evidence/checks
+  in results/runs/t26-pilot-review-method-request-20261130.json. Next actual human
+  prerequisite: human operator applies reviewed TASKS.md/DECISIONS.md patch using
+  the addendum commands, obtains genuine both-lead PR approval and merges; then verify
+  main and recheck official T2.10 finish eligibility under the amended review requirement.
+  No repeated independent labeling is requested under the proposed replacement. Original
+  drafts and negative findings preserved; no independent human review claimed. D21
+  remains TBD pending separate explicit prompt/scorer choice. No V3 adoption, new
+  GPU work, Gate A or HO-07 publication.'

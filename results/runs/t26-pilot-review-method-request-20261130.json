@@ -1,0 +1,83 @@
+{
+  "amendment_document_sha256": "e60c99ca2813026bdae126fe612fa6440a683cbef9ad840e0951501305f18d6c",
+  "authorization": {
+    "exact_patch_review_or_github_approvals_claimed": false,
+    "joint_label_endorsement_user_statement": "accept these from both Rayyan and Rija's side.",
+    "replacement_user_statement": "do this \"**Replace independent human review with the jointly accepted AI-assisted review\" first**",
+    "source": "Direct messages in this conversation; joint endorsement relayed for Rayyan and Rija; current instruction explicitly requests this review-method replacement only."
+  },
+  "cpu_checks": {
+    "checks": [
+      {
+        "returncode": 0,
+        "script": "validate.py",
+        "stderr": "",
+        "stdout": "definitions OK: 76 tasks, 26 handoffs, 10 gates, 21 decisions, no deadlocks"
+      },
+      {
+        "returncode": 0,
+        "script": "render_tasks.py",
+        "stderr": "",
+        "stdout": "TASKS.md in sync with tasks.yaml"
+      }
+    ],
+    "d21_row_unchanged": true,
+    "governance_working_tree_unchanged": true,
+    "patch_applied_only_in_temporary_shadow": "/private/tmp/t26-review-method-shadow-6da8h0gd"
+  },
+  "d21_decided": false,
+  "formal_governance_adoption_on_main": false,
+  "governance_patch_sha256": "e7d98e45d2b609428e4cee803722bed111b1989be0852dbf6508688168f0f7c1",
+  "gpu_execution_authorized": false,
+  "human_action": "Apply reviewed governance patch through the existing human commit and both-lead PR process. D21 is a separate subsequent policy decision.",
+  "independent_extraction_confirmation_claimed": false,
+  "independent_human_review_claimed": false,
+  "new_method": "jointly-accepted-ai-assisted-development-review-v1",
+  "original_draft_statements_preserved": true,
+  "original_labels_notes_and_findings_identical": true,
+  "original_review_files": {
+    "rayyan": {
+      "bindings_match": true,
+      "rows": 96,
+      "sha256": "262ae668c9e796eb9d14bd7a2299fc9eb189ffb59a77d2f3693de082a2c0cf6e"
+    },
+    "rija": {
+      "bindings_match": true,
+      "rows": 96,
+      "sha256": "69f1e71d8540ceb12e77db1630a5af3231f7280210103ae735276bc0ba0627db"
+    }
+  },
+  "post_results_protocol_change": true,
+  "production_scorer_changed": false,
+  "quality_findings": {
+    "calculations_consistent": {
+      "no": 65,
+      "unclear": 15,
+      "yes": 16
+    },
+    "declared_answer_matches_reasoning": {
+      "no": 25,
+      "unclear": 19,
+      "yes": 52
+    },
+    "quality_concern": {
+      "no": 3,
+      "yes": 93
+    },
+    "reasoning_coherent": {
+      "no": 81,
+      "unclear": 12,
+      "yes": 3
+    },
+    "repetition_impairs_quality": {
+      "no": 81,
+      "yes": 15
+    }
+  },
+  "recorded_at_utc": "2026-11-29T21:54:43.931105+00:00",
+  "run_id": "t26-hf-pilot-20261129-01",
+  "scope": "Reasoning/answer-consistency review of the existing 96 pilot outputs only",
+  "status": "USER_AUTHORIZED_REPLACEMENT_PREPARED_FOR_HUMAN_GOVERNANCE_ADOPTION",
+  "t210_marked_done": false,
+  "task": "T2.10"
+}
