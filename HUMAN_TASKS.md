@@ -81,7 +81,7 @@ Run T6.5 quantization and publish HO-20 after prerequisites pass. Run T7.3 clean
 | | Re-run Gate A yourself and read the scorer tests; sign GATE_A | Day 5 | `T2.7` done |
 | | Run the system-prompt ablation (T2.8) and, with the team, decide D19 before the first training run starts | after Gate A, before training | `T2.8` ablation report |
 | | Read your papers ([2] [3] [4] [14] [15] [16] [19] [22] plus [1] [7] [8] [18]) | by 9 Nov | |
-| `T5.5` | **Run the final evaluation for all model-only configs** (`scripts/final_eval.py`; V0, V1, V2, V3a, V4a, V3b, V4b, seeds 0, 1, 2; summaries to `results/final/model_only/`, predictions to shared storage). Only after the `freeze` tag. Run each config once; the lock refuses reruns | Week 3 | GATE_D passed, HO-18 acked |
+| `T5.5` | **Run the final evaluation for all model-only configs** (`scripts/final_eval.py`; V0, V1, V2, V3a, V4a, V3b, V4b, identical approved seed set; summaries to `results/final/model_only/`, predictions to shared storage). Only after the `freeze` tag. Run each config once; the lock refuses reruns | Week 3 | GATE_D passed, HO-18 acked |
 | `T5.6` | **Run the final evaluation for V6, Q and majority-vote@5** (`results/final/system/`) | Week 4 | `T5.5` done, `T6.3` done |
 | `H18` | Label the 100 sampled errors with a second person (independently, then resolve); a 'scorer error' label means fix the scorer first and rerun | Weeks 3-4 | `T5.4` partial |
 | | Acknowledge HO-01, HO-02, HO-04, HO-05, HO-06, HO-16-*; publish HO-20, HO-19, HO-21, HO-22, HO-23 | as they arrive | |
@@ -111,3 +111,5 @@ Active ownership and audit assignment are defined in COORDINATION.md, tasks.yaml
 
 ## `H19` — independent extraction-policy acceptance (proposed D20/D21 transition)
 Rija and Rayyan independently label accepted and rejected confirmation outputs, gold-blind, under approved precision/recall criteria frozen before results. Resolve disagreement only after independent sheets are sealed. Review development outputs separately; they cannot alone accept the grammar. If D21 retains the unchanged scorer, record the actual no-new-grammar review and regression evidence explicitly; never fabricate confirmation labels. New grammar is not adopted before H19 passes.
+
+Deadline amendment: production/data/compute approvals remain unchanged. Review the three CPU-only preparation task outputs separately from parent acceptance. D6 fixed LR2e-5/two epochs and D13 commonseed0 apply only after exact joint adoption. No single-seed variance claim; commonseed1 requires a separately approved measured-throughput/resource case for all five configurations.

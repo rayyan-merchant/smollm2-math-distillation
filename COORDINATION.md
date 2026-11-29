@@ -168,3 +168,38 @@ Retain historical T2.6 failure and old protocol. T2.6 becomes deferred substitut
 
 ## API teacher policy (PR #33; separate joint adoption)
 Rayyan owns API-teacher policy/implementation/spend accounting; Rija reviews scorer/protocol integration and exact governance changes. Teacher-policy review proceeds independently of student recovery, while actual T3.5 still requires accepted HO-07. Stable qwen3 paths/IDs are compatibility labels; API records/reports state actual model/provider and source=teacher_api. Existing 105-item audits and 53/52 human assignments remain unchanged. No key, architecture approval or CPU compute classification authorizes paid API execution; explicit per-stage request/USD/data-transfer authorization and D16 whole-chain reservations remain required.
+
+## Synthetic preparation subtasks (deadline amendment)
+
+T3.14 (Rayyan), T4.7 (Rayyan) and T6.6 (Rija) permit CPU implementation,
+unit tests and mocked end-to-end interfaces only, independently of unavailable
+production prerequisites. Use existing task.py/check_ready; no new coordination
+engine. Existing ownership applies. T3.14 covers teacher runner/pilot reporting,
+format hygiene, verification, consistency, balancing, token matching and pool
+builders for T3.3-T3.13; do not reopen completed T3.4 or duplicate PR44 dedup.
+T4.7 covers T4.2-T4.4 runners and CPU alignment of the existing T4.1 configuration/guards/tests with adopted D6/D13; no T4.1 GPU acceptance is granted. T6.6 covers T6.2-T6.3 verifier/loop.
+
+Fixtures must be synthetic, local and deterministic; transport/scorer/renderer/
+trainer interfaces may be mocked. No real dataset/model/checkpoint access,
+network, paid API, GPU, private human review material, accepted-pool export or
+final-test access is granted. Fixture outputs remain separate from scientific
+outputs and are labeled synthetic. No new prompts/scorers/experiment variants.
+
+Every production CLI and callable execution entry must enforce the existing
+parent task's applicable start/finish readiness, actual identity/freshness and
+stage-specific scientific/resource/spending/transfer approval before real I/O.
+Start readiness alone does not authorize T3.5 full generation: Gate C/D7/D18 and
+its full-stage envelope still apply. Likewise retain training pool acceptance,
+D19, canonical integration, frozen checkpoint/verifier and final-test conditions.
+Do not use bare evaluate() as a substitute for its CLI freshness checks. Reject
+already-done parent reruns unless the supported reopen/stage authorization permits
+them. A fixture-mode option must never turn a real operation into authorized work.
+
+Prep acceptance requires component fixtures, restart/idempotency/error tests as
+applicable and regression tests proving blocked/wrong-owner/stale/unapproved real
+entries do not open data, construct models, dispatch requests or publish outputs.
+Document the production entrypoint inventory and real checks still pending.
+Prep done means CPU preparation only; it never completes a parent, clears its
+blocker, satisfies a gate/registry producer or publishes a handoff. Parents remain
+unchanged. Integrate accepted real renderer/scorer only after HO-07 verification;
+real production and acceptance are recorded under their original tasks.

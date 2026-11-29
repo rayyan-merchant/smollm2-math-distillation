@@ -253,7 +253,7 @@ Pool definitions: **raw** = after hygiene and decontamination, no correctness ch
 ### T4.1 SFT script (CPU logic tests; GPU run)
 - Coordination: lead **rayyan** | needs tasks: T0.2 | needs handoffs: HO-02 | needs decisions: D3, D6 | to finish also needs: handoffs HO-07; decisions D19
 - Files: `train/sft.py`, `scripts/train_sft.py`, `configs/train/*.yaml`, `tests/test_sft.py`.
-- Spec: model at the pinned revision; full fine-tuning (LoRA only if memory forces it, rank 64, alpha 128, all linear layers, and say so in the run log); bf16 where supported, otherwise fp32 weights with fp16 mixed precision. Data: conversational prompt/completion pairs rendered via `eval/prompts.py::render`, loss on completion tokens only, end-of-turn token after the completion so the model learns to stop; padding, no packing; max length from D6 with an assertion that no completion is truncated. Optimizer and schedule from D6 (AdamW, cosine schedule, warmup ratio 0.03, gradient clipping 1.0, weight decay 0.01, effective batch 32 sequences via gradient accumulation, max length 1024). Default grid {1e-5, 2e-5, 5e-5}, 2 epochs, checkpoint every epoch and epoch chosen on validation, identical for all five configs. At an edge, stop and report: a human may approve one extension step (1e-4 above, 5e-6 below); never extend automatically. Only if T4.2 projects a full run at most about 15 minutes may the team add 1e-4 and a third epoch for ALL five configs through a change-log entry before the first sweep, never after (D6). Use TRL's SFT trainer only if prompt/completion with completion-only loss works at the pinned version (discovery script first); otherwise a minimal custom collator with label masking. Save a checkpoint at the end of each epoch (safetensors + tokenizer + data manifest hash + config). Write a `RunLog` (trained tokens = completion tokens x epochs; GPU-hours = wall time x GPUs).
+- Spec: model at the pinned revision; full fine-tuning (LoRA only if memory forces it, rank 64, alpha 128, all linear layers, and say so in the run log); bf16 where supported, otherwise fp32 weights with fp16 mixed precision. Data: conversational prompt/completion pairs rendered via `eval/prompts.py::render`, loss on completion tokens only, end-of-turn token after the completion so the model learns to stop; padding, no packing; max length from D6 with an assertion that no completion is truncated. Optimizer and schedule from D6 (AdamW, cosine schedule, warmup ratio 0.03, gradient clipping 1.0, weight decay 0.01, effective batch 32 sequences via gradient accumulation, max length 1024). Fixed LR2e-5, two epochs, checkpoint every epoch and validation-selected epoch (exact tie: earlier), identical for all five. No LR search, edge extension or automatic expansion (D6). Use TRL's SFT trainer only if prompt/completion with completion-only loss works at the pinned version (discovery script first); otherwise a minimal custom collator with label masking. Save a checkpoint at the end of each epoch (safetensors + tokenizer + data manifest hash + config). Write a `RunLog` (trained tokens = completion tokens x epochs; GPU-hours = wall time x GPUs).
 - Tests: prompt tokens have label -100 and completion tokens do not; the end-of-turn token is present at the end of the completion; training rendering equals evaluation rendering for the same question; a 10-example overfit run reaches near-zero loss `(GPU)`.
 - Accept: tests pass; a 20-step dry run works on whatever hardware is available. Develop and test masking and collation on synthetic fixtures while HO-07 is pending. Before finishing, use the real shared renderer from HO-07 and verify matching training and evaluation rendering. Run the overfit and dry-run checks only after HO-07 is usable and D19 is DECIDED.
 
@@ -262,26 +262,26 @@ Pool definitions: **raw** = after hygiene and decontamination, no correctness ch
 - Do: `scripts/train_pilot.py` runs 200 steps on `human_train.jsonl`; records step time, tokens/s, peak memory; projects the time and GPU-hours of a full run; verifies that loss decreases; generates on 20 val problems end to end (not reported). Writes `reports/train_pilot.json`.
 - Accept: file written; human uses it to set batch size and update the compute table.
 
-### T4.3 Sweep orchestrator (GPU)
+### T4.3 Fixed-LR orchestration (CPU preparation; GPU execution)
 - Coordination: lead **rayyan** | needs tasks: T4.1 | needs handoffs: HO-07 | needs decisions: D6
-- Do: `scripts/run_sweep.py --config V2|V3a|V4a|V3b|V4b`: for each LR in {1e-5, 2e-5, 5e-5} (seed 0), train for 2 epochs, then evaluate every epoch checkpoint on val via the evaluator; skip finished runs; write `results/selection/{config}.json` containing the val accuracy for each (lr, epoch) and the best pair. If the best LR sits at a grid edge, stop and report; only a human may approve one extension step (1e-4 above, 5e-6 below), never extend automatically. If T4.2 projects a full run at most about 15 minutes, the team may add 1e-4 and a third epoch for ALL five configs by a change-log entry before the first sweep starts, never after (D6). No training pilot or sweep runs before D19 is decided.
-- Accept: runs resume correctly after interruption (test with a mock trainer); selection file schema validated.
+- Do: scripts/run_sweep.py retains its interface name but records selection_mode=fixed_lr. At LR2e-5 and seed0 train all two epochs; evaluate each saved epoch on validation, select highest accuracy and earlier epoch on exact tie. Do not search LRs or extend automatically. Save source/pool/config/policy/checkpoint hashes, all epoch scores and resume receipts; never duplicate matching successful runs. CPU preparation uses T4.7; real execution retains the original T4.3 prerequisites and D19.
+- Accept: mock trainer interruption/resume, fixed-LR enforcement, two-checkpoint provenance, deterministic epoch choice and selection schema pass; actual production evidence remains required. Reject blocked/stale/wrong-owner production before I/O.
 
-### T4.4 Seed runner (GPU)
+### T4.4 Common-seed runner (CPU preparation; GPU execution)
 - Coordination: lead **rayyan** | needs tasks: T4.3 | needs decisions: D13
-- Do: `scripts/run_seeds.py --config X`: with the selected LR and epoch, train seeds 0, 1, 2 for every one of the five configs (D13; reuse the sweep's seed-0 run), evaluate on val, write results with seed mean and standard deviation. All runs use identical data order rules apart from the seed.
-- Accept: per-seed val results logged; mean and sd computed.
+- Do: scripts/run_seeds.py uses common seed0 and reuses the selected successful run. An extra uniform seed1 needs separate joint measured-throughput/resource approval for all five configs. Record actual seed set, per-seed scores, mean and SD=null/unavailable for one seed; never fabricate SD0 or unequal support.
+- Accept: mock resume/no-duplicate-success, common-seed enforcement and null-SD schema tests pass; real per-seed/checkpoint evidence is still required by T4.4/T4.5. CPU preparation is T4.7 only.
 
-### T4.5 Execute sweeps and seeds, one task per config (GPU)
+### T4.5 Execute fixed-LR selection and approved common seeds, one task per config (GPU)
 - Coordination: one task per config. `T4.5-V2`: lead **rayyan** | needs tasks: T4.2, T4.3, T4.4 | needs handoffs: HO-07, HO-12 | needs decisions: D6, D13, D19 | feeds handoff: HO-16-V2 ;; `T4.5-V3a`: lead **rayyan** | needs tasks: T4.2, T4.3, T4.4 | needs handoffs: HO-07, HO-13 | needs decisions: D6, D13, D19 | feeds handoff: HO-16-V3a ;; `T4.5-V4a`: lead **rayyan** | needs tasks: T4.2, T4.3, T4.4 | needs handoffs: HO-07, HO-13 | needs decisions: D6, D13, D19 | feeds handoff: HO-16-V4a ;; `T4.5-V3b`: lead **rayyan** | needs tasks: T4.2, T4.3, T4.4 | needs handoffs: HO-07, HO-14 | needs decisions: D6, D13, D19 | feeds handoff: HO-16-V3b ;; `T4.5-V4b`: lead **rayyan** | needs tasks: T4.2, T4.3, T4.4 | needs handoffs: HO-07, HO-14 | needs decisions: D6, D13, D19 | feeds handoff: HO-16-V4b
 - Do: for the config named in the task id (`V2`, `V3a`, `V4a`, `V3b`, `V4b`), run `scripts/run_sweep.py --config X` then `scripts/run_seeds.py --config X`. Train only from the pool delivered by the handoff listed for that task. Write `results/selection/X.json`, the checkpoints under `checkpoints/X/`, run logs, and a validation results table. A human runs the GPU jobs; the agent prepares the exact commands and verifies the outputs.
-- Execution order: V2 first (human pool); V3a and V4a when HO-13 is READY and acked; V3b and V4b when HO-14 is; seeds 0, 1, 2 for all five configs before the freeze (D13). Training pilot and sweeps wait for D19. Never start a config before its pool handoff is READY.
-- Accept: sweep and seed runs complete and logged for that config; selection file validates; checkpoint hashes recorded; validation table written. Then create the handoff `HO-16-X`.
+- Execution order: V2 first (human pool); V3a and V4a when HO-13 is READY and acked; V3b and V4b when HO-14 is; the identical approved seed set for all five configs before freeze (D13). Training pilot and sweeps wait for D19. Never start a config before its pool handoff is READY.
+- Accept: fixed-LR selection and approved seed runs complete and logged for that config; selection file validates; checkpoint hashes recorded; validation table written. Then create the handoff `HO-16-X`.
 
 ### T4.6 Freeze (CPU) — Gate D
 - Coordination: lead **rija** (support: rayyan) | needs tasks: T6.3 | needs handoffs: HO-16-V2, HO-16-V3a, HO-16-V4a, HO-16-V3b, HO-16-V4b | needs decisions: D1, D12, D15 | feeds handoff: HO-18
 - Do: `scripts/freeze.py`: builds `frozen_configs.json` listing, for every config that will appear in the final table: `config_id`, checkpoint path and sha256, prompt id, decoding settings, scorer version (git commit), seeds, verifier settings and sampling temperature for V6, quantization format for Q. Prints a human-readable diff and requires `--confirm`.
-- Inputs: the five `HO-16-*` selection files and the tuned V6 settings from T6.3; the best model-only config comes from D15's rule, applied by script: highest mean GSM8K validation accuracy across the identical seed set at the selected LR and epoch; if the top two are within 0.5 points, choose lower seed standard deviation. Compute mean and sd over the same seeds for every config; optional extensions are excluded unless frozen before Gate D.
+- Inputs: the five `HO-16-*` selection files and the tuned V6 settings from T6.3; the best model-only config comes from D15's rule, applied by script: highest mean GSM8K validation accuracy across the identical seed set at the selected LR and epoch; among configurations within0.5 points of the maximum, use lower seed SD only with at least two common seeds; otherwise use fixed order V2,V3a,V4a,V3b,V4b. One-seed SD is null/unavailable, never zero. Compute mean over identical approved seeds and SD only if at least two seeds exist; optional extensions are excluded unless frozen before Gate D.
 - Accept: file validates against a schema; refuses without `--confirm`. Gate: GATE_D (one eligible signer verifies and signs, then run `gate.py tag GATE_D`), then handoff HO-18.
 
 ---
@@ -315,7 +315,7 @@ Pool definitions: **raw** = after hygiene and decontamination, no correctness ch
 
 ### T5.5 Run final evaluation: model-only configs (human, GPU)
 - Coordination: lead **rija** | needs tasks: T5.2 | needs handoffs: HO-05, HO-18 | needs gates: GATE_D | feeds handoff: HO-19
-- Do (human, Rija): after the `freeze` tag, run `scripts/final_eval.py` for V0 (zero-shot and 5-shot), V1, and V2, V3a, V4a, V3b, V4b with seeds 0, 1, 2. Summaries go to `results/final/model_only/` (small, committed); predictions go to shared storage. Agents prepare the command list but never run it on real data.
+- Do (human, Rija): after the `freeze` tag, run `scripts/final_eval.py` for V0 (zero-shot and 5-shot), V1, and V2, V3a, V4a, V3b, V4b with the identical approved seed set frozen under D13. Summaries go to `results/final/model_only/` (small, committed); predictions go to shared storage. Agents prepare the command list but never run it on real data.
 - Accept: every frozen model-only config has exactly one result; lock files exist; then handoff HO-19.
 
 ### T5.6 Run final evaluation: V6 and Q (human, GPU)
@@ -422,3 +422,51 @@ Gate E conditions (human confirms): validation results exist for V0-V4b, V6, Q; 
 | X6 | Qwen2.5-0.5B-Instruct second student | Best recipe plus V2 only; separate table | Stop after the two runs |
 | X7 | RAG over solved problems | Retrieve similar solved train-split problems as few-shot examples; index from the train split only; compare to fixed few-shot on val | Stop if no val gain |
 | X8 | A2A, GGUF/CPU, web demo | A2A: solver and verifier as two services with a small message schema, behaviorally identical to direct calls. GGUF: report CPU tokens/s. Demo: small Gradio or Streamlit app | Demonstrations only; do last |
+
+
+## Synthetic preparation subtasks (deadline amendment)
+
+T3.14 (Rayyan), T4.7 (Rayyan) and T6.6 (Rija) permit CPU implementation,
+unit tests and mocked end-to-end interfaces only, independently of unavailable
+production prerequisites. Use existing task.py/check_ready; no new coordination
+engine. Existing ownership applies. T3.14 covers teacher runner/pilot reporting,
+format hygiene, verification, consistency, balancing, token matching and pool
+builders for T3.3-T3.13; do not reopen completed T3.4 or duplicate PR44 dedup.
+T4.7 covers T4.2-T4.4 runners and CPU alignment of the existing T4.1 configuration/guards/tests with adopted D6/D13; no T4.1 GPU acceptance is granted. T6.6 covers T6.2-T6.3 verifier/loop.
+
+Fixtures must be synthetic, local and deterministic; transport/scorer/renderer/
+trainer interfaces may be mocked. No real dataset/model/checkpoint access,
+network, paid API, GPU, private human review material, accepted-pool export or
+final-test access is granted. Fixture outputs remain separate from scientific
+outputs and are labeled synthetic. No new prompts/scorers/experiment variants.
+
+Every production CLI and callable execution entry must enforce the existing
+parent task's applicable start/finish readiness, actual identity/freshness and
+stage-specific scientific/resource/spending/transfer approval before real I/O.
+Start readiness alone does not authorize T3.5 full generation: Gate C/D7/D18 and
+its full-stage envelope still apply. Likewise retain training pool acceptance,
+D19, canonical integration, frozen checkpoint/verifier and final-test conditions.
+Do not use bare evaluate() as a substitute for its CLI freshness checks. Reject
+already-done parent reruns unless the supported reopen/stage authorization permits
+them. A fixture-mode option must never turn a real operation into authorized work.
+
+Prep acceptance requires component fixtures, restart/idempotency/error tests as
+applicable and regression tests proving blocked/wrong-owner/stale/unapproved real
+entries do not open data, construct models, dispatch requests or publish outputs.
+Document the production entrypoint inventory and real checks still pending.
+Prep done means CPU preparation only; it never completes a parent, clears its
+blocker, satisfies a gate/registry producer or publishes a handoff. Parents remain
+unchanged. Integrate accepted real renderer/scorer only after HO-07 verification;
+real production and acceptance are recorded under their original tasks.
+
+### T3.14 CPU data and teacher preparation
+- Coordination: lead **rayyan** | needs tasks: T0.3
+- Accept: synthetic five-problem teacher request/submit/collect/resume/report/shard tests; no-gold/train-only schema; stable candidate IDs; bounded retries and real usage/cost accounting fixtures. Synthetic format/verify/consistency/dedup/balance/match/pool components use mock accepted scorer/renderer/calculator interfaces. Keep original parent production guards before real I/O; no parent completion or real output.
+
+### T4.7 CPU training runner preparation
+- Coordination: lead **rayyan** | needs tasks: T0.3
+- Accept: synthetic T4.2 200-step-pilot driver, fixed-LR two-epoch orchestration, common-seed resume and selection schemas; no GPU/models/data. Include no-double-run and blocked-production tests. Actual training pilot, renderer/precision/serialization/dry-run/overfit evidence remain original-parent acceptance.
+
+### T6.6 CPU verifier and loop preparation
+- Coordination: lead **rija** | needs tasks: T0.3
+- Accept: existing calculator/mock generator tests for checks, first-pass/second-pass/fallback/ties and at-most-five budget; static no-gold imports; blocked real entry tests. Preserve D12, original T6.2/T6.3 production prerequisites and checkpoint-dependent tuning/final evaluation conditions.
