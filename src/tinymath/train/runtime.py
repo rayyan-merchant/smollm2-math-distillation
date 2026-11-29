@@ -16,12 +16,14 @@ import subprocess
 import time
 from pathlib import Path
 
+from tinymath.train.orchestration import validate_launch_file
 from tinymath.train.sft import (
     collate_examples,
     load_pool,
     prepare_example,
     require_readiness,
     training_kwargs,
+    validate_config,
     verify_local_snapshot,
     write_checkpoint_receipt,
 )
@@ -37,6 +39,7 @@ def run_training(args, config, root):
     root = Path(root)
     acceptance = args.mode != "train"
     require_readiness(root, args.config_id, acceptance=acceptance)
+    validate_config(config)
     if os.environ.get("CUDA_VISIBLE_DEVICES") != "0" or os.environ.get("WORLD_SIZE", "1") != "1":
         raise ValueError("use one visible compute device: CUDA_VISIBLE_DEVICES=0; no DDP")
     if (
@@ -59,6 +62,13 @@ def run_training(args, config, root):
         or not 0 < args.near_zero_loss < 1
     ):
         raise ValueError("overfit requires bounded steps and a reviewed near-zero criterion")
+    if not getattr(args, "authorization", None) or not getattr(args, "authorization_sha256", None):
+        raise PermissionError("separate hashed LAUNCH authorization required before real inputs")
+    if not re.fullmatch(r"[a-f0-9]{64}", getattr(args, "resource_plan_sha256", "") or ""):
+        raise PermissionError("reviewed resource-plan hash required before real inputs")
+    # Reject unadopted LR/seed/batch settings before snapshot or model I/O.
+    training_kwargs(config, lr=args.lr, micro_batch=args.micro_batch, seed=args.seed,
+                    bf16_supported=False, output_dir=args.output)
 
     def git(*values):
         return subprocess.check_output(["git", *values], cwd=root, text=True).strip()
@@ -66,6 +76,23 @@ def run_training(args, config, root):
     if git("status", "--porcelain"):
         raise ValueError("clean committed source required before training")
     commit = git("rev-parse", "HEAD")
+    launch_request = {
+        "scope": "production-training", "task": "T4.1" if acceptance else f"T4.5-{args.config_id}",
+        "mode": args.mode, "run_id": args.run_id, "config_id": args.config_id,
+        "source_commit": commit, "config_sha256": config_hash(config),
+        "policy_sha256": sha256_file(root / "DECISIONS.md"),
+        "snapshot_sha256": sha256_file(root / "results/runs/t26-pinned-snapshot-20261128.json"),
+        "pool_sha256": args.manifest_sha256 if not acceptance else config_hash({
+            "scope": "synthetic-acceptance", "examples": 10,
+        }),
+        "seed": args.seed, "learning_rate": args.lr, "epochs": config["epochs"],
+        "max_wall_seconds": args.max_wall_seconds,
+        "output": out.relative_to(root.resolve()).as_posix(),
+        "overfit_steps": args.overfit_steps if args.mode == "overfit" else None,
+        "near_zero_loss": args.near_zero_loss if args.mode == "overfit" else None,
+        "resource_plan_sha256": args.resource_plan_sha256,
+    }
+    validate_launch_file(args.authorization, args.authorization_sha256, launch_request)
     pins = load_yaml(root / "configs/revisions.yaml")
     student = pins["models"]["student"]
     if student["id"] != "HuggingFaceTB/SmolLM2-360M-Instruct":

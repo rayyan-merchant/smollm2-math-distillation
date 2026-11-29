@@ -1,0 +1,11 @@
+id: T4.7
+status: done
+lead: rayyan
+by: rayyan
+started: '2026-11-29T22:33:09Z'
+updated: '2026-11-29T23:10:09Z'
+evidence: 69 focused synthetic tests passed; changed-file lint passed; original-parent
+  pre-I/O guards retained. See results/runs/t47_cpu_preparation-20261130.json and
+  docs/t47_cpu_preparation.md. CPU preparation only; peer integration and all real
+  parent acceptance remain pending.
+finished: '2026-11-29T23:10:09Z'

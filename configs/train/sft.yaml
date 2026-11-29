@@ -2,7 +2,7 @@ schema_version: 1
 epochs: 2
 max_length: 1024
 effective_batch_size: 32
-learning_rates: [1.0e-5, 2.0e-5, 5.0e-5]
+learning_rates: [2.0e-5]
 optimizer: adamw_torch
 lr_scheduler_type: cosine
 warmup_ratio: 0.03

@@ -1,0 +1,42 @@
+{
+  "API_calls": 0,
+  "GPU_jobs": 0,
+  "base_adopted_main": "df4eb8a0c01849e8369fdf17e8b8469c3d877957",
+  "features": [
+    "Exactly two synthetic epochs at fixed LR2e-5 and common seed0",
+    "Durable identity-bound checkpoint/evaluation journal with interruption/recovery and no duplicate successful runs",
+    "Deterministic epoch and D15 ties, aligned five-config support and single-seed SD=null",
+    "Synthetic200-step/20-probe pilot; no measured training throughput is claimed",
+    "Original SFT config and numerical guards aligned before real input I/O; genuine stage LAUNCH required"
+  ],
+  "files": {
+    "configs/train/sft.yaml": "7d5d52d2cbcc7ecefdd64cf9e9439ee97ffc249210ac19c3171c8894c168a617",
+    "scripts/run_seeds.py": "139845f2366820ce996dd63a1c1cd06b95ce93842cf33bf0c76b6c0b8e001d27",
+    "scripts/run_sweep.py": "2f7c15a0d417ff3529c40d5bf55b3a2ce91df6dac4e06bb1f91896282912cc63",
+    "scripts/train_pilot.py": "c49e8c34f3fb3269279b702d456c3ff290640927aa931397778840675d6caa26",
+    "src/tinymath/train/orchestration.py": "b5d415756a4afa8a8784b8e4a745aa690842808085c9efa62001fd37208abfd1",
+    "src/tinymath/train/runtime.py": "0378a6c9417abcff398b16991ad01a1f672be5a5e22f5607afc9357092515cbb",
+    "src/tinymath/train/sft.py": "b9c76242ac9fa91a29e6bb14c59664867e31a5781df61cf1d382bf005782082a",
+    "tests/test_sft.py": "8e129d3ce95570be8d7c01ef09481f423da3c3f992aa2e826a1d6e082f5e59e0"
+  },
+  "handoffs_published": false,
+  "human_approvals_fabricated": false,
+  "lead": "rayyan",
+  "lint": "passed on all changed Python files",
+  "parent_tasks_completed": false,
+  "prepared_by": "Codex on behalf of the named lead under explicit user authorization",
+  "real_dataset_or_model_access": false,
+  "remaining_production_acceptance": [
+    "Qualified real trainer/evaluator adapters and actual dry-run/overfit remain original parent acceptance",
+    "HO-07, D19, accepted pools, measured native stack and separate launch/resources remain required",
+    "No trained checkpoint, real pilot or seed uncertainty is claimed"
+  ],
+  "scope": "SYNTHETIC_CPU_PREPARATION_ONLY",
+  "status": "CPU_ACCEPTANCE_PASSED_PEER_REVIEW_AND_MAIN_INTEGRATION_PENDING",
+  "task": "T4.7",
+  "tests": {
+    "failed": 0,
+    "passed": 69,
+    "xml": "/private/tmp/t47-recovery-final-tests.xml"
+  }
+}
