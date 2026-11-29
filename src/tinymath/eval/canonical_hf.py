@@ -532,8 +532,14 @@ def run(
     controller_preflight: dict | None = None,
     submission: dict | None = None,
 ) -> None:
+    worker_started_at = time.time()
     validate_request(request)
     bindings = request["bindings"]
+    controller_mode = (
+        controller_preflight is not None or "controller_boundary" in bindings
+        or "controller_preflight_sha256" in (freeze or {})
+        or "controller_preflight_sha256" in authorization
+    )
     if (
         authorization.get("stage") != "LAUNCH"
         or authorization.get("request_sha256") != digest(request)
@@ -545,7 +551,7 @@ def run(
         or not freeze
         or authorization.get("freeze_sha256") != digest(freeze)
         or freeze.get("request_sha256") != digest(request)
-        or freeze.get("approvals") != authorization.get("approvals")
+        or (not controller_mode and freeze.get("approvals") != authorization.get("approvals"))
     ):
         raise PermissionError("both approvals and exact FREEZE then separate LAUNCH required")
     required_bindings = {
@@ -564,6 +570,8 @@ def run(
         "validation_sha256",
         "scoring_versions",
     }
+    if controller_mode:
+        required_bindings.add("controller_boundary")
     if set(bindings) != required_bindings:
         raise ValueError("complete allowlisted provenance bindings required")
     resources = freeze.get("resource_review", {})
@@ -590,7 +598,7 @@ def run(
         )
     task = "T2.10" if request["kind"] == "pilot" else "T2.11"
     if controller_preflight is None:
-        if (submission is not None or "controller_preflight_sha256" in freeze
+        if (controller_mode or submission is not None or "controller_preflight_sha256" in freeze
             or "controller_preflight_sha256" in authorization):
             raise PermissionError("controller evidence missing; no local fallback")
         subprocess.run(
@@ -607,7 +615,8 @@ def run(
         validate_controller_preflight(request, controller_preflight, root=ROOT)
         if submission is None:
             raise PermissionError("fresh one-run submission evidence required")
-        validate_submission(request, controller_preflight, freeze, authorization, submission)
+        validate_submission(request, controller_preflight, freeze, authorization, submission,
+                            now=worker_started_at)
     if out.exists() or out.resolve().is_relative_to(ROOT):
         raise ValueError("fresh private output directory required")
     if controller_preflight is not None and out.name != controller_preflight["run_id"]:
@@ -693,6 +702,12 @@ def run(
                 "bindings": bindings,
                 "runtime": runtime,
                 "authorization_sha256": digest(authorization),
+                "freeze_sha256": digest(freeze),
+                "worker_started_at": worker_started_at,
+                "controller_boundary": (
+                    bindings["controller_boundary"] if controller_mode else None
+                ),
+                "run_id": controller_preflight["run_id"] if controller_mode else None,
                 "controller_preflight_sha256": (
                     digest(controller_preflight) if controller_preflight is not None else None
                 ),

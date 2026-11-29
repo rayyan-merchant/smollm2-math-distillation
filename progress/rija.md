@@ -1082,3 +1082,21 @@ unreviewed/unmerged source. BL0020 remainsopen for actual implementation review/
 adoption,then scripted closure and final clean-main source rebind. No GPU job,
 upload,real READY receipt,FREEZE,LAUNCH,D21 or HO07 publication. Next Rayyan
 reviews exact PR46 implementation; both review final source before FREEZE.
+
+## 2026-11-29 T2.10 partial — PR46 independent integrity findings corrected
+
+Added approved-controller evidence validation to local pilot analysis before gold
+access, with request-bound controller marker preventing downgrade, returned
+preflight/submission/FREEZE/LAUNCH hashes and source/run/protocol checks, and actual
+worker-start queue validation. Historical local schema still uses original path;
+frozen-source/scorer guards remain. Controller stages now have independently
+traceable human record manifests: correct stage/identity/reference/record hash,
+FREEZE scope/resource subject and completed-FREEZE LAUNCH subject. Reusing FREEZE
+records as LAUNCH is refused; genuine joint records per stage remain allowed.
+26 focused correction cases and all323 evaluator cases passed; expanded evaluator/
+prompt/scorer/data-lock/collector regressions702passed/4skipped. Ruff/whitespace/
+graph/task-doc checks passed. No full-repository rerun claim for this narrow fix.
+Same48 ordered sample and original prepared request verified unchanged; both
+prompts and legacy primary/V3 descriptive scorer sources unchanged. Evidence:
+results/runs/t26-pr46-integrity-corrections-20261129.json. Independent correction
+review remains; BL0020 open. No upload, FREEZE/LAUNCH initiation or GPU job.

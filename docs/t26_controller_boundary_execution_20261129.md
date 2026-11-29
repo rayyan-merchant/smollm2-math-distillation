@@ -145,3 +145,67 @@ The full run completed after a long coordination simulation; no simulation or
 governance file was changed. These results do not establish live HF cache or
 GPU execution compatibility. Exact evidence is in
 results/runs/t26-controller-boundary-implementation-20261129.json.
+
+## Independent-review corrections: returned evidence and human stages
+
+These corrections add provenance checks, not a new architecture, scorer, prompt,
+resource limit or experiment. The original ordered48 IDs and both prompt variants
+stay fixed. No actual FREEZE or LAUNCH record has been created by this correction.
+
+Final controller requests must include
+`bindings.controller_boundary = controller-verified-ho06-v1` before their request
+hash is frozen. The marker binds this already-approved execution mode to the
+request, so removing returned proof fields cannot downgrade it to a local run.
+Rebinding changes metadata/source hashes only; preserve the original items and
+ordered sample. Old unfrozen preparation requests are not execution approvals.
+
+For controller mode, FREEZE and LAUNCH now carry their own `approvals` reference
+maps and `human_authorizations` manifests. For each rija/rayyan entry, require:
+
+- human: the matching active lead identity;
+- stage: FREEZE or LAUNCH, matching that record's actual stage;
+- reference: locator of a genuine human statement/record, also present in that
+  stage's approvals map;
+- record_sha256: content hash of that exact retained human record;
+- subject_sha256: FREEZE uses `freeze_authorization_subject(freeze)`; LAUNCH uses
+  `digest(freeze)` after its genuine FREEZE records are populated.
+
+The FREEZE subject covers every scope/resource field, excluding only approvals
+and human_authorizations to avoid circular references. Thus resource or controller
+scope changes invalidate the recorded FREEZE subject. Each person's LAUNCH must
+have a different reference and content hash from their FREEZE record. A genuine
+joint statement can cover both leads within one stage; four separate messages
+are not newly required. A FREEZE statement alone is never LAUNCH authorization.
+
+These are traceable manifests for genuine records retained by the controller,
+not software-created approvals or cryptographic proof of human identity. Reviewers
+must be able to resolve the references and inspect the actual records. Do not
+invent references/hashes or use the synthetic unit-test values. Earlier local-only
+instructions that retained a shared reference map do not substitute for these
+stage-specific controller records. Resource-PLANNING approval is still not an
+execution accounting confirmation or either stage approval.
+
+The worker records its actual start time, FREEZE/LAUNCH/preflight/submission
+hashes, boundary and run ID in the returned receipt. Local pilot analysis now
+requires the exact original five-file controller evidence directory:
+
+```sh
+PYTHONPATH="$CPU_IMPORT_PATH" "$CPU_PYTHON" -m tinymath.eval.hf_recovery \
+  --request "$PAYLOAD/request.json" --run "$RETURNED_RUN" \
+  --controller-evidence "$PAYLOAD" --out "$PRIVATE/pilot-analysis.json"
+```
+
+Before loading local validation gold, analysis checks the returned receipt against
+that approved request, preflight, submission, FREEZE and LAUNCH, including source,
+protocol and named run, and verifies the stage-specific manifests. It verifies the
+frozen controller-verifier source as an analysis dependency. It validates queue
+eligibility at the recorded worker start, not the later analysis clock, and binds
+the approved coordination snapshot rather than requiring live state to stay frozen
+after the run. Existing prediction/transcript and scorer/version checks still run.
+The analysis output retains the checked evidence hashes and human-record manifests.
+
+Historical local receipts/requests with no controller boundary keep their original
+acceptance path and require no newly fabricated controller evidence. Existing
+frozen-source/scoring requirements still apply; this compatibility does not waive
+those requirements or reinterpret historical results. No controller-mode evidence
+may silently take that historical path.

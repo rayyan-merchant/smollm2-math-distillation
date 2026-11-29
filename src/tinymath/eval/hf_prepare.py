@@ -74,7 +74,8 @@ def _controller_evidence(root: Path, request: dict) -> dict:
     import yaml
 
     validate_request(request)
-    if request["kind"] != "pilot":
+    if (request["kind"] != "pilot"
+        or request["bindings"].get("controller_boundary") != CONTROLLER_BOUNDARY):
         raise ValueError("controller boundary is approved for T2.10 pilot only")
     lead = os.environ.get("TINYMATH_LEAD") or (root / ".lead").read_text().strip()
     if lead != "rija" or os.environ.get("TINYMATH_SKIP_FETCH"):
@@ -128,12 +129,26 @@ def controller_preflight(request: dict, run_id: str, *, root: Path = ROOT) -> di
 
 def validate_controller_preflight(request: dict, receipt: dict, *, root: Path = ROOT) -> None:
     """GPU verification uses source/state hashes; it never opens split answers."""
+    validate_controller_receipt_bindings(request, receipt)
+    evidence = receipt["evidence"]
+    if (evidence["coordination"] != coordination_snapshot(Path(root))
+        or evidence["HO06_record_sha256"] != file_hash(Path(root) / "handoffs/HO-06.md")):
+        raise ValueError("controller source/coordination membership or hashes differ")
+
+
+def validate_controller_receipt_bindings(request: dict, receipt: dict) -> None:
+    """Validate approved evidence, without mistaking later analysis for readiness.
+
+    Post-run analysis binds the exact approved snapshot; it must not demand that
+    live coordination or tags remain unchanged after the authorized run.
+    """
     validate_request(request)
     if set(receipt) != {"boundary", "task", "run_id", "request_sha256", "sample_sha256",
                         "evidence"}:
         raise ValueError("strict text-free controller receipt required")
     if (
         receipt["boundary"] != CONTROLLER_BOUNDARY or receipt["task"] != "T2.10"
+        or request["bindings"].get("controller_boundary") != CONTROLLER_BOUNDARY
         or request["kind"] != "pilot" or receipt["request_sha256"] != digest(request)
         or receipt["sample_sha256"] != request["bindings"]["sample_manifest_sha256"]
         or not isinstance(receipt["run_id"], str)
@@ -144,9 +159,9 @@ def validate_controller_preflight(request: dict, receipt: dict, *, root: Path = 
     if set(evidence) != {"source_commit", "coordination", "checks", "HO06_record_sha256"}:
         raise ValueError("strict controller evidence required")
     if (evidence["source_commit"] != request["bindings"]["source_commit"]
-        or evidence["coordination"] != coordination_snapshot(Path(root))
-        or evidence["HO06_record_sha256"] != file_hash(Path(root) / "handoffs/HO-06.md")):
-        raise ValueError("controller source/coordination membership or hashes differ")
+        or evidence["HO06_record_sha256"]
+        != evidence["coordination"]["files"].get("handoffs/HO-06.md")):
+        raise ValueError("controller source or HO-06 record binding differs")
     checks = evidence["checks"]
     if not isinstance(checks, list) or len(checks) != 2:
         raise ValueError("both official controller checks required")
@@ -168,10 +183,11 @@ def validate_controller_approvals(request: dict, receipt: dict, freeze: dict, la
     if (freeze.get("request_sha256") != digest(request)
         or launch.get("request_sha256") != digest(request)
         or launch.get("freeze_sha256") != digest(freeze) or launch.get("stage") != "LAUNCH"
-        or freeze.get("approvals") != launch.get("approvals")
-        or not all(isinstance(freeze.get("approvals", {}).get(p), str)
-                   and freeze["approvals"][p] for p in ("rija", "rayyan"))):
+        or not all(isinstance(record.get("approvals", {}).get(p), str)
+                   and record["approvals"][p]
+                   for record in (freeze, launch) for p in ("rija", "rayyan"))):
         raise PermissionError("genuine two-stage joint authorization required")
+    validate_stage_authorizations(request, freeze, launch)
     resources = freeze.get("resource_review", {})
     numeric = [resources.get(k) for k in (
         "charged_multiplier", "available_quota_seconds", "remaining_chain_reservation_seconds"
@@ -183,6 +199,44 @@ def validate_controller_approvals(request: dict, receipt: dict, freeze: dict, la
         or numeric[0] <= 0 or numeric[2] <= 0
         or numeric[1] < max(numeric[2], 3500 * numeric[0] + 600)):
         raise PermissionError("confirmed resource approval required before submission")
+
+
+def freeze_authorization_subject(freeze: dict) -> str:
+    """Bind every frozen scope/resource field without circular approval references."""
+    return digest({k: v for k, v in freeze.items()
+                   if k not in {"approvals", "human_authorizations"}})
+
+
+def validate_stage_authorizations(request: dict, freeze: dict, launch: dict) -> None:
+    """Require traceable, separately recorded approvals for each actual stage.
+
+    References identify genuine human records retained by the controller; their
+    content hashes identify the exact records. This validates provenance, not a
+    cryptographic signature or an invented human statement. A joint record can
+    cover both leads, but a FREEZE record cannot double as LAUNCH authorization.
+    """
+    for stage, record, subject in (("FREEZE", freeze, freeze_authorization_subject(freeze)),
+                                   ("LAUNCH", launch, digest(freeze))):
+        records = record.get("human_authorizations")
+        if not isinstance(records, dict) or set(records) != {"rija", "rayyan"}:
+            raise PermissionError("independently traceable human stage records required")
+        for human, evidence in records.items():
+            if (not isinstance(evidence, dict)
+                or set(evidence) != {"human", "stage", "reference", "record_sha256",
+                                    "subject_sha256"}
+                or evidence["human"] != human or evidence["stage"] != stage
+                or evidence["subject_sha256"] != subject
+                or not isinstance(evidence["reference"], str) or not evidence["reference"].strip()
+                or record.get("approvals", {}).get(human) != evidence["reference"]
+                or not isinstance(evidence["record_sha256"], str)
+                or not re.fullmatch(r"[a-f0-9]{64}", evidence["record_sha256"])):
+                raise PermissionError("human record has wrong stage/subject/reference")
+    for human in ("rija", "rayyan"):
+        frozen = freeze["human_authorizations"][human]
+        launched = launch["human_authorizations"][human]
+        if (frozen["reference"] == launched["reference"]
+            or frozen["record_sha256"] == launched["record_sha256"]):
+            raise PermissionError("FREEZE approval cannot be reused as LAUNCH authorization")
 
 
 def prepare_submission(
@@ -255,9 +309,11 @@ def validate_transfer_payload(directory: Path, request, receipt, freeze, launch,
         if json.loads(p.read_text(), object_pairs_hook=unique_fields) != expected[p.name]:
             raise ValueError("transfer payload differs from approved objects")
     freeze_fields = {"status", "request_sha256", "approvals", "resource_review",
-                     "controller_boundary", "controller_preflight_sha256", "run_id"}
+                     "controller_boundary", "controller_preflight_sha256", "run_id",
+                     "human_authorizations"}
     launch_fields = {"stage", "request_sha256", "freeze_sha256", "approvals",
-                     "controller_boundary", "controller_preflight_sha256", "run_id"}
+                     "controller_boundary", "controller_preflight_sha256", "run_id",
+                     "human_authorizations"}
     resource_fields = {"approved", "actual_accounting_confirmed", "whole_chain_plan_sha256",
                        "available_quota_seconds", "remaining_chain_reservation_seconds",
                        "charged_multiplier"}
