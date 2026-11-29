@@ -1,0 +1,18 @@
+{
+  "status": "MODEL_FREE_CAPTURE_VERIFIED_NOT_PILOT_QUALIFICATION",
+  "artifact_hashes_verified": 11,
+  "wrapper_returncode": 0,
+  "core_versions_device_driver_source_match": true,
+  "full_lock_redacted": false,
+  "full_lock_sha256": "fea4000ac6be1112c6c048b9e322308b513b318fc45bfd323b2a5eeddeb7fc2c",
+  "full_lock_bytes": 18093,
+  "full_lock_local_path": "/private/tmp/t26-capture-retry-20261129/output/t26-native-runtime-recapture-20261129-v2/hf-lock.txt",
+  "full_lock_private_provider_ref": "syedarijaali/tinymath-native-runtime-capture-20261129/2",
+  "tiktoken_observed_pin": "tiktoken==0.14.0",
+  "runtime_accessor_verified": false,
+  "live_cache_verified": false,
+  "model_constructed": false,
+  "generation_performed": false,
+  "original_version1_preserved": true,
+  "browser_used": false
+}

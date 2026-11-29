@@ -268,11 +268,75 @@ def reference_metrics(
     return result
 
 
+def verify_controller_analysis_evidence(request: dict, worker: dict, directory: Path | None):
+    """Accept returned controller runs only against their approved input evidence.
+
+    Historical local receipts have no boundary marker and keep their old path.
+    A boundary-bound request cannot downgrade by stripping returned proof fields.
+    Analysis may occur after the queue deadline or later coordination changes;
+    validate eligibility at the recorded worker start, not the analysis clock.
+    """
+    remote = directory is not None or "controller_boundary" in request["bindings"] or any(
+        record.get(key) is not None
+        for record, key in ((worker, "controller_boundary"),
+                            (worker, "controller_preflight_sha256"),
+                            (worker, "submission_sha256"))
+    )
+    if not remote:
+        return None
+    if directory is None:
+        raise PermissionError("approved controller evidence required for analysis")
+    helper_source = "src/tinymath/eval/hf_prepare.py"
+    if request["bindings"].get("source_files", {}).get(helper_source) != file_hash(
+        Path(__file__).with_name("hf_prepare.py")
+    ):
+        raise ValueError("analyze with the frozen controller verification source")
+    from tinymath.eval.hf_prepare import (
+        CONTROLLER_BOUNDARY,
+        validate_controller_approvals,
+        validate_controller_receipt_bindings,
+        validate_submission,
+        validate_transfer_payload,
+    )
+
+    objects = [json.loads((directory / name).read_text()) for name in (
+        "request.json", "preflight.json", "freeze.json", "launch.json", "submission.json"
+    )]
+    approved_request, preflight, freeze, launch, submission = objects
+    if approved_request != request:
+        raise ValueError("analysis request differs from approved controller request")
+    validate_transfer_payload(directory, *objects)
+    validate_controller_receipt_bindings(request, preflight)
+    validate_controller_approvals(request, preflight, freeze, launch)
+    expected = {
+        "request_sha256": digest(request), "bindings": request["bindings"],
+        "protocol": request["protocol"], "source_commit": request["bindings"]["source_commit"],
+        "controller_boundary": CONTROLLER_BOUNDARY, "run_id": preflight["run_id"],
+        "controller_preflight_sha256": digest(preflight), "submission_sha256": digest(submission),
+        "authorization_sha256": digest(launch), "freeze_sha256": digest(freeze),
+    }
+    if any(worker.get(k) != v for k, v in expected.items()):
+        raise ValueError("returned worker receipt differs from approved controller evidence")
+    if worker.get("worker_started_at") is None:
+        raise ValueError("actual worker start required to validate submission eligibility")
+    validate_submission(request, preflight, freeze, launch, submission,
+                        now=worker["worker_started_at"])
+    return {
+        "controller_preflight_sha256": digest(preflight), "submission_sha256": digest(submission),
+        "freeze_sha256": digest(freeze), "authorization_sha256": digest(launch),
+        "human_authorizations": {
+            "FREEZE": freeze["human_authorizations"], "LAUNCH": launch["human_authorizations"],
+        },
+        "validated_at_worker_start": worker["worker_started_at"],
+    }
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--request", type=Path, required=True)
     parser.add_argument("--run", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--controller-evidence", type=Path)
     args = parser.parse_args()
     request = json.loads(args.request.read_text())
     validate_request(request)
@@ -288,6 +352,9 @@ def main() -> None:
         or receipt["bindings"] != request["bindings"]
     ):
         raise ValueError("unbound or incomplete worker receipt")
+    controller_evidence = verify_controller_analysis_evidence(
+        request, receipt, args.controller_evidence
+    )
     for name in ("scorer.py", "experimental_extraction.py", "experimental_extraction_v3.py"):
         relative = "src/tinymath/eval/" + name
         if receipt["bindings"]["source_files"].get(relative) != file_hash(
@@ -320,6 +387,8 @@ def main() -> None:
     result["primary_scoring_policy"] = "legacy-v1"
     result["secondary_scoring_policy"] = secondary_policy
     result["request_sha256"] = digest(request)
+    if controller_evidence is not None:
+        result["approved_controller_evidence"] = controller_evidence
     result["receipt_sha256"] = file_hash(args.run / "receipt.json")
     result["analysis_versions"] = {
         name: importlib.metadata.version(name) for name in ("math-verify", "sympy", "numpy")

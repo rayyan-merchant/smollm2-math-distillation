@@ -962,3 +962,141 @@ submission remains scheduled with original600s execution limit requested; no
 duplicate, cancellation, policy change, scope expansion or pilot launch. Once
 provider produces terminal output, verify allowlisted artifact hashes/source/
 versions/physical devices and before-after quota, then prepare exact FREEZE packet.
+
+## 2026-11-29 T5.3 partial — tables and figures CPU preparation
+
+- Files: analysis/tables.py and figures.py, make_tables/make_figures CLIs, reporting
+  guide, stats/reporting regression tests and t53-cpu-preparation receipt.
+- Built six Markdown/CSV tables, four PNG/SVG/data-CSV figures, D2 target summary
+  and input/source provenance. Fixture outputs are explicitly synthetic, including
+  every CSV. Missing values are not zeros; zero-performance models remain measurable.
+- Enforced IDs/seeds/policy hashes, frozen validation selections, seed-log identity,
+  template-cluster intervals and binary per-seed McNemar. Distinct cost/time units,
+  cost-log de-duplication and separately labeled quantization references preserve
+  source meaning. Request/model performance scopes avoid fabricated batch metadata.
+- Commands: pytest -q; scoped Ruff; coord validate and render_tasks --check; fixture
+  make_tables/make_figures CLI runs; actual production guard refusal before data.
+- Tests: full suite1101passed/17skipped,0failures; graph/render/Ruff/whitespace pass.
+  Four plot types visually checked and corrected; final source/artifact hashes match.
+- No real final-test/gold input read, real human labels fabricated, new GPU job
+  launched or handoff published. Runtime capture remains a separate queued job.
+- Next: Rayyan reviews code; after HO19/20/21 acceptance bind the actual results
+  and metadata contract, generate real tables/figures under reports/, run finish
+  checks, complete T5.3 and follow normal HO22 publication. Task marked partial
+  with official script; source artifacts and acceptance thresholds unchanged.
+
+## 2026-11-29 T2.10 partial — capture terminal evidence and owner correction
+
+- T5.3 CPU implementation/test receipt are published in PR41 (d79f2f9), awaiting
+  Rayyan review; that code is not adopted on main by this record.
+- Authorized model-free capture now terminalERROR. All adopted core versions, CUDA,
+  both T4s/driver and installed HF generation source match; all11 received artifact
+  hashes verified. Worker16.741s; account quota delta23.364s;0currentlyreserved.
+- Overall capture remains INCOMPLETE because generic token= redaction masks the
+  normal tiktoken==VERSION pin. Original version was lost; it is not guessed or
+  repaired in the old receipt. No live decoder/cache qualification is claimed.
+- Preserved original failed metadata under results/runs/t26-native-runtime-capture-
+  20261129/ and updated timeline JSON without dropping earlier observations.
+- Prepared docs/t26_capture_redaction_fix_PROPOSED.patch and review/runbook.
+  Patch688700618941d90abb85f1ef84ea736069ef65b0250c807663c287b987d437fd
+  preserves distribution pins only in trusted freeze output; generic log/query/URL
+  credential handling and full-freeze acceptance remain unchanged.
+- Tests:26CPU collector tests pass; scopedRuff and exact patch apply/after-file
+  SHA guards pass. Active Rayyan-owned files unchanged. No GPU retry or policy,
+  prompt, scorer, package, data, budget or gate change.
+- Official blocker.py opened BL0019 waiting on Rayyan to review/apply owned source
+  and publish corrected collector commit. BL0015 staysopen. Rija will then bind
+  the actual corrected source into a new reviewed capture request; old hash-bound
+  approval is not reused for the changed worker. Concise relay message and owner
+  commands are in docs/t26_capture_redaction_review_20261129.md.
+
+## 2026-11-29 T2.10 partial — scoped repair approved and backend retry bound
+
+Both Rija and Rayyan explicitly approved Rija's two-file ownership exception and
+retry, requiring backend/API only. Recorded genuine reply in retry authorization.
+Applied exact patch68870061, verified collector bdb56c75 and tests08191038 bytes;
+26 active-path CPU tests and scopedRuff passed. Normal ownership hook passed in
+explicitly delegated Rayyan owner context for just those two files; true Git
+author Rija and permanent .lead/ownership/roles unchanged. Published6a68171.
+Official blocker.py closed onlyBL0019, whose owner-review/application cause is
+removed. BL0015 staysopen. New exact request1de01346 is bound to corrected source
+and retains240s worker/600s provider caps and original1200s cumulative quota
+envelope (previous observed23.364s). No model/data/inference/training/pilot scope,
+no browser, and no retrospective change to the original failed receipt.
+
+Authorized backend retry submitted as version2 of the same private Kaggle capture.
+Before-submit API verified version1 terminalERROR, version1 current, exact reviewed
+source/request/wrapper hashes, account-used23.364s, reserved0, pay-to-scalefalse and
+sufficient remaining original cumulative envelope. Same pinned image, two T4s,
+internetoff, no model/data/kernel/competition attachments; provider600s/worker240s
+limits unchanged. Verified version2 metadata/status via API, initiallyQUEUED with
+no additional quota use. Receipt: results/runs/t26-native-runtime-retry-20261129.json.
+No browser used; no duplicate parallel retry, model, data, training or pilot.
+
+## 2026-11-29 T2.10 partial — backend retry completed and verified
+
+Version2 COMPLETE via Kaggle API only. Corrected collector returned0; all11
+artifact hashes, pinned core versions, installed HF source, clean source commit,
+both T4s/driver and exact transport/request bindings independently verified.
+Full unredacted freeze is retained privately with hash/size manifest. Original
+failed version1 remains unchanged. Retry account delta34.783s; cumulative58.147s
+within1200s envelope; reserved0 and pay-to-scale false. No model/data/generation
+or training, and no live cache/accessor/replay qualification claimed. Evidence:
+results/runs/t26-native-runtime-retry-20261129/verification.json. BL0015 remains
+open pending complete source-bound pilot prerequisites and review. Separate
+FREEZE and LAUNCH remain required. PR42 main merge awaits explicit authorization;
+its published head f3ec957 is unchanged while terminal evidence is saved locally.
+
+## 2026-11-29 T2.10 partial — exact pilot request prepared, backend boundary blocked
+
+Synchronized main; D20 DECIDED/D21 TBD, BL0015 closed. Preserved main BL0019
+T4.1 and archived colliding branch-only collector record. Retained approved robust
+collector fix; provided PR43 reconciliation diff. Native5.20.2 tokenizer rendered
+48 unexposed validation pairs/96 planned generations from genuine complete inventory;
+all8 snapshot hashes verified, no gold in request, legacy primary/V3 descriptive.
+305CPU tests passed/1 skipped (few-shot exemplar selection); no model/GPU inference.
+Backend quota refreshed107941.853s remaining/0reserved/paidfalse. Proposed resource
+plan24600s nominal/49200s conservative2x caps; approvals remain pending. Exact
+source-bound private request and public manifest saved. CPU clean-export preflight
+proved unchanged remote worker fails HO06 full-directory artifact verification.
+Official script opened BL0020 for joint controller-side verified-readiness/remote
+question-only boundary review; no missing handoff substituted, answer data uploaded,
+guard bypassed or source-policy change implemented. Proposal and exact hashes:
+docs/t26_pilot_freeze_review_20261129.md. Not FREEZE-ready, not launched.
+
+## 2026-11-29 T2.10 partial — approved controller boundary implemented and CPU tested
+
+Recorded genuine Rija approval against Rayyan68ec72d scope/resource PLANNING.
+Implemented controller-verified-ho06-v1 in owned hf_prepare/canonical_hf only:
+actual official controller checks over complete coordination membership/tags,
+exact request/sample/source/run receipt, both FREEZE and separate LAUNCH binding,
+fresh pre-submission revalidation and one-shot marker,5min submission/24h queue
+limits,strict five-JSON payload rejecting data/gold/duplicate keys. No generic
+skip; all native runtime/model/tokenizer/cache/provenance guards retained.
+55 new boundary cases. Targeted676passed/4skipped; full repository CPU suite
+1128passed/9skipped(312.17s). Graph/docs/Ruff/whitespace passed. Full run had a
+long coordination simulation, then passed unchanged; no governance/harness fix.
+Evidence results/runs/t26-controller-boundary-implementation-20261129.json.
+Original48 IDs/prompts/tokens retained; old request intentionally not rebound to
+unreviewed/unmerged source. BL0020 remainsopen for actual implementation review/
+adoption,then scripted closure and final clean-main source rebind. No GPU job,
+upload,real READY receipt,FREEZE,LAUNCH,D21 or HO07 publication. Next Rayyan
+reviews exact PR46 implementation; both review final source before FREEZE.
+
+## 2026-11-29 T2.10 partial — PR46 independent integrity findings corrected
+
+Added approved-controller evidence validation to local pilot analysis before gold
+access, with request-bound controller marker preventing downgrade, returned
+preflight/submission/FREEZE/LAUNCH hashes and source/run/protocol checks, and actual
+worker-start queue validation. Historical local schema still uses original path;
+frozen-source/scorer guards remain. Controller stages now have independently
+traceable human record manifests: correct stage/identity/reference/record hash,
+FREEZE scope/resource subject and completed-FREEZE LAUNCH subject. Reusing FREEZE
+records as LAUNCH is refused; genuine joint records per stage remain allowed.
+26 focused correction cases and all323 evaluator cases passed; expanded evaluator/
+prompt/scorer/data-lock/collector regressions702passed/4skipped. Ruff/whitespace/
+graph/task-doc checks passed. No full-repository rerun claim for this narrow fix.
+Same48 ordered sample and original prepared request verified unchanged; both
+prompts and legacy primary/V3 descriptive scorer sources unchanged. Evidence:
+results/runs/t26-pr46-integrity-corrections-20261129.json. Independent correction
+review remains; BL0020 open. No upload, FREEZE/LAUNCH initiation or GPU job.

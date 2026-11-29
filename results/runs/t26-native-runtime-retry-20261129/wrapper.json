@@ -1,0 +1,24 @@
+{
+  "worker_returncode": 0,
+  "wrapper_seconds": 26.476927275999998,
+  "request_sha256": "1de01346dd3aa8f3aab19829d187ac49d63bac5b0a1dc9e7d192924d2c8a49ba",
+  "transport_proof": {
+    "request_sha256": "1de01346dd3aa8f3aab19829d187ac49d63bac5b0a1dc9e7d192924d2c8a49ba",
+    "source_commit": "b84aacb6bc0a3a94bd32a25d2b9bf55a5562303d",
+    "source_files": {
+      "src/tinymath/eval/canonical_hf.py": "ee7ee94fbab8497d4cd60600d7c99d9179a26f2025716510b064aa15564e9048",
+      "src/tinymath/eval/runtime_source_audit.py": "efcf9e0cfe64274c1f57e7403f69e7090f7af0d31994e2f952cd8d32cf6d71f5",
+      "src/tinymath/__init__.py": "2d077509f4b1a9983b6aee98776b3df2cad22fc408011f1aafccb5cdf18804be",
+      "src/tinymath/eval/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "collector_source_commit": "6a68171e4ef62e7274da78f49b71cc9dacbff338",
+    "collector_sha256": "bdb56c75dbae9fdc4a1ee4ba27176edfce92cfe6d05e23136a93b75280b03d7a",
+    "archive_sha256": "217d046b5a73b179705d88c773b6e013ac8a1ea7c199ce1ba173d950d46441cf",
+    "archive_bytes": 63143,
+    "source_blob_count": 4,
+    "data_models_or_credentials_included": false
+  },
+  "data_or_models_attached": false,
+  "packages_installed": false,
+  "generation_or_training": false
+}

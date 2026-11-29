@@ -1,0 +1,114 @@
+{
+  "date": "2026-11-29",
+  "reviewed_PR": 46,
+  "reviewed_preparation_head": "4455c585295178a65c0d32f999a01d1e59a032a4",
+  "reviewer": "Rayyan Merchant via authorized Codex agent",
+  "authorization_source": "Rayyan user message in this chat",
+  "authorization_verbatim": "resolve and approve",
+  "approval_scope": "Controller-verified HO06 / question-only remote execution boundary and conservative resource PLANNING only; no implementation or final package approval",
+  "original_proposal_document_sha256": "ddb01eae34488db35c2e201e044d86ebb22d2affe3a5dcca45ca0dba556f5099",
+  "approved_boundary_section_sha256": "b693f905188918e593ec260ff434aa5085f1b0284091d8c0e4f01f285340b6b1",
+  "updated_review_document_sha256": "15b83a779a7b1b2d3c9bfb8aa780a2b949a59c52316c4440f824887d24c7389e",
+  "approved_resource_plan_file_sha256": "c247b0fba5729bd3da654ec4a11829229b77d2c40871e8fd71f29756a37b347f",
+  "rayyan_scope_approval": "APPROVED",
+  "rayyan_resource_planning_approval": "APPROVED: 49200-second conservative envelope;3500 worker/4100 provider caps across6 SERIAL planned sessions; no current session or upload authorized",
+  "rija_scope_approval": null,
+  "rija_resource_approval": null,
+  "implementation_acceptance": false,
+  "FREEZE_approval": false,
+  "LAUNCH_approval": false,
+  "GPU_or_data_transfer_authorization": false,
+  "implementation_requirements": [
+    "Unchanged official owner-controller T2.10 readiness and genuine HO06 hash/publication/ack verification; failure yields no transferable READY receipt",
+    "Receipt must cover every transitive readiness/coordination input and directory-membership/absence relevant to blockers and dependencies, not only a cherry-picked list",
+    "Bind task,exact reviewed source/config/scripts,HO06 references,request and unchanged ordered48-ID sample,one named run/submission and allowed question-only payload",
+    "Explicitly define freshness/replay handling and immediate pre-submission official revalidation; reject changed/new blocks,revocation,stale receipt or reuse for changed run/request/source; define queue semantics before code acceptance",
+    "The receipt digest and boundary must be independently included in both genuine human FREEZE records and separate LAUNCH; no generic skip flag or fabricated handoff",
+    "Preserve runtime/model/tokenizer/effective-cache/scorer/provenance guards; CPU scoring remains local in separately pinned environment",
+    "CPU failures must cover blocked controller,all altered bound inputs,missing approvals,stale/reused run receipts and accidental locked-answer/gold transport",
+    "Rija implements owned source;both leads review exact resulting code before final rebind/FREEZE. Preserve48 IDs/prompts;no resample"
+  ],
+  "standards_review": {
+    "finding": "Stale PR43 repair instruction targets old8d9125a; corrected to label historical and recognize identical repairedddfba81",
+    "source_ownership": "No Rija-owned evaluator/test/progress files modified; only shared review documentation/receipts",
+    "main_BL0019_and_HO06_state": "unchanged"
+  },
+  "spec_review": {
+    "verdict": "Narrow proposal coherent; implementation still absent",
+    "BL0020": "OPEN; proposal approval alone is not cause removal",
+    "whole_PR_merge_approval": false
+  },
+  "independent_checks": {
+    "controller_HO06_verification": {
+      "exit_code": 0,
+      "stdout": "HO-06: status READY, all 3 artifact hash(es) match.\n",
+      "stderr": ""
+    },
+    "source_only_HO06_verification": {
+      "exit_code": 1,
+      "stdout": "HO-06: artifact data/splits does not match the recorded sha256 (local copy differs from what was handed off)\n",
+      "stderr": "",
+      "locked_jsonl_files_copied": 0
+    },
+    "bound_source_files_verified": 19,
+    "snapshot_expected_hashes_match_pinned_manifest": true,
+    "local_model_weights_reverified": false,
+    "private_48_question_request_reverified": false,
+    "source_preflight_and_resource_report_hashes_verified": true,
+    "resource_arithmetic_verified": true,
+    "request_not_frozen": true
+  },
+  "tests": {
+    "focused_protocol": {
+      "tests": "50",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "4.115",
+      "junit_sha256": "160a7f63788b454915eb0c39546f8681506064e46f61f61f453321a4c172de7e"
+    },
+    "prompts_collector": {
+      "tests": "64",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "9",
+      "time": "1.438",
+      "junit_sha256": "87b2fdba590e1d1cdcbc3c83810e2f53ec2f76c4e93500457f987bfac7451e23"
+    },
+    "approved_process_idempotence": {
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "5.496",
+      "junit_sha256": "3c28d31b7ae66d2067a1b2056131099542f7775055b539397f30056a7cabd489"
+    },
+    "unchanged_main_idempotence": {
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "11.946",
+      "junit_sha256": "22e09d77c825efdda1d8e8ab7c28a20fdd9b9319d892f9504371362856d6e8d5"
+    },
+    "initial_controlled_suite_failure": {
+      "tests": "32",
+      "failures": "1",
+      "errors": "0",
+      "skipped": "0",
+      "time": "46.287",
+      "junit_sha256": "267f9e77c92c1f4cba441855f83fd6eb55eb18750c3ba82158dec80c7eb58836"
+    }
+  },
+  "reported_Rija_checks": "305passed/1skipped reported in pinned preparation manifest; not claimed independently rerun here",
+  "test_limitations": [
+    "Initial default-temp broad run had setup errors and was stopped; no pass claimed",
+    "Controlled broad run stopped at1failure/31passed in idempotent evaluator provenance with Windows multiprocessing-handle errors",
+    "Same test passed separately on unmodified main and on PR with approved process permissions; evaluator source/tests are byte-identical. Windows stderr warnings remain; do not claim a clean full Windows suite",
+    "Focused review50passed plus prompts/collector55passed9skipped plus approved-process idempotence1passed =106 relevant PR tests passed; no native model/tokenizer/private packet independently qualified"
+  ],
+  "private_request_or_model_weights_reverified": false,
+  "questions_selected_or_resampled": false,
+  "new_GPU_jobs": 0,
+  "blocker_closed": false
+}

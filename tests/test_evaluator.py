@@ -1728,6 +1728,544 @@ def _canonical_packet(kind="pilot"):
     }
 
 
+@pytest.fixture
+def controller_fixture(tmp_path, monkeypatch):
+    """Real official scripts and synthetic handoff bytes in a private mini Git repo."""
+    import os
+    import subprocess
+
+    from tinymath.eval import hf_prepare as hp
+
+    root = tmp_path / "controller"
+    root.mkdir()
+    for folder in hp.COORD_DIRS:
+        (root / folder).mkdir(parents=True, exist_ok=True)
+    for name in ("common.py", "check_ready.py", "handoff.py"):
+        shutil.copyfile(hp.ROOT / "scripts/coord" / name, root / "scripts/coord" / name)
+    (root / "tasks.yaml").write_text(
+        "defaults: {bootstrap_handoff: HO-01}\ntasks:\n"
+        "  T2.5: {lead: rija}\n"
+        "  T2.10: {lead: rija, needs: [T2.5], handoffs_in: [HO-06], decisions: [D20]}\n"
+    )
+    (root / "OWNERS.yaml").write_text("owners: {rija: [], rayyan: []}\n")
+    (root / "DECISIONS.md").write_text("| D20 | fixture | fixture | DECIDED |\n")
+    (root / "state/tasks/T2.5.yaml").write_text("status: done\n")
+    (root / "gates/gates.yaml").write_text("gates: {}\n")
+    (root / "handoffs/registry.yaml").write_text(
+        "handoffs:\n"
+        "  HO-01: {name: fixture, producer: rayyan, consumers: [rija], requires_ack: true}\n"
+        "  HO-06: {name: fixture, producer: rayyan, consumers: [rija], requires_ack: true}\n"
+    )
+    (root / ".lead").write_text("rija\n")
+    (root / ".gitignore").write_text("data/\n.lead\n__pycache__/\n")
+    data = root / "data/splits"
+    data.mkdir(parents=True)
+    (data / "synthetic.txt").write_text("Synthetic fixture bytes; no benchmark data.")
+    import hashlib
+
+    directory_hash = hashlib.sha256()
+    directory_hash.update(b"synthetic.txt")
+    directory_hash.update(sha256_file(data / "synthetic.txt").encode())
+    for hid in ("HO-01", "HO-06"):
+        artifact = {"path": "data/splits", "sha256": directory_hash.hexdigest()}
+        metadata = {"status": "READY", "published_by": "fixture-rayyan",
+                    "published_at": "fixture-time", "acked_by": {"rija": "fixture-time"},
+                    "artifacts": [artifact]}
+        import yaml
+
+        (root / f"handoffs/{hid}.md").write_text(
+            "---\n" + yaml.safe_dump(metadata) + "---\nSynthetic fixture only.\n"
+        )
+    source = "src/tinymath/eval/hf_prepare.py"
+    (root / source).parent.mkdir(parents=True)
+    shutil.copyfile(hp.ROOT / source, root / source)
+
+    def git(*args):
+        return subprocess.check_output(["git", *args], cwd=root, text=True).strip()
+
+    git("init", "-q", "-b", "main")
+    git("config", "user.email", "fixture@example.invalid")
+    git("config", "user.name", "Synthetic fixture")
+    git("add", ".")
+    git("commit", "-qm", "synthetic controller fixture")
+    git("remote", "add", "origin", str(root))
+    git("fetch", "-q", "origin")
+    monkeypatch.setenv("TINYMATH_LEAD", "rija")
+    monkeypatch.delenv("TINYMATH_SKIP_FETCH", raising=False)
+    monkeypatch.setenv("PYTHONDONTWRITEBYTECODE", "1")
+    request = _canonical_packet()
+    template = json.loads(
+        (hp.ROOT / "results/runs/t26-recovery/bindings-TEMPLATE.json").read_text()
+    )
+    request["bindings"] = {
+        **template, "source_commit": git("rev-parse", "HEAD"),
+        "sample_manifest_sha256": "a" * 64, "source_files": {source: sha256_file(root / source)},
+        "controller_boundary": hp.CONTROLLER_BOUNDARY,
+    }
+    receipt = hp.controller_preflight(request, "synthetic-pilot-01", root=root)
+    refs = {p: "SYNTHETIC-TEST-FREEZE-" + p for p in ("rija", "rayyan")}
+    binding = {"controller_boundary": hp.CONTROLLER_BOUNDARY,
+               "controller_preflight_sha256": hp.digest(receipt), "run_id": receipt["run_id"]}
+    freeze = {"status": "FROZEN", "request_sha256": hp.digest(request), "approvals": refs,
+              "resource_review": {"approved": True, "actual_accounting_confirmed": True,
+                                  "whole_chain_plan_sha256": "b" * 64,
+                                  "charged_multiplier": 1, "available_quota_seconds": 60000,
+                                  "remaining_chain_reservation_seconds": 49200}, **binding}
+    def human_records(stage, subject):
+        return {p: {"human": p, "stage": stage, "reference": f"SYNTHETIC-TEST-{stage}-{p}",
+                    "record_sha256": hp.digest({"synthetic": p, "stage": stage}),
+                    "subject_sha256": subject} for p in ("rija", "rayyan")}
+
+    freeze["human_authorizations"] = human_records(
+        "FREEZE", hp.freeze_authorization_subject(freeze)
+    )
+    launch = {"stage": "LAUNCH", "request_sha256": hp.digest(request),
+              "freeze_sha256": hp.digest(freeze),
+              "approvals": {p: f"SYNTHETIC-TEST-LAUNCH-{p}" for p in refs}, **binding}
+    launch["human_authorizations"] = human_records("LAUNCH", hp.digest(freeze))
+    assert "TINYMATH_FINAL" not in os.environ or os.environ["TINYMATH_FINAL"] != "1"
+    return SimpleNamespace(root=root, request=request, receipt=receipt, freeze=freeze,
+                           launch=launch, git=git, data=data)
+
+
+@pytest.fixture
+def controller_analysis_fixture(controller_fixture, tmp_path):
+    from tinymath.eval import hf_prepare as hp
+
+    f = controller_fixture
+    submission = hp.prepare_submission(f.request, f.receipt, f.freeze, f.launch,
+                                       root=f.root, now=1000)
+    payload = tmp_path / "analysis-evidence"
+    payload.mkdir()
+    for name, obj in {"request": f.request, "preflight": f.receipt, "freeze": f.freeze,
+                      "launch": f.launch, "submission": submission}.items():
+        (payload / (name + ".json")).write_text(json.dumps(obj))
+    worker = {"request_sha256": hp.digest(f.request), "bindings": f.request["bindings"],
+              "protocol": f.request["protocol"],
+              "source_commit": f.request["bindings"]["source_commit"],
+              "controller_boundary": hp.CONTROLLER_BOUNDARY, "run_id": f.receipt["run_id"],
+              "controller_preflight_sha256": hp.digest(f.receipt),
+              "submission_sha256": hp.digest(submission), "freeze_sha256": hp.digest(f.freeze),
+              "authorization_sha256": hp.digest(f.launch), "worker_started_at": 1001}
+    return SimpleNamespace(controller=f, payload=payload,
+                           worker=json.loads(json.dumps(worker)), submission=submission)
+
+
+@pytest.mark.parametrize("damage", ["missing", "stage", "human", "subject", "reference",
+                                    "hash", "reused_reference", "reused_record", "scope"])
+def test_human_stage_records_cannot_be_missing_or_reused(controller_fixture, damage):
+    from tinymath.eval import hf_prepare as hp
+
+    f = controller_fixture
+    r = f.launch["human_authorizations"]["rija"]
+    if damage == "missing":
+        del f.launch["human_authorizations"]
+    elif damage == "stage":
+        r["stage"] = "FREEZE"
+    elif damage == "human":
+        r["human"] = "rayyan"
+    elif damage == "subject":
+        r["subject_sha256"] = hp.digest(f.request)
+    elif damage == "reference":
+        r["reference"] = "unmatched reference"
+    elif damage == "hash":
+        r["record_sha256"] = "not-a-record-hash"
+    elif damage == "reused_reference":
+        r["reference"] = f.freeze["human_authorizations"]["rija"]["reference"]
+        f.launch["approvals"]["rija"] = r["reference"]
+    elif damage == "reused_record":
+        r["record_sha256"] = f.freeze["human_authorizations"]["rija"]["record_sha256"]
+    else:
+        f.freeze["resource_review"]["remaining_chain_reservation_seconds"] += 1
+        f.launch["freeze_sha256"] = hp.digest(f.freeze)
+        for record in f.launch["human_authorizations"].values():
+            record["subject_sha256"] = hp.digest(f.freeze)
+    with pytest.raises(PermissionError):
+        hp.validate_controller_approvals(f.request, f.receipt, f.freeze, f.launch)
+
+
+def test_human_joint_record_is_allowed_with_distinct_freeze_and_launch(controller_fixture):
+    from tinymath.eval import hf_prepare as hp
+
+    f = controller_fixture
+    for stage, obj in (("FREEZE", f.freeze), ("LAUNCH", f.launch)):
+        for p in ("rija", "rayyan"):
+            obj["approvals"][p] = "SYNTHETIC-JOINT-" + stage
+            record = obj["human_authorizations"][p]
+            record["reference"] = obj["approvals"][p]
+            record["record_sha256"] = hp.digest({"synthetic_joint": stage})
+    f.launch["freeze_sha256"] = hp.digest(f.freeze)
+    for record in f.launch["human_authorizations"].values():
+        record["subject_sha256"] = hp.digest(f.freeze)
+    hp.validate_controller_approvals(f.request, f.receipt, f.freeze, f.launch)
+
+
+@pytest.mark.parametrize("field", ["controller_preflight_sha256", "submission_sha256",
+                                   "authorization_sha256", "freeze_sha256", "run_id",
+                                   "source_commit", "protocol", "controller_boundary",
+                                   "request_sha256", "worker_started_at"])
+def test_analysis_rejects_worker_receipt_not_bound_to_approved_controller(
+    controller_analysis_fixture, field
+):
+    from tinymath.eval.hf_recovery import verify_controller_analysis_evidence
+
+    f = controller_analysis_fixture
+    f.worker[field] = None
+    with pytest.raises(ValueError):
+        verify_controller_analysis_evidence(f.controller.request, f.worker, f.payload)
+
+
+def test_analysis_cannot_downgrade_controller_request_by_stripping_receipt_fields(
+    controller_analysis_fixture,
+):
+    from tinymath.eval.hf_recovery import verify_controller_analysis_evidence
+
+    f = controller_analysis_fixture
+    for field in ("controller_boundary", "controller_preflight_sha256", "submission_sha256"):
+        del f.worker[field]
+    with pytest.raises(PermissionError, match="approved controller evidence"):
+        verify_controller_analysis_evidence(f.controller.request, f.worker, None)
+
+
+def test_analysis_rejects_changed_controller_verification_source(
+    controller_analysis_fixture, monkeypatch
+):
+    from tinymath.eval import hf_recovery as hr
+
+    f = controller_analysis_fixture
+    original = hr.file_hash
+    monkeypatch.setattr(hr, "file_hash", lambda p: "0" * 64 if p.name == "hf_prepare.py"
+                        else original(p))
+    with pytest.raises(ValueError, match="frozen controller verification source"):
+        hr.verify_controller_analysis_evidence(f.controller.request, f.worker, f.payload)
+
+
+def test_analysis_uses_worker_start_not_later_analysis_clock_or_live_state(
+    controller_analysis_fixture, monkeypatch
+):
+    from tinymath.eval import hf_prepare as hp
+    from tinymath.eval.hf_recovery import verify_controller_analysis_evidence
+
+    f = controller_analysis_fixture
+    monkeypatch.setattr(hp.time, "time", lambda: 1000000)
+    (f.controller.root / "blockers/new-after-completed-run.md").write_text("later fixture state")
+    result = verify_controller_analysis_evidence(f.controller.request, f.worker, f.payload)
+    assert result["validated_at_worker_start"] == 1001
+    assert result["authorization_sha256"] == hp.digest(f.controller.launch)
+    f.worker["worker_started_at"] = 1000 + hp.QUEUE_WINDOW_SECONDS + 1
+    with pytest.raises(ValueError, match="stale"):
+        verify_controller_analysis_evidence(f.controller.request, f.worker, f.payload)
+
+
+def test_analysis_preserves_historical_local_receipts_without_controller_evidence():
+    from tinymath.eval.hf_recovery import verify_controller_analysis_evidence
+
+    worker = {"authorization_sha256": "historical-local",
+              "controller_preflight_sha256": None, "submission_sha256": None}
+    assert verify_controller_analysis_evidence(_canonical_packet(), worker, None) is None
+    tagged = _canonical_packet()
+    tagged["bindings"]["controller_boundary"] = None
+    with pytest.raises(PermissionError, match="approved controller evidence"):
+        verify_controller_analysis_evidence(tagged, worker, None)
+
+
+@pytest.mark.parametrize("damage", ["missing_evidence", "mismatched_authorization"])
+def test_analysis_cli_checks_approved_evidence_before_local_gold_access(
+    controller_analysis_fixture, tmp_path, monkeypatch, damage
+):
+    from tinymath.data import loaders
+    from tinymath.eval import hf_recovery as hr
+
+    f = controller_analysis_fixture
+    run = tmp_path / "returned-run"
+    run.mkdir()
+    predictions = run / "predictions.jsonl"
+    predictions.write_text("synthetic incomplete transcript never read\n")
+    worker = {**f.worker, "predictions_sha256": sha256_file(predictions),
+              "status": "COMPLETE_NOT_GATE_ACCEPTANCE", "runtime": [{"synthetic": True}]}
+    arguments = ["analysis", "--request", str(f.payload / "request.json"),
+                 "--run", str(run), "--out", str(tmp_path / "analysis.json")]
+    if damage == "mismatched_authorization":
+        worker["authorization_sha256"] = "0" * 64
+        arguments += ["--controller-evidence", str(f.payload)]
+    (run / "receipt.json").write_text(json.dumps(worker))
+    blocked_gold = Mock(side_effect=AssertionError("no gold access before evidence validation"))
+    monkeypatch.setattr(loaders, "load_split", blocked_gold)
+    monkeypatch.setattr(sys, "argv", arguments)
+    with pytest.raises((PermissionError, ValueError)):
+        hr.main()
+    blocked_gold.assert_not_called()
+    assert not (tmp_path / "analysis.json").exists()
+
+
+def test_controller_real_checks_bind_bootstrap_and_ho06_without_exporting_bytes(controller_fixture):
+    from tinymath.eval import hf_prepare as hp
+
+    f = controller_fixture
+    hp.validate_controller_preflight(f.request, f.receipt, root=f.root)
+    assert [c["returncode"] for c in f.receipt["evidence"]["checks"]] == [0, 0]
+    assert "handoffs/HO-01.md" in f.receipt["evidence"]["coordination"]["files"]
+    assert "Synthetic fixture bytes" not in json.dumps(f.receipt)
+    assert hp.prepare_submission(f.request, f.receipt, f.freeze, f.launch,
+                                 root=f.root, now=1000)["submit_before"] == 1300
+
+
+@pytest.mark.parametrize("damage", ["blocker", "bootstrap", "decision", "upstream",
+                                    "script", "gate", "new_directory", "tag"])
+def test_controller_rejects_all_changed_coordination_membership(controller_fixture, damage):
+    from tinymath.eval import hf_prepare as hp
+
+    f = controller_fixture
+    paths = {"blocker": "blockers/BL-0099.md", "bootstrap": "handoffs/HO-01.md",
+             "decision": "DECISIONS.md", "upstream": "state/tasks/T2.5.yaml",
+             "script": "scripts/coord/common.py", "gate": "gates/gates.yaml"}
+    if damage == "new_directory":
+        (f.root / "blockers/new").mkdir()
+    elif damage == "tag":
+        f.git("tag", "synthetic-new-tag")
+    else:
+        (f.root / paths[damage]).write_text("changed synthetic coordination input")
+    with pytest.raises(ValueError, match="coordination"):
+        hp.validate_controller_preflight(f.request, f.receipt, root=f.root)
+
+
+@pytest.mark.parametrize("damage", ["external_bytes", "external_missing", "blocked", "task_done",
+                                    "revoked", "dirty", "skip_fetch", "lead", "source"])
+def test_controller_fresh_official_revalidation_refuses_missing_or_blocked_inputs(
+    controller_fixture, monkeypatch, damage
+):
+    import subprocess
+
+    from tinymath.eval import hf_prepare as hp
+
+    f = controller_fixture
+    if damage == "external_bytes":
+        (f.data / "synthetic.txt").write_text("changed external artifact")
+    elif damage == "external_missing":
+        shutil.rmtree(f.data)
+    elif damage == "skip_fetch":
+        monkeypatch.setenv("TINYMATH_SKIP_FETCH", "1")
+    elif damage == "lead":
+        monkeypatch.setenv("TINYMATH_LEAD", "rayyan")
+    elif damage == "source":
+        f.request["bindings"]["source_commit"] = "0" * 40
+    elif damage == "dirty":
+        (f.root / "DECISIONS.md").write_text("dirty source")
+    else:
+        if damage == "task_done":
+            (f.root / "state/tasks/T2.10.yaml").write_text("status: done\n")
+        elif damage == "blocked":
+            (f.root / "blockers/BL-0099.md").write_text(
+                "---\nid: BL-0099\nstatus: open\ntask: T2.10\nwaiting_on: rija\n---\nfixture\n"
+            )
+        else:
+            p = f.root / "handoffs/HO-06.md"
+            p.write_text(p.read_text().replace("status: READY", "status: REVOKED"))
+        f.git("add", ".")
+        f.git("commit", "-qm", "synthetic changed coordination")
+        f.request["bindings"]["source_commit"] = f.git("rev-parse", "HEAD")
+    with pytest.raises((ValueError, PermissionError, subprocess.CalledProcessError)):
+        hp.controller_preflight(f.request, "synthetic-pilot-01", root=f.root)
+
+
+@pytest.mark.parametrize("damage", ["task", "record_hash", "exit", "stdout_hash",
+                                    "sample", "request", "extra"])
+def test_controller_rejects_tampered_receipt_and_sample(controller_fixture, damage):
+    from tinymath.eval import hf_prepare as hp
+
+    f = controller_fixture
+    if damage == "task":
+        f.receipt["task"] = "T2.11"
+    elif damage == "record_hash":
+        f.receipt["evidence"]["HO06_record_sha256"] = "0" * 64
+    elif damage == "exit":
+        f.receipt["evidence"]["checks"][0]["returncode"] = 10
+    elif damage == "stdout_hash":
+        f.receipt["evidence"]["checks"][0]["stdout_sha256"] = "not-an-evidence-hash"
+    elif damage == "sample":
+        f.request["bindings"]["sample_manifest_sha256"] = "0" * 64
+    elif damage == "request":
+        f.request["items"][0]["control"]["input_token_ids"].append(999)
+    else:
+        f.receipt["gold_answer"] = "synthetic prohibited field"
+    with pytest.raises(ValueError):
+        hp.validate_controller_preflight(f.request, f.receipt, root=f.root)
+
+
+def test_controller_fails_closed_when_network_fetch_cannot_confirm_current_main(
+    controller_fixture, monkeypatch
+):
+    import subprocess
+
+    from tinymath.eval import hf_prepare as hp
+
+    f = controller_fixture
+    real = hp._git
+
+    def fail_fetch(root, *arguments):
+        if arguments[0] == "fetch":
+            raise subprocess.CalledProcessError(1, ["git", *arguments])
+        return real(root, *arguments)
+
+    monkeypatch.setattr(hp, "_git", fail_fetch)
+    with pytest.raises(subprocess.CalledProcessError):
+        hp.controller_preflight(f.request, "synthetic-pilot-01", root=f.root)
+
+
+@pytest.mark.parametrize("damage", ["receipt", "boundary", "run", "request", "freeze",
+                                    "approval", "resource", "nan", "stage"])
+def test_controller_requires_exact_joint_two_stage_authorization(controller_fixture, damage):
+    from tinymath.eval import hf_prepare as hp
+
+    f = controller_fixture
+    if damage in {"receipt", "boundary", "run"}:
+        field = {"receipt": "controller_preflight_sha256", "boundary": "controller_boundary",
+                 "run": "run_id"}[damage]
+        f.launch[field] = "different"
+    elif damage == "request":
+        f.launch["request_sha256"] = "0" * 64
+    elif damage == "freeze":
+        f.launch["freeze_sha256"] = "0" * 64
+    elif damage == "approval":
+        f.launch["approvals"] = {"rija": "SYNTHETIC-TEST"}
+    elif damage == "stage":
+        f.launch["stage"] = "FREEZE"
+    else:
+        field = "approved" if damage == "resource" else "available_quota_seconds"
+        f.freeze["resource_review"][field] = False if damage == "resource" else float("nan")
+        f.launch["freeze_sha256"] = hp.digest(f.freeze)
+    with pytest.raises(PermissionError):
+        hp.prepare_submission(f.request, f.receipt, f.freeze, f.launch, root=f.root, now=1000)
+
+
+@pytest.mark.parametrize("damage", ["run", "request", "launch", "future", "stale",
+                                    "queue_window", "nan", "extra"])
+def test_controller_one_run_submission_and_queue_freshness(controller_fixture, damage):
+    from tinymath.eval import hf_prepare as hp
+
+    f = controller_fixture
+    submission = hp.prepare_submission(f.request, f.receipt, f.freeze, f.launch,
+                                       root=f.root, now=1000)
+    now = 1100
+    if damage in {"run", "request", "launch"}:
+        field = {"run": "run_id", "request": "request_sha256", "launch": "launch_sha256"}[damage]
+        submission[field] = "different"
+    elif damage == "future":
+        now = 999
+    elif damage == "stale":
+        now = 1000 + hp.QUEUE_WINDOW_SECONDS + 1
+    elif damage == "queue_window":
+        submission["worker_start_before"] += 1
+    elif damage == "nan":
+        submission["issued_at"] = float("nan")
+    else:
+        submission["gold_answer"] = "synthetic prohibited field"
+    with pytest.raises(ValueError):
+        hp.validate_submission(f.request, f.receipt, f.freeze, f.launch, submission, now=now)
+
+
+def test_controller_queue_wait_does_not_extend_submission_or_allow_regeneration(controller_fixture):
+    from tinymath.eval import hf_prepare as hp
+
+    f = controller_fixture
+    s = hp.prepare_submission(f.request, f.receipt, f.freeze, f.launch, root=f.root, now=1000)
+    hp.validate_submission(f.request, f.receipt, f.freeze, f.launch, s, now=5000)
+    with pytest.raises(ValueError, match="submission window"):
+        hp.validate_submission(f.request, f.receipt, f.freeze, f.launch, s, now=5000,
+                               for_submission=True)
+
+
+@pytest.mark.parametrize("damage", ["jsonl", "csv", "gold", "directory", "symlink", "duplicate"])
+def test_controller_payload_refuses_locked_data_and_unbound_metadata(
+    controller_fixture, tmp_path, damage
+):
+    from tinymath.eval import hf_prepare as hp
+
+    f = controller_fixture
+    s = hp.prepare_submission(f.request, f.receipt, f.freeze, f.launch, root=f.root, now=1000)
+    payload = tmp_path / "payload"
+    payload.mkdir()
+    objects = {"request.json": f.request, "preflight.json": f.receipt, "freeze.json": f.freeze,
+               "launch.json": f.launch, "submission.json": s}
+    for name, obj in objects.items():
+        (payload / name).write_text(json.dumps(obj))
+    hp.validate_transfer_payload(payload, f.request, f.receipt, f.freeze, f.launch, s)
+    if damage in {"jsonl", "csv"}:
+        (payload / ("locked." + damage)).write_text("SYNTHETIC forbidden transfer fixture")
+    elif damage == "directory":
+        (payload / "data").mkdir()
+    elif damage == "symlink":
+        (payload / "leak.json").symlink_to(payload / "request.json")
+    elif damage == "duplicate":
+        p = payload / "freeze.json"
+        p.write_text('{"approvals": "SYNTHETIC hidden unbound data",' + p.read_text()[1:])
+    else:
+        f.freeze["gold_answer"] = "SYNTHETIC forbidden metadata"
+        (payload / "freeze.json").write_text(json.dumps(f.freeze))
+    with pytest.raises(ValueError):
+        hp.validate_transfer_payload(payload, f.request, f.receipt, f.freeze, f.launch, s)
+
+
+def test_controller_worker_without_external_splits_retains_runtime_guards(
+    controller_fixture, tmp_path, monkeypatch
+):
+    from tinymath.eval import canonical_hf as hf
+    from tinymath.eval import hf_prepare as hp
+
+    f = controller_fixture
+    s = hp.prepare_submission(f.request, f.receipt, f.freeze, f.launch, root=f.root)
+    shutil.rmtree(f.data)
+    monkeypatch.setattr(hf, "ROOT", f.root)
+    monkeypatch.setattr(hf.platform, "python_version", lambda: "SYNTHETIC-wrong-runtime")
+    model = Mock(side_effect=AssertionError("model import/construction must remain unreachable"))
+    monkeypatch.setattr(hf, "make_hf", model)
+    with pytest.raises(ValueError, match="installed Python differs"):
+        hf.run(f.request, f.launch, tmp_path / "model", tmp_path / "tokenizer",
+               tmp_path / f.receipt["run_id"], f.freeze, f.receipt, s)
+    model.assert_not_called()
+
+
+def test_controller_worker_never_silently_falls_back_when_receipt_is_missing(controller_fixture):
+    from tinymath.eval.canonical_hf import run
+
+    f = controller_fixture
+    with pytest.raises(PermissionError, match="missing; no local fallback"):
+        run(f.request, f.launch, f.root / "model", f.root / "tokenizer",
+            f.root / "output", f.freeze)
+
+
+@pytest.mark.parametrize("damage", ["used_marker", "external_changed", "window_expired"])
+def test_controller_cli_one_shot_and_immediate_official_revalidation(
+    controller_fixture, tmp_path, monkeypatch, damage
+):
+    import subprocess
+
+    from tinymath.eval import hf_prepare as hp
+
+    f = controller_fixture
+    payload = tmp_path / "payload"
+    payload.mkdir()
+    for name, obj in {"request": f.request, "preflight": f.receipt,
+                      "freeze": f.freeze, "launch": f.launch}.items():
+        (payload / (name + ".json")).write_text(json.dumps(obj))
+    monkeypatch.setattr(hp, "ROOT", f.root)
+    hp.controller_main(["prepare-submission", "--payload", str(payload)])
+    marker = (payload / "submission.json").read_bytes()
+    if damage == "used_marker":
+        with pytest.raises(SystemExit):
+            hp.controller_main(["prepare-submission", "--payload", str(payload)])
+    elif damage == "external_changed":
+        (f.data / "synthetic.txt").write_text("changed synthetic artifact")
+        with pytest.raises(subprocess.CalledProcessError):
+            hp.controller_main(["check-submission", "--payload", str(payload)])
+    else:
+        at = json.loads(marker)["submit_before"] + 1
+        monkeypatch.setattr(hp.time, "time", lambda: at)
+        with pytest.raises(ValueError, match="submission window expired"):
+            hp.controller_main(["check-submission", "--payload", str(payload)])
+    assert (payload / "submission.json").read_bytes() == marker
+
+
 def _canonical_factory(request):
     def generate(items):
         return [
