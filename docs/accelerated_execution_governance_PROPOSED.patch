@@ -1,0 +1,382 @@
+diff --git a/tasks.yaml b/tasks.yaml
+index 211d44a..8d809af 100644
+--- a/tasks.yaml
++++ b/tasks.yaml
+@@ -101,6 +101,12 @@ tasks:
+   H12-riya: {title: "Human: write report sections (data, generation, contamination)", lead: rayyan, kind: human, after_partial: {handoffs: [HO-19, HO-21, HO-22]}}
+   H12-rija: {title: "Human: write report sections (evaluation, statistics, verifier)", lead: rija, kind: human, after_partial: {handoffs: [HO-22, HO-23], needs: [H18]}}
+ 
++
++  # CPU fixture preparation only; original production prerequisites are unchanged.
++  T3.14: {title: "Synthetic preparation: data/teacher components T3.3-T3.13", lead: rayyan, kind: agent, compute: cpu, needs: [T0.3]}
++  T4.7: {title: "Synthetic preparation: training runners T4.2-T4.4", lead: rayyan, kind: agent, compute: cpu, needs: [T0.3]}
++  T6.6: {title: "Synthetic preparation: verifier/loop T6.2-T6.3", lead: rija, kind: agent, compute: cpu, needs: [T0.3]}
++
+   # ---------------------------------------------------------------- Optional (only after Gate E)
+   X1: {title: Data-scaling curve, lead: rayyan, kind: agent, compute: gpu, gates: [GATE_E], handoffs_in: [HO-19]}
+   X2: {title: Curriculum loop, lead: rayyan, kind: agent, compute: gpu, gates: [GATE_E], handoffs_in: [HO-19]}
+diff --git a/CLAUDE.md b/CLAUDE.md
+index f975ee3..30afbfa 100644
+--- a/CLAUDE.md
++++ b/CLAUDE.md
+@@ -115,7 +115,7 @@ Two separate Python environments (training and serving stacks conflict on torch
+ | Split seed | 42; GSM8K train 7,473 -> 6,973 train / 500 val; test 1,319 |
+ | Evaluation decoding | greedy, max_new_tokens 512, stop at EOS only |
+ | Answer format | `\boxed{...}` or a clear 'The final answer is X' line |
+-| Seeds | sweeps 0; final trained configs 0, 1, 2 |
++| Seeds | common seed0; seed1 only after joint measured-throughput/resource approval for all five |
+ | Budget-match tolerance | Target 2%, hard maximum 5% on total completion tokens; record any fallback above 2%; stop and ask if 5% cannot be met (D14) |
+ | Candidates per problem | cap 2, identical for raw and verified |
+ | Statistics | Wilson 95%; paired bootstrap 10,000 resamples, seed 0 |
+@@ -163,3 +163,38 @@ After both human leads approve D20 and its graph amendment, T2.10 may run under
+ 
+ ## API teacher amendment (PR #33; jointly approved policy, adoption through merge)
+ Teacher policy and student recovery are independent review streams. Active teacher execution follows adopted D11, separate stage spend/data-transfer approval and T3.5 readiness including usable HO-07. Local sampling/shard seeds do not imply hosted generation determinism; preserve raw API provenance/usage. Stable qwen3 pool paths and q-suffixed audit/gate IDs are compatibility identifiers, never model labels. Keep historical HF pins/locks and student D20/D21 unchanged; do not revalidate/revoke HO-01 or HO-04 merely for this proposal.
++
++## Synthetic preparation subtasks (deadline amendment)
++
++T3.14 (Rayyan), T4.7 (Rayyan) and T6.6 (Rija) permit CPU implementation,
++unit tests and mocked end-to-end interfaces only, independently of unavailable
++production prerequisites. Use existing task.py/check_ready; no new coordination
++engine. Existing ownership applies. T3.14 covers teacher runner/pilot reporting,
++format hygiene, verification, consistency, balancing, token matching and pool
++builders for T3.3-T3.13; do not reopen completed T3.4 or duplicate PR44 dedup.
++T4.7 covers T4.2-T4.4 runners and CPU alignment of the existing T4.1 configuration/guards/tests with adopted D6/D13; no T4.1 GPU acceptance is granted. T6.6 covers T6.2-T6.3 verifier/loop.
++
++Fixtures must be synthetic, local and deterministic; transport/scorer/renderer/
++trainer interfaces may be mocked. No real dataset/model/checkpoint access,
++network, paid API, GPU, private human review material, accepted-pool export or
++final-test access is granted. Fixture outputs remain separate from scientific
++outputs and are labeled synthetic. No new prompts/scorers/experiment variants.
++
++Every production CLI and callable execution entry must enforce the existing
++parent task's applicable start/finish readiness, actual identity/freshness and
++stage-specific scientific/resource/spending/transfer approval before real I/O.
++Start readiness alone does not authorize T3.5 full generation: Gate C/D7/D18 and
++its full-stage envelope still apply. Likewise retain training pool acceptance,
++D19, canonical integration, frozen checkpoint/verifier and final-test conditions.
++Do not use bare evaluate() as a substitute for its CLI freshness checks. Reject
++already-done parent reruns unless the supported reopen/stage authorization permits
++them. A fixture-mode option must never turn a real operation into authorized work.
++
++Prep acceptance requires component fixtures, restart/idempotency/error tests as
++applicable and regression tests proving blocked/wrong-owner/stale/unapproved real
++entries do not open data, construct models, dispatch requests or publish outputs.
++Document the production entrypoint inventory and real checks still pending.
++Prep done means CPU preparation only; it never completes a parent, clears its
++blocker, satisfies a gate/registry producer or publishes a handoff. Parents remain
++unchanged. Integrate accepted real renderer/scorer only after HO-07 verification;
++real production and acceptance are recorded under their original tasks.
+diff --git a/COORDINATION.md b/COORDINATION.md
+index 1e3ffbb..a9fb9e7 100644
+--- a/COORDINATION.md
++++ b/COORDINATION.md
+@@ -168,3 +168,38 @@ Retain historical T2.6 failure and old protocol. T2.6 becomes deferred substitut
+ 
+ ## API teacher policy (PR #33; separate joint adoption)
+ Rayyan owns API-teacher policy/implementation/spend accounting; Rija reviews scorer/protocol integration and exact governance changes. Teacher-policy review proceeds independently of student recovery, while actual T3.5 still requires accepted HO-07. Stable qwen3 paths/IDs are compatibility labels; API records/reports state actual model/provider and source=teacher_api. Existing 105-item audits and 53/52 human assignments remain unchanged. No key, architecture approval or CPU compute classification authorizes paid API execution; explicit per-stage request/USD/data-transfer authorization and D16 whole-chain reservations remain required.
++
++## Synthetic preparation subtasks (deadline amendment)
++
++T3.14 (Rayyan), T4.7 (Rayyan) and T6.6 (Rija) permit CPU implementation,
++unit tests and mocked end-to-end interfaces only, independently of unavailable
++production prerequisites. Use existing task.py/check_ready; no new coordination
++engine. Existing ownership applies. T3.14 covers teacher runner/pilot reporting,
++format hygiene, verification, consistency, balancing, token matching and pool
++builders for T3.3-T3.13; do not reopen completed T3.4 or duplicate PR44 dedup.
++T4.7 covers T4.2-T4.4 runners and CPU alignment of the existing T4.1 configuration/guards/tests with adopted D6/D13; no T4.1 GPU acceptance is granted. T6.6 covers T6.2-T6.3 verifier/loop.
++
++Fixtures must be synthetic, local and deterministic; transport/scorer/renderer/
++trainer interfaces may be mocked. No real dataset/model/checkpoint access,
++network, paid API, GPU, private human review material, accepted-pool export or
++final-test access is granted. Fixture outputs remain separate from scientific
++outputs and are labeled synthetic. No new prompts/scorers/experiment variants.
++
++Every production CLI and callable execution entry must enforce the existing
++parent task's applicable start/finish readiness, actual identity/freshness and
++stage-specific scientific/resource/spending/transfer approval before real I/O.
++Start readiness alone does not authorize T3.5 full generation: Gate C/D7/D18 and
++its full-stage envelope still apply. Likewise retain training pool acceptance,
++D19, canonical integration, frozen checkpoint/verifier and final-test conditions.
++Do not use bare evaluate() as a substitute for its CLI freshness checks. Reject
++already-done parent reruns unless the supported reopen/stage authorization permits
++them. A fixture-mode option must never turn a real operation into authorized work.
++
++Prep acceptance requires component fixtures, restart/idempotency/error tests as
++applicable and regression tests proving blocked/wrong-owner/stale/unapproved real
++entries do not open data, construct models, dispatch requests or publish outputs.
++Document the production entrypoint inventory and real checks still pending.
++Prep done means CPU preparation only; it never completes a parent, clears its
++blocker, satisfies a gate/registry producer or publishes a handoff. Parents remain
++unchanged. Integrate accepted real renderer/scorer only after HO-07 verification;
++real production and acceptance are recorded under their original tasks.
+diff --git a/DECISIONS.md b/DECISIONS.md
+index cf67bf1..d59b220 100644
+--- a/DECISIONS.md
++++ b/DECISIONS.md
+@@ -13,16 +13,16 @@ Decided rows revised on 2026-11-09 after review by Rayyan for the team, pending
+ | D3 | System prompt policy for the SmolLM2 chat template. | A default for all core configurations; B validation-only ablation, with adoption governed by D19 | DECIDED | Two settings. A (default; used by every core configuration V0, V1, V2, V3a, V4a, V3b, V4b, V6, Q): SmolLM2's own default system prompt, copied by script from the pinned tokenizer's chat template into `configs/prompts.yaml` and `tests/golden_prompts.txt`, never typed by hand. B (auxiliary ablation only): "You are a mathematical reasoning assistant. Solve each problem carefully using logical, step-by-step reasoning. Verify your arithmetic and provide the final numerical answer in the requested format." Only the system message differs between A and B; student, user prompt, decoding, evaluator and data are identical. The ablation is one extra zero-shot evaluation on the 500 GSM8K validation problems (task T2.8), reported separately with the paired accuracy difference, format-failure rate and mean output length. It never uses test data and is not part of the V0 reference or the +10 point target. Whether B replaces A for all configurations is governed by D19. Teacher input follows the separately approved D11 API message contract, using the shared zero-shot user text without serialized Qwen/SmolLM chat tokens. Student A/B and D19 remain unchanged. Teacher-policy amendment approval: results/runs/t35-joint-policy-approval-20261128.json. | 2026-11-28 | Rayyan Merchant and Rija Ali; joint teacher-policy approval recorded in results/runs/t35-joint-policy-approval-20261128.json; student approvals preserved |
+ | D4 | Percent handling in the scorer | Strip `%` and compare the number | DECIDED | Strip `%` and compare the number: 50% equals gold 50, 50% does not equal 0.5, 25% equals 25. Applies to GSM8K and the parameterized set. MATH-500 follows Math-Verify's own handling. Unit tests pin both behaviours | 2026-11-09 | Rayyan (for the team) |
+ | D5 | Few-shot count and exemplar rule | 5 exemplars chosen by seed before any result is seen | DECIDED | 5 exemplars, chosen with `random.Random(43)` from train-split problems whose gold solution has 2 to 4 lines, fixed order, ids saved in `data/splits/fewshot_ids.json` before any evaluation, identical for every few-shot run, never changed after seeing results. Only k=5 is used, so k is not tuned | 2026-11-09 | Rayyan (for the team) |
+-| D6 | Training hyperparameters | LR grid {1e-5, 2e-5, 5e-5}; 2 epochs; human-approved edge extension or pre-sweep expansion only (see value) | DECIDED | Learning-rate grid {1e-5, 2e-5, 5e-5}; 2 epochs with a checkpoint after every epoch and the epoch chosen on validation; cosine schedule; warmup ratio 0.03; gradient clipping 1.0; weight decay 0.01; effective batch 32 sequences; max length 1024. Identical for all five trained configs. If a config's best LR is at a grid edge, one extension of one step (1e-4 above, 5e-6 below) is allowed for that config, only with a human's approval. If the training pilot (T4.2) shows a full run takes at most about 15 minutes, the team may add 1e-4 to the grid and a third epoch for ALL five configs through a change-log entry made before the first sweep starts, and not after. Reason for the conservative default: it matches the proposal, keeps the number of (LR, epoch) candidates compared on a 500-problem validation set small (less selection noise), and the cost of a larger sweep is not yet measured. | 2026-11-09 | Rayyan (for the team) |
++| D6 | Training hyperparameters | Fixed LR 2e-5; two epochs; same settings for all five configurations | DECIDED | Fixed LR 2e-5 for V2,V3a,V4a,V3b,V4b; no LR sweep or edge extension. Train two epochs, save each checkpoint and select the epoch on validation (exact tie: earlier epoch). Preserve cosine schedule, warmup ratio0.03, clipping1.0, weight decay0.01, effective batch32 and max length1024. No automatic expansion. | 2026-11-30 | Requires genuine joint approval of exact PR47 amendment before adoption |
+ | D7 | Completion length cap for training data | A percentile of the teacher pilot length distribution, well under 512 tokens. Decided at Gate C from the teacher pilot report. | TBD | Working default 400 student tokens, applied to every pool. Finalize at Gate C from the pilot report |  |  |
+ | D8 | Decontamination thresholds | Auto-remove and review rules | DECIDED | Auto-remove: exact normalized match; MinHash Jaccard >= 0.8 on 5-word shingles; or embedding cosine >= 0.95 together with a number-masked exact match. Review queue (never automatic removal): 1 or more shared word 8-grams between a training problem and a held-out problem; Jaccard 0.7 to 0.8; embedding cosine 0.90 to 0.95; a number-masked match alone; a training solution that copies held-out problem text. Embeddings from a small sentence-transformer (all-MiniLM-L6-v2). Thresholds are frozen now and may not be tuned by looking at model results. If the review queue exceeds 300 pairs, the agent stops and asks; the humans may then accept the larger queue or raise the 8-gram rule to 2 or more shared 8-grams through a change-log entry. Unreviewed flags default to removal. | 2026-11-09 | Rayyan (for the team) |
+ | D9 | OMI-2 subset split used, and ratio of original to augmented rows | Decide after docs/omi2_notes.md | DECIDED | Use nvidia/OpenMathInstruct-2 revision 469216e3f46f4dacf476b382e192485ea51a143e, split train_1M. Original GSM8K-source rows only; original:augmented ratio 100:0 in both raw and verified OMI-2 pools. Remove validation-question matches; retain at most two candidates per problem and apply all existing downstream filters and D14 token-budget rules. If insufficient candidates survive for the planned pool size, stop for a recorded team revision; do not add augmented rows automatically. Evidence: full train_1M coverage audit dated 2026-11-24. | 2026-11-24 | Rayyan approval reported by Rija in chat; team PR review pending |
+ | D10 | Max candidates per problem in both raw and verified | 2 | DECIDED | Cap of 2 candidates per problem in both raw and verified. Raw: random candidates from all candidates. Verified: random correct candidates (not the shortest). Selection is seeded. The cap applies regardless of how many candidates were generated | 2026-11-09 | Rayyan (for the team) |
+-| D11 | Teacher sampling settings and pilot design. | Responses Batch teacher contract; pilot remains 250 train problems x four candidates; full size in D18 | DECIDED | OpenAI gpt-6-luna via Responses Batch; reasoning.effort=none, temperature=0.7, top_p=1.0, max_output_tokens=768, text output, tools disabled, store=false. One request per candidate; unchanged shared zero-shot/default-system message content, no gold/hints or held-out data. Omit top_k, enable_thinking, seed, n and max_new_tokens. Stop on unsupported fields or model/settings drift; actual capability acceptance requires authorized preflight. Local seeds fix sample/shard/candidate order only; hosted outputs are not promised deterministic. Pilot 250 seeded GSM8K train problems x four candidate requests; same API settings in pilot/full, full N/k decided at Gate C under D18. Exact transport/provenance/cost contract in docs/t35_api_teacher_amendment_PROPOSED.md Teacher-policy amendment approval: results/runs/t35-joint-policy-approval-20261128.json. | 2026-11-28 | Rayyan Merchant and Rija Ali; joint teacher-policy approval recorded in results/runs/t35-joint-policy-approval-20261128.json; student approvals preserved |
++| D11 | Teacher sampling settings and pilot design. | Responses Batch or jointly approved bounded standard transport; pilot remains 250 train problems x four candidates; full size in D18 | DECIDED | OpenAI gpt-6-luna via Responses Batch by default, or a separately jointly approved stage-frozen standard /v1/responses transport for deadline execution; standard one frozen transport for pilot/full with no automatic fallback, standard concurrency at most4 and no higher than actually verified RPM/TPM/latency permit, with bounded attempts and identical scientific settings; reasoning.effort=none, temperature=0.7, top_p=1.0, max_output_tokens=768, text output, tools disabled, store=false. One request per candidate; unchanged shared zero-shot/default-system message content, no gold/hints or held-out data. Omit top_k, enable_thinking, seed, n and max_new_tokens. Stop on unsupported fields or model/settings drift; actual capability acceptance requires authorized preflight. Local seeds fix sample/shard/candidate order only; hosted outputs are not promised deterministic. Pilot 250 seeded GSM8K train problems x four candidate requests; same API settings in pilot/full, full N/k decided at Gate C under D18. Exact transport/provenance/cost contract in docs/t35_api_teacher_amendment_PROPOSED.md Historical Batch-only approval: results/runs/t35-joint-policy-approval-20261128.json. Standard transport alternative requires exact joint PR47 approval before adoption. | 2026-11-30 | Pending exact joint approval of PR47 transport amendment; historical28November Batch-only approval and student approvals preserved |
+ | D12 | Verifier settings (rules) | Temperature, fallback, optional checks | DECIDED | Candidate 1 is greedy; up to 4 more are sampled at temperature T (T chosen from {0.5, 0.7} by the higher pooled system accuracy on validation plus the dev parameterized set; if within 0.5 points, pick the lower T), top-p 0.95; at most 5 candidates in total. Fallback when none passes: majority vote over the five answers with ties to the greedy answer, unless greedy alone beats it on validation by more than 1 point, in which case return the greedy answer. Optional checks C4 and C5 are kept only if each adds at least 1 point on validation and does not lower dev parameterized accuracy. For every question the system logs the number of candidates generated and the total generated tokens; V6 and majority-vote@5 are reported with mean candidates, mean generated tokens and accuracy, always next to the single greedy baseline, so gains from the verifier can be separated from extra inference compute. Primary comparison: V6 vs the best model-only config; secondary: V6 vs tool-free majority-vote@5 at the same T. | 2026-11-09 | Rayyan (for the team) |
+-| D13 | Seeds | Seeds 0, 1, 2 for all five trained configs; sweeps seed 0, reused | DECIDED | Seeds 0, 1, 2 for all five trained configs (V2, V3a, V4a, V3b, V4b); the same seeds for every config. Sweeps use seed 0 and the seed-0 run is reused. More seeds only as an optional extension after Gate E. | 2026-11-09 | Rayyan (for the team) |
++| D13 | Seeds | Common seed0; one additional common seed1 only after joint measured-throughput approval | DECIDED | Use seed0 uniformly for all five configurations; reuse matching successful artifacts. Add seed1 only with both leads approval of measured throughput and whole-chain resources for all five before executing it. Freeze identical seed support for every configuration. With one seed, seed SD is null/unavailable, never zero; disclose reduced seed support. | 2026-11-30 | Requires genuine joint approval of exact PR47 amendment before adoption |
+ | D14 | Budget-match tolerance | 5% on total completion tokens | DECIDED | Target 2%, hard maximum 5% on total completion tokens between each raw and verified pair. If 2% cannot be reached, accept up to 5% and record the achieved value; if 5% cannot be reached, stop and ask | 2026-11-09 | Rayyan (for the team) |
+-| D15 | Best model-only config selection rule | Highest mean validation accuracy across seeds | DECIDED | Among V2, V3a, V4a, V3b, V4b: highest mean GSM8K validation accuracy across seeds at each config's selected LR and epoch. If the top two are within 0.5 points, pick the lower seed standard deviation. Applied by the freeze script, not by judgment. Optional extensions are excluded unless frozen before Gate D. The mean and standard deviation are computed over the identical seed set for every config. | 2026-11-09 | Rayyan (for the team) |
++| D15 | Best model-only config selection rule | Mean validation accuracy over identical approved seed set; explicit single-seed tie rule | DECIDED | Rank V2,V3a,V4a,V3b,V4b by mean validation accuracy at fixed LR and selected epoch over the same approved seeds. Among configs within0.5 percentage points of the maximum, use lower seed SD if at least two common seeds exist; otherwise SD is unavailable. Remaining ties use fixed order V2,V3a,V4a,V3b,V4b. Freeze actual seed set. Report item-level intervals conditional on checkpoint(s); do not claim training-seed uncertainty from one seed. | 2026-11-30 | Requires genuine joint approval of exact PR47 amendment before adoption |
+ | D16 | Spending stop rules and cut order | Projected whole-chain spend before rental; cut optional work, then seeds, candidates and N uniformly | DECIDED | Jointly approved PR #33 API accounting: preserve US$40 planned paid-compute cap plus US$10 failed-core reserve, total US$50; API and GPU charges share these limits. Before each paid submission/rental reserve current spend, all in-flight worst-case liability, bounded retries and the remaining chain against the applicable cap. Missing/non-finite usage/price/resource evidence stops submission. Each API preflight/pilot/full/retry needs an explicit human-approved USD/request envelope; an API key or this policy is not spend permission. Paid work remains limited to teacher generation, quantization and core jobs unavailable on free capacity. Record rentals in results/gpu_ledger.csv and API charges/reservations in a separate private ledger with sanitized run receipts. Canceling a batch does not erase completed charges. Cut order if the projection exceeds the cap: (1) optional work; (2) reduce the number of seeds uniformly for all five trained configs, so matched comparison pairs keep equal support, and report the reduced statistical support; (3) reduce candidates per problem uniformly in raw and verified; (4) reduce N uniformly. Never cut the test protocol, the primary comparisons or any gate. Optional work uses only free capacity or money left after GATE_E. Teacher-policy amendment approval: results/runs/t35-joint-policy-approval-20261128.json. | 2026-11-28 | Rayyan Merchant and Rija Ali; joint teacher-policy approval recorded in results/runs/t35-joint-policy-approval-20261128.json; student approvals preserved |
+ | D17 | Publishing policy for checkpoints and derived datasets | Nothing published until LICENSES.md says yes | DECIDED | The repository stays private until the supervisor signs off. After that: publish code, configs, manifests and result tables. Checkpoints and derived datasets are published only where `LICENSES.md` says yes. OpenMathInstruct-2-derived models and data stay unpublished until the conditions attached to Llama-3.1-generated data (attribution, naming) are checked and recorded. CC-BY attribution for OMI-2 is included wherever its data or derivatives appear | 2026-11-09 | Rayyan (for the team) |
+ | D18 | Full teacher generation size (problems N and candidates k generated per problem). | Jointly approved API sizing rule: choose N/k at Gate C from measured teacher pilot cost, queue/service throughput, retry rate and deadline. Prefer all 6,973 train problems at k=2 if conservative whole-chain cost/time fits the approved remaining budget; k=3 only with explicit pilot-based justification. Otherwise reduce N deterministically, never below 2,000; if 2,000 x 2 cannot fit, stop for a joint decision. D10 still caps training use at two candidates per problem. No eight-GPU-hour proxy for API jobs. | TBD |  |  |  |
+@@ -42,3 +42,5 @@ Decided rows revised on 2026-11-09 after review by Rayyan for the team, pending
+ | 2026-11-28 | D3 teacher clause, D11, D16 accounting, D18, D20 teacher clause | Qwen3/vLLM sampling, teacher seed/weight-SHA assumptions and GPU-hour sizing | Jointly approved PR #33 API teacher policy; D11 DECIDED on this review branch, effective on main only after merge. D7/D18 actual pilot selections and D21 remain TBD; student protocol, USD40+10 shared cap and scientific gates retained | Both active leads approved the exact reviewed amendment at 3f0055448cbe435408498ad46ccd748df4dd9b48, reported in the current conversation. Account compatibility and separate per-stage spend/data-transfer authority remain required. No API execution is approved | Rayyan Merchant and Rija Ali; results/runs/t35-joint-policy-approval-20261128.json |
+ 
+ | 2026-11-29 | D20 canonical HF runtime amendment | Python 3.13.16 / Torch 2.15.0+cu132 / Transformers 5.22.2 / Tokenizers 0.23.3 / NumPy 2.5.4 / CUDA 13.2 | Jointly approved measured Kaggle-native runtime: Python 3.13.16 / Torch 2.11.0+cu130 / Transformers 5.20.2 / Tokenizers 0.23.3 / NumPy 2.1.3 / CUDA 13.0; exact patch SHA256 0e7c4306fab310663b8eb7d22de5fd76a847166faaa18535b3e50a93c017c3b6, effective on main after PR #38 merge | Actual infrastructure capture exposed version mismatch before pilot execution. Both leads approved the exact reviewed amendment in chat. Preserve historical locks, failed receipts and T2.6; all scientific settings/thresholds unchanged, original scorer primary and V3 descriptive only. D21 remains TBD. Fresh source-bound runtime verification, whole-chain resources, joint FREEZE and separate LAUNCH still required; this amendment authorizes no new GPU job | Rija Ali and Rayyan Merchant, approval reported explicitly by user; results/runs/t26-native-runtime-joint-approval-20261129.json |
++
++| 2026-11-30 | PROPOSED D6/D13/D15, D11 transport and fixture preparation | Three-LR/three-seed plan and coding gated by unavailable experiments | Fixed2e-5/two epochs/commonseed0 with consistent selection/statistics; three additive fixture-only prep tasks; conditional standard Responses alternative | Deadline before training; HF pilot execution96/96 verified reported by Rayyan, independent review/D21 pending. Original production graph, data protection, D8/D14, spending and final freeze preserved | Pending both leads exact approval; this patch is inert until authorized adoption |
+diff --git a/TASKS.md b/TASKS.md
+index 9cf8d9f..0fec85f 100644
+--- a/TASKS.md
++++ b/TASKS.md
+@@ -253,7 +253,7 @@ Pool definitions: **raw** = after hygiene and decontamination, no correctness ch
+ ### T4.1 SFT script (CPU logic tests; GPU run)
+ - Coordination: lead **rayyan** | needs tasks: T0.2 | needs handoffs: HO-02 | needs decisions: D3, D6 | to finish also needs: handoffs HO-07; decisions D19
+ - Files: `train/sft.py`, `scripts/train_sft.py`, `configs/train/*.yaml`, `tests/test_sft.py`.
+-- Spec: model at the pinned revision; full fine-tuning (LoRA only if memory forces it, rank 64, alpha 128, all linear layers, and say so in the run log); bf16 where supported, otherwise fp32 weights with fp16 mixed precision. Data: conversational prompt/completion pairs rendered via `eval/prompts.py::render`, loss on completion tokens only, end-of-turn token after the completion so the model learns to stop; padding, no packing; max length from D6 with an assertion that no completion is truncated. Optimizer and schedule from D6 (AdamW, cosine schedule, warmup ratio 0.03, gradient clipping 1.0, weight decay 0.01, effective batch 32 sequences via gradient accumulation, max length 1024). Default grid {1e-5, 2e-5, 5e-5}, 2 epochs, checkpoint every epoch and epoch chosen on validation, identical for all five configs. At an edge, stop and report: a human may approve one extension step (1e-4 above, 5e-6 below); never extend automatically. Only if T4.2 projects a full run at most about 15 minutes may the team add 1e-4 and a third epoch for ALL five configs through a change-log entry before the first sweep, never after (D6). Use TRL's SFT trainer only if prompt/completion with completion-only loss works at the pinned version (discovery script first); otherwise a minimal custom collator with label masking. Save a checkpoint at the end of each epoch (safetensors + tokenizer + data manifest hash + config). Write a `RunLog` (trained tokens = completion tokens x epochs; GPU-hours = wall time x GPUs).
++- Spec: model at the pinned revision; full fine-tuning (LoRA only if memory forces it, rank 64, alpha 128, all linear layers, and say so in the run log); bf16 where supported, otherwise fp32 weights with fp16 mixed precision. Data: conversational prompt/completion pairs rendered via `eval/prompts.py::render`, loss on completion tokens only, end-of-turn token after the completion so the model learns to stop; padding, no packing; max length from D6 with an assertion that no completion is truncated. Optimizer and schedule from D6 (AdamW, cosine schedule, warmup ratio 0.03, gradient clipping 1.0, weight decay 0.01, effective batch 32 sequences via gradient accumulation, max length 1024). Fixed LR2e-5, two epochs, checkpoint every epoch and validation-selected epoch (exact tie: earlier), identical for all five. No LR search, edge extension or automatic expansion (D6). Use TRL's SFT trainer only if prompt/completion with completion-only loss works at the pinned version (discovery script first); otherwise a minimal custom collator with label masking. Save a checkpoint at the end of each epoch (safetensors + tokenizer + data manifest hash + config). Write a `RunLog` (trained tokens = completion tokens x epochs; GPU-hours = wall time x GPUs).
+ - Tests: prompt tokens have label -100 and completion tokens do not; the end-of-turn token is present at the end of the completion; training rendering equals evaluation rendering for the same question; a 10-example overfit run reaches near-zero loss `(GPU)`.
+ - Accept: tests pass; a 20-step dry run works on whatever hardware is available. Develop and test masking and collation on synthetic fixtures while HO-07 is pending. Before finishing, use the real shared renderer from HO-07 and verify matching training and evaluation rendering. Run the overfit and dry-run checks only after HO-07 is usable and D19 is DECIDED.
+ 
+@@ -262,26 +262,26 @@ Pool definitions: **raw** = after hygiene and decontamination, no correctness ch
+ - Do: `scripts/train_pilot.py` runs 200 steps on `human_train.jsonl`; records step time, tokens/s, peak memory; projects the time and GPU-hours of a full run; verifies that loss decreases; generates on 20 val problems end to end (not reported). Writes `reports/train_pilot.json`.
+ - Accept: file written; human uses it to set batch size and update the compute table.
+ 
+-### T4.3 Sweep orchestrator (GPU)
++### T4.3 Fixed-LR orchestration (CPU preparation; GPU execution)
+ - Coordination: lead **rayyan** | needs tasks: T4.1 | needs handoffs: HO-07 | needs decisions: D6
+-- Do: `scripts/run_sweep.py --config V2|V3a|V4a|V3b|V4b`: for each LR in {1e-5, 2e-5, 5e-5} (seed 0), train for 2 epochs, then evaluate every epoch checkpoint on val via the evaluator; skip finished runs; write `results/selection/{config}.json` containing the val accuracy for each (lr, epoch) and the best pair. If the best LR sits at a grid edge, stop and report; only a human may approve one extension step (1e-4 above, 5e-6 below), never extend automatically. If T4.2 projects a full run at most about 15 minutes, the team may add 1e-4 and a third epoch for ALL five configs by a change-log entry before the first sweep starts, never after (D6). No training pilot or sweep runs before D19 is decided.
+-- Accept: runs resume correctly after interruption (test with a mock trainer); selection file schema validated.
++- Do: scripts/run_sweep.py retains its interface name but records selection_mode=fixed_lr. At LR2e-5 and seed0 train all two epochs; evaluate each saved epoch on validation, select highest accuracy and earlier epoch on exact tie. Do not search LRs or extend automatically. Save source/pool/config/policy/checkpoint hashes, all epoch scores and resume receipts; never duplicate matching successful runs. CPU preparation uses T4.7; real execution retains the original T4.3 prerequisites and D19.
++- Accept: mock trainer interruption/resume, fixed-LR enforcement, two-checkpoint provenance, deterministic epoch choice and selection schema pass; actual production evidence remains required. Reject blocked/stale/wrong-owner production before I/O.
+ 
+-### T4.4 Seed runner (GPU)
++### T4.4 Common-seed runner (CPU preparation; GPU execution)
+ - Coordination: lead **rayyan** | needs tasks: T4.3 | needs decisions: D13
+-- Do: `scripts/run_seeds.py --config X`: with the selected LR and epoch, train seeds 0, 1, 2 for every one of the five configs (D13; reuse the sweep's seed-0 run), evaluate on val, write results with seed mean and standard deviation. All runs use identical data order rules apart from the seed.
+-- Accept: per-seed val results logged; mean and sd computed.
++- Do: scripts/run_seeds.py uses common seed0 and reuses the selected successful run. An extra uniform seed1 needs separate joint measured-throughput/resource approval for all five configs. Record actual seed set, per-seed scores, mean and SD=null/unavailable for one seed; never fabricate SD0 or unequal support.
++- Accept: mock resume/no-duplicate-success, common-seed enforcement and null-SD schema tests pass; real per-seed/checkpoint evidence is still required by T4.4/T4.5. CPU preparation is T4.7 only.
+ 
+-### T4.5 Execute sweeps and seeds, one task per config (GPU)
++### T4.5 Execute fixed-LR selection and approved common seeds, one task per config (GPU)
+ - Coordination: one task per config. `T4.5-V2`: lead **rayyan** | needs tasks: T4.2, T4.3, T4.4 | needs handoffs: HO-07, HO-12 | needs decisions: D6, D13, D19 | feeds handoff: HO-16-V2 ;; `T4.5-V3a`: lead **rayyan** | needs tasks: T4.2, T4.3, T4.4 | needs handoffs: HO-07, HO-13 | needs decisions: D6, D13, D19 | feeds handoff: HO-16-V3a ;; `T4.5-V4a`: lead **rayyan** | needs tasks: T4.2, T4.3, T4.4 | needs handoffs: HO-07, HO-13 | needs decisions: D6, D13, D19 | feeds handoff: HO-16-V4a ;; `T4.5-V3b`: lead **rayyan** | needs tasks: T4.2, T4.3, T4.4 | needs handoffs: HO-07, HO-14 | needs decisions: D6, D13, D19 | feeds handoff: HO-16-V3b ;; `T4.5-V4b`: lead **rayyan** | needs tasks: T4.2, T4.3, T4.4 | needs handoffs: HO-07, HO-14 | needs decisions: D6, D13, D19 | feeds handoff: HO-16-V4b
+ - Do: for the config named in the task id (`V2`, `V3a`, `V4a`, `V3b`, `V4b`), run `scripts/run_sweep.py --config X` then `scripts/run_seeds.py --config X`. Train only from the pool delivered by the handoff listed for that task. Write `results/selection/X.json`, the checkpoints under `checkpoints/X/`, run logs, and a validation results table. A human runs the GPU jobs; the agent prepares the exact commands and verifies the outputs.
+-- Execution order: V2 first (human pool); V3a and V4a when HO-13 is READY and acked; V3b and V4b when HO-14 is; seeds 0, 1, 2 for all five configs before the freeze (D13). Training pilot and sweeps wait for D19. Never start a config before its pool handoff is READY.
+-- Accept: sweep and seed runs complete and logged for that config; selection file validates; checkpoint hashes recorded; validation table written. Then create the handoff `HO-16-X`.
++- Execution order: V2 first (human pool); V3a and V4a when HO-13 is READY and acked; V3b and V4b when HO-14 is; the identical approved seed set for all five configs before freeze (D13). Training pilot and sweeps wait for D19. Never start a config before its pool handoff is READY.
++- Accept: fixed-LR selection and approved seed runs complete and logged for that config; selection file validates; checkpoint hashes recorded; validation table written. Then create the handoff `HO-16-X`.
+ 
+ ### T4.6 Freeze (CPU) — Gate D
+ - Coordination: lead **rija** (support: rayyan) | needs tasks: T6.3 | needs handoffs: HO-16-V2, HO-16-V3a, HO-16-V4a, HO-16-V3b, HO-16-V4b | needs decisions: D1, D12, D15 | feeds handoff: HO-18
+ - Do: `scripts/freeze.py`: builds `frozen_configs.json` listing, for every config that will appear in the final table: `config_id`, checkpoint path and sha256, prompt id, decoding settings, scorer version (git commit), seeds, verifier settings and sampling temperature for V6, quantization format for Q. Prints a human-readable diff and requires `--confirm`.
+-- Inputs: the five `HO-16-*` selection files and the tuned V6 settings from T6.3; the best model-only config comes from D15's rule, applied by script: highest mean GSM8K validation accuracy across the identical seed set at the selected LR and epoch; if the top two are within 0.5 points, choose lower seed standard deviation. Compute mean and sd over the same seeds for every config; optional extensions are excluded unless frozen before Gate D.
++- Inputs: the five `HO-16-*` selection files and the tuned V6 settings from T6.3; the best model-only config comes from D15's rule, applied by script: highest mean GSM8K validation accuracy across the identical seed set at the selected LR and epoch; among configurations within0.5 points of the maximum, use lower seed SD only with at least two common seeds; otherwise use fixed order V2,V3a,V4a,V3b,V4b. One-seed SD is null/unavailable, never zero. Compute mean over identical approved seeds and SD only if at least two seeds exist; optional extensions are excluded unless frozen before Gate D.
+ - Accept: file validates against a schema; refuses without `--confirm`. Gate: GATE_D (one eligible signer verifies and signs, then run `gate.py tag GATE_D`), then handoff HO-18.
+ 
+ ---
+@@ -315,7 +315,7 @@ Pool definitions: **raw** = after hygiene and decontamination, no correctness ch
+ 
+ ### T5.5 Run final evaluation: model-only configs (human, GPU)
+ - Coordination: lead **rija** | needs tasks: T5.2 | needs handoffs: HO-05, HO-18 | needs gates: GATE_D | feeds handoff: HO-19
+-- Do (human, Rija): after the `freeze` tag, run `scripts/final_eval.py` for V0 (zero-shot and 5-shot), V1, and V2, V3a, V4a, V3b, V4b with seeds 0, 1, 2. Summaries go to `results/final/model_only/` (small, committed); predictions go to shared storage. Agents prepare the command list but never run it on real data.
++- Do (human, Rija): after the `freeze` tag, run `scripts/final_eval.py` for V0 (zero-shot and 5-shot), V1, and V2, V3a, V4a, V3b, V4b with the identical approved seed set frozen under D13. Summaries go to `results/final/model_only/` (small, committed); predictions go to shared storage. Agents prepare the command list but never run it on real data.
+ - Accept: every frozen model-only config has exactly one result; lock files exist; then handoff HO-19.
+ 
+ ### T5.6 Run final evaluation: V6 and Q (human, GPU)
+@@ -422,3 +422,51 @@ Gate E conditions (human confirms): validation results exist for V0-V4b, V6, Q;
+ | X6 | Qwen2.5-0.5B-Instruct second student | Best recipe plus V2 only; separate table | Stop after the two runs |
+ | X7 | RAG over solved problems | Retrieve similar solved train-split problems as few-shot examples; index from the train split only; compare to fixed few-shot on val | Stop if no val gain |
+ | X8 | A2A, GGUF/CPU, web demo | A2A: solver and verifier as two services with a small message schema, behaviorally identical to direct calls. GGUF: report CPU tokens/s. Demo: small Gradio or Streamlit app | Demonstrations only; do last |
++
++
++## Synthetic preparation subtasks (deadline amendment)
++
++T3.14 (Rayyan), T4.7 (Rayyan) and T6.6 (Rija) permit CPU implementation,
++unit tests and mocked end-to-end interfaces only, independently of unavailable
++production prerequisites. Use existing task.py/check_ready; no new coordination
++engine. Existing ownership applies. T3.14 covers teacher runner/pilot reporting,
++format hygiene, verification, consistency, balancing, token matching and pool
++builders for T3.3-T3.13; do not reopen completed T3.4 or duplicate PR44 dedup.
++T4.7 covers T4.2-T4.4 runners and CPU alignment of the existing T4.1 configuration/guards/tests with adopted D6/D13; no T4.1 GPU acceptance is granted. T6.6 covers T6.2-T6.3 verifier/loop.
++
++Fixtures must be synthetic, local and deterministic; transport/scorer/renderer/
++trainer interfaces may be mocked. No real dataset/model/checkpoint access,
++network, paid API, GPU, private human review material, accepted-pool export or
++final-test access is granted. Fixture outputs remain separate from scientific
++outputs and are labeled synthetic. No new prompts/scorers/experiment variants.
++
++Every production CLI and callable execution entry must enforce the existing
++parent task's applicable start/finish readiness, actual identity/freshness and
++stage-specific scientific/resource/spending/transfer approval before real I/O.
++Start readiness alone does not authorize T3.5 full generation: Gate C/D7/D18 and
++its full-stage envelope still apply. Likewise retain training pool acceptance,
++D19, canonical integration, frozen checkpoint/verifier and final-test conditions.
++Do not use bare evaluate() as a substitute for its CLI freshness checks. Reject
++already-done parent reruns unless the supported reopen/stage authorization permits
++them. A fixture-mode option must never turn a real operation into authorized work.
++
++Prep acceptance requires component fixtures, restart/idempotency/error tests as
++applicable and regression tests proving blocked/wrong-owner/stale/unapproved real
++entries do not open data, construct models, dispatch requests or publish outputs.
++Document the production entrypoint inventory and real checks still pending.
++Prep done means CPU preparation only; it never completes a parent, clears its
++blocker, satisfies a gate/registry producer or publishes a handoff. Parents remain
++unchanged. Integrate accepted real renderer/scorer only after HO-07 verification;
++real production and acceptance are recorded under their original tasks.
++
++### T3.14 CPU data and teacher preparation
++- Coordination: lead **rayyan** | needs tasks: T0.3
++- Accept: synthetic five-problem teacher request/submit/collect/resume/report/shard tests; no-gold/train-only schema; stable candidate IDs; bounded retries and real usage/cost accounting fixtures. Synthetic format/verify/consistency/dedup/balance/match/pool components use mock accepted scorer/renderer/calculator interfaces. Keep original parent production guards before real I/O; no parent completion or real output.
++
++### T4.7 CPU training runner preparation
++- Coordination: lead **rayyan** | needs tasks: T0.3
++- Accept: synthetic T4.2 200-step-pilot driver, fixed-LR two-epoch orchestration, common-seed resume and selection schemas; no GPU/models/data. Include no-double-run and blocked-production tests. Actual training pilot, renderer/precision/serialization/dry-run/overfit evidence remain original-parent acceptance.
++
++### T6.6 CPU verifier and loop preparation
++- Coordination: lead **rija** | needs tasks: T0.3
++- Accept: existing calculator/mock generator tests for checks, first-pass/second-pass/fallback/ties and at-most-five budget; static no-gold imports; blocked real entry tests. Preserve D12, original T6.2/T6.3 production prerequisites and checkpoint-dependent tuning/final evaluation conditions.
+diff --git a/HUMAN_TASKS.md b/HUMAN_TASKS.md
+index 5960f8b..49df56d 100644
+--- a/HUMAN_TASKS.md
++++ b/HUMAN_TASKS.md
+@@ -81,7 +81,7 @@ Run T6.5 quantization and publish HO-20 after prerequisites pass. Run T7.3 clean
+ | | Re-run Gate A yourself and read the scorer tests; sign GATE_A | Day 5 | `T2.7` done |
+ | | Run the system-prompt ablation (T2.8) and, with the team, decide D19 before the first training run starts | after Gate A, before training | `T2.8` ablation report |
+ | | Read your papers ([2] [3] [4] [14] [15] [16] [19] [22] plus [1] [7] [8] [18]) | by 9 Nov | |
+-| `T5.5` | **Run the final evaluation for all model-only configs** (`scripts/final_eval.py`; V0, V1, V2, V3a, V4a, V3b, V4b, seeds 0, 1, 2; summaries to `results/final/model_only/`, predictions to shared storage). Only after the `freeze` tag. Run each config once; the lock refuses reruns | Week 3 | GATE_D passed, HO-18 acked |
++| `T5.5` | **Run the final evaluation for all model-only configs** (`scripts/final_eval.py`; V0, V1, V2, V3a, V4a, V3b, V4b, identical approved seed set; summaries to `results/final/model_only/`, predictions to shared storage). Only after the `freeze` tag. Run each config once; the lock refuses reruns | Week 3 | GATE_D passed, HO-18 acked |
+ | `T5.6` | **Run the final evaluation for V6, Q and majority-vote@5** (`results/final/system/`) | Week 4 | `T5.5` done, `T6.3` done |
+ | `H18` | Label the 100 sampled errors with a second person (independently, then resolve); a 'scorer error' label means fix the scorer first and rerun | Weeks 3-4 | `T5.4` partial |
+ | | Acknowledge HO-01, HO-02, HO-04, HO-05, HO-06, HO-16-*; publish HO-20, HO-19, HO-21, HO-22, HO-23 | as they arrive | |
+@@ -111,3 +111,5 @@ Active ownership and audit assignment are defined in COORDINATION.md, tasks.yaml
+ 
+ ## `H19` — independent extraction-policy acceptance (proposed D20/D21 transition)
+ Rija and Rayyan independently label accepted and rejected confirmation outputs, gold-blind, under approved precision/recall criteria frozen before results. Resolve disagreement only after independent sheets are sealed. Review development outputs separately; they cannot alone accept the grammar. If D21 retains the unchanged scorer, record the actual no-new-grammar review and regression evidence explicitly; never fabricate confirmation labels. New grammar is not adopted before H19 passes.
++
++Deadline amendment: production/data/compute approvals remain unchanged. Review the three CPU-only preparation task outputs separately from parent acceptance. D6 fixed LR2e-5/two epochs and D13 commonseed0 apply only after exact joint adoption. No single-seed variance claim; commonseed1 requires a separately approved measured-throughput/resource case for all five configurations.
+diff --git a/tests/coord/fixtures/accelerated_original_graph.json b/tests/coord/fixtures/accelerated_original_graph.json
+new file mode 100644
+index 0000000..8aa2353
+--- /dev/null
++++ b/tests/coord/fixtures/accelerated_original_graph.json
+@@ -0,0 +1,8 @@
++{
++  "source_commit": "9f2fc6920721d5f54e74ef52289252645a3099a7",
++  "original_tasks_sha256": "1095487953d4fa68c395a1d182f32dc2b5e6bcbd3a46f7c010c2cbdd6eb7889d",
++  "decision_after_sha256": "9cf8d0b59bba0dbacca46bcb57336cb83860158ceeffad1d9d347f06512d3d23",
++  "registry_sha256": "71df5fa787a6d5562f6e972b363c5ab540f32913cd3d23e76ea03075c19b44d4",
++  "gates_sha256": "1aeb353b2fc129d56afa8eafae077722aaa25f18da79e7a2ba6b79cc8ee17088",
++  "unaffected_decision_rows_sha256": "689920ba38df6bfc5387b42cb379496e4e6066ce37792b188fa3e2e29ffd96fc"
++}
+diff --git a/tests/coord/test_accelerated_preparation.py b/tests/coord/test_accelerated_preparation.py
+new file mode 100644
+index 0000000..47bfd58
+--- /dev/null
++++ b/tests/coord/test_accelerated_preparation.py
+@@ -0,0 +1,66 @@
++"""Synthetic graph-isolation tests for the proposed deadline amendment."""
++import importlib.util
++import json
++from pathlib import Path
++import hashlib
++import shutil
++
++import yaml
++
++ROOT = Path(__file__).resolve().parents[2]
++PREP = {"T3.14": "rayyan", "T4.7": "rayyan", "T6.6": "rija"}
++
++def digest(obj):
++    return hashlib.sha256(json.dumps(obj, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
++
++def load(rel):
++    return yaml.safe_load((ROOT / rel).read_text(encoding="utf-8"))
++
++def test_preparation_has_only_three_cpu_tasks_and_existing_utility_prerequisite():
++    tasks = load("tasks.yaml")["tasks"]
++    assert set(PREP) <= set(tasks) and len(PREP) == 3
++    for tid, lead in PREP.items():
++        t = tasks[tid]
++        assert t["lead"] == lead and t["compute"] == "cpu" and t["kind"] == "agent"
++        assert t["needs"] == ["T0.3"]
++        assert not any(t.get(k) for k in ("handoffs_in", "gates", "decisions", "after_partial"))
++
++def test_every_original_production_definition_and_gate_is_unchanged():
++    baseline = json.loads((ROOT / "tests/coord/fixtures/accelerated_original_graph.json").read_text())
++    defs = load("tasks.yaml")
++    assert digest({k: v for k, v in defs["tasks"].items() if k not in PREP}) == baseline["original_tasks_sha256"]
++    assert digest(defs.get("decision_after")) == baseline["decision_after_sha256"]
++    assert digest(load("handoffs/registry.yaml")) == baseline["registry_sha256"]
++    assert digest(load("gates/gates.yaml")) == baseline["gates_sha256"]
++
++def test_done_preparation_cannot_satisfy_original_production_conditions(tmp_path, monkeypatch):
++    spec = importlib.util.spec_from_file_location("accelerated_common", ROOT / "scripts/coord/common.py")
++    c = importlib.util.module_from_spec(spec)
++    spec.loader.exec_module(c)
++    for rel in ("tasks.yaml", "OWNERS.yaml", "DECISIONS.md", "handoffs/registry.yaml", "gates/gates.yaml"):
++        target = tmp_path / rel
++        target.parent.mkdir(parents=True, exist_ok=True)
++        shutil.copyfile(ROOT / rel, target)
++    monkeypatch.setattr(c, "ROOT", tmp_path)
++    tasks = c.tasks_def()
++    parents = [k for k in tasks if k not in PREP]
++    before = {k: c.unmet_conditions(k, tasks[k]["lead"], "finish") for k in parents}
++    for tid, lead in PREP.items():
++        c.set_task_state(tid, status="done", lead=lead, by=lead, evidence="synthetic fixture only")
++    after = {k: c.unmet_conditions(k, tasks[k]["lead"], "finish") for k in parents}
++    assert before == after
++    assert any("HO-07" in text for text, _ in after["T3.5"])
++    assert after["T4.2"] and after["T6.3"]
++
++
++def test_reduction_is_consistent_and_other_decisions_are_preserved():
++    import re
++    text = (ROOT / "TASKS.md").read_text(encoding="utf-8")
++    assert "Default grid {1e-5" not in text
++    assert "with seeds 0, 1, 2" not in text
++    assert "null/unavailable" in text
++    baseline = json.loads((ROOT / "tests/coord/fixtures/accelerated_original_graph.json").read_text())
++    decisions = (ROOT / "DECISIONS.md").read_text(encoding="utf-8")
++    rows = [line for line in decisions.splitlines() if re.match(r"^\| D\d+ \|", line)
++            and not re.match(r"^\| D(?:6|11|13|15) \|", line)]
++    assert digest(rows) == baseline["unaffected_decision_rows_sha256"]
+diff --git a/docs/t35_api_teacher_amendment_PROPOSED.md b/docs/t35_api_teacher_amendment_PROPOSED.md
+index 140c813..ac45ac2 100644
+--- a/docs/t35_api_teacher_amendment_PROPOSED.md
++++ b/docs/t35_api_teacher_amendment_PROPOSED.md
+@@ -143,3 +143,18 @@ upload, paid request, gate signature, handoff publication or task completion ran
+ Machine-readable review: results/runs/t35-api-teacher-doc-review-20261128.json.
+ Inert proposed configuration: docs/t35_teacher_api.PROPOSED.yaml. Neither file is
+ account-access evidence or spending authorization.
++
++## Deadline transport alternative (joint amendment, 30 November)
++
++Only after genuine joint adoption, standard synchronous /v1/responses may replace
++Batch for a stage-frozen pilot/full chain. Preserve every adopted D11 scientific,
++train-only, pilot, scoring, provenance and cost-control requirement. Start with
++at most four concurrent requests and no more than actual verified account RPM/TPM
++and observed latency permit; honor Retry-After and reduce on throttling. No
++automatic transport fallback or SDK retry outside the approved attempt cap.
++Ambiguous submissions stop for reconciliation; successful candidates are reused.
++The chosen transport, exact messages/settings, concurrency, deadlines, token and
++attempt/USD caps, current account/pricing evidence and whole-chain reservation
++must be fixed in each separately authorized execution envelope. This is not a
++spending authorization, claim of access or measured throughput. D7/D18 remain
++pilot/Gate-C decisions. No other D11 requirement is relaxed.

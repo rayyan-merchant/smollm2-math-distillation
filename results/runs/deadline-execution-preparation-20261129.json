@@ -1,0 +1,88 @@
+{
+  "status": "DOCUMENTATION_AND_READINESS_PREPARATION_NOT_EXPERIMENT_ACCEPTANCE",
+  "source_main": "9f2fc6920721d5f54e74ef52289252645a3099a7",
+  "client_date": "2026-11-29",
+  "lead": "rayyan",
+  "readme_help_checks": [
+    {
+      "command": "python scripts/coord/check_ready.py --help",
+      "exit_code": 0,
+      "help_nonempty": true
+    },
+    {
+      "command": "python scripts/coord/task.py --help",
+      "exit_code": 0,
+      "help_nonempty": true
+    },
+    {
+      "command": "python scripts/coord/handoff.py --help",
+      "exit_code": 0,
+      "help_nonempty": true
+    },
+    {
+      "command": "python scripts/coord/gate.py --help",
+      "exit_code": 0,
+      "help_nonempty": true
+    },
+    {
+      "command": "python scripts/coord/status.py --help",
+      "exit_code": 0,
+      "help_nonempty": true
+    }
+  ],
+  "ready_agent_tasks_at_start": [
+    "T3.8",
+    "T7.1"
+  ],
+  "ready_human_tasks_at_start": [
+    "H2",
+    "H11",
+    "H12-rayyan",
+    "H12-riya"
+  ],
+  "existing_review_prs": {
+    "T3.8": {
+      "pr": 44,
+      "head": "36f8b764b555bbcdfaf693176818093387024b04",
+      "reported_checks": "59 passed; not rerun unchanged"
+    },
+    "T4.1": {
+      "pr": 45,
+      "head": "c2d58e4b77fe667a24838db79b81d186274ced00",
+      "reported_checks": "110 passed/9 skipped; not rerun unchanged"
+    }
+  },
+  "teacher_implementation_present_on_main": false,
+  "teacher_readiness": "BLOCKED: HO-07 absent; BL-0021 records exact cause",
+  "pricing_documentation_refreshed": "2026-11-29",
+  "sources": [
+    "https://developers.openai.com/api/docs/models/gpt-6-luna",
+    "https://developers.openai.com/api/docs/pricing",
+    "https://developers.openai.com/api/docs/guides/batch"
+  ],
+  "conditional_cost_arithmetic_usd": {
+    "batch_attempt": "0.0007744",
+    "two_preflight_attempts": "0.0030976",
+    "pilot_1000_attempts": "0.7744000",
+    "possible_full_4000_attempts": "3.0976000"
+  },
+  "proposed_caps_usd": {
+    "preflight": ".01",
+    "pilot": "1.00",
+    "possible_minimum_full": "4.00"
+  },
+  "caps_are_authorized": false,
+  "requests_materialized": 0,
+  "api_requests_sent": 0,
+  "gpu_jobs": 0,
+  "governance_changed": false,
+  "files": {
+    "README.md": "7b290443cca0f0daa9c218b865f9016d29e456c0761b93d4b423e344be9925e8",
+    "jobs.md": "6e84b6a91c3b8d83d11e85ef3896da3762921c7be307ac3d33a9395f321c7d85",
+    "docs/deadline_experiment_reduction_PROPOSED_20261129.md": "cc22df2299ec5fd31a429504a443e4a85cd1b082b01eb6d534f8882c6ff9f2c3",
+    "docs/t35_execution_packet_20261129.md": "bd9b05be329f00523688662ed297a044b709862202018754ca3fc524b4f96b74",
+    "docs/deadline_execution_board_20261129.md": "14cb1379104d079f0d650e35ec39a480e2667ef6f27005b46ffff1a8a077ab7e"
+  },
+  "graph_validation": "76 tasks, 26 handoffs, 10 gates, 21 decisions; no deadlocks",
+  "review": "Independent scoped review: corrected missing official BL-0021 closure step after actual HO-07 verification; no other blocking finding."
+}

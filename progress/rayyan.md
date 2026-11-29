@@ -263,3 +263,49 @@ Official readiness passed and task started. Prepared shared-renderer/token-bound
 ## 2026-11-29 — PR46 narrow controller boundary reviewed; Rayyan scope approval
 
 Reviewed pinned4455c58 under explicit user instruction resolve and approve. Two-axis review found no scope defect; fixed stale collector-repair guidance because PR43ddfba81 already matches exactbdb56c75 collector. Original patch/evidence retained as historical. Independently verified19 bound source hashes,resource/preflight file hashes,snapshot expected-manifest consistency and49200sec conservative planning arithmetic. Actual controller HO06 verify passed3hashes; code-only copy with zero lockedJSONL files failed official verify as expected. Private48-question request and real model weights not accessed/reverified here. Focused protocol50passed; prompts/collector55passed9skipped; isolated PR idempotence1passed with approved process permissions; same test on unmodified main1passed. A controlled broad Windows run stopped at31passed/1failure; default-temp run stopped after setup errors; subprocess/multiprocessing warnings remain. No clean full Windows305-test claim:305/1 is Rija reported. Scope/planning approval recorded on behalf of Rayyan only in results/runs/t26-controller-boundary-rayyan-review-20261129.json; boundary sectionSHA b693f905188918e593ec260ff434aa5085f1b0284091d8c0e4f01f285340b6b1 and resource plan c247b0fb. Require complete transitive-input bindings,run-specific/freshness/replay handling,tamper/gold failure tests and unchanged official controller checks in implementation. Rija approval remains absent; no owned evaluator implementation,gov dependency,threshold,task/handoff,FREEZE/LAUNCH or GPU change. BL0020 staysopen until cause removed by reviewed implementation; retain same48 IDs and rebind exact code/request hashes then.
+## 2026-11-29 — deadline execution readiness and partial runbook
+
+Official Rayyan readiness found T3.8 and T7.1 as the only READY agent tasks;
+H2/H11/H12-rayyan/H12-riya are READY human tasks. PR44 already holds dedup code
+and recorded59 synthetic passes; PR45 holds CPU SFT preparation. Neither was
+self-merged, and unchanged tests were not repeated. T3.5 remains blocked by
+absent HO07; official blocker.py recorded BL0021. No teacher runner exists on main.
+Current graph does not defer HO07 for teacher fixtures or T4.1 for orchestration,
+so no blocked implementation was substituted. Prepared one joint deadline proposal
+for fixed2e-5,two epochs,commonseed0,consistent selection/nullSD/statistics disclosure;
+no D6/D13/D15 or governance acceptance changed. Prepared teacher transfer/manifest/
+resume/field-check design and conditional unapprovedUSD envelopes using refreshed
+official documentation; no real request materialized. READY T7.1 was started and
+markedpartial through task.py after writing README/jobs; five documented CLIhelp
+checks pass and graph validates76tasks/26handoffs/10gates/21decisions. Complete
+experiment command sequence and T5.6 remain required. No GPU/API/data upload,
+human label/signature, acceptedpool/checkpoint or finalresult claimed. Preparation
+receipt results/runs/deadline-execution-preparation-20261129.json; dated action
+table docs/deadline_execution_board_20261129.md. Next Rija reviews existing PRs
+and finishes canonicalHO07/D19; both review exact deadline proposal; Rayyan runs
+teacher/training only on real readiness and separate stage authorization.
+
+
+## 2026-11-30 — consolidated accelerated preparation amendment
+
+Updated the execution board/README/jobs to Rayyan-reported successful HF pilot:
+96 generations evidence-verified; private outputs not independently reopened,
+Rija human review/D21 pending. Kept one consolidated PR47 proposal with an inert
+apply-ready governance patch: three existing-tooling CPU prep tasks T3.14(data/
+teacher,Rayyan),T4.7(training,Rayyan),T6.6(verifier/loop,Rija), plus fixed2e-5,
+two epochs/commonseed0, single-seed nullSD/selection/statistics consistency and
+conditional bounded standardResponses transport. All76 original production task
+rows, gates/producers and scientific prerequisites remain unchanged. No genuine
+joint adoption recorded yet. Preview:14 scoped cases passed,79-task graph/no
+cycles,render sync and patch apply/whitespace checks passed. Review corrected
+D11 transport provenance so historical Batch approval is not new approval.
+PR44 progress-only conflict resolved by normal rebase after merge-hook rejected
+already-adopted Rija imports; ownership hook remains enabled, six paths pass.
+Published660d703 with exact code/tests/docs/receipt/state identical; authenticated
+GitHub API confirms mergeable=true/clean. Rija review requested. PR45 c2d58e4
+CPU inspection has no blocking finding and is ready for peer review, requested
+Rija; historical110passed9skipped inspected, not rerun. No self-approval/merge or
+GPU acceptance. Standard option caps4 concurrent requests only within verified
+accountlimits; conditional no-retry pilot$2/minimumfull$7 still need exact spend/
+transfer approval. No API/GPU/data upload/parent state or governance adoption.
+Receipt results/runs/accelerated-execution-amendment-review-20261130.json.

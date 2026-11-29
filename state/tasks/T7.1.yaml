@@ -1,0 +1,12 @@
+id: T7.1
+status: partial
+lead: rayyan
+by: rayyan
+started: '2026-11-29T17:53:03Z'
+updated: '2026-11-29T17:55:41Z'
+partial_note: Prepared README.md and jobs.md with dependency-ordered execution, actual
+  interface availability, resource bounds and release steps; five documented coordination
+  CLIs pass --help. Exact experiment CLI sequence remains incomplete because teacher/pool/sweep/seed
+  interfaces are absent or unmerged. Await those implementations and T5.6 real outputs,
+  then validate every executable README command and full runbook before marking done.
+  No generated data, GPU job, paid API request or final-result claim.
