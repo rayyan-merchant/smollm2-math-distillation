@@ -3,6 +3,13 @@
 Status: request prepared; **not FREEZE-ready and not LAUNCH-authorized**.
 No new model, inference, training, scorer development or final evaluation ran.
 
+**Rayyan review update:** the narrow boundary and conservative resource planning
+scope below are approved on Rayyan's behalf under his explicit "resolve and
+approve" instruction. The exact proposal/resource hashes, independent checks and
+limits are in results/runs/t26-controller-boundary-rayyan-review-20261129.json.
+Rija's separate human approval is still required; no implementation, FREEZE or
+LAUNCH is approved by that record. BL-0020 remains open until its cause is removed.
+
 ## Completed
 
 - Synchronized the preparation branch with main a8dd55e. D20 is DECIDED; D21
@@ -11,8 +18,11 @@ No new model, inference, training, scorer development or final evaluation ran.
 - Reconciled the collector fix by retaining the already jointly approved trusted-
   freeze-only repair. Collector bdb56c75dbae9fdc4a1ee4ba27176edfce92cfe6d05e23136a93b75280b03d7a.
   Three additional credential reproductions are redacted; valid tiktoken pins
-  survive only in trusted freeze output. Proposed owner-review diff against PR43:
-  docs/t26_pr43_reconciliation_PROPOSED.patch. PR42/43 are not merged or edited.
+  survive only in trusted freeze output. PR43 at ddfba81 now contains this exact
+  corrected collector, independently verified byte-for-byte. The retained
+  docs/t26_pr43_reconciliation_PROPOSED.patch targets historical PR43 head8d9125a;
+  it is historical evidence, not an instruction to patch the corrected current
+  head. PR42/43 still require ordinary review/merge; no further repair is asserted.
 - Main's open BL-0019 belongs to Rayyan's T4.1 work and is preserved byte-for-byte.
   The older branch-only collector blocker with the same ID is archived under
   results/runs/t26-collector-blocker-branch-history-20261129.md, not substituted
@@ -127,9 +137,11 @@ The current prepared request digest is not a freeze of future modified code.
 
 ## Human actions and critical path
 
-1. Both leads approve/reject the narrow controller/worker boundary and resource
-   plan. Review/merge the reconciled collector through the ordinary non-author
-   workflow; this does not require another capture or automatically qualify GateA.
+1. Rayyan's narrow controller/worker boundary and planning-resource approval is
+   recorded in the review receipt above. Obtain Rija's separate genuine approval
+   of those exact hashes. Review/merge the already reconciled collector through
+   the ordinary non-author workflow; do not apply the historical PR43 patch to
+   ddfba81. No extra capture or automatic GateA qualification follows.
 2. Implement/test the approved boundary, merge reviewed source, close BL-0020 only
    via blocker.py when its actual cause is removed, and refresh exact request/source
    hashes while retaining the same ordered48-question support.
