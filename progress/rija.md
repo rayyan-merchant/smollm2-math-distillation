@@ -1172,3 +1172,8 @@ Formal adoption requires CLAUDE.md section 5 human commit / genuine both-lead PR
 approval and merge. Task state stays partial via official scripts pending that
 adoption and finish check; D21 choice remains a separate subsequent action.
 No new GPU/API job, production scorer change, Gate A or HO-07 publication.
+
+Publication preparation: removed two whitespace-only blank context markers from
+the proposed governance patch. git apply succeeds; resulting TASKS.md/DECISIONS.md
+bytes exactly match the graph/doc-validated temporary copies. No semantic change.
+Final publishable patch SHA256: 1d92f71f792993922895e1e443e532539df585a68c2889f485dd5d2a7bde5807.

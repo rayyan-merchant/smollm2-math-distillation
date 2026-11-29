@@ -27,7 +27,7 @@
   },
   "d21_decided": false,
   "formal_governance_adoption_on_main": false,
-  "governance_patch_sha256": "e7d98e45d2b609428e4cee803722bed111b1989be0852dbf6508688168f0f7c1",
+  "governance_patch_sha256": "1d92f71f792993922895e1e443e532539df585a68c2889f485dd5d2a7bde5807",
   "gpu_execution_authorized": false,
   "human_action": "Apply reviewed governance patch through the existing human commit and both-lead PR process. D21 is a separate subsequent policy decision.",
   "independent_extraction_confirmation_claimed": false,
@@ -49,6 +49,11 @@
   },
   "post_results_protocol_change": true,
   "production_scorer_changed": false,
+  "publication_format_correction": {
+    "applied_governance_bytes_unchanged": true,
+    "change": "Removed whitespace-only blank context markers; git apply still accepts the patch and patched TASKS.md/DECISIONS.md bytes are identical to previously validated shadow.",
+    "previous_patch_sha256": "e7d98e45d2b609428e4cee803722bed111b1989be0852dbf6508688168f0f7c1"
+  },
   "quality_findings": {
     "calculations_consistent": {
       "no": 65,
