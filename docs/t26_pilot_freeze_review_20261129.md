@@ -1,5 +1,14 @@
 # T2.10 pilot preparation — review packet, 29 November 2026
 
+Current update: both leads' boundary/resource-PLANNING scope approvals are recorded
+in results/runs/t26-controller-boundary-joint-scope-20261129.json. Implementation
+is published in a6b1485, with1128 full CPU tests passed/9skipped and55 new boundary
+cases. See docs/t26_controller_boundary_execution_20261129.md and its evidence
+receipt. Independent implementation review/adoption, scripted BL-0020 closure,
+final same-sample source rebind, FREEZE and separate LAUNCH remain pending. The
+preparation/request hashes and proposed-scope text below are historical; they do
+not freeze the later implementation or request a repeat scope approval.
+
 Status: request prepared; **not FREEZE-ready and not LAUNCH-authorized**.
 No new model, inference, training, scorer development or final evaluation ran.
 
