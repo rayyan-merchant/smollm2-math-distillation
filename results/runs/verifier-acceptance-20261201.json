@@ -1,0 +1,32 @@
+{
+  "lead": "rija",
+  "T6.2": {
+    "status": "CPU_ACCEPTANCE_PASSED",
+    "tests": [
+      "tests/test_verifier.py",
+      "tests/test_no_test_access.py"
+    ],
+    "passed": 107,
+    "seconds": 0.42,
+    "official_finish_check": "READY"
+  },
+  "T6.3": {
+    "status": "PARTIAL_PENDING_ACTUAL_TRAINED_CHECKPOINTS",
+    "tests": [
+      "tests/test_loop.py",
+      "tests/test_calculator.py"
+    ],
+    "passed": 115,
+    "seconds": 0.71,
+    "missing_handoffs": [
+      "HO-16-V2",
+      "HO-16-V3a",
+      "HO-16-V4a",
+      "HO-16-V3b",
+      "HO-16-V4b"
+    ]
+  },
+  "implementation_reused_without_changes": true,
+  "new_gpu_api_or_final_test_access": false,
+  "D19": "Retain A adopted in PR62; V0 reference five-shot A9.6%"
+}

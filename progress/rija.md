@@ -1372,3 +1372,17 @@ question-free receipts recorded under results. Wrapper7213.863s; account quota
 after8970.517s used,0 reserved,paid disabled. No repeat GPU job, test data,
 production V3 or unilateral D19 decision. Official finish check and task.py done
 passed. Review/integration and HO08 publication remain separate.
+
+## 2026-12-01 D19 adopted; actual CPU verifier acceptance
+
+Approved PR61 merged5baf36b. Jointly directed D19/HO08 adoption PR62 merged
+6b99370:retain A; V0 reference five-shot A9.6%; HO08 READY publication metadata
+is on main. No baseline rerun, prompt/scorer change or new GPU/API job.
+Executed existing verifier/no-data-access acceptance:107 passed/0.42s. Inspected
+legacy-v1 natural-language C3/C2 alignment and gold-free checks; official T6.2
+finish READY and task.py done recorded. Executed loop/calculator acceptance:
+115 passed/0.71s; no new implementation/infrastructure. T6.3 finish check correctly
+refuses absent five HO16 trained-checkpoint handoffs. Recorded actual upstream
+blocker and partial state; preserve D15 and execution approvals. Evidence:
+results/runs/verifier-acceptance-20261201.json. Rayyan can proceed with training
+acceptance under its own genuine stage approvals; D19 is no longer pending.
