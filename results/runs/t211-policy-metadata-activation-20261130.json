@@ -1,0 +1,13 @@
+{
+  "scope": "Declare already approved D21 selection and actual H19 no-new-grammar acceptance; no decoder/scorer/prompt text change",
+  "qualified_generation_commit": "19250fa056f73a109bd0bb103329fbdc0b789609",
+  "qualified_config_metadata_sha256": "0114bdf69b28b1618300fd06a6439eaaf8c2f86dc6f1e10703b8e34a5471ca4e",
+  "published_selected_config_metadata_sha256": "5defe342f1737ad3043002c886441bfba544cc0b5ed5a1b970c25c8ffc8c1532",
+  "templates_unchanged": true,
+  "engine_unchanged": true,
+  "system_unchanged": true,
+  "runtime_settings_source_unchanged": "src/tinymath/eval/canonical_hf.py",
+  "selected_prompt_version": "natural-language-r3",
+  "selected_scorer_version": "legacy-v1",
+  "qualification_request_already_bound_same_selected_policy": true
+}

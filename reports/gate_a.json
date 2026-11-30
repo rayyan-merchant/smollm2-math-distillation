@@ -1,0 +1,335 @@
+{
+  "account_quota_reserved_seconds_after": 0,
+  "account_quota_used_seconds": 614.535,
+  "actual_source_commit": "19250fa056f73a109bd0bb103329fbdc0b789609",
+  "checks": {
+    "aligned_reference_metrics": true,
+    "current_cpu_acceptance": true,
+    "fresh_fixed_condition_replay": true,
+    "human_extraction_applicability": true,
+    "native_prompt_and_provenance": true,
+    "validation_gold_and_mutations": true
+  },
+  "config_sha256": "5defe342f1737ad3043002c886441bfba544cc0b5ed5a1b970c25c8ffc8c1532",
+  "descriptive_metric_derivation": {
+    "function": "tinymath.eval.hf_recovery.reference_metrics",
+    "keyword": {
+      "secondary_policy": "explicit-numeric-v3"
+    },
+    "note": "Preserve raw existing-helper V2 diagnostics separately; explicit predeclared V3 descriptive output replaces no primary acceptance value or threshold.",
+    "qualified_analysis_sha256": "729d88637bd18703d6d5e2a2d2b8e6511008fe542f0dd14b6a2d560576f3c51f"
+  },
+  "gold_acceptance": {
+    "converter_sha256": "50da2df09c4cbfdf7b2f8246e1d8f6da106c2d2a0107c7c0192862aa94b80452",
+    "gold_correct": 500,
+    "mutations_correct": 0,
+    "n": 500,
+    "passed": true
+  },
+  "handoff_published": false,
+  "human_review_sha256": "f38c05b1c93cfc37de9e89651a7b8f3475c87448f81b76598126a793097e5194",
+  "human_signature_required": true,
+  "legacy_internal_diagnostics": {
+    "experimental_numeric_matching_valid": 42,
+    "per_arm_metrics": {
+      "reference_experimental": {
+        "accuracy": 0.02,
+        "accuracy_wilson95": [
+          0.005501852234968185,
+          0.07001316294199365
+        ],
+        "correct": 2,
+        "coverage_wilson95": [
+          0.327982249185113,
+          0.5179369200110473
+        ],
+        "legacy_marker_format_failures": 4,
+        "n": 100,
+        "numeric_format_failures": 58,
+        "output_tokens": {
+          "max": 512,
+          "mean": 170.98,
+          "median": 167.0,
+          "min": 9,
+          "p95": 512.0
+        },
+        "truncations": 8,
+        "valid_numeric": 42,
+        "valid_rate": 0.42
+      },
+      "reference_original": {
+        "accuracy": 0.07,
+        "accuracy_wilson95": [
+          0.034318824364064096,
+          0.13749671006529757
+        ],
+        "correct": 7,
+        "coverage_wilson95": [
+          0.7111690380734977,
+          0.8666340774409013
+        ],
+        "legacy_marker_format_failures": 4,
+        "n": 100,
+        "numeric_format_failures": 20,
+        "output_tokens": {
+          "max": 512,
+          "mean": 170.98,
+          "median": 167.0,
+          "min": 9,
+          "p95": 512.0
+        },
+        "truncations": 8,
+        "valid_numeric": 80,
+        "valid_rate": 0.8
+      },
+      "replay_experimental": {
+        "accuracy": 0.02,
+        "accuracy_wilson95": [
+          0.005501852234968185,
+          0.07001316294199365
+        ],
+        "correct": 2,
+        "coverage_wilson95": [
+          0.327982249185113,
+          0.5179369200110473
+        ],
+        "legacy_marker_format_failures": 4,
+        "n": 100,
+        "numeric_format_failures": 58,
+        "output_tokens": {
+          "max": 512,
+          "mean": 170.98,
+          "median": 167.0,
+          "min": 9,
+          "p95": 512.0
+        },
+        "truncations": 8,
+        "valid_numeric": 42,
+        "valid_rate": 0.42
+      },
+      "replay_original": {
+        "accuracy": 0.07,
+        "accuracy_wilson95": [
+          0.034318824364064096,
+          0.13749671006529757
+        ],
+        "correct": 7,
+        "coverage_wilson95": [
+          0.7111690380734977,
+          0.8666340774409013
+        ],
+        "legacy_marker_format_failures": 4,
+        "n": 100,
+        "numeric_format_failures": 20,
+        "output_tokens": {
+          "max": 512,
+          "mean": 170.98,
+          "median": 167.0,
+          "min": 9,
+          "p95": 512.0
+        },
+        "truncations": 8,
+        "valid_numeric": 80,
+        "valid_rate": 0.8
+      }
+    },
+    "policy": "explicit-numeric-v2; internal historical helper diagnostic, not selected descriptive policy"
+  },
+  "metric_definitions": "reference_metrics.format_failures counts legacy extraction-marker absence (4); numeric format failures (20) and numeric coverage (80/100) are separately named. All100 remain in accuracy denominator.",
+  "passed": true,
+  "per_arm_policy_metrics": {
+    "reference_experimental": {
+      "accuracy": 0.02,
+      "accuracy_wilson95": [
+        0.005501852234968185,
+        0.07001316294199365
+      ],
+      "correct": 2,
+      "coverage_wilson95": [
+        0.31867157095664655,
+        0.5079874943890338
+      ],
+      "legacy_marker_format_failures": 4,
+      "n": 100,
+      "numeric_format_failures": 59,
+      "output_tokens": {
+        "max": 512,
+        "mean": 170.98,
+        "median": 167.0,
+        "min": 9,
+        "p95": 512.0
+      },
+      "truncations": 8,
+      "valid_numeric": 41,
+      "valid_rate": 0.41
+    },
+    "reference_original": {
+      "accuracy": 0.07,
+      "accuracy_wilson95": [
+        0.034318824364064096,
+        0.13749671006529757
+      ],
+      "correct": 7,
+      "coverage_wilson95": [
+        0.7111690380734977,
+        0.8666340774409013
+      ],
+      "legacy_marker_format_failures": 4,
+      "n": 100,
+      "numeric_format_failures": 20,
+      "output_tokens": {
+        "max": 512,
+        "mean": 170.98,
+        "median": 167.0,
+        "min": 9,
+        "p95": 512.0
+      },
+      "truncations": 8,
+      "valid_numeric": 80,
+      "valid_rate": 0.8
+    },
+    "replay_experimental": {
+      "accuracy": 0.02,
+      "accuracy_wilson95": [
+        0.005501852234968185,
+        0.07001316294199365
+      ],
+      "correct": 2,
+      "coverage_wilson95": [
+        0.31867157095664655,
+        0.5079874943890338
+      ],
+      "legacy_marker_format_failures": 4,
+      "n": 100,
+      "numeric_format_failures": 59,
+      "output_tokens": {
+        "max": 512,
+        "mean": 170.98,
+        "median": 167.0,
+        "min": 9,
+        "p95": 512.0
+      },
+      "truncations": 8,
+      "valid_numeric": 41,
+      "valid_rate": 0.41
+    },
+    "replay_original": {
+      "accuracy": 0.07,
+      "accuracy_wilson95": [
+        0.034318824364064096,
+        0.13749671006529757
+      ],
+      "correct": 7,
+      "coverage_wilson95": [
+        0.7111690380734977,
+        0.8666340774409013
+      ],
+      "legacy_marker_format_failures": 4,
+      "n": 100,
+      "numeric_format_failures": 20,
+      "output_tokens": {
+        "max": 512,
+        "mean": 170.98,
+        "median": 167.0,
+        "min": 9,
+        "p95": 512.0
+      },
+      "truncations": 8,
+      "valid_numeric": 80,
+      "valid_rate": 0.8
+    }
+  },
+  "policy_metadata_activation": {
+    "engine_unchanged": true,
+    "published_selected_config_metadata_sha256": "5defe342f1737ad3043002c886441bfba544cc0b5ed5a1b970c25c8ffc8c1532",
+    "qualification_request_already_bound_same_selected_policy": true,
+    "qualified_config_metadata_sha256": "0114bdf69b28b1618300fd06a6439eaaf8c2f86dc6f1e10703b8e34a5471ca4e",
+    "qualified_generation_commit": "19250fa056f73a109bd0bb103329fbdc0b789609",
+    "runtime_settings_source_unchanged": "src/tinymath/eval/canonical_hf.py",
+    "scope": "Declare already approved D21 selection and actual H19 no-new-grammar acceptance; no decoder/scorer/prompt text change",
+    "selected_prompt_version": "natural-language-r3",
+    "selected_scorer_version": "legacy-v1",
+    "system_unchanged": true,
+    "templates_unchanged": true
+  },
+  "primary_reference_numeric_coverage": {
+    "correct": 7,
+    "legacy_marker_extraction_absences": 4,
+    "n": 100,
+    "numeric_format_failures": 20,
+    "truncations": 8,
+    "valid": 80
+  },
+  "primary_scoring_policy": "legacy-v1",
+  "prompt_version": "natural-language-r3",
+  "protocol": "tinymath-hf-canonical-v1",
+  "raw_gate_runner_report": {
+    "path": "results/runs/t211-canonical-hf-qualification-20261130/gate-a-RAW.json",
+    "sha256": "77ca7a6aa564fd471740911f84518005886abb77611057f958d65797721ee0ef"
+  },
+  "receipt_sha256": "18568ecab9a95c0da519f5b4f4817889caeb50952c5f0a2fb135bfec2d440c94",
+  "reference_metrics": {
+    "correct": 7,
+    "format_failures": 4,
+    "n": 100,
+    "truncations": 8
+  },
+  "replay": {
+    "acceptance_requires_bound_receipts_and_human_approval": true,
+    "approved_numeric_matching_valid": 80,
+    "descriptive_v3_matching_valid": 41,
+    "exact_tokens": 100,
+    "fixed_condition_replay_passed": true,
+    "gate_a_passed": false,
+    "n": 100
+  },
+  "request_sha256": "a4c9b8d6e0bbaaeebc05c036c0fd9015fe5a1f68f4bb677a020826be585c34ac",
+  "scorer_version": "legacy-v1",
+  "secondary_scoring_policy": "explicit-numeric-v3 descriptive only; not adopted",
+  "signature_or_tag_claimed": false,
+  "source_files": {
+    "DECISIONS.md": "e92825fd4a92a2c9e2b2b6cdec5b87ca2efd23ef998a8ef1a971a4807627ea57",
+    "configs/eval/canonical_hf_v1.yaml": "0114bdf69b28b1618300fd06a6439eaaf8c2f86dc6f1e10703b8e34a5471ca4e",
+    "configs/prompts.yaml": "a83f2457919540e9da7c20dc44d234809716c516733e5e855de6f73d83912b40",
+    "configs/revisions.yaml": "f13cb66ecbba67b4e049043ad8ef5a69819388f997da6d2b044d598655e62d25",
+    "docs/t26_canonical_hf_v1_proposed.md": "aa57da79237cf5f78923ee930aceed6f6a76db12e02b6dd90b04330f52350ca2",
+    "docs/t26_gate_a_v2_proposed.md": "6c5b71c725721bbc31bd1941bb931cea5ee5373f5045f4bbdaa7e83cac9d7940",
+    "results/runs/t210-d21-adoption-authority-20261130.json": "8cf4520e1bcb7916b05c1a3316607ca0cc2f37c067536135cbf86508155ad0fd",
+    "src/tinymath/data/gsm8k_convert.py": "50da2df09c4cbfdf7b2f8246e1d8f6da106c2d2a0107c7c0192862aa94b80452",
+    "src/tinymath/data/loaders.py": "20da303df3d93f8e22a6771032c4c3a75f86b23d41d57e7e46e4868c19ce1e1b",
+    "src/tinymath/eval/canonical_hf.py": "d185298ebd83d7b64ed28c1bd936409dbe75b6c627bf18c0739f2dfd4348876d",
+    "src/tinymath/eval/engine_agreement.py": "12c0cc907ca6d004bc8b38b0d3bc7e0bc84ab3df90c5131a1570f7f4f65f693f",
+    "src/tinymath/eval/experimental_extraction.py": "9351a1f85a6d728f750cfc133d1520b220b1abe3b5b4865a4a979c5f784e9f16",
+    "src/tinymath/eval/experimental_extraction_v3.py": "5318eab48abd685aac811d3f9ce5138b5d4f2fc160f22e092d8b06ecbcad727a",
+    "src/tinymath/eval/extraction_review.py": "61f81420cf1cb3212aeddeb34412c6de097f671b8b25e42494b9186ce1ba45fe",
+    "src/tinymath/eval/format_pilot.py": "c82734526212ec2f4584a256546e11fb2cc27a5f3401e6e2b9972d02fa1e11b4",
+    "src/tinymath/eval/gate_a_v2.py": "c138f94fab65b44c542786b36139e5a89c575b01a46b8b4a9e1857877f4cd8a2",
+    "src/tinymath/eval/generation.py": "4d70b9d78d2c596b016a121d76f0a63d084e39b8edb5e8b949f06a30d58308e7",
+    "src/tinymath/eval/hf_prepare.py": "ab0e06902af5dce1158f4cba0a707a8e4a55ccc0c09dfe77615270ee52741b70",
+    "src/tinymath/eval/hf_recovery.py": "ab06089c588a53b4ec28392082adeed0b1508eb1189df5c6fd92d04f459ea0ef",
+    "src/tinymath/eval/prompts.py": "8b10c387ecb0b55edb133aa82e7024334146b6a2d69581a5eeae5626e8abd77f",
+    "src/tinymath/eval/runtime_source_audit.py": "efcf9e0cfe64274c1f57e7403f69e7090f7af0d31994e2f952cd8d32cf6d71f5",
+    "src/tinymath/eval/scorer.py": "3a456496807c96474ef5f4a129526c0b253c8061047908e2a83707f5f040abae",
+    "src/tinymath/eval/scoring_policy.py": "c91a781358b1541e2cd368608ee9361461736d8ce572f22df45aa4b1fdc12b08",
+    "src/tinymath/eval/stats.py": "08f762e1572c3a6482d94c6be13312b3aa724d0f7de9db851f5a49349184f678",
+    "src/tinymath/utils/config.py": "581ee0ebef3ce2235bd29809d8eb46b5dad91ae00fefaf79ba9291d3b6ac653e",
+    "src/tinymath/utils/io.py": "dad28ddc15be3fa9fcc1d2de559beae44b2823fbaaff7cee024362217eff8f4a",
+    "src/tinymath/utils/seeds.py": "f94d6715347e1bf0ab1eb57b0b816ba2939f50f01e39c836821b4767d810d2a6",
+    "src/tinymath/utils/tokens.py": "bcbe4252f8d000d2c2e8f53b99cf8099143c48e3b13da6a13e1ab2343314c415"
+  },
+  "tests": {
+    "command": [
+      "/Library/Frameworks/Python.framework/Versions/3.12/bin/python3",
+      "-m",
+      "pytest",
+      "tests/test_scorer.py",
+      "tests/test_prompts.py",
+      "tests/test_evaluator.py",
+      "tests/test_no_test_access.py",
+      "-q"
+    ],
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "........................................................................ [ 10%]\n........................................................................ [ 20%]\n........................................................................ [ 30%]\n........................................................................ [ 41%]\n........................................................................ [ 51%]\n........................................................................ [ 61%]\n........................................................................ [ 72%]\n........................................................................ [ 82%]\n........................................................................ [ 92%]\n.................................................                        [100%]\n697 passed in 122.99s (0:02:02)\n"
+  }
+}
