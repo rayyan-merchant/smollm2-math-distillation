@@ -139,3 +139,21 @@ def test_static_no_reference_data_dependency():
         assert not any(n == "tinymath.data" or n.startswith("tinymath.data.") for n in imported)
         assert not any(isinstance(n, ast.arg) and n.arg in {"gold", "gold_answer"}
                        for n in ast.walk(tree))
+
+
+def test_natural_answer_loop_and_majority_use_legacy_extraction():
+    candidate = Candidate("2+3=5. The final answer is 5", "stop", 12)
+    assert solve_batch(["q"], ScriptedGenerator({"q": (candidate,)}), Config())[0].answer == "5"
+    backend = ScriptedGenerator({"q": (candidate,) * 5})
+    assert majority_vote_batch(["q"], backend, Config())[0].answer == "5"
+
+
+def test_sampling_seeds_are_distinct_and_independent_of_active_batch():
+    first = ScriptedGenerator({"a": (valid(),), "b": (rejected(),) * 5})
+    second = ScriptedGenerator({"b": (rejected(),) * 5})
+    solve_batch(["a", "b"], first, Config())
+    solve_batch(["b"], second, Config())
+    seeds = [call["params"]["seeds"][-1] for call in first.calls]
+    assert seeds == [call["params"]["seeds"][0] for call in second.calls]
+    assert len(set(seeds)) == 5
+    assert first.calls[0]["params"]["seeds"][0] != seeds[0]

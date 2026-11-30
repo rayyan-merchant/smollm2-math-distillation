@@ -5,11 +5,17 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 from tinymath.agent.calculator import MAX_TEXT_LENGTH, check_equation, extract_equations
-from tinymath.eval.scorer import _numeric_value, extract_answer, normalize_answer
+from tinymath.eval.scorer import (
+    _BOX,
+    _MARKER,
+    _group,
+    _numeric_value,
+    extract_answer,
+    normalize_answer,
+)
 
 CHECKS = frozenset({"C1", "C2", "C3", "C4", "C5"})
 DEFAULT_CHECKS = frozenset({"C1", "C2", "C3"})
-_BOX = re.compile(r"\\boxed\s*\{")
 _NUMBERS = re.compile(
     r"\\frac\s*\{[+-]?\d+\}\s*\{[+-]?\d+\}"
     r"|(?<![\w.])[+-]?(?:\d{1,3}(?:,\d{3})+|\d+|\.\d+)(?:\.\d+)?(?:/\d+)?"
@@ -40,17 +46,16 @@ def number_values(text: str) -> list[Fraction]:
 
 
 def verify(question: str, solution: str, *, enabled: frozenset[str] = DEFAULT_CHECKS,
-           finish_reason: str = "stop", answer_format: str = "boxed") -> VerifierResult:
+           finish_reason: str = "stop", answer_format: str = "legacy-v1") -> VerifierResult:
     """Check the supplied text. No dataset, model or correctness reference is read.
 
     C1 is vacuously satisfied when no arithmetic equalities were extractable; C2
     still requires explicit answer support. C4/C5 are optional heuristics, disabled
-    by default pending D12 tuning. C3 preserves the current boxed-only task spec;
-    a different selected answer policy must be explicitly aligned before use.
+    by default pending D12 tuning. C3 uses the unchanged legacy-v1 scorer extraction policy.
     """
     if (not isinstance(enabled, frozenset) or not enabled or not enabled <= CHECKS
-            or answer_format != "boxed"):
-        raise ValueError("known enabled checks and currently specified boxed policy required")
+            or answer_format != "legacy-v1"):
+        raise ValueError("known enabled checks and legacy-v1 extraction policy required")
     if not isinstance(question, str) or not isinstance(solution, str):
         raise TypeError("question and solution must be text")
     if len(question) > MAX_TEXT_LENGTH or len(solution) > MAX_TEXT_LENGTH:
@@ -60,10 +65,12 @@ def verify(question: str, solution: str, *, enabled: frozenset[str] = DEFAULT_CH
         raise ValueError("explicit stop/length finish reason required")
     boxes = list(_BOX.finditer(solution))
     extraction = extract_answer(solution)
-    answer = extraction.answer if extraction.method == "boxed" else None
+    answer = extraction.answer
     value = _numeric_value(normalize_answer(answer)) if answer is not None else None
     # Exclude the answer declaration itself so C2 is not satisfied tautologically.
-    working = solution[:boxes[-1].start()] if boxes else solution
+    declarations = ([m for m in boxes if _group(solution, m.end() - 1) is not None]
+                    if extraction.method == "boxed" else list(_MARKER.finditer(solution)))
+    working = solution[:declarations[-1].start()] if declarations else ""
     # C1 checks every written equation, including any after the answer box.
     equations = extract_equations(solution)
     arithmetic = [check_equation(eq) for eq in equations]
@@ -74,8 +81,8 @@ def verify(question: str, solution: str, *, enabled: frozenset[str] = DEFAULT_CH
                           f"{arithmetic.count('unparsable')} unparsable ignored"),
         "C2": CheckResult(value is not None and value in support,
                           "answer must occur as a numeric value in preceding working"),
-        "C3": CheckResult(len(boxes) == 1 and value is not None and finish_reason == "stop",
-                          "exactly one numeric box and a natural stop required"),
+        "C3": CheckResult(value is not None and finish_reason == "stop",
+                          "legacy-v1 numeric declaration and a natural stop required"),
     }
     if "C4" in enabled:
         supplied = number_values(question)

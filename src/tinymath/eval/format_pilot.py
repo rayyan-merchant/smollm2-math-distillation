@@ -13,9 +13,15 @@ from collections import Counter
 from pathlib import Path
 
 from tinymath.eval.engine_agreement import strict_numeric_extraction
-from tinymath.eval.prompts import ZERO_SHOT, build_messages, render
+from tinymath.eval.prompts import build_messages, render
 from tinymath.eval.scorer import _numeric_value, extract_answer, is_correct, normalize_answer
 from tinymath.eval.stats import paired_bootstrap, wilson_ci
+
+# Historical pilot control stays frozen after D21 changes the shared renderer.
+PILOT_CONTROL = (
+    "Solve the following math problem. Reason step by step, then give the final numerical "
+    "answer in the form \\boxed{answer}.\n\nProblem: {question}"
+)
 
 CANDIDATE = (
     "Solve the following math problem step by step.\n\n"
@@ -62,6 +68,7 @@ def schedule(ids):
 def render_pair(tokenizer, question):
     """Diagnostic-only user text; shared native renderer/default system unchanged."""
     control = build_messages("zero_shot", question)
+    control[-1]["content"] = PILOT_CONTROL.replace("{question}", question)
     candidate = [dict(m) for m in control]
     candidate[-1]["content"] = CANDIDATE.replace("{question}", question)
     result = {}
@@ -268,7 +275,7 @@ def fixture_evidence():
         "real_sample_selected": False,
         "gpu_launched": False,
         "candidate_sha256": hashlib.sha256(CANDIDATE.encode()).hexdigest(),
-        "control_sha256": hashlib.sha256(ZERO_SHOT.encode()).hexdigest(),
+        "control_sha256": hashlib.sha256(PILOT_CONTROL.encode()).hexdigest(),
     }
 
 

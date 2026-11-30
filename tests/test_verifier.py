@@ -37,12 +37,10 @@ def test_answer_support_excludes_the_box_itself():
 
 @pytest.mark.parametrize("text,finish", [
     (r"2+3=5. \boxed{5}", "length"),
-    (r"2+3=5. The final answer is 5", "stop"),
-    (r"\boxed{4} then \boxed{5}", "stop"),
     (r"2+3=5. \boxed{answer}", "stop"),
     (r"2+3=5. \boxed{5", "stop"),
 ])
-def test_current_box_format_and_natural_stop_are_not_silently_relaxed(text, finish):
+def test_legacy_numeric_format_and_natural_stop_required(text, finish):
     assert not check(text, "C3", finish_reason=finish).passed
 
 
@@ -193,3 +191,19 @@ def test_real_entry_does_not_accept_a_boolean_fixture_or_approval_flag(tmp_path,
                                            root=tmp_path, runner=ready, git_fn=git)
     reader.assert_not_called()
     factory.assert_not_called()
+
+
+@pytest.mark.parametrize("text", [
+    "2+3=5. The final answer is 5", r"2+3=5. \boxed{5}",
+    r"\boxed{4} then \boxed{5}",
+])
+def test_c3_reuses_legacy_extraction(text):
+    from tinymath.eval.scorer import extract_answer
+    result = verify("Synthetic?", text, enabled=frozenset({"C3"}))
+    assert result.passed and result.final_answer == extract_answer(text).answer
+
+
+@pytest.mark.parametrize("text", ["The final answer is 5", r"The final answer is \boxed{5}"])
+def test_c2_excludes_selected_legacy_declaration(text):
+    assert not check(text, "C2").passed
+    assert check("Counted 5 items. " + text, "C2").passed

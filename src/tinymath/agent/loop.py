@@ -24,7 +24,7 @@ class Config:
     seed: int = 0
     max_candidates: int = 5
     max_new_tokens: int = 512
-    answer_format: str = "boxed"
+    answer_format: str = "legacy-v1"
 
     def __post_init__(self):
         if (type(self.temperature) not in (int, float) or self.temperature not in (.5, .7)
@@ -33,8 +33,8 @@ class Config:
                 or not self.enabled <= CHECKS or type(self.seed) is not int or self.seed < 0
                 or type(self.max_candidates) is not int or self.max_candidates != 5
                 or type(self.max_new_tokens) is not int or self.max_new_tokens != 512
-                or self.answer_format != "boxed"):
-            raise ValueError("D12 settings / explicit current boxed-answer policy required")
+                or self.answer_format != "legacy-v1"):
+            raise ValueError("D12 settings / explicit legacy-v1 extraction policy required")
 
     def manifest(self):
         return {**asdict(self), "enabled": sorted(self.enabled)}
@@ -181,7 +181,9 @@ def _run(questions, backend, cfg, mode):
             break
         params = {"candidate_index": index, "temperature": 0.0 if index == 0 else cfg.temperature,
                   "top_p": 1.0 if index == 0 else .95, "max_new_tokens": 512,
-                  "seed": cfg.seed, "stop": "eos"}
+                  "seed": cfg.seed, "stop": "eos",
+                  "seeds": [int(fingerprint([cfg.seed, questions[i], index])[:16], 16)
+                            % (2**63 - 1) for i in active]}
         try:
             generated = list(backend([questions[i] for i in active], params))
             if len(generated) != len(active) or any(type(v) is not Candidate for v in generated):
@@ -193,7 +195,7 @@ def _run(questions, backend, cfg, mode):
         for position, (item, candidate) in enumerate(zip(active, generated)):
             if mode == "majority":
                 extraction = extract_answer(candidate.text)
-                answer = extraction.answer if extraction.method == "boxed" else None
+                answer = extraction.answer
                 checked = VerifierResult(
                     False, {}, answer if _answer_key(answer) is not None else None,
                 )

@@ -17,9 +17,8 @@ from tinymath.eval.canonical_hf import (
     verify_files,
     verify_transcript,
 )
-from tinymath.eval.format_pilot import CANDIDATE, render_pair
+from tinymath.eval.format_pilot import CANDIDATE, PILOT_CONTROL, render_pair
 from tinymath.eval.hf_recovery import reference_metrics
-from tinymath.eval.prompts import ZERO_SHOT
 from tinymath.eval.scorer import gsm8k_gold
 from tinymath.eval.scoring_policy import (
     EXPERIMENTAL,
@@ -33,7 +32,7 @@ from tinymath.utils.config import load_yaml
 def validate_policy(config: dict, *, require_active=False) -> None:
     if config.get("protocol") != "tinymath-hf-canonical-v1" or config.get("engine") != "hf":
         raise ValueError("canonical HF protocol required")
-    if config.get("templates") != {"original-v1": ZERO_SHOT, "natural-language-r3": CANDIDATE}:
+    if config.get("templates") != {"original-v1": PILOT_CONTROL, "natural-language-r3": CANDIDATE}:
         raise ValueError("versioned prompt differs from reviewed original/revision 3")
     if config.get("system") != "default":
         raise ValueError("system A retained pending separate D19")
