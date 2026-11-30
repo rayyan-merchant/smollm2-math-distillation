@@ -1,0 +1,8 @@
+{
+  "decision": "D19 retain system A",
+  "V0_reference": "Five-shot A,48/500,9.6%",
+  "authority": "User explicitly confirmed D19 and directed: Proceed with recording the joint D19 decision, merging PR61 and publishing HO-08 through the official coordination workflow.",
+  "approved_PR61_head": "fc455c76796abb60f22ed32d055740db3526b7d7",
+  "scope": "No baseline rerun, prompt modification or extraction-policy change.",
+  "attribution": "Joint decision as relayed by user; no separate GitHub reviews or independent human statements are fabricated."
+}
