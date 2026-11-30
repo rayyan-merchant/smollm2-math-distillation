@@ -1,0 +1,25 @@
+{
+  "scope": "NO_NEW_GRAMMAR",
+  "scorer_sha256": "3a456496807c96474ef5f4a129526c0b253c8061047908e2a83707f5f040abae",
+  "production_policy": "legacy-v1",
+  "prompt": "D21 natural-language-r3",
+  "V3": "descriptive only; not adopted",
+  "approvals": {
+    "rija": "Genuine joint human acceptance relayed in request_user_input_async call_5c395517221c4da69bfb9644c360c821 question0",
+    "rayyan": "Genuine joint human acceptance relayed in request_user_input_async call_5c395517221c4da69bfb9644c360c821 question0"
+  },
+  "verbatim_reply": "Both genuinely accept H19 NO_NEW_GRAMMAR",
+  "received_at_utc": "2026-11-30T12:06:50.963057+00:00",
+  "qualification_receipt_sha256": "18568ecab9a95c0da519f5b4f4817889caeb50952c5f0a2fb135bfec2d440c94",
+  "qualification_analysis_sha256": "729d88637bd18703d6d5e2a2d2b8e6511008fe542f0dd14b6a2d560576f3c51f",
+  "regressions": {
+    "scorer_statistics_passed": 370,
+    "combined_opt_in_skips": 3,
+    "actual_primary_gold_and_mutation_cases_passed": 2,
+    "gold_correct": 500,
+    "mutations_correct": 0,
+    "actual_locked_exemplar_check_passed": 1
+  },
+  "independent_new_grammar_confirmation_claimed": false,
+  "new_grammar_adopted": false
+}
