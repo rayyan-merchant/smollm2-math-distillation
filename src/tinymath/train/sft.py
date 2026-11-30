@@ -17,7 +17,7 @@ DEFAULTS = {
     "epochs": 2,
     "max_length": 1024,
     "effective_batch_size": 32,
-    "learning_rates": [1e-5, 2e-5, 5e-5],
+    "learning_rates": [2e-5],
     "optimizer": "adamw_torch",
     "lr_scheduler_type": "cosine",
     "warmup_ratio": 0.03,
@@ -113,7 +113,7 @@ def training_kwargs(config, *, lr, micro_batch, seed, bf16_supported, output_dir
         or micro_batch < 1
         or 32 % micro_batch
         or type(seed) is not int
-        or seed not in (0, 1, 2)
+        or seed != 0
     ):
         raise ValueError("unapproved learning rate, micro batch or seed")
     return {
@@ -157,7 +157,7 @@ def require_readiness(root, variant, *, runner=None, acceptance=False):
     if variant not in VARIANTS:
         raise ValueError("unknown training configuration")
     runner = runner or subprocess.run
-    checks = [["T4.1", "--finish"]]
+    checks = [["T4.1"], ["T4.1", "--finish"]] if acceptance else [["T4.1", "--finish"]]
     if not acceptance:
         checks.append([f"T4.5-{variant}"])
     for check in checks:
@@ -267,6 +267,9 @@ def main(argv=None):
     parser.add_argument("--max-wall-seconds", type=int)
     parser.add_argument("--overfit-steps", type=int, default=200)
     parser.add_argument("--near-zero-loss", type=float)
+    parser.add_argument("--authorization", type=Path)
+    parser.add_argument("--authorization-sha256")
+    parser.add_argument("--resource-plan-sha256")
     args = parser.parse_args(argv)
     try:
         require_readiness(ROOT, args.config_id, acceptance=args.mode != "train")

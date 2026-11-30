@@ -175,8 +175,12 @@ def test_unapproved_config_extensions_rejected(change):
     "kwargs",
     [
         {"lr": 1e-4},
+        {"lr": 1e-5},
+        {"lr": 5e-5},
         {"micro_batch": 3},
         {"seed": 9},
+        {"seed": 1},
+        {"seed": 2},
         {"micro_batch": True},
     ],
 )
@@ -364,4 +368,331 @@ def test_acceptance_readiness_does_not_require_production_pool_tasks(tmp_path):
         return SimpleNamespace(returncode=0, stdout="READY", stderr="")
 
     require_readiness(tmp_path, "V2", runner=runner, acceptance=True)
-    assert len(calls) == 1 and calls[0][-2:] == ["T4.1", "--finish"]
+    assert len(calls) == 2 and calls[0][-1:] == ["T4.1"]
+    assert calls[1][-2:] == ["T4.1", "--finish"]
+
+
+def fixture_training_plan(variant="V2", **changes):
+    from tinymath.train.orchestration import fixture_plan
+    from tinymath.utils.config import config_hash
+
+    bindings = {"source_commit": "a" * 40, "pool_sha256": "b" * 64,
+                "config_sha256": config_hash(DEFAULTS), "policy_sha256": "c" * 64,
+                "snapshot_sha256": "d" * 64, **changes}
+    return fixture_plan(variant, bindings)
+
+
+def fixture_checkpoint(plan, epoch, run_id, previous=None):
+    from tinymath.utils.config import config_hash
+
+    if epoch == 1:
+        assert previous is None
+    else:
+        assert previous["epoch"] == epoch - 1
+    return {"epoch": epoch, "run_id": run_id, "plan_sha256": config_hash(plan),
+            "checkpoint_sha256": config_hash({"run_id": run_id})}
+
+
+def test_fixed_lr_two_epochs_tie_selection_and_successful_reuse(tmp_path):
+    from tinymath.train.orchestration import select_epochs
+
+    calls = []
+
+    def train(*args):
+        calls.append(args[1])
+        return fixture_checkpoint(*args)
+
+    path = tmp_path / "fixture-journal.json"
+    result = select_epochs(fixture_training_plan(), path, train, lambda c: .5)
+    assert calls == [1, 2] and result["selected_epoch"] == 1
+    assert set(result["epoch_results"]) == {"1", "2"}
+    assert result["plan"]["learning_rate"] == 2e-5
+    assert not result["production_acceptance"]
+    assert select_epochs(fixture_training_plan(), path, train, lambda c: pytest.fail()) == result
+    assert calls == [1, 2]
+
+
+def test_failed_evaluation_resumes_without_duplicate_training(tmp_path):
+    from tinymath.train.orchestration import select_epochs
+
+    calls = []
+
+    def train(*args):
+        calls.append(args[1])
+        return fixture_checkpoint(*args)
+
+    def interrupted(checkpoint):
+        raise RuntimeError("synthetic evaluation interruption")
+
+    path = tmp_path / "fixture.json"
+    with pytest.raises(RuntimeError, match="interruption"):
+        select_epochs(fixture_training_plan(), path, train, interrupted)
+    assert calls == [1]
+    result = select_epochs(fixture_training_plan(), path, train, lambda c: c["epoch"] / 3)
+    assert calls == [1, 2] and result["selected_epoch"] == 2
+
+
+def test_ambiguous_trainer_call_requires_checkpoint_recovery(tmp_path):
+    from tinymath.train.orchestration import select_epochs
+
+    calls, saved = [], {}
+
+    def train(*args):
+        calls.append(args[2])
+        checkpoint = fixture_checkpoint(*args)
+        saved[args[2]] = checkpoint
+        if args[1] == 1:
+            raise RuntimeError("synthetic lost acknowledgement")
+        return checkpoint
+
+    path = tmp_path / "fixture.json"
+    with pytest.raises(RuntimeError, match="acknowledgement"):
+        select_epochs(fixture_training_plan(), path, train, lambda c: .4)
+    with pytest.raises(RuntimeError, match="ambiguous prior"):
+        select_epochs(fixture_training_plan(), path, train, lambda c: .4)
+    assert len(calls) == 1
+    result = select_epochs(fixture_training_plan(), path, train, lambda c: .4, recover=saved.get)
+    assert len(calls) == 2 and result["selected_epoch"] == 1
+
+
+def test_concurrent_fixture_call_cannot_dispatch_duplicate_epoch(tmp_path):
+    from tinymath.train.orchestration import select_epochs
+
+    path = tmp_path / "fixture.json"
+    plan = fixture_training_plan()
+
+    def train(*args):
+        with pytest.raises(FileExistsError):
+            select_epochs(plan, path, lambda *a: pytest.fail(), lambda c: .4)
+        return fixture_checkpoint(*args)
+
+    assert select_epochs(plan, path, train, lambda c: .4)["selected_epoch"] == 1
+
+
+@pytest.mark.parametrize("changed", ["source_commit", "pool_sha256", "policy_sha256",
+                                     "snapshot_sha256"])
+def test_resume_rejects_changed_source_pool_policy_or_snapshot(tmp_path, changed):
+    from tinymath.train.orchestration import select_epochs
+
+    path = tmp_path / "fixture.json"
+    select_epochs(fixture_training_plan(), path, fixture_checkpoint, lambda c: .4)
+    value = "e" * (40 if changed == "source_commit" else 64)
+    with pytest.raises(ValueError, match="identity differs"):
+        select_epochs(fixture_training_plan(**{changed: value}), path,
+                      lambda *a: pytest.fail(), lambda c: .4)
+
+
+def five_fixture_selections(tmp_path):
+    from tinymath.train.orchestration import select_epochs
+    from tinymath.train.sft import VARIANTS
+
+    return {v: {0: select_epochs(fixture_training_plan(v), tmp_path / f"{v}.json",
+                                fixture_checkpoint, lambda c: .5)} for v in VARIANTS}
+
+
+def test_common_seed_summary_has_null_sd_and_fixed_order_ties(tmp_path):
+    from tinymath.train.orchestration import common_seed_summary
+
+    report = common_seed_summary(five_fixture_selections(tmp_path))
+    assert report["best_model_only"] == "V2"
+    assert report["approved_seeds"] == [0] and not report["seed_uncertainty_available"]
+    assert all(c["seed_sd"] is None for c in report["configs"].values())
+
+
+def test_d15_half_point_band_and_maximum_are_applied(tmp_path):
+    from tinymath.train.orchestration import common_seed_summary
+
+    results = five_fixture_selections(tmp_path)
+    result = results["V3a"][0]
+    for score, expected in ((.504, "V2"), (.51, "V3a")):
+        result["validation_accuracy"] = score
+        for row in result["epoch_results"].values():
+            row["validation_accuracy"] = score
+        assert common_seed_summary(results)["best_model_only"] == expected
+
+
+@pytest.mark.parametrize("mode", ["missing", "extra_seed", "unequal_policy", "partial_epoch"])
+def test_common_seed_or_selection_schema_mismatch_is_rejected(tmp_path, mode):
+    from tinymath.train.orchestration import common_seed_summary
+
+    results = five_fixture_selections(tmp_path)
+    if mode == "missing":
+        results.pop("V4b")
+    elif mode == "extra_seed":
+        results["V2"][1] = results["V2"][0]
+    elif mode == "unequal_policy":
+        results["V2"][0]["plan"]["bindings"]["policy_sha256"] = "f" * 64
+    else:
+        results["V2"][0]["epoch_results"].pop("2")
+    with pytest.raises(ValueError):
+        common_seed_summary(results)
+
+
+def test_pilot_fixture_finishes_200_steps_and_20_probes_without_gpu_claim():
+    from tinymath.train.orchestration import pilot_fixture
+
+    seen = []
+
+    def step(number):
+        seen.append(number)
+        return {"step": number, "loss": 2 / number, "seconds": .1,
+                "completion_tokens": 10, "peak_memory_bytes": 4096}
+
+    def probe(questions):
+        assert len(questions) == 20 and all(q.startswith("Synthetic") for q in questions)
+        return ["synthetic output"] * 20
+
+    report = pilot_fixture(fixture_training_plan(), step, probe)
+    assert seen == list(range(1, 201)) and report["loss_decreased"]
+    assert not report["GPU_measurement"] and not report["validation_accuracy_reported"]
+
+
+@pytest.mark.parametrize("code", [10, 11, 12, 20])
+def test_all_production_stage_entries_refuse_before_operation_when_ineligible(code, tmp_path):
+    from tinymath.train.orchestration import execute_stage
+
+    def denied(*args, **kwargs):
+        return SimpleNamespace(returncode=code, stdout="synthetic blocked parent", stderr="")
+
+    for task in ("T4.2", "T4.3", "T4.4", "T4.5-V2"):
+        with pytest.raises(PermissionError, match="blocked parent"):
+            execute_stage(tmp_path, task, {}, {}, lambda: pytest.fail(), runner=denied)
+    assert not list(tmp_path.iterdir())
+
+
+def test_synthetic_receipt_cannot_authorize_real_stage(tmp_path):
+    from tinymath.train.orchestration import execute_stage
+
+    def ready(*args, **kwargs):
+        return SimpleNamespace(returncode=0, stdout="", stderr="")
+    with pytest.raises(PermissionError, match="real stage"):
+        execute_stage(tmp_path, "T4.3", fixture_training_plan(), {},
+                      lambda: pytest.fail(), runner=ready)
+
+
+def test_launch_authority_is_separate_and_bound_to_exact_request():
+    from tinymath.train.orchestration import validate_launch
+    from tinymath.utils.config import config_hash
+
+    request = {"task": "T4.3", "scope": "production-training", "run_id": "synthetic-test"}
+    subject = config_hash(request)
+    approval = {"stage": "LAUNCH", "request_sha256": subject, "human_authorizations": {
+        h: {"human": h, "stage": "LAUNCH", "subject_sha256": subject,
+            "reference": "SYNTHETIC TEST RECORD, NOT HUMAN APPROVAL", "record_sha256": "e" * 64}
+        for h in ("rayyan", "rija")}}
+    assert validate_launch(approval, request) == subject
+    with pytest.raises(PermissionError):
+        validate_launch(approval, {**request, "run_id": "different"})
+    approval["human_authorizations"].pop("rija")
+    with pytest.raises(PermissionError, match="both"):
+        validate_launch(approval, request)
+
+
+def test_gpu_backend_missing_launch_file_stops_before_git_or_model(monkeypatch, tmp_path):
+    from tinymath.train import runtime
+
+    monkeypatch.setattr(runtime, "require_readiness", lambda *a, **kw: None)
+    monkeypatch.setenv("CUDA_VISIBLE_DEVICES", "0")
+    monkeypatch.setenv("WORLD_SIZE", "1")
+    args = SimpleNamespace(mode="train", config_id="V2", output=tmp_path / "checkpoints/x",
+                           snapshot="no-model", run_id="synthetic", max_wall_seconds=30)
+    with pytest.raises(PermissionError, match="LAUNCH authorization"):
+        runtime.run_training(args, DEFAULTS, tmp_path)
+    assert not list(tmp_path.iterdir())
+
+
+@pytest.mark.parametrize("failure", ["missing_launch", "wrong_source", "dirty_source"])
+def test_ready_production_still_requires_bound_launch_and_clean_source(
+    monkeypatch, tmp_path, failure,
+):
+    from tinymath.train import orchestration as orch
+    from tinymath.utils.config import config_hash
+
+    def ready(*args, **kwargs):
+        return SimpleNamespace(returncode=0, stdout="", stderr="")
+
+    def git_output(command, **kwargs):
+        if command[-1] == "--porcelain":
+            return " M changed.py" if failure == "dirty_source" else ""
+        return "a" * 40
+
+    monkeypatch.setattr(orch.subprocess, "check_output", git_output)
+    request = {**fixture_training_plan()["bindings"], "scope": "production-training",
+               "task": "T4.3", "config_id": "V2", "seed": 0, "learning_rate": 2e-5,
+               "epochs": 2, "run_id": "synthetic-test", "max_wall_seconds": 60,
+               "resource_plan_sha256": "e" * 64}
+    if failure == "wrong_source":
+        request["source_commit"] = "f" * 40
+    subject = config_hash(request)
+    authorization = {"stage": "LAUNCH", "request_sha256": subject,
+                     "human_authorizations": {
+                         h: {"human": h, "stage": "LAUNCH", "subject_sha256": subject,
+                             "reference": "SYNTHETIC RECORD ONLY", "record_sha256": "e" * 64}
+                         for h in ("rayyan", "rija")}}
+    if failure == "missing_launch":
+        authorization = {}
+    with pytest.raises(PermissionError):
+        orch.execute_stage(tmp_path, "T4.3", request, authorization,
+                           lambda: pytest.fail("unapproved operation"), runner=ready)
+
+
+@pytest.mark.parametrize("lr,seed", [(1e-5, 0), (2e-5, 1), (2e-5, False)])
+def test_adopted_policy_rejected_before_runtime_metadata_io(monkeypatch, tmp_path, lr, seed):
+    from tinymath.train import runtime
+    from tinymath.train.sft import DEFAULTS
+
+    monkeypatch.setattr(runtime, "require_readiness", lambda *a, **kw: None)
+    monkeypatch.setattr(runtime, "load_yaml", lambda *a: pytest.fail("unapproved real I/O"))
+    monkeypatch.setenv("CUDA_VISIBLE_DEVICES", "0")
+    monkeypatch.setenv("WORLD_SIZE", "1")
+    args = SimpleNamespace(mode="train", config_id="V2", lr=lr, seed=seed,
+                           micro_batch=2, output=tmp_path / "checkpoints/new",
+                           snapshot="unused", run_id="synthetic", max_wall_seconds=30,
+                           authorization=tmp_path / "not-read.json",
+                           authorization_sha256="a" * 64, resource_plan_sha256="b" * 64)
+    with pytest.raises(ValueError, match="learning rate|seed"):
+        runtime.run_training(args, DEFAULTS, tmp_path)
+
+
+@pytest.mark.parametrize("task,variant,handoff", [
+    ("T4.2", "V2", "HO-12"), ("T4.3", "V4a", "HO-13"),
+    ("T4.4", "V3b", "HO-14"), ("T4.5-V4b", "V4b", "HO-14"),
+])
+def test_real_stage_requires_accepted_matching_pool_before_io(
+    monkeypatch, tmp_path, task, variant, handoff,
+):
+    from tinymath.train import orchestration as orch
+    calls = []
+
+    def runner(command, **kwargs):
+        calls.append(command)
+        if command[-1] == handoff:
+            return SimpleNamespace(
+                returncode=10, stdout="pool not published or hash differs", stderr="",
+            )
+        return SimpleNamespace(returncode=0, stdout="", stderr="")
+
+    monkeypatch.setattr(orch.subprocess, "check_output", lambda *a, **kw: pytest.fail("source I/O"))
+    request = {**fixture_training_plan(variant)["bindings"], "scope": "production-training",
+               "task": task, "config_id": variant, "seed": 0, "learning_rate": 2e-5,
+               "epochs": 2, "run_id": "synthetic-test", "max_wall_seconds": 60,
+               "resource_plan_sha256": "e" * 64}
+    with pytest.raises(PermissionError, match="pool not published"):
+        orch.execute_stage(
+            tmp_path, task, request, {}, lambda: pytest.fail("real operation"), runner=runner,
+        )
+    assert calls[-1][-1] == handoff
+
+
+@pytest.mark.parametrize("task,variant", [("T4.2", "V3a"), ("T4.5-V2", "V4a")])
+def test_real_stage_rejects_parent_config_mismatch(tmp_path, task, variant):
+    from tinymath.train import orchestration as orch
+    request = {**fixture_training_plan(variant)["bindings"], "scope": "production-training",
+               "task": task, "config_id": variant, "seed": 0, "learning_rate": 2e-5,
+               "epochs": 2, "run_id": "synthetic-test", "max_wall_seconds": 60,
+               "resource_plan_sha256": "e" * 64}
+    with pytest.raises(PermissionError, match="parent"):
+        orch.execute_stage(tmp_path, task, request, {}, lambda: pytest.fail(),
+                           runner=lambda *a, **kw: SimpleNamespace(
+                               returncode=0, stdout="", stderr="",
+                           ))

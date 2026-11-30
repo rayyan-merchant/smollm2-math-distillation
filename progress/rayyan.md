@@ -277,3 +277,12 @@ Explicitly authorized after joint PR47-policy adoption through mergedPR49
 and scope in results/runs/t314_cpu_preparation-20261130.json. No real data/model,
 API/GPU/spending, production parent completion, human signoff or handoff.
 Remaining: No live provider adapter; standard/Batch capability and account limits remain unverified; HO-07, original parent readiness, D7/D18/Gate C and separate transfer/spend stage approval remain required; No accepted training pool, H16/H17 review or parent completion is implied. Peer review/main integration pending.
+
+## 2026-11-30 T4.7 CPU preparation — rayyan
+
+Explicitly authorized after joint PR47-policy adoption through mergedPR49
+(df4eb8a). Exactly two synthetic epochs at fixed LR2e-5 and common seed0; Durable identity-bound checkpoint/evaluation journal with interruption/recovery and no duplicate successful runs; Deterministic epoch and D15 ties, aligned five-config support and single-seed SD=null; Synthetic200-step/20-probe pilot; no measured training throughput is claimed; Original SFT config and numerical guards aligned before real input I/O; genuine stage LAUNCH required.
+69 focused synthetic tests passed; changed-file lint passed. Source/files
+and scope in results/runs/t47_cpu_preparation-20261130.json. No real data/model,
+API/GPU/spending, production parent completion, human signoff or handoff.
+Remaining: Qualified real trainer/evaluator adapters and actual dry-run/overfit remain original parent acceptance; HO-07, D19, accepted pools, measured native stack and separate launch/resources remain required; No trained checkpoint, real pilot or seed uncertainty is claimed. Peer review/main integration pending.
