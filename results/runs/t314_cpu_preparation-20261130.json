@@ -1,0 +1,43 @@
+{
+  "API_calls": 0,
+  "GPU_jobs": 0,
+  "base_adopted_main": "df4eb8a0c01849e8369fdf17e8b8469c3d877957",
+  "features": [
+    "Offline scripted five-problem teacher request/submit/collect/resume/shard/report lifecycle",
+    "Question-only train schema, stable candidate IDs, bounded retry ledger and in-flight liability",
+    "Synthetic hygiene, accepted-score injection, consistency, seeded balancing and token-budget matching",
+    "Existing verified-only dedup reuse; no automatic cross-length-stratum filling",
+    "All production teacher/pool entrypoints retain original checks and fail closed without accepted integration"
+  ],
+  "files": {
+    "scripts/gen_teacher.py": "0feb2c5240567dd14953d00a5d3e063a51d972457c979ffd43909547e2822781",
+    "src/tinymath/data/balance.py": "44dfa4fd6ef43578742db209a8032c8dbc17a49fc5d10ce1e932bfa812ce4edb",
+    "src/tinymath/data/consistency.py": "912d91774408add565d47733e8f0d847af1aa704dd06edc9b0aeb0bb1d7b97a6",
+    "src/tinymath/data/hygiene.py": "214707ae7df33e2526ae6a46c697c26e61cdd28459486f08d36c03c5239a1deb",
+    "src/tinymath/data/match_budget.py": "42c2e87bae7de1a796845b50e23bb991c8a10c0a00ddeeeba5c3ad77330cfba0",
+    "src/tinymath/data/pools.py": "7a693fe3d0139458057ce72f0d4951e501d945f8d977c4f8ab13b85e58ef8048",
+    "src/tinymath/data/verify.py": "d56b50e5311ecad4241ada537aa93e46f3f27dc8a0ad467ff7945209d26ff02c",
+    "src/tinymath/teacher/preparation.py": "bc20d09d2fe56e12f2989a537193cfad39b8e7c4b38b519ac307f4b76caaf9f8",
+    "tests/test_teacher_preparation.py": "dc0f12dae54273bd64cefb04e54a71e0a5fc0e9c7cbfacf9060c04b219c1c2fe"
+  },
+  "handoffs_published": false,
+  "human_approvals_fabricated": false,
+  "lead": "rayyan",
+  "lint": "passed on all changed Python files",
+  "parent_tasks_completed": false,
+  "prepared_by": "Codex on behalf of the named lead under explicit user authorization",
+  "real_dataset_or_model_access": false,
+  "remaining_production_acceptance": [
+    "No live provider adapter; standard/Batch capability and account limits remain unverified",
+    "HO-07, original parent readiness, D7/D18/Gate C and separate transfer/spend stage approval remain required",
+    "No accepted training pool, H16/H17 review or parent completion is implied"
+  ],
+  "scope": "SYNTHETIC_CPU_PREPARATION_ONLY",
+  "status": "CPU_ACCEPTANCE_PASSED_PEER_REVIEW_AND_MAIN_INTEGRATION_PENDING",
+  "task": "T3.14",
+  "tests": {
+    "failed": 0,
+    "passed": 58,
+    "xml": "/private/tmp/t314-recovery-final-tests.xml"
+  }
+}
