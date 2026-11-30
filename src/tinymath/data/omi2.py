@@ -135,7 +135,7 @@ def _approved_selection(root: Path, policy: dict) -> None:
     if policy["expected_source_rows"] != 1000000:
         raise ValueError("the approved train_1M split contains 1,000,000 source rows")
     subprocess.run([sys.executable, str(root / "scripts/coord/check_ready.py"),
-                    "T3.2", "--finish", "--lead", "riya"], check=True)
+                    "T3.2", "--finish"], cwd=root, check=True)
     subprocess.run(["git", "-C", str(root), "merge-base", "--is-ancestor",
                     policy["decision_merge_commit"], "origin/main"], check=True)
     approved = subprocess.check_output(
