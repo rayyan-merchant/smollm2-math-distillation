@@ -1,0 +1,49 @@
+{
+  "batch_size": 4,
+  "config_id": "V0_five_A",
+  "data_manifest_hash": "e979fd4d78229d054d548ba8c575e9f94e224d8859849b291d17e8e887bf2182",
+  "dataset_revisions": {
+    "gsm8k": "740312add88f781978c0658806c59bc2815b9866"
+  },
+  "epochs": null,
+  "git_commit": "109c9222b60b4039794f4c0c04eedb114a51579c",
+  "gpu_hours": null,
+  "gpu_type": "Tesla T4",
+  "library_versions": {
+    "numpy": "2.1.3",
+    "tokenizers": "0.23.3",
+    "torch": "2.11.0+cu130",
+    "transformers": "5.20.2"
+  },
+  "lr": null,
+  "max_length": 512,
+  "model_revisions": {
+    "student": "a10cc1512eabd3dde888204e902eca88bddb4951"
+  },
+  "output_dir": "/Users/syedarijaali/Desktop/tiny math/private-evidence/t28-baselines-20261130/final-main/analysis",
+  "run_id": "t28-hf-baselines-20261130-01_V0_five_A",
+  "seed": 0,
+  "source_sample_count": 500,
+  "trained_tokens": null,
+  "unique_problem_count": 500,
+  "validation_metrics": [
+    {
+      "accuracy": 0.096,
+      "accuracy_wilson95": [
+        0.07317313790557156,
+        0.12498755386739835
+      ],
+      "correct": 48,
+      "legacy_marker_failure_rate": 0.03,
+      "mean_output_tokens": 109.314,
+      "median_output_tokens": 89.0,
+      "n": 500,
+      "numeric_format_failure_rate": 0.106,
+      "p95_output_tokens": 207.29999999999973,
+      "shared_job_id": "t28-hf-baselines-20261130-01",
+      "truncation_rate": 0.028,
+      "valid_numeric": 447
+    }
+  ],
+  "wall_time_s": null
+}

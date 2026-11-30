@@ -1358,3 +1358,17 @@ Remaining: Rayyan review/merge; bind final clean main, compact transport under1M
 official preflight and exposure/resource reconciliation; genuine joint FREEZE and
 separate LAUNCH; one bounded run, verified results/tables/RunLogs and joint D19.
 T2.8 stays partial. BL0019's D19/GPU acceptance requirements remain intact.
+
+## 2026-12-01 T2.8 completed; D19 human decision pending
+
+Authorized private Kaggle version1 finished exit0/no timeout. Downloaded only
+worker receipts and predictions through official backend RPC. Bound controller,
+stage, source, runtime, cache, transcript and hashes verified before gold. All
+four conditions100/100 exact replay;2400 outputs,600 calls,one model. Legacy
+primary correct/500: zeroA31,fiveA48,V1A7,zeroB45; fiveA is D1 reference9.6%.
+B-A +2.8pp bootstrap95%[0,5.6]pp is not eligible under D19 lower-bound>0 rule.
+Recommend retaining A; joint human D19 remains required. Tables/four RunLogs and
+question-free receipts recorded under results. Wrapper7213.863s; account quota
+after8970.517s used,0 reserved,paid disabled. No repeat GPU job, test data,
+production V3 or unilateral D19 decision. Official finish check and task.py done
+passed. Review/integration and HO08 publication remain separate.
