@@ -1,0 +1,35 @@
+{
+  "approvals": {
+    "rayyan": "Genuine joint renewed FREEZE relayed in request_user_input_async call_400411a87fc44f29906f97e26980763b question0; compact-runtime/approvals/FREEZE-joint.json",
+    "rija": "Genuine joint renewed FREEZE relayed in request_user_input_async call_400411a87fc44f29906f97e26980763b question0; compact-runtime/approvals/FREEZE-joint.json"
+  },
+  "controller_boundary": "controller-verified-ho06-v1",
+  "controller_preflight_sha256": "78808703dcc5e7aa11b8d06d13450534ccac885d1b3a2813ad021f8206d7dc1a",
+  "human_authorizations": {
+    "rayyan": {
+      "human": "rayyan",
+      "record_sha256": "19a910c0bb6541b7205862a7b0af025a199da1f3579ae4ffd98734368646be06",
+      "reference": "Genuine joint renewed FREEZE relayed in request_user_input_async call_400411a87fc44f29906f97e26980763b question0; compact-runtime/approvals/FREEZE-joint.json",
+      "stage": "FREEZE",
+      "subject_sha256": "8b293304589345e2a741e74dec799d6f4387325eff5b0cd625244014d3193531"
+    },
+    "rija": {
+      "human": "rija",
+      "record_sha256": "19a910c0bb6541b7205862a7b0af025a199da1f3579ae4ffd98734368646be06",
+      "reference": "Genuine joint renewed FREEZE relayed in request_user_input_async call_400411a87fc44f29906f97e26980763b question0; compact-runtime/approvals/FREEZE-joint.json",
+      "stage": "FREEZE",
+      "subject_sha256": "8b293304589345e2a741e74dec799d6f4387325eff5b0cd625244014d3193531"
+    }
+  },
+  "request_sha256": "a4c9b8d6e0bbaaeebc05c036c0fd9015fe5a1f68f4bb677a020826be585c34ac",
+  "resource_review": {
+    "actual_accounting_confirmed": true,
+    "approved": true,
+    "available_quota_seconds": 106864.445,
+    "charged_multiplier": 2,
+    "remaining_chain_reservation_seconds": 41000,
+    "whole_chain_plan_sha256": "92e59f216dab54776c6e854bd9a2883dd9f470dd8aa0043806280425e373172b"
+  },
+  "run_id": "t26-hf-qualification-20261130-01",
+  "status": "FROZEN"
+}

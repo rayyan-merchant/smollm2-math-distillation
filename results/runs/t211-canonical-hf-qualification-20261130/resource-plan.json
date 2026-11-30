@@ -1,0 +1,73 @@
+{
+  "account": "syedarijaali",
+  "available_quota_seconds": 106864.445,
+  "baseline_feasibility": "Future baselines are not authorized here. Longer few-shot/V1/system-B runtime remains unmeasured; revise caps/reservations before their own launch if necessary, never reduce support/scientific acceptance.",
+  "baseline_generations_planning_only": 2000,
+  "billing_caveat": "2x is a conservative reservation assumption, not a newly measured provider billing multiplier. Historical dated provider statement and prior receipts are preserved; actual charged quota is measured before/after termination. Approval accepts this disclosed method/headroom; refresh numeric quota and confirm no competing interactive session before LAUNCH. SDK duration to_dict serialization drops days, so this plan uses timedelta.total_seconds().",
+  "conservative_charged_multiplier": 2,
+  "conservative_whole_chain_reservation_seconds": 41000,
+  "controller_preflight_sha256": "78808703dcc5e7aa11b8d06d13450534ccac885d1b3a2813ad021f8206d7dc1a",
+  "gpu_allocation": "Same successful Kaggle NvidiaTeslaT4 shape: two physical Tesla T4 devices, CUDA_VISIBLE_DEVICES=0; fail closed on allocation/driver drift. No multi-GPU inference.",
+  "headroom_at_conservative_reservation_seconds": 65864.445,
+  "historical_measured_pilot": {
+    "generations": 96,
+    "provider_account_delta_seconds": 351.47,
+    "source": "results/runs/t26-hf-pilot-20261129-01.json",
+    "worker_seconds": 330.925650212
+  },
+  "image": "gcr.io/kaggle-private-byod/python@sha256:fc720c15545eb096a510e1f085b17fc118387a007599424d953a4f327b71cacf",
+  "independent_new_grammar_confirmation_generations": 0,
+  "installed_runtime_policy": "Exact native protocol versions/source/driver and dynamic cache verified at approved run start; no install/upgrade or separate GPU diagnostic run",
+  "linear_projection_not_measured": {
+    "qualification_account_seconds": 732.2291666666667,
+    "qualification_plus_baselines_account_seconds": 8054.520833333334,
+    "remaining_baselines_account_seconds": 7322.291666666668
+  },
+  "nominal_remaining_provider_caps_seconds": 20500,
+  "outer_provider_cap_seconds": 4100,
+  "paid_compute_enabled": false,
+  "qualification_generated_tokens_cap": 102400,
+  "qualification_generations": 200,
+  "quota_evidence_file_sha256": "e2db2fbe9ca267a9fcce026f48bc857dfdbca72c287b666a79af972f691e33a2",
+  "quota_snapshot": {
+    "account": "syedarijaali",
+    "at_utc": "2026-11-30T11:24:18.515749+00:00",
+    "pay_to_scale_enabled": false,
+    "refresh_time": "2026-12-05T00:00:00",
+    "remaining_seconds": 106864.445,
+    "reserved_seconds": 0.0,
+    "total_seconds": 108000.0,
+    "used_seconds": 1135.555
+  },
+  "reference_reuse_for_baselines": false,
+  "remaining_sessions_including_qualification": 5,
+  "request_sha256": "a4c9b8d6e0bbaaeebc05c036c0fd9015fe5a1f68f4bb677a020826be585c34ac",
+  "run_id": "t26-hf-qualification-20261130-01",
+  "scope_exclusions": [
+    "No teacher API/training spending",
+    "No new scorer/prompt/Study02/student-vLLM experiment",
+    "No final-test access",
+    "No automatic retry/duplicate submission",
+    "No upload or launch before separate authorization"
+  ],
+  "source_commit": "19250fa056f73a109bd0bb103329fbdc0b789609",
+  "status": "PROPOSED_REQUIRES_JOINT_FREEZE_APPROVAL",
+  "transfer_scope": "One private bounded job. Only frozen rendered validation questions/token IDs and the five approved control JSON files; exact clean code source without locked split rows/host credentials; pinned public model snapshot downloads only.",
+  "transport": {
+    "bootstrap_reused_unchanged_from_successful_pilot": true,
+    "bootstrap_sha256": "ad2091e5963bcc18c9c3a549a0754afa9d2d7611589a9f32078086cbf59d72f0",
+    "compaction_verification_sha256": "ebfcc47d85dc5fe0d7b51761bb41c9d5d4402ceafe2405bb81a0fcefd84e6eb7",
+    "confirmed_provider_code_size_limit_bytes": 1000000,
+    "credentials_in_worktree": false,
+    "estimated_wrapper_bytes": 861116,
+    "locked_split_rows_in_checkout": false,
+    "method": "standard shallow blob-filtered clone and non-cone sparse checkout; all runtime src/configs and all coordination inputs retained; only exact bound documentation/authority records included",
+    "runtime_source_files_or_settings_changed": false,
+    "source_archive_bytes": 596585,
+    "source_archive_sha256": "7f695a25c3b02f51171cae70ba2728b6cc4e74bd537d0b4ef914738a03c2deea",
+    "source_commit": "19250fa056f73a109bd0bb103329fbdc0b789609",
+    "uploaded": false
+  },
+  "transport_correction": "Preserve first HTTP400 and one authorized manual retry HTTP400. Confirmed provider limit1MB: remove only unrelated transport blobs using standard Git sparse partial checkout. Same exact frozen source files, coordination/tag provenance, questions, prompts, scorers, runtime, caps and bootstrap. Proposed next LAUNCH permits one new submission only; no automatic retries.",
+  "worker_cap_seconds": 3500
+}

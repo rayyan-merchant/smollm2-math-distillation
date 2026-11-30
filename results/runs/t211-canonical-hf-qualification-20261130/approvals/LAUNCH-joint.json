@@ -1,0 +1,13 @@
+{
+  "stage": "LAUNCH",
+  "subject_sha256": "d1f69427747a76566e965c00ba10288de03c4fbf739fbec3a2687acf435b139a",
+  "humans": [
+    "Rija Ali",
+    "Rayyan Merchant"
+  ],
+  "source": "Genuine separate compact-package LAUNCH relayed in request_user_input_async call_bb58907fbc74426089130d4291296b0e question0",
+  "verbatim_reply": "Both authorize this compact-package LAUNCH",
+  "received_at_utc": "2026-11-30T11:46:38.656677+00:00",
+  "scope": "One private bounded qualification POST; no automatic retry or other experiment",
+  "interactive_session_confirmation": "Account-holder confirmation call_af020af5068547d2a3592d88514e6c20 question1; exact no-session assertion preserved, quota must remain unchanged/zero reserved before POST"
+}

@@ -1,0 +1,11 @@
+{
+  "boundary": "controller-verified-ho06-v1",
+  "freeze_sha256": "d1f69427747a76566e965c00ba10288de03c4fbf739fbec3a2687acf435b139a",
+  "issued_at": 1796039202.054569,
+  "launch_sha256": "6896235847f87defd0356b918580a0119ee50418b7c8a0521297ed949a660e34",
+  "preflight_sha256": "78808703dcc5e7aa11b8d06d13450534ccac885d1b3a2813ad021f8206d7dc1a",
+  "request_sha256": "a4c9b8d6e0bbaaeebc05c036c0fd9015fe5a1f68f4bb677a020826be585c34ac",
+  "run_id": "t26-hf-qualification-20261130-01",
+  "submit_before": 1796039502.054569,
+  "worker_start_before": 1796125602.054569
+}
