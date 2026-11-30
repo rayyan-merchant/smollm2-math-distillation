@@ -23,6 +23,26 @@
   "files": {
     "docs/owner_fixes/pr41_conflict_resolution_20261130.patch": "e78246dc2f6826ef4406726bd41d8ade3935d7c0bf92a10ee25980fc65a70dbf",
     "docs/owner_fixes/pr41_resolution_instructions_20261130.md": "b9ac9b1496641963ffecb25e9c8233a2f3154b1e7e3ca320a47f7a2050d8c3fb",
-    "docs/owner_fixes/pr52_d21_c3_native_sampling_20261130.patch": "e2028cbc6eb1becebe06fd2864b077fdee88a36c5f85115e18e3a4799b8fd5c5"
+    "docs/owner_fixes/pr52_d21_c3_native_sampling_20261130.patch": "e2028cbc6eb1becebe06fd2864b077fdee88a36c5f85115e18e3a4799b8fd5c5",
+    "docs/owner_fixes/pr52_combined_recovery_instructions_20261130.md": "93d6efbfd8c50e5353ded0b4b007f2c1f9e93bf9070a8cc6ef4eab5c616ca158",
+    "docs/owner_fixes/pr52_combined_recovery_integration_20261130.patch": "81de52740ca1b45271a6e70901f440af7a2191269657dbd5e3fd2c1b3b9280d6"
+  },
+  "combined_integration": {
+    "patch": "docs/owner_fixes/pr52_combined_recovery_integration_20261130.patch",
+    "sha256": "81de52740ca1b45271a6e70901f440af7a2191269657dbd5e3fd2c1b3b9280d6",
+    "supersedes": "Use combined patch instead of standalone C3/controller/renderer patches; do not apply both.",
+    "baseline": "main d3eb38f + PR52 introduced source/tests; preserve main PR53 evaluator tests",
+    "scope": [
+      "legacy C3/natural answer boundary",
+      "native D12 sampling and renderer bridge",
+      "T2.11 actual readiness/HO04+HO06 replay controller",
+      "revision3 renderer/config and genuine pinned-tokenizer goldens",
+      "historical pilot control preserved"
+    ],
+    "combined_tests": "53 passed/1 intentional private-exemplar skip",
+    "individual_checks": "20 controller;39 prompt/1skip;71 C3/native cases; no double-counted full-suite claim",
+    "actual_native_goldens": 12,
+    "real_questions_or_GPU": false,
+    "owner_application_required": "rija; formal D21 adoption and source review precede actual qualification FREEZE/LAUNCH"
   }
 }
