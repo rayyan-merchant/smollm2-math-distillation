@@ -490,6 +490,10 @@ def _evaluate(
                 items.append(
                     {
                         "id": row["id"],
+                        # Preserve review context while the human-authorized final
+                        # loader is open; downstream analysis never rereads tests.
+                        "question": row["question"],
+                        "template_id": row.get("template_id"),
                         "benchmark": split,
                         "config_id": cfg["config_id"],
                         "seed": seed,

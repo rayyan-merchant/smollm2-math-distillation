@@ -1,0 +1,16 @@
+id: T5.4
+status: partial
+lead: rija
+by: rija
+started: '2026-11-29T22:16:03Z'
+updated: '2026-11-29T22:41:42Z'
+partial_note: CPU synthetic sampler/label-summary implementation and T5.2 private
+  question/template metadata integration complete. 90 statistics/error tests passed;
+  421 initial evaluator/error/test-lock regressions plus1 additional final-context
+  fixture passed; lint passed. See docs/t54_error_analysis.md and results/runs/t54-error-analysis-preparation-20261130.json.
+  Peer review remains. After accepted HO-19 and actual human-run final predictions,
+  Rija supplies the accepted D15 best and D1 reference IDs and runs python -m tinymath.analysis.error_sample
+  sample with explicit directories/configs/seeds. H18 then needs two genuine independent
+  labelers (pilot AI-review exception does not apply); run module summarize, review
+  scorer incidents, check finish and mark done only after actual acceptance. No real
+  final/test data, labels, model, GPU/API, gate or handoff accessed/executed.

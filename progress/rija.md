@@ -1177,3 +1177,57 @@ Publication preparation: removed two whitespace-only blank context markers from
 the proposed governance patch. git apply succeeds; resulting TASKS.md/DECISIONS.md
 bytes exactly match the graph/doc-validated temporary copies. No semantic change.
 Final publishable patch SHA256: 1d92f71f792993922895e1e443e532539df585a68c2889f485dd5d2a7bde5807.
+
+
+## 2026-11-30 T5.4 partial — synthetic error-analysis pipeline implemented
+
+READY task started officially. Added deterministic50/25/25 error sampler, aligned
+V0 comparison, blank two-labeler categories, original-content/source hashes,
+agreement/kappa/template summary and scorer-incident flag. Production module CLI
+checks official finish-readiness before results I/O, genuine final-summary/frozen
+hash pairing, exact one config/seed support and no overwrites/silent resampling.
+No raw test loader/model imports. T5.2's private final prediction schema now
+preserves question/template context during the already-human-authorized read,
+so analysis never needs an unauthorized raw test join; generation/scoring unchanged.
+Synthetic fixtures cover sampling/order, insufficiency, malformed/duplicate/mixed
+identities, label/content tampering, empty outputs, before-I/O blocked/stale/
+wrong-owner/already-done stops, source hashes, symlinks and round-trip summaries.
+90 statistics/error-analysis tests passed; initial421 evaluator/error/test-lock
+regressions passed plus1 new final-context regression passed separately. Ruff and
+module help checks pass. No full-suite claim, real final data, error sheet, labels,
+GPU/API run or handoff. Evidence results/runs/t54-error-analysis-preparation-20261130.json.
+Remaining peer review, accepted HO19/final predictions, actual D15/D1 identities,
+and genuine independent H18 labels/incident review. State stays partial.
+
+
+## 2026-11-30 accelerated execution — reviewed, adopted and CPU work delivered
+
+Verified and synchronized main. Rija genuinely approved exactPR47/041adcc9 and
+PR44/45 heads; recorded her named GitHub reviews under authenticatedSrijaali.
+54 dedup/decontamination and37 SFT tests passed; merged44f9a107c and45 3e6e4ff.
+Rayyan then explicitly approved the exact041adcc9 patch and authorized governance
+adoption; applied unchanged policy through clean adoptionPR49/df4eb8a, preserving
+all production dependencies. 79-task graph/no deadlocks, render sync and4 scoped
+isolation tests passed. Original proposal47's runbook work remains separate.
+
+Executed the three newly authorized CPU preparation tasks in separate correctly
+attributed worktrees. Subagents hit an account usage limit; resumed their saved
+files directly rather than claiming completion. Actual final checks: RayyanT3.14
+58passed/PR50, RayyanT4.7 69passed/PR51, RijaT6.6 217passed/PR52. Official finish/done
+records concern only prep acceptance on those branches; peer/main integration and
+all production parent requirements remain. No API/GPU/data/model/parent acceptance.
+T4.7 aligns fixedLR/commonseed guards; T6.6 preserves current boxedC3 and explicitly
+records pending native sampling-driver/accepted-checkpoint integration.
+
+T5.4 error-analysis/T5.2 metadata preparation now passes a combined490 focused
+statistics/evaluator/test-lock/governance-isolation checks; no full-suite claim.
+Prepared concrete D21 choice/quality/uncertainty and compute package, without
+choosing for humans. Actual existing-converter legacy acceptance500/500 gold,
+0/500 mutations. Prior96-generation account delta351.470s supports a planning
+estimate8054.5s for200 qualification plus2000 baseline generations; not a guarantee
+or new quota/launch approval. Original scorer primary; V3 remains descriptive.
+AI-assisted review route reconfirmed by user, but actualmethod patch1d92f71f is
+still unapplied despite proposal48 merge. D21 remainsTBD. Found concrete replay
+controller gap (pilot/T2.10-only guards) before any attempted qualification.
+No new repeated labels, scorer, prompt search, Study02 or T2.6 qualification.
+Evidence results/runs/accelerated-rija-execution-20261130.json.
