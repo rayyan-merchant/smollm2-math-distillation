@@ -1,0 +1,168 @@
+{
+  "human": {
+    "buckets": {
+      "('original', '1-2', 0)": {
+        "correct": 1591,
+        "pass_rate": 1.0,
+        "rows": 1591
+      },
+      "('original', '1-2', 1)": {
+        "correct": 586,
+        "pass_rate": 1.0,
+        "rows": 586
+      },
+      "('original', '1-2', 2)": {
+        "correct": 280,
+        "pass_rate": 1.0,
+        "rows": 280
+      },
+      "('original', '3-4', 0)": {
+        "correct": 770,
+        "pass_rate": 1.0,
+        "rows": 770
+      },
+      "('original', '3-4', 1)": {
+        "correct": 1548,
+        "pass_rate": 1.0,
+        "rows": 1548
+      },
+      "('original', '3-4', 2)": {
+        "correct": 1001,
+        "pass_rate": 1.0,
+        "rows": 1001
+      },
+      "('original', '5+', 0)": {
+        "correct": 5,
+        "pass_rate": 1.0,
+        "rows": 5
+      },
+      "('original', '5+', 1)": {
+        "correct": 169,
+        "pass_rate": 1.0,
+        "rows": 169
+      },
+      "('original', '5+', 2)": {
+        "correct": 1023,
+        "pass_rate": 1.0,
+        "rows": 1023
+      }
+    },
+    "correct": 6973,
+    "length_bounds": [
+      76,
+      111
+    ],
+    "record_sha256": "9ce42dd84958f4457e51c4853d6f4e7b72512e8eca5cd7a7f1dc9497d50e3b90",
+    "report_sha256": "86b8eea8c0146b7fb04940e2507d0eaa6e8066928691d6a3ab4760bee00ce90f",
+    "rows": 6973
+  },
+  "omi2": {
+    "buckets": {
+      "('original', '1-2', 0)": {
+        "correct": 2480,
+        "pass_rate": 0.9987917841320982,
+        "rows": 2483
+      },
+      "('original', '1-2', 1)": {
+        "correct": 1203,
+        "pass_rate": 0.9991694352159468,
+        "rows": 1204
+      },
+      "('original', '1-2', 2)": {
+        "correct": 630,
+        "pass_rate": 0.9984152139461173,
+        "rows": 631
+      },
+      "('original', '3-4', 0)": {
+        "correct": 2066,
+        "pass_rate": 1.0,
+        "rows": 2066
+      },
+      "('original', '3-4', 1)": {
+        "correct": 2451,
+        "pass_rate": 1.0,
+        "rows": 2451
+      },
+      "('original', '3-4', 2)": {
+        "correct": 1398,
+        "pass_rate": 0.9985714285714286,
+        "rows": 1400
+      },
+      "('original', '5+', 0)": {
+        "correct": 78,
+        "pass_rate": 1.0,
+        "rows": 78
+      },
+      "('original', '5+', 1)": {
+        "correct": 939,
+        "pass_rate": 0.997874601487779,
+        "rows": 941
+      },
+      "('original', '5+', 2)": {
+        "correct": 2515,
+        "pass_rate": 0.9972244250594766,
+        "rows": 2522
+      }
+    },
+    "correct": 13760,
+    "length_bounds": [
+      131,
+      178
+    ],
+    "record_sha256": "ecf09312f4312c63f69c53a42901e43870128b9b3959b0f2f055e011b60c3eb0",
+    "report_sha256": "970cae8785ab2fa21298d3394ce598fcc0a1d8e3c743ba434c30febbc05d8342",
+    "rows": 13776
+  },
+  "scope": "T3.6 pre-filter producer and pilot verification. Not T3.9 selected-pool distributions or pool approval.",
+  "teacher_pilot": {
+    "buckets": {
+      "('original', '1-2', 0)": {
+        "correct": 207,
+        "pass_rate": 0.915929203539823,
+        "rows": 226
+      },
+      "('original', '1-2', 1)": {
+        "correct": 86,
+        "pass_rate": 0.9052631578947369,
+        "rows": 95
+      },
+      "('original', '1-2', 2)": {
+        "correct": 62,
+        "pass_rate": 0.9253731343283582,
+        "rows": 67
+      },
+      "('original', '3-4', 0)": {
+        "correct": 109,
+        "pass_rate": 0.9646017699115044,
+        "rows": 113
+      },
+      "('original', '3-4', 1)": {
+        "correct": 220,
+        "pass_rate": 0.9777777777777777,
+        "rows": 225
+      },
+      "('original', '3-4', 2)": {
+        "correct": 165,
+        "pass_rate": 0.9217877094972067,
+        "rows": 179
+      },
+      "('original', '5+', 1)": {
+        "correct": 11,
+        "pass_rate": 1.0,
+        "rows": 11
+      },
+      "('original', '5+', 2)": {
+        "correct": 75,
+        "pass_rate": 0.8928571428571429,
+        "rows": 84
+      }
+    },
+    "correct": 935,
+    "length_bounds": [
+      96,
+      129
+    ],
+    "records_sha256": "79a2613194cb8e42a6d4e886aaaf5ade5f622d6ae226aba54e79255019160ac7",
+    "rows": 1000
+  }
+}

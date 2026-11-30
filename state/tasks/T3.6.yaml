@@ -1,0 +1,12 @@
+id: T3.6
+status: done
+lead: rayyan
+by: rayyan
+started: '2026-11-30T22:53:32Z'
+updated: '2026-11-30T22:53:37Z'
+evidence: 'Accepted verification by difficulty: reports/pools/verification_by_bucket_20261201.json.
+  Human 6973/6973, OMI-2 13760/13776, teacher pilot 935/1000. Both macOS record hashes
+  verified; pilot numeric predicate agrees on all labels. Reference-kind and no-mutation
+  test passed. Later full-stage candidates are scored during T3.13, and no pool was
+  accepted here.'
+finished: '2026-11-30T22:53:37Z'
