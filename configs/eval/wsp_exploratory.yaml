@@ -1,0 +1,22 @@
+experiment: V-WSP
+status: CPU_PREPARATION_PENDING_ELIGIBILITY_AND_EXACT_EXECUTION_APPROVAL
+model: HuggingFaceTB/SmolLM2-360M-Instruct
+revision: a10cc1512eabd3dde888204e902eca88bddb4951
+conditions: [WSP-C0, WSP-C1]
+primary_scorer: legacy-v1
+system: default
+calibration: {split: gsm8k_train, n: 50, seed: 0, exclude_locked_exemplars: true}
+maximum_attempts: 2
+maximum_changed_fraction: 0.001
+selection_order: [calibration_accuracy, lower_diagnosed_failure_rate, smaller_perturbation]
+repetition_metric: Exact8-token ngram repeated at least3 times non-overlapping
+validation: {split: gsm8k_val, n: 100, reuse_complete_first25_zeroA_reference_batches: true}
+runtime: {engine: hf, dtype: float16, attention: eager, batch_size: 4, max_new_tokens: 512, seed: 0}
+gpu_provider_total_seconds_hard_cap: 1800
+maximum_new_generations_with_control_reuse: 250
+maximum_new_generations_without_control_reuse: 350
+paid_api_usd: 0
+paid_gpu_allowed: false
+automatic_retries: 0
+random_edit_control: false
+final_test_access: false
