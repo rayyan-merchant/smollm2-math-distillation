@@ -3238,3 +3238,538 @@ def test_gate_v2_adopted_policy_declares_the_already_qualified_selection():
     assert cfg["prompt_version"] == "natural-language-r3"
     assert cfg["scorer_version"] == "legacy-v1"
     assert cfg["new_grammar_review"] == "no_new_grammar"
+# T2.8 canonical baseline preparation. All records below are synthetic.
+
+
+def _baseline_packet():
+    # Hash actual strings, not numerical gold; no dataset is opened.
+    import hashlib
+
+    from tinymath.eval import baselines as b
+    from tinymath.eval.canonical_hf import REVISION, SETTINGS
+
+    return {"protocol": b.PROTOCOL, "kind": "baseline", "revision": REVISION,
+            "settings": dict(SETTINGS), "limits": dict(b.LIMITS), "arms": b.ARMS.copy(),
+            "bindings": {}, "items": [
+                {"id": f"synthetic-{n}", **{
+                    arm: {"prompt": f"{arm}:{n}",
+                          "prompt_sha256": hashlib.sha256(f"{arm}:{n}".encode()).hexdigest(),
+                          "input_token_ids": [1, 42]}
+                    for arm in b.ARMS}}
+                for n in range(500)]}
+
+
+def _baseline_factory(request):
+    def generate(items):
+        width = max(len(p["input_token_ids"]) for p in items)
+        result = _canonical_factory(request)(items)
+        for packet, row in zip(items, result):
+            padding = width - len(packet["input_token_ids"])
+            row["attention_mask"] = [0] * padding + [1] * len(packet["input_token_ids"])
+            row["left_pad_count"] = padding
+            row["effective_generation"] = {
+                "generation_config": {
+                    "do_sample": False, "num_beams": 1, "num_return_sequences": 1,
+                    "max_new_tokens": 512, "min_new_tokens": 0, "eos_token_id": 2,
+                    "pad_token_id": 2, "use_cache": True, "cache_implementation": "dynamic",
+                    "disable_compile": True, "repetition_penalty": 1.0,
+                    "no_repeat_ngram_size": 0, "forced_eos_token_id": None,
+                    "forced_bos_token_id": None, "suppress_tokens": None,
+                    "begin_suppress_tokens": None, "stop_strings": None,
+                }, "logits_processor": [], "stopping_criteria": [],
+                "model_kwargs": {"use_cache": True,
+                                 "cache_class": "transformers.cache_utils.DynamicCache"},
+            }
+        return result
+    return generate
+
+
+def test_baseline_fixed_schedule_model_count_actual_padding_and_weak_model_measurable():
+    from tinymath.eval import baselines as b
+
+    packet = _baseline_packet()
+    packet["items"][0]["V0_zero_A"]["input_token_ids"].append(43)
+    factory = Mock(side_effect=_baseline_factory)
+    seeds = []
+    rows, receipt = b.collect(packet, factory, seeds.append)
+    factory.assert_called_once_with(packet)
+    assert len(rows) == 2400 and receipt["calls"] == 600
+    assert receipt["model_constructions"] == 1 and seeds == [0] * 601
+    assert rows[1]["left_pad_count"] == 1 and rows[1]["attention_mask"] == [0, 1, 1]
+    assert b.verify_rows(packet, rows) == {a: {"n": 100, "exact_tokens": 100} for a in b.ARMS}
+    for arm in b.ARMS:
+        assert sum(r["arm"] == arm and r["variant"] == "reference" for r in rows) == 500
+        assert sum(r["arm"] == arm and r["variant"] == "replay" for r in rows) == 100
+
+
+@pytest.mark.parametrize("change", ["gold", "duplicate", "hash", "boolean_token",
+                                         "batch", "bool_seed", "limit", "extra_arm"])
+def test_baseline_request_tamper_fails_before_factory(change):
+    from tinymath.eval import baselines as b
+
+    request = _baseline_packet()
+    if change == "gold":
+        request["items"][0]["gold"] = "forbidden"
+    elif change == "duplicate":
+        request["items"][0]["id"] = request["items"][1]["id"]
+    elif change == "hash":
+        request["items"][0]["V0_zero_A"]["prompt"] += "changed"
+    elif change == "boolean_token":
+        request["items"][0]["V0_zero_A"]["input_token_ids"] = [True]
+    elif change == "batch":
+        request["settings"]["batch_size"] = 8
+    elif change == "bool_seed":
+        request["settings"]["seed"] = False
+    elif change == "limit":
+        request["limits"]["worker_seconds"] += 1
+    else:
+        request["arms"]["other"] = {}
+    factory = Mock()
+    with pytest.raises(ValueError):
+        b.collect(request, factory, lambda _: None)
+    factory.assert_not_called()
+
+
+@pytest.mark.parametrize("fault", ["cache_missing", "static_cache", "disabled_cache",
+                                        "sampling", "bool_beams", "bad_eos", "bad_mask"])
+def test_baseline_invalid_observed_capture_rejected_on_first_call(fault):
+    from tinymath.eval import baselines as b
+
+    request = _baseline_packet()
+    calls = []
+
+    def factory(r):
+        def generate(items):
+            calls.append(1)
+            result = _baseline_factory(r)(items)
+            row = result[0]
+            effective = row["effective_generation"]
+            if fault == "cache_missing":
+                del effective["model_kwargs"]
+            elif fault == "static_cache":
+                effective["model_kwargs"]["cache_class"] = "transformers.cache_utils.StaticCache"
+            elif fault == "disabled_cache":
+                effective["model_kwargs"]["use_cache"] = False
+            elif fault == "sampling":
+                effective["generation_config"]["do_sample"] = True
+            elif fault == "bool_beams":
+                effective["generation_config"]["num_beams"] = True
+            elif fault == "bad_eos":
+                row["generated_token_ids"] = [42, 43]
+            else:
+                row["attention_mask"] = [0, 1]
+            return result
+        return generate
+
+    with pytest.raises(ValueError):
+        b.collect(request, factory, lambda _: None)
+    assert calls == [1]
+
+
+def test_baseline_replay_divergence_stops_after_first200_preserving_partial(tmp_path):
+    from tinymath.eval import baselines as b
+
+    request = _baseline_packet()
+    calls = []
+
+    def factory(r):
+        def generate(items):
+            calls.append(1)
+            result = _baseline_factory(r)(items)
+            if len(calls) == 26:
+                result[0]["generated_token_ids"] = [43, 2]
+            return result
+        return generate
+
+    out = tmp_path / "synthetic"
+    with pytest.raises(ValueError, match="100/100 replay failed"):
+        b.collect_fixture_evidence(request, factory, out, lambda _: None)
+    assert len(calls) == 50
+    assert len(list(read_jsonl(out / "predictions.jsonl"))) == 200
+    assert json.loads((out / "receipt.json").read_text())["n_saved"] == 200
+    old = (out / "predictions.jsonl").read_bytes()
+    with pytest.raises(FileExistsError):
+        b.collect_fixture_evidence(request, Mock(), out, lambda _: None)
+    assert (out / "predictions.jsonl").read_bytes() == old
+
+
+def test_baseline_deadline_counts_factory_and_last_call_time():
+    from tinymath.eval import baselines as b
+
+    factory = Mock(side_effect=_baseline_factory)
+    times = iter([0, 0, b.LIMITS["worker_seconds"]])
+    with pytest.raises(TimeoutError):
+        b.collect(_baseline_packet(), factory, lambda _: None, clock=lambda: next(times))
+    factory.assert_called_once()
+
+
+def test_baseline_analysis_does_not_double_count_replay_or_select_v1_or_decide_d19(
+    tmp_path, monkeypatch,
+):
+    from tinymath.eval import baselines as b
+
+    packet = _baseline_packet()
+    rows, _ = b.collect(packet, _baseline_factory, lambda _: None)
+    for row in rows:
+        row["raw_output"] = "V1 correct" if row["arm"] == "V1_A" else "unreadable"
+    # Test aggregation independently of the unchanged scorer's own regression suite.
+    monkeypatch.setattr(b, "score_with_policy", lambda text, gold, finish, policy:
+                        SimpleNamespace(correct=text == "V1 correct", format_failure=True,
+                                        truncated=False))
+    report = b.summarize(packet, rows, {i["id"]: "synthetic" for i in packet["items"]})
+    assert report["metrics"]["V1_A"]["correct"] == 500
+    assert report["metrics"]["V0_zero_A"]["n"] == 500
+    assert report["reference_outputs"] == 2000
+    assert report["replay_outputs_excluded_from_accuracy"] == 400
+    assert report["V0_reference"] == "V0_zero_A" and report["V0_tie"]
+    assert report["secondary_best_of_three"] == "V1_A"
+    assert report["system_B_minus_A"]["ci95"] == (0.0, 0.0)
+    assert not report["D19_decided"]
+    assert all(not s["used_for_selection"] for s in report["descriptive_secondary"].values())
+    b.write_tables(report, tmp_path / "tables")
+    assert (tmp_path / "tables/baselines_val.md").exists()
+    with pytest.raises(ValueError, match="never overwrite"):
+        b.write_tables(report, tmp_path / "tables")
+    with pytest.raises(ValueError, match="complete2400"):
+        b.verify_rows(packet, rows[:-1])
+
+
+def test_baseline_preparation_fresh_prefix_and_train_only_five_shot():
+    from tinymath.eval import baselines as b
+
+    class NativeFixture(Tokenizer):
+        def encode(self, text, add_special_tokens):
+            assert add_special_tokens is False
+            return [1, len(text)]
+
+    validation = [{"id": f"synthetic-{n}", "question": "A synthetic math question?"}
+                  for n in range(500)]
+    examples = [{"id": f"train-{n}", "question": f"Training example {n}?",
+                 "solution": "TRAINING SOLUTION ONLY"} for n in range(5)]
+    inventory = {"complete": True, "approvals": {"rija": "genuine", "rayyan": "genuine"},
+                 "excluded_ids": [i["id"] for i in validation[:248]]}
+    request = b.prepare_request(validation, examples, inventory, NativeFixture(), {})
+    assert not set(i["id"] for i in request["items"][:100]) & set(inventory["excluded_ids"])
+    assert len(b.schedule(request)) == 600
+    five = request["items"][0]["V0_five_A"]["prompt"]
+    assert five.count("TRAINING SOLUTION ONLY") == 5
+    assert "TRAINING SOLUTION ONLY" not in request["items"][0]["V0_zero_A"]["prompt"]
+    inventory["complete"] = False
+    with pytest.raises(PermissionError):
+        b.prepare_request(validation, examples, inventory, NativeFixture(), {})
+
+
+@pytest.mark.parametrize("reason", ["wrong_owner", "skip_fetch", "stale", "blocked"])
+def test_baseline_real_prepare_refuses_before_opening_data_or_tokenizer(
+    tmp_path, monkeypatch, reason,
+):
+    import subprocess
+
+    from tinymath.eval import baseline_prepare as p
+
+    monkeypatch.setenv("TINYMATH_LEAD", "rayyan" if reason == "wrong_owner" else "rija")
+    monkeypatch.delenv("TINYMATH_SKIP_FETCH", raising=False)
+    if reason == "skip_fetch":
+        monkeypatch.setenv("TINYMATH_SKIP_FETCH", "1")
+    calls = []
+
+    def run(command, **kwargs):
+        calls.append(command)
+        if reason == "stale" or (reason == "blocked" and "T2.8" in command):
+            raise subprocess.CalledProcessError(11 if reason == "stale" else 10, command)
+        return SimpleNamespace(returncode=0, stdout="verified")
+
+    monkeypatch.setattr(p.subprocess, "run", run)
+    missing = tmp_path / "must-never-be-opened"
+    with pytest.raises((PermissionError, subprocess.CalledProcessError)):
+        p.prepare(missing, missing, missing, tmp_path / "out")
+    assert not (tmp_path / "out").exists()
+    if reason in {"wrong_owner", "skip_fetch"}:
+        assert not calls
+
+
+def _baseline_authorized_records():
+    """Invented approvals ONLY for synthetic contract tests; never execution evidence."""
+    from tinymath.eval import baseline_prepare as p
+    from tinymath.eval import baseline_runtime as r
+    from tinymath.eval import hf_prepare as hp
+
+    request = _baseline_packet()
+    request["bindings"] = {k: "a" * 64 for k in r.BINDINGS}
+    request["bindings"].update(
+        source_commit="b" * 40, source_files={s: "a" * 64 for s in p.SOURCES},
+        snapshot_files={s: "a" * 64 for s in p.SNAPSHOT_FILES},
+        scoring_versions={s: "synthetic" for s in ("math-verify", "sympy", "numpy")},
+        driver_version="synthetic-driver",
+        runtime_environment={"CUDA_VISIBLE_DEVICES": "0", "PYTHONHASHSEED": None,
+                             "CUBLAS_WORKSPACE_CONFIG": None, "CUDA_LAUNCH_BLOCKING": None,
+                             "NVIDIA_TF32_OVERRIDE": None})
+    preflight = {"boundary": hp.CONTROLLER_BOUNDARY, "task": "T2.8",
+                 "run_id": "SYNTHETIC-baseline-test", "request_sha256": hp.digest(request),
+                 "evidence": {"source_commit": "b" * 40, "development_tree_dirty": False,
+                              "checks": [{"script": s, "arguments": a, "returncode": 0,
+                                          "stdout_sha256": "c" * 64} for s, a in r.CHECKS]},
+                 "coordination": {"synthetic_fixture": True}}
+    common = {"controller_boundary": hp.CONTROLLER_BOUNDARY,
+              "controller_preflight_sha256": hp.digest(preflight), "run_id": preflight["run_id"],
+              "request_sha256": hp.digest(request)}
+    freeze = {**common, "status": "FROZEN", "approvals": {}, "resource_review": {
+        "approved": True, "actual_accounting_confirmed": True,
+        "whole_chain_plan_sha256": "d" * 64, "available_quota_seconds": 100000,
+        "remaining_chain_reservation_seconds": 49200, "charged_multiplier": 2}}
+    launch = {**common, "stage": "LAUNCH"}
+    for stage, record in [("FREEZE", freeze), ("LAUNCH", launch)]:
+        if stage == "LAUNCH":
+            record["freeze_sha256"] = hp.digest(freeze)
+        subject = (hp.freeze_authorization_subject(freeze)
+                   if stage == "FREEZE" else hp.digest(freeze))
+        record["approvals"] = {h: f"SYNTHETIC-TEST-{stage}-{h}" for h in ("rija", "rayyan")}
+        record["human_authorizations"] = {
+            h: {"human": h, "stage": stage, "subject_sha256": subject,
+                "reference": record["approvals"][h],
+                "record_sha256": hp.digest({"SYNTHETIC-TEST": h, "stage": stage})}
+            for h in ("rija", "rayyan")}
+    submission = {"boundary": hp.CONTROLLER_BOUNDARY, "run_id": preflight["run_id"],
+                  "request_sha256": hp.digest(request), "preflight_sha256": hp.digest(preflight),
+                  "freeze_sha256": hp.digest(freeze), "launch_sha256": hp.digest(launch),
+                  "issued_at": 1000, "submit_before": 1300, "worker_start_before": 87400}
+    return {"request": request, "preflight": preflight, "freeze": freeze,
+            "launch": launch, "submission": submission}
+
+
+def _baseline_payload(tmp_path, records):
+    out = tmp_path / "payload"
+    out.mkdir()
+    for name, record in records.items():
+        (out / (name + ".json")).write_text(json.dumps(record))
+    return out
+
+
+@pytest.mark.parametrize("damage", ["none", "task", "missing_launch", "reused_stage",
+                                         "small_budget", "extra_gold", "hash", "dirty"])
+def test_baseline_controller_approvals_bind_actual_task_stage_resources_and_source(damage):
+    from tinymath.eval import baseline_runtime as r
+
+    records = _baseline_authorized_records()
+    if damage == "task":
+        records["preflight"]["task"] = "T2.11"
+    elif damage == "missing_launch":
+        records["launch"]["human_authorizations"].pop("rija")
+    elif damage == "reused_stage":
+        records["launch"]["human_authorizations"] = records["freeze"]["human_authorizations"]
+    elif damage == "small_budget":
+        records["freeze"]["resource_review"]["remaining_chain_reservation_seconds"] = 41000
+        # Rebind the explicitly synthetic authorizations so this reaches the
+        # resource check, rather than merely rejecting an altered subject hash.
+        from tinymath.eval import hf_prepare as hp
+
+        for evidence in records["freeze"]["human_authorizations"].values():
+            evidence["subject_sha256"] = hp.freeze_authorization_subject(records["freeze"])
+        records["launch"]["freeze_sha256"] = hp.digest(records["freeze"])
+        for evidence in records["launch"]["human_authorizations"].values():
+            evidence["subject_sha256"] = hp.digest(records["freeze"])
+    elif damage == "extra_gold":
+        records["launch"]["gold"] = "forbidden"
+    elif damage == "hash":
+        records["launch"]["controller_preflight_sha256"] = "e" * 64
+    elif damage == "dirty":
+        records["preflight"]["evidence"]["development_tree_dirty"] = True
+    args = [records[n] for n in ("request", "preflight", "freeze", "launch")]
+    if damage == "none":
+        r.validate_approvals(*args)
+    elif damage == "small_budget":
+        with pytest.raises(PermissionError, match="provider cap"):
+            r.validate_approvals(*args)
+    else:
+        with pytest.raises((ValueError, PermissionError)):
+            r.validate_approvals(*args)
+
+
+@pytest.mark.parametrize("damage", ["extra_file", "duplicate_json", "symlink", "missing_file"])
+def test_baseline_payload_rejects_hidden_data_before_model_construction(
+    tmp_path, monkeypatch, damage,
+):
+    from tinymath.eval import baseline_runtime as r
+
+    records = _baseline_authorized_records()
+    payload = _baseline_payload(tmp_path, records)
+    if damage == "extra_file":
+        (payload / "gsm8k_val.jsonl").write_text("SYNTHETIC forbidden gold")
+    elif damage == "duplicate_json":
+        (payload / "request.json").write_text('{"kind":"baseline","kind":"baseline"}')
+    elif damage == "symlink":
+        (payload / "request.json").unlink()
+        (payload / "request.json").symlink_to(tmp_path / "missing")
+    else:
+        (payload / "launch.json").unlink()
+    model = Mock(side_effect=AssertionError("must not construct model"))
+    monkeypatch.setattr(r.core, "make_hf", model)
+    with pytest.raises((ValueError, PermissionError)):
+        r.run(payload, tmp_path / "snapshot", tmp_path / "never-created")
+    model.assert_not_called()
+    assert not (tmp_path / "never-created").exists()
+
+
+def _baseline_worker_fixture(tmp_path):
+    from tinymath.eval import baseline_runtime as r
+    from tinymath.eval import baselines as b
+
+    records = _baseline_authorized_records()
+    rows, worker = b.collect(records["request"], _baseline_factory, lambda _: None)
+    predictions = tmp_path / "predictions.jsonl"
+    predictions.write_text("\n".join(json.dumps(row) for row in rows))
+    worker.update(status="COMPLETE_NOT_BASELINE_ACCEPTANCE", protocol=b.PROTOCOL,
+                  request_sha256=r.core.digest(records["request"]),
+                  source_commit=records["request"]["bindings"]["source_commit"],
+                  bindings=records["request"]["bindings"],
+                  run_id=records["preflight"]["run_id"],
+                  controller_preflight_sha256=r.core.digest(records["preflight"]),
+                  freeze_sha256=r.core.digest(records["freeze"]),
+                  authorization_sha256=r.core.digest(records["launch"]),
+                  submission_sha256=r.core.digest(records["submission"]), worker_started_at=1001,
+                  predictions_sha256=r.core.file_hash(predictions),
+                  versions={p: r.core.SETTINGS[p] for p in (
+                      "torch", "transformers", "tokenizers", "numpy")},
+                  runtime=[{"gpu_name": "Tesla T4", "gpu_capability": [7, 5],
+                            "cuda": r.core.SETTINGS["cuda"], "python": r.core.SETTINGS["python"],
+                            "dtype": "torch.float16", "attention": "eager", "padding_side": "left",
+                            "pad_token_id": 2, "tokenizer_eos_token_id": 2,
+                            "driver_version": "synthetic-driver", "tf32_matmul": False,
+                            "cudnn_benchmark": False, "deterministic_algorithms": False,
+                            "model_class": "SYNTHETIC-TEST.Model",
+                            "environment": records["request"]["bindings"]["runtime_environment"],
+                            "cache_policy": "fresh dynamic cache per generate; "
+                                            "no past_key_values supplied",
+                            "parameter_dtype_counts": {"torch.float16": 1}}])
+    return records, worker, predictions
+
+
+@pytest.mark.parametrize("damage", ["none", "launch", "submission", "version", "gpu", "cache",
+                                         "tokens", "start", "qualification", "deadline"])
+def test_baseline_returned_evidence_verified_before_scoring(tmp_path, damage):
+    from tinymath.eval import baseline_runtime as r
+
+    records, worker, predictions = _baseline_worker_fixture(tmp_path)
+    if damage in {"launch", "submission"}:
+        worker["authorization_sha256" if damage == "launch" else "submission_sha256"] = "f" * 64
+    elif damage == "version":
+        worker["versions"]["transformers"] = "wrong"
+    elif damage == "gpu":
+        worker["runtime"][0]["gpu_name"] = "wrong"
+    elif damage in {"cache", "tokens"}:
+        rows = list(read_jsonl(predictions))
+        if damage == "cache":
+            rows[0]["effective_generation"]["model_kwargs"]["use_cache"] = False
+        else:
+            rows[0]["generated_token_ids"] = [43, 2]
+        predictions.write_text("\n".join(json.dumps(row) for row in rows))
+        worker["predictions_sha256"] = r.core.file_hash(predictions)
+    elif damage == "start":
+        worker.pop("worker_started_at")
+    elif damage == "qualification":
+        worker["qualifications"]["V0_zero_A"]["exact_tokens"] = 99
+    elif damage == "deadline":
+        worker["worker_seconds"] = 24000
+    if damage == "none":
+        assert len(r.verify_worker(records, worker, predictions)) == 2400
+    else:
+        with pytest.raises((ValueError, PermissionError)):
+            r.verify_worker(records, worker, predictions)
+
+
+def test_baseline_analysis_rejects_tamper_without_opening_gold(tmp_path, monkeypatch):
+    from tinymath.data import loaders
+    from tinymath.eval import baseline_runtime as r
+
+    records, worker, _ = _baseline_worker_fixture(tmp_path)
+    worker["authorization_sha256"] = "f" * 64
+    (tmp_path / "receipt.json").write_text(json.dumps(worker))
+    payload = _baseline_payload(tmp_path, records)
+    loader = Mock(side_effect=AssertionError("gold must stay closed"))
+    monkeypatch.setattr(loaders, "load_split", loader)
+    with pytest.raises(ValueError, match="worker/controller"):
+        r.analyze(payload, tmp_path, tmp_path / "analysis")
+    loader.assert_not_called()
+
+
+def test_baseline_submission_cli_creates_exact_one_window_and_no_retry(tmp_path, monkeypatch):
+    from tinymath.eval import baseline_runtime as r
+
+    records = _baseline_authorized_records()
+    records.pop("submission")
+    payload = _baseline_payload(tmp_path, records)
+    monkeypatch.setattr(r, "preflight", lambda *a, **k: records["preflight"])
+    monkeypatch.setattr(r.time, "time", lambda: 1000)
+    r.main(["prepare-submission", "--payload", str(payload)])
+    marker = (payload / "submission.json").read_bytes()
+    r.main(["check-submission", "--payload", str(payload)])
+    with pytest.raises(ValueError, match="four plain"):
+        r.main(["prepare-submission", "--payload", str(payload)])
+    assert (payload / "submission.json").read_bytes() == marker
+    monkeypatch.setattr(r.time, "time", lambda: 1301)
+    with pytest.raises(ValueError, match="submission window expired"):
+        r.main(["check-submission", "--payload", str(payload)])
+
+
+def test_baseline_real_preflight_uses_official_t28_checks_and_source_membership(
+    controller_fixture, monkeypatch,
+):
+    import yaml
+
+    from tinymath.eval import baseline_prepare as p
+    from tinymath.eval import baseline_runtime as r
+
+    f = controller_fixture
+    tasks = yaml.safe_load((f.root / "tasks.yaml").read_text())
+    tasks["tasks"]["T2.8"] = {"lead": "rija", "needs": ["T2.5"], "handoffs_in": ["HO-06"]}
+    (f.root / "tasks.yaml").write_text(yaml.safe_dump(tasks))
+    for hid in ("HO-04", "HO-07"):
+        shutil.copyfile(f.root / "handoffs/HO-06.md", f.root / f"handoffs/{hid}.md")
+    for source in p.SOURCES:
+        (f.root / source).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(r.core.ROOT / source, f.root / source)
+    f.git("add", ".")
+    f.git("commit", "-qm", "synthetic T2.8 source and checks")
+    f.git("fetch", "-q", "origin")
+    request = _baseline_authorized_records()["request"]
+    request["bindings"]["source_commit"] = f.git("rev-parse", "HEAD")
+    request["bindings"]["source_files"] = {s: sha256_file(f.root / s) for s in p.SOURCES}
+    receipt = r.preflight(request, "SYNTHETIC-baseline-official", root=f.root)
+    r.validate_preflight(request, receipt)
+    assert receipt["task"] == "T2.8"
+    assert receipt["evidence"]["checks"][0]["arguments"] == ["T2.8"]
+    assert "data/splits" not in receipt["coordination"]["files"]
+    (f.root / "src/tinymath/eval/baselines.py").write_text("SYNTHETIC changed source")
+    with pytest.raises(ValueError, match="clean current"):
+        r.preflight(request, "SYNTHETIC-baseline-official", root=f.root)
+
+
+def test_baseline_analysis_success_writes_four_runlogs_without_quadrupling_job_cost(
+    tmp_path, monkeypatch,
+):
+    from tinymath.data import loaders
+    from tinymath.eval import baseline_runtime as r
+    from tinymath.eval import baselines as b
+
+    records, worker, _ = _baseline_worker_fixture(tmp_path)
+    payload = _baseline_payload(tmp_path, records)
+    (tmp_path / "receipt.json").write_text(json.dumps(worker))
+    monkeypatch.setattr(r.prep, "guard_preparation", Mock())
+    monkeypatch.setattr(r, "verify_scoring_bindings", Mock())
+    monkeypatch.setattr(r.core, "verify_files", Mock())
+    original_hash = r.core.file_hash
+    monkeypatch.setattr(r.core, "file_hash", lambda p:
+                        "a" * 64 if str(p).endswith("gsm8k_val.jsonl") else original_hash(p))
+    monkeypatch.setattr(loaders, "load_split", lambda name:
+                        [{"id": i["id"], "gold_answer": "1"}
+                         for i in records["request"]["items"]] if name == "gsm8k_val" else [])
+    monkeypatch.setattr(b, "score_with_policy", lambda *a, **k:
+                        SimpleNamespace(correct=False, format_failure=True, truncated=False))
+    out = tmp_path / "analysis"
+    summary = r.analyze(payload, tmp_path, out)
+    assert summary.exists()
+    logs = [json.loads(p.read_text()) for p in (out / "results/runs").glob("*.json")]
+    assert len(logs) == 4
+    assert all(log["source_sample_count"] == 500 for log in logs)
+    assert all(log["gpu_hours"] is None and log["wall_time_s"] is None for log in logs)
+    assert len({log["validation_metrics"][0]["shared_job_id"] for log in logs}) == 1
