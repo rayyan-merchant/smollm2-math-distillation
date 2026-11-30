@@ -1,0 +1,24 @@
+{
+  "status": "PARTIAL_ACTUAL_HTTP_ADAPTER_CPU_ONLY",
+  "client_date": "2026-11-30",
+  "tests": {
+    "passed": 12,
+    "subtests_passed": 6,
+    "ruff": "passed"
+  },
+  "implementation": "stdlib standard Responses POST with durable intent/resume and no automatic retry",
+  "sequential_only": true,
+  "accepted_renderer_scorer_integrated": false,
+  "real_1000_request_manifest_created": false,
+  "actual_account_limits_or_prices_verified": false,
+  "API_calls": 0,
+  "credentials_accessed": false,
+  "GPU_jobs": 0,
+  "auto_review_rejection": "Rejected removing prototype mandatory Rija stage-record check as governance weakening; conservative two-record prototype retained pending explicit resolution. This is not a new policy adoption.",
+  "production_dependencies_preserved": true,
+  "files": {
+    "src/tinymath/teacher/standard_transport.py": "5e09c34165e0f7d91870e6cbcdb1174603977211a5bd6d613021b352dd4dab67",
+    "tests/test_teacher_standard_transport.py": "7580753bbfb86510004f856d76e864c21c87e8440428c3888468d8ae1dc8b4a8",
+    "docs/teacher_standard_transport_20261130.md": "1f02fe32a17516b81f2712ec8fa20900ee2ac1f9bd89f3311c9273d2f25a5e88"
+  }
+}

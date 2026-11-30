@@ -1,11 +1,22 @@
 id: T3.14
-status: done
+status: partial
 lead: rayyan
 by: rayyan
 started: '2026-11-29T22:33:07Z'
-updated: '2026-11-29T23:10:06Z'
+updated: '2026-11-30T01:19:40Z'
 evidence: 58 focused synthetic tests passed; changed-file lint passed; original-parent
   pre-I/O guards retained. See results/runs/t314_cpu_preparation-20261130.json and
   docs/t314_cpu_preparation.md. CPU preparation only; peer integration and all real
   parent acceptance remain pending.
 finished: '2026-11-29T23:10:06Z'
+reopened_reason: User authorized completing the actual guarded standard Responses
+  adapter CPU preparation. Existing mocks remain accepted; real T3.5 input/network
+  execution stays blocked by HO-07 and exact stage approvals. No handoff or original
+  parent reopened.
+partial_note: Added real guarded sequential standard Responses HTTP adapter;12 focused
+  mocked-HTTP cases and6 subtests pass,Ruff passes. No actual credentials/API/data/GPU.
+  Remaining accepted renderer/scorer,real manifest/account/control/price/fee/whole-chain
+  bindings and exact pilot envelope require HO07 and originalT3.5 readiness. Prototype
+  extra stage-signer check retained after automatic review rejected its removal; resolve
+  explicitly before live use. No complete concurrent scheduler or actual teacher result
+  claimed. See results/runs/teacher-standard-adapter-cpu-20261130.json.

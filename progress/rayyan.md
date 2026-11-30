@@ -286,3 +286,28 @@ Explicitly authorized after joint PR47-policy adoption through mergedPR49
 and scope in results/runs/t47_cpu_preparation-20261130.json. No real data/model,
 API/GPU/spending, production parent completion, human signoff or handoff.
 Remaining: Qualified real trainer/evaluator adapters and actual dry-run/overfit remain original parent acceptance; HO-07, D19, accepted pools, measured native stack and separate launch/resources remain required; No trained checkpoint, real pilot or seed uncertainty is claimed. Peer review/main integration pending.
+
+
+## 2026-11-30 — evaluation recovery review and actual HTTP adapter
+
+Reviewed and merged PR50(d64133c),PR53(29ab2ac),and correctedPR51(d3eb38f).
+PR51 matching-pool/parent guard fix75 tests passed in isolated review;6 final
+checkout guard cases passed. PR53 stats/error89passed,Windows symlink case
+explicitly excluded. PR50 source reviewed and direct resume smoke passed;
+attempted pytest sessions stalled at shutdown and were interrupted,not counted.
+PR41 andPR52 CPU source approved but merge conflicts remain ownerRija paths;
+published tested owner-resolution/C3-native-sampling patches inPR52 e23a408.
+PR41 combinedresolved tests123passed1skipped2deselected;PR52integration71passed.
+No final reporting/verifier/GPU acceptance inferred. Prepared actual governance
+adoptionPR54 a7579e6, preserving exactapprovedmethodpatch andPR49,unchangedlegacy
+scorer,explicitD21revision3bad-quality/secondary-decline disclosure. Rayyan direct
+approval and relayedRijaapproval recorded honestly;originalseparate record not
+located. User subsequently instructed proceed;no Rija quote/GHevent fabricated.
+ReopenedT3.14 officially for actual stdlib Responses HTTP adapter,nowpartial:
+12 mockedHTTP cases+6subtests andRuff pass,durableintent/resume/noautomaticretry,
+actualusage-derivedDecimalcosts,source/manifest/stage/ledger/rate guards. Fixed
+full-parentdone rerun gap. No realdata/key/network/API/GPU. Liveintegration,
+real1000request manifest,account/control/price/fee/spend envelope pendingHO07;
+auto-review rejectedremoving extra prototypeRija stage-recordcheck,conservative
+versionretainedpendingexplicitresolution. Evidence teacher-standard-adapter-cpu-
+20261130.json. ParentT3.5/T4.1/H19/GateA/HO07 not markedcomplete.
