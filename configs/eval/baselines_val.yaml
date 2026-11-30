@@ -1,0 +1,23 @@
+schema_version: 1
+status: PROPOSED_CPU_PREPARATION_ONLY
+task: T2.8
+protocol: tinymath-hf-baselines-v1
+engine: hf
+model: HuggingFaceTB/SmolLM2-360M-Instruct
+revision: a10cc1512eabd3dde888204e902eca88bddb4951
+runtime_contract: tinymath.eval.canonical_hf.SETTINGS
+primary_scorer: legacy-v1
+descriptive_secondary_scorer: explicit-numeric-v3
+split: gsm8k_val
+reference_questions_per_condition: 500
+replay_questions_per_condition: 100
+conditions:
+  V0_zero_A: {prompt_id: zero_shot, system: default, n_fewshot: 0}
+  V0_five_A: {prompt_id: zero_shot, system: default, n_fewshot: 5}
+  V1_A: {prompt_id: v1, system: default, n_fewshot: 0}
+  V0_zero_B: {prompt_id: zero_shot, system: math, n_fewshot: 0}
+limits:
+  worker_seconds: 24000
+  provider_seconds: 24600
+  generated_tokens: 1228800
+authorization: Separate reviewed FREEZE and LAUNCH required.

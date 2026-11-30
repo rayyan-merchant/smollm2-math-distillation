@@ -1322,3 +1322,39 @@ and gate checks passed. All15 hashes verify; Rayyan consumer acknowledgment is
 separate and remains pending. Authority and generated publication metadata are
 recorded under results/runs/t27-gate-ho07-*.json. No new GPU/API run, final-test
 access, Rayyan signature or consumer acknowledgment is fabricated.
+
+## 2026-11-30 HO07 acknowledgment adopted; T2.8 CPU baseline preparation
+
+Rayyan genuinely verified/acknowledged HO07 in the conversation. Official verify
+and ack were recorded in PR59, merged a9a0046; the historical publication entry
+above correctly predates this acknowledgment. HO07 is now usable by its consumer.
+
+Started READY T2.8 through task.py. Added owned baseline preparation, collection,
+controller/worker adapter and local analysis modules, YAML, thin preparation CLI
+and protocol/runbook. Reuse canonical_hf.make_hf unchanged; all15 live HO07 files
+still hash-match. Four existing conditions use the same500 validation questions.
+The proposed new schedule adds100 replay generations per condition; these400
+repeats are excluded from accuracy and require new review/FREEZE, never silently
+covered by qualification authorization. Legacy-v1 primary, V3 descriptive only;
+D19 remains human/TBD. No new prompt/scorer/test-data access or GPU/API call.
+
+Actual native preparation: all500 questions/four conditions, exactly5 locked
+training demonstrations,31 source hashes and8 snapshot hashes;248 known excluded
+IDs and zero known overlap in the fresh100 prefix. Longest input1271 tokens plus
+512 cap fits8192 context. Private request gzip9=262265 bytes; whole provider code
+size is not yet verified. Both humans must reconcile intervening exposure at
+FREEZE. These are development-tree preparation receipts, not a clean-main freeze.
+
+50 new baseline tests passed. Evaluator/prompts/scorer/statistics checks with real
+native tokenizer/exemplars/scorer acceptance:801 passed/zero skips in130.80s;
+final acknowledgment/budget guard followup13 passed in2.15s. Ruff, graph and task
+documentation pass. No full repository suite is claimed. Exact evidence is in
+results/runs/t28-baselines-cpu-preparation-20261130.json. Fresh read-only account
+quota at16:08 UTC:106249.91 seconds available,0 reserved, paid disabled; no session
+was started. Proposed24000/24600s worker/provider caps and49200s conservative
+reservation need whole-chain resource review; projected runtime is not measured.
+
+Remaining: Rayyan review/merge; bind final clean main, compact transport under1MB,
+official preflight and exposure/resource reconciliation; genuine joint FREEZE and
+separate LAUNCH; one bounded run, verified results/tables/RunLogs and joint D19.
+T2.8 stays partial. BL0019's D19/GPU acceptance requirements remain intact.
