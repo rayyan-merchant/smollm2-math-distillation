@@ -279,6 +279,25 @@ def execute_stage(root, task, request, authorization, operation, *, runner=None)
             raise PermissionError("complete source/pool/config/policy/snapshot binding required")
     if request["config_sha256"] != config_hash(DEFAULTS):
         raise PermissionError("actual fixed configuration differs")
+    variant = request["config_id"]
+    if (task == "T4.2" and variant != "V2"
+            or task.startswith("T4.5-") and task != f"T4.5-{variant}"):
+        raise PermissionError("stage parent and requested training pool differ")
+    # T4.3/T4.4 cannot require T4.5 readiness: they are its prerequisites.
+    # Reuse the existing handoff validator for the selected accepted pool.
+    pool_handoff = {"V2": "HO-12", "V3a": "HO-13", "V4a": "HO-13",
+                    "V3b": "HO-14", "V4b": "HO-14"}[variant]
+    completed = (runner or subprocess.run)(
+        [sys.executable, "-c",
+         "import sys; sys.path.insert(0, sys.argv[1]); import common as c; "
+         "problems = c.handoff_unmet(sys.argv[2], c.get_lead()); "
+         "print('\\n'.join(message for message, _ in problems)); "
+         "sys.exit(10 if problems else 0)",
+         str(Path(root) / "scripts/coord"), pool_handoff],
+        cwd=root, capture_output=True, text=True, check=False, timeout=120,
+    )
+    if completed.returncode:
+        raise PermissionError((completed.stdout + completed.stderr).strip())
     dirty = subprocess.check_output(["git", "-C", str(root), "status", "--porcelain"], text=True)
     source = subprocess.check_output(
         ["git", "-C", str(root), "rev-parse", "HEAD"], text=True,

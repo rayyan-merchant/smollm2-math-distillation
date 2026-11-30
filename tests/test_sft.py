@@ -652,3 +652,47 @@ def test_adopted_policy_rejected_before_runtime_metadata_io(monkeypatch, tmp_pat
                            authorization_sha256="a" * 64, resource_plan_sha256="b" * 64)
     with pytest.raises(ValueError, match="learning rate|seed"):
         runtime.run_training(args, DEFAULTS, tmp_path)
+
+
+@pytest.mark.parametrize("task,variant,handoff", [
+    ("T4.2", "V2", "HO-12"), ("T4.3", "V4a", "HO-13"),
+    ("T4.4", "V3b", "HO-14"), ("T4.5-V4b", "V4b", "HO-14"),
+])
+def test_real_stage_requires_accepted_matching_pool_before_io(
+    monkeypatch, tmp_path, task, variant, handoff,
+):
+    from tinymath.train import orchestration as orch
+    calls = []
+
+    def runner(command, **kwargs):
+        calls.append(command)
+        if command[-1] == handoff:
+            return SimpleNamespace(
+                returncode=10, stdout="pool not published or hash differs", stderr="",
+            )
+        return SimpleNamespace(returncode=0, stdout="", stderr="")
+
+    monkeypatch.setattr(orch.subprocess, "check_output", lambda *a, **kw: pytest.fail("source I/O"))
+    request = {**fixture_training_plan(variant)["bindings"], "scope": "production-training",
+               "task": task, "config_id": variant, "seed": 0, "learning_rate": 2e-5,
+               "epochs": 2, "run_id": "synthetic-test", "max_wall_seconds": 60,
+               "resource_plan_sha256": "e" * 64}
+    with pytest.raises(PermissionError, match="pool not published"):
+        orch.execute_stage(
+            tmp_path, task, request, {}, lambda: pytest.fail("real operation"), runner=runner,
+        )
+    assert calls[-1][-1] == handoff
+
+
+@pytest.mark.parametrize("task,variant", [("T4.2", "V3a"), ("T4.5-V2", "V4a")])
+def test_real_stage_rejects_parent_config_mismatch(tmp_path, task, variant):
+    from tinymath.train import orchestration as orch
+    request = {**fixture_training_plan(variant)["bindings"], "scope": "production-training",
+               "task": task, "config_id": variant, "seed": 0, "learning_rate": 2e-5,
+               "epochs": 2, "run_id": "synthetic-test", "max_wall_seconds": 60,
+               "resource_plan_sha256": "e" * 64}
+    with pytest.raises(PermissionError, match="parent"):
+        orch.execute_stage(tmp_path, task, request, {}, lambda: pytest.fail(),
+                           runner=lambda *a, **kw: SimpleNamespace(
+                               returncode=0, stdout="", stderr="",
+                           ))
