@@ -985,6 +985,28 @@ versions/physical devices and before-after quota, then prepare exact FREEZE pack
   checks, complete T5.3 and follow normal HO22 publication. Task marked partial
   with official script; source artifacts and acceptance thresholds unchanged.
 
+## 2026-11-29 T5.3 partial — tables and figures CPU preparation
+
+- Files: analysis/tables.py and figures.py, make_tables/make_figures CLIs, reporting
+  guide, stats/reporting regression tests and t53-cpu-preparation receipt.
+- Built six Markdown/CSV tables, four PNG/SVG/data-CSV figures, D2 target summary
+  and input/source provenance. Fixture outputs are explicitly synthetic, including
+  every CSV. Missing values are not zeros; zero-performance models remain measurable.
+- Enforced IDs/seeds/policy hashes, frozen validation selections, seed-log identity,
+  template-cluster intervals and binary per-seed McNemar. Distinct cost/time units,
+  cost-log de-duplication and separately labeled quantization references preserve
+  source meaning. Request/model performance scopes avoid fabricated batch metadata.
+- Commands: pytest -q; scoped Ruff; coord validate and render_tasks --check; fixture
+  make_tables/make_figures CLI runs; actual production guard refusal before data.
+- Tests: full suite1101passed/17skipped,0failures; graph/render/Ruff/whitespace pass.
+  Four plot types visually checked and corrected; final source/artifact hashes match.
+- No real final-test/gold input read, real human labels fabricated, new GPU job
+  launched or handoff published. Runtime capture remains a separate queued job.
+- Next: Rayyan reviews code; after HO19/20/21 acceptance bind the actual results
+  and metadata contract, generate real tables/figures under reports/, run finish
+  checks, complete T5.3 and follow normal HO22 publication. Task marked partial
+  with official script; source artifacts and acceptance thresholds unchanged.
+
 ## 2026-11-29 T2.10 partial — capture terminal evidence and owner correction
 
 - T5.3 CPU implementation/test receipt are published in PR41 (d79f2f9), awaiting
@@ -1231,3 +1253,12 @@ still unapplied despite proposal48 merge. D21 remainsTBD. Found concrete replay
 controller gap (pilot/T2.10-only guards) before any attempted qualification.
 No new repeated labels, scorer, prompt search, Study02 or T2.6 qualification.
 Evidence results/runs/accelerated-rija-execution-20261130.json.
+
+
+## 2026-11-30 T5.3 owner integration
+
+Applied the exact supplied conflict-resolution aid after rebase onto adopted main;
+preserved both progress sections and all reporting/error-analysis tests. 126 synthetic
+statistics/report/error-analysis tests passed, changed-file Ruff and ownership passed.
+No duplicate top-level tests. Production T5.3 stays partial pending HO-19/20/21;
+no actual final-result read, report generation, GPU or API execution.

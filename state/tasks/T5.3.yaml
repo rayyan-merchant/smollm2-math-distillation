@@ -1,0 +1,16 @@
+id: T5.3
+status: partial
+lead: rija
+by: rija
+started: '2026-11-28T20:34:04Z'
+updated: '2026-11-28T22:45:55Z'
+partial_note: 'CPU reporting implementation and fixture CLI/visual checks complete:
+  1101 full-suite tests passed, 17 skipped; scoped Ruff, graph, task-doc and production-access
+  guards passed. Requires Rayyan''s code review and accepted HO-19/HO-20/HO-21 before
+  real output generation. Bind results/report_inputs.json to actual accepted predictions,
+  frozen D1/D15 selection, result-side template metadata, quant measurements and cost/run
+  logs per docs/reporting.md; verify handoffs, then run PYTHONPATH=src python3 scripts/make_tables.py
+  --out reports/tables/final and PYTHONPATH=src python3 scripts/make_figures.py --out
+  reports/figures/final. Check T5.3 --finish, generate real artifacts, then mark done
+  and draft HO-22; no real held-out data accessed and no handoff published by CPU
+  preparation.'

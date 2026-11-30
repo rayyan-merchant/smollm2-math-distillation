@@ -1,0 +1,20 @@
+{
+  "task": "T5.3",
+  "scope": "CPU integration only; production acceptance remains partial",
+  "base_main": "1893c5441a49a8cf80d2af75f5656bffd46288e2",
+  "original_pr41": "d79f2f9f5399a988eba1eca7f79e5ede0bee06f8",
+  "resolution_patch_sha256": "e78246dc2f6826ef4406726bd41d8ade3935d7c0bf92a10ee25980fc65a70dbf",
+  "checks": {
+    "tests/test_stats.py": {
+      "passed": 126,
+      "seconds": 1.47
+    },
+    "changed_source_test_ruff": "passed",
+    "duplicate_top_level_test_declarations": false,
+    "ownership_vs_main": "passed"
+  },
+  "pending": [
+    "Actual HO-19, HO-20, HO-21 reporting inputs and parent acceptance"
+  ],
+  "GPU_API_final_test_access": false
+}
