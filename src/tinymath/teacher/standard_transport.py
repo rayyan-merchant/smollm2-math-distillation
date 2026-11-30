@@ -1,0 +1,745 @@
+"""Standard Responses HTTP adapter and bounded durable stage scheduler.
+
+No live acceptance is implied. The caller supplies a reviewed question-only
+manifest, measured input bounds, current account/price evidence and separate
+genuine human LAUNCH records. Existing T3.5 readiness remains mandatory on every
+call. submit_standard retains the serial adapter; run_standard composes bounded
+HTTP concurrency, optional measured input counts and frozen prior-success reuse.
+Accepted rendering and private candidate export live in teacher.production.
+
+HTTP schema reference: https://developers.openai.com/api/reference/resources/
+responses/methods/create . Prices and account limits are never supplied here.
+"""
+
+import copy
+import json
+import os
+import re
+import subprocess
+import sys
+import threading
+import time
+import urllib.error
+import urllib.request
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
+from contextlib import contextmanager
+from decimal import ROUND_CEILING, Decimal, InvalidOperation
+from pathlib import Path
+
+from tinymath.teacher.preparation import SETTINGS, AmbiguousSubmission, digest, redact_error
+from tinymath.utils.io import atomic_write_text
+
+ENDPOINT = "https://api.openai.com/v1/responses"
+MAX_RESPONSE_BYTES = 10_000_000
+COUNT_ENDPOINT = ENDPOINT + "/input_tokens"
+
+
+def candidate_id(row):
+    """Stable across stages and token liability ceilings; bound separately by manifest."""
+    return digest({k: row[k] for k in ("problem_id", "candidate", "body")})
+
+
+def _positive(value):
+    return type(value) is int and value > 0
+
+
+def _price(value):
+    if not isinstance(value, str):
+        raise ValueError("prices must be explicit decimal strings, USD per million tokens")
+    try:
+        result = Decimal(value)
+    except InvalidOperation as error:
+        raise ValueError("invalid decimal price") from error
+    if not result.is_finite() or result < 0:
+        raise ValueError("finite nonnegative price required")
+    return result
+
+
+def usage_cost(usage, prices):
+    """Ceil actual usage to integer micro-USD; cached input charged separately."""
+    if set(prices) != {"input", "cached_input", "output"}:
+        raise ValueError("approved input/cached/output prices required")
+    rates = {k: _price(v) for k, v in prices.items()}
+    if rates["cached_input"] > rates["input"]:
+        raise ValueError("cached rate exceeds conservative input reservation")
+    if not isinstance(usage, dict) or any(
+        type(usage.get(k)) is not int or usage[k] < 0
+        for k in ("input_tokens", "output_tokens")
+    ):
+        raise ValueError("actual integer provider usage required")
+    cached = usage.get("input_tokens_details", {}).get("cached_tokens", 0)
+    if type(cached) is not int or not 0 <= cached <= usage["input_tokens"]:
+        raise ValueError("invalid actual cached-token usage")
+    cost = ((usage["input_tokens"] - cached) * rates["input"]
+            + cached * rates["cached_input"] + usage["output_tokens"] * rates["output"])
+    return int(cost.to_integral_value(rounding=ROUND_CEILING))
+
+
+def require_ready(root, stage, runner=None):
+    """Use the official identity/freshness-aware CLI; never skip fetching."""
+    root = Path(root)
+    lead = os.environ.get("TINYMATH_LEAD")
+    if lead is None and (root / ".lead").is_file():
+        lead = (root / ".lead").read_text().strip()
+    if lead != "rayyan" or os.environ.get("TINYMATH_SKIP_FETCH"):
+        raise PermissionError("actual Rayyan identity and normal freshness required")
+    if stage not in {"pilot", "full"}:
+        raise PermissionError("explicit pilot/full stage required")
+    command = [sys.executable, str(root / "scripts/coord/check_ready.py"), "T3.5"]
+    result = (runner or subprocess.run)(command, cwd=root, capture_output=True,
+                                       text=True, timeout=120, check=False)
+    if result.returncode:
+        raise PermissionError((result.stdout + result.stderr).strip())
+    if stage == "full":
+        result = (runner or subprocess.run)(command + ["--finish"], cwd=root,
+                                           capture_output=True, text=True,
+                                           timeout=120, check=False)
+        if result.returncode:
+            raise PermissionError((result.stdout + result.stderr).strip())
+
+
+def _validate(root, manifest, envelope, authorization, now, git_fn):
+    if (envelope.get("task") != "T3.5" or envelope.get("stage") not in {"pilot", "full"}
+            or envelope.get("manifest_sha256") != digest(manifest)
+            or envelope.get("settings_sha256") != digest(SETTINGS)
+            or envelope.get("transfer_authorized") is not True):
+        raise PermissionError("exact task/stage/settings/manifest/data-transfer LAUNCH required")
+    integers = ("expires_at", "max_requests", "max_attempts_per_request", "max_concurrency",
+                "rpm", "tpm", "timeout_seconds", "stage_cap_microusd",
+                "chain_available_microusd")
+    if any(not _positive(envelope.get(k)) for k in integers):
+        raise PermissionError("positive explicit account/stage limits required")
+    if (now >= envelope["expires_at"] or envelope["max_concurrency"] > 4
+            or envelope["max_attempts_per_request"] > 3):
+        raise PermissionError("expired stage or unsupported concurrency/attempt ceiling")
+    for key in ("price_reference", "account_limits_reference"):
+        if not isinstance(envelope.get(key), str) or not envelope[key].strip():
+            raise PermissionError("actual approved price/account evidence reference required")
+    if not re.fullmatch(r"[a-f0-9]{40}", envelope.get("source_commit", "")):
+        raise PermissionError("exact adopted source required")
+    git_fn = git_fn or (lambda *args: subprocess.check_output(
+        ["git", *args], cwd=root, text=True).strip())
+    if (git_fn("status", "--porcelain")
+            or git_fn("rev-parse", "HEAD") != envelope["source_commit"]
+            or git_fn("rev-parse", "origin/main") != envelope["source_commit"]):
+        raise PermissionError("clean current adopted source required")
+    subject = digest(envelope)
+    if (authorization.get("stage") != "LAUNCH"
+            or authorization.get("request_sha256") != subject):
+        raise PermissionError("separate exact LAUNCH authorization required")
+    records = authorization.get("human_authorizations", {})
+    if set(records) != {"rayyan", "rija"}:
+        raise PermissionError("genuine separate human LAUNCH records required")
+    for human, record in records.items():
+        if (record.get("human") != human or record.get("stage") != "LAUNCH"
+                or record.get("subject_sha256") != subject or not record.get("reference")
+                or not re.fullmatch(r"[a-f0-9]{64}", record.get("record_sha256", ""))):
+            raise PermissionError("missing or mismatched human authorization provenance")
+    if (set(manifest) != {"split", "renderer_sha256", "requests"}
+            or manifest["split"] != "gsm8k_train"
+            or not re.fullmatch(r"[a-f0-9]{64}", manifest["renderer_sha256"])
+            or not manifest["requests"]
+            or len(manifest["requests"]) > envelope["max_requests"]):
+        raise ValueError("nonempty bounded train-only renderer-bound manifest required")
+    ids, positions = set(), set()
+    for row in manifest["requests"]:
+        if (set(row) != {"problem_id", "candidate", "input_tokens_bound", "body", "logical_id"}
+                or not isinstance(row["problem_id"], str) or not row["problem_id"]
+                or type(row["candidate"]) is not int or not 0 <= row["candidate"] < 4
+                or not _positive(row["input_tokens_bound"])
+                or row["logical_id"] not in {candidate_id(row), digest(
+                    {k: v for k, v in row.items() if k != "logical_id"})}
+                or row["logical_id"] in ids
+                or (row["problem_id"], row["candidate"]) in positions):
+            raise ValueError("unique hash-bound logical candidate/request required")
+        body = row["body"]
+        if (set(body) != set(SETTINGS) | {"input"}
+                or any(body.get(k) != v for k, v in SETTINGS.items())
+                or not isinstance(body["input"], list) or not body["input"]
+                or any(set(m) != {"role", "content"} or m["role"] not in {"system", "user"}
+                       or not isinstance(m["content"], str) or not m["content"].strip()
+                       or "<|" in m["content"] for m in body["input"])):
+            raise ValueError("exact D11 API messages required; no gold fields or serialized chat")
+        if row["input_tokens_bound"] + SETTINGS["max_output_tokens"] > envelope["tpm"]:
+            raise PermissionError("single-request token reservation exceeds approved TPM")
+        usage_cost({"input_tokens": row["input_tokens_bound"],
+                    "output_tokens": SETTINGS["max_output_tokens"]}, envelope["prices"])
+        ids.add(row["logical_id"])
+        positions.add((row["problem_id"], row["candidate"]))
+
+
+@contextmanager
+def _locked(path):
+    """One process per stage ledger. Stale locks need manual reconciliation."""
+    lock = path.with_name(path.name + ".lock")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        descriptor = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+    except FileExistsError as error:
+        raise PermissionError("stage ledger is active or requires crash reconciliation") from error
+    try:
+        os.close(descriptor)
+        yield
+    finally:
+        lock.unlink()
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        raise urllib.error.HTTPError(req.full_url, code, "redirect refused", headers, fp)
+
+
+def _open(request, *, timeout):
+    return urllib.request.build_opener(_NoRedirect()).open(request, timeout=timeout)
+
+
+def _save(path, state):
+    atomic_write_text(path, json.dumps(state, sort_keys=True, allow_nan=False) + "\n")
+
+
+def _parse(raw, logical_id, headers, reservation, envelope, input_bound):
+    usage = raw.get("usage")
+    cost = usage_cost(usage, envelope["prices"])
+    if (not isinstance(raw.get("id"), str) or not raw["id"]
+            or raw.get("model") != SETTINGS["model"]
+            or raw.get("status") not in {"completed", "incomplete", "failed"}
+            or usage["input_tokens"] > input_bound
+            or usage["output_tokens"] > SETTINGS["max_output_tokens"] or cost > reservation):
+        raise ValueError("provider identity/status/usage/reservation drift")
+    texts, refused = [], False
+    for item in raw.get("output", []):
+        if item.get("type") != "message":
+            continue
+        if item.get("role") != "assistant":
+            raise ValueError("unexpected output message role")
+        for part in item.get("content", []):
+            if part.get("type") == "output_text":
+                if not isinstance(part.get("text"), str):
+                    raise ValueError("invalid output text")
+                texts.append(part["text"])
+            elif part.get("type") == "refusal":
+                refused = True
+    status = "refused" if refused else raw["status"]
+    return {"logical_id": logical_id, "response_id": raw["id"], "status": status,
+            "text": "".join(texts), "usage": usage, "cost_microusd": cost,
+            "headers": headers, "raw_response": raw}
+
+
+def submit_standard(root, manifest, logical_id, envelope, authorization, ledger_path, *,
+                    runner=None, git_fn=None, key_reader=None, opener=None, clock=None):
+    """Submit one manifest request once; durable unknown outcomes never resubmit.
+
+    Test seams inject only OS/HTTP dependencies; there is no fixture-mode flag.
+    The caller must share one ledger for the entire authorized stage, and include
+    other jobs' reservations in chain_available_microusd. This adapter is serial.
+    Explicitly rejected/failed requests also require a new reviewed reconciliation
+    path; max_attempts_per_request is a ceiling, never an automatic retry count.
+    """
+    require_ready(root, envelope.get("stage"), runner)
+    if envelope.get("count_policy") is not None or envelope.get("reuse_source") is not None:
+        raise PermissionError("count/reuse envelopes require the composed stage scheduler")
+    clock = clock or time.time
+    now = clock()
+    _validate(root, manifest, envelope, authorization, now, git_fn)
+    requests = {row["logical_id"]: row for row in manifest["requests"]}
+    if logical_id not in requests:
+        raise PermissionError("request outside approved manifest")
+    row = requests[logical_id]
+    path = Path(ledger_path)
+    relative = Path(envelope.get("ledger_relative_path", ""))
+    expected_path = (Path(root) / relative).resolve()
+    if (not relative.parts or relative.is_absolute() or ".." in relative.parts
+            or path.is_symlink() or path.resolve() != expected_path
+            or not expected_path.is_relative_to(Path(root).resolve())):
+        raise PermissionError("exact approved local ledger path required")
+    with _locked(path):
+        binding = digest({"envelope": envelope, "authorization": authorization})
+        state = json.loads(path.read_text()) if path.exists() else {
+            "binding_sha256": binding, "records": {}, "spent_microusd": 0,
+            "reserved_microusd": 0}
+        if state.get("binding_sha256") != binding:
+            raise PermissionError("ledger authorization/source/manifest changed")
+        records = state["records"]
+        if (not set(records) <= set(requests)
+                or state["spent_microusd"] != sum(
+                    r.get("cost_microusd", 0) for r in records.values())
+                or state["reserved_microusd"] != sum(
+                    r.get("liability_microusd", r["reservation_microusd"]) for r in records.values()
+                    if r["status"] in {"ambiguous", "incident"})):
+            raise PermissionError("ledger accounting/inventory does not reconcile")
+        if any(r["status"] in {"ambiguous", "incident"} for r in records.values()):
+            raise AmbiguousSubmission("stage has unresolved submission/cost liability")
+        if logical_id in records:
+            return copy.deepcopy(records[logical_id])
+        reservation = usage_cost(
+            {"input_tokens": row["input_tokens_bound"],
+             "output_tokens": SETTINGS["max_output_tokens"]}, envelope["prices"])
+        if (len(records) >= envelope["max_requests"] or state["spent_microusd"] + reservation
+                > min(envelope["stage_cap_microusd"], envelope["chain_available_microusd"])):
+            raise PermissionError("request/stage/whole-chain reservation cap exceeded")
+        recent = [r for r in records.values()
+                  if r.get("billable_this_stage", True) and now - r["submitted_at"] < 60]
+        token_bound = row["input_tokens_bound"] + SETTINGS["max_output_tokens"]
+        if (len(recent) >= envelope["rpm"]
+                or sum(r["rate_tokens_reserved"] for r in recent) + token_bound > envelope["tpm"]):
+            raise PermissionError("approved rolling RPM/TPM exhausted; no request sent")
+        key = (key_reader or (lambda: os.environ["OPENAI_API_KEY"]))()
+        if not isinstance(key, str) or not key.strip() or "\n" in key or "\r" in key:
+            raise PermissionError("valid external API key required")
+        body = copy.deepcopy(row["body"])
+        body["metadata"] = {"logical_id": logical_id, "attempt": "1",
+                            "stage_sha256": digest(envelope)}
+        request = urllib.request.Request(ENDPOINT, data=json.dumps(body).encode(),
+                                         headers={"Authorization": "Bearer " + key,
+                                                  "Content-Type": "application/json"},
+                                         method="POST")
+        record = {"logical_id": logical_id, "status": "ambiguous", "attempt": 1,
+                  "submitted_at": now, "rate_tokens_reserved": token_bound,
+                  "reservation_microusd": reservation, "request_body": body}
+        records[logical_id] = record
+        state["reserved_microusd"] += reservation
+        _save(path, state)  # Durable intent BEFORE POST. No catch path can resubmit it.
+        try:
+            with (opener or _open)(request, timeout=envelope["timeout_seconds"]) as response:
+                headers = {k.lower(): v for k, v in response.headers.items()
+                           if k.lower() == "x-request-id" or k.lower().startswith("x-ratelimit-")}
+                record["headers"] = headers
+                record["http_status"] = response.status
+                raw_bytes = response.read(MAX_RESPONSE_BYTES + 1)
+                if len(raw_bytes) > MAX_RESPONSE_BYTES:
+                    raise ValueError("response exceeds bounded artifact size")
+                raw = json.loads(raw_bytes)
+                record["raw_response"] = raw
+                _save(path, state)  # Preserve raw evidence even if parsing fails.
+                parsed = _parse(raw, logical_id, headers, reservation, envelope,
+                                row["input_tokens_bound"])
+        except Exception as error:
+            # HTTP errors can still have ambiguous billing/outcome: do not retry.
+            record["error"] = redact_error(str(error)).replace(key, "[REDACTED]")
+            if isinstance(record.get("raw_response"), dict):
+                try:
+                    cost = usage_cost(record["raw_response"].get("usage"), envelope["prices"])
+                except (ValueError, TypeError, AttributeError):
+                    pass  # Missing usage retains the entire reservation.
+                else:
+                    record.update(status="incident", cost_microusd=cost, liability_microusd=0)
+                    state["spent_microusd"] += cost
+                    state["reserved_microusd"] -= reservation
+            if isinstance(error, urllib.error.HTTPError):
+                record["http_status"] = error.code
+                record["headers"] = {k.lower(): v for k, v in error.headers.items()
+                                     if k.lower() == "x-request-id"
+                                     or k.lower().startswith("x-ratelimit-")}
+                record["raw_error"] = redact_error(
+                    error.read(MAX_RESPONSE_BYTES).decode("utf-8", errors="replace")
+                ).replace(key, "[REDACTED]")
+            _save(path, state)
+            raise AmbiguousSubmission(
+                "submission outcome requires explicit reconciliation") from error
+        record.update(parsed)
+        state["reserved_microusd"] -= reservation
+        state["spent_microusd"] += parsed["cost_microusd"]
+        _save(path, state)
+        return copy.deepcopy(record)
+
+
+def run_standard(root, manifest, envelope, authorization, ledger_path, *,
+                 runner=None, git_fn=None, key_reader=None, opener=None, clock=None, prior=None):
+    """Bounded standard HTTP scheduler with one durable stage lease.
+
+    One scheduler owns the ledger across the entire run. Transactions reserve
+    money/rate liability before dispatch; HTTP overlaps outside the transaction.
+    Crashes leave ambiguous intents and require human reconciliation, not retry.
+    """
+    clock = clock or time.time
+    require_ready(root, envelope.get("stage"), runner)
+    _validate(root, manifest, envelope, authorization, clock(), git_fn)
+    path = Path(ledger_path)
+    relative = Path(envelope.get("ledger_relative_path", ""))
+    if (not relative.parts or relative.is_absolute() or ".." in relative.parts
+            or path.is_symlink() or path.resolve() != (Path(root) / relative).resolve()
+            or not path.resolve().is_relative_to(Path(root).resolve())):
+        raise PermissionError("exact approved local ledger path required")
+    if envelope.get("stage") == "full" and (prior is None or not envelope.get("reuse_source")):
+        raise PermissionError("full stage requires frozen pilot receipts for overlap reuse")
+    count_policy = envelope.get("count_policy")
+    if count_policy is not None:
+        _validate_count_policy(manifest, envelope)
+    binding = digest({"envelope": envelope, "authorization": authorization})
+    mutex = threading.Lock()
+    stopped = threading.Event()
+    with _locked(path):
+        state = json.loads(path.read_text()) if path.exists() else {
+            "binding_sha256": binding, "records": {}, "spent_microusd": 0,
+            "reserved_microusd": 0}
+        records = state["records"]
+        counts = state.setdefault("counts", {})
+        expected = {r["logical_id"] for r in manifest["requests"]}
+        if (state.get("binding_sha256") != binding or not set(records) <= expected
+                or state["spent_microusd"] != sum(r.get("cost_microusd", 0)
+                                                  for r in [*records.values(), *counts.values()])
+                or state["reserved_microusd"] != 0):
+            raise PermissionError("ledger binding/accounting or unresolved liability")
+        if any(r["status"] not in {"completed", "incomplete", "failed", "refused"}
+               for r in records.values()):
+            raise AmbiguousSubmission("prior unknown outcome requires reconciliation")
+
+        if any(r["status"] != "completed" for r in counts.values()):
+            raise AmbiguousSubmission("prior token-count outcome requires reconciliation")
+        if "count_receipts_sha256" in envelope:
+            receipt_path = Path(root) / envelope["count_receipts_relative_path"]
+            if (count_policy is None or count_policy["phase"] != "pilot"
+                    or not receipt_path.resolve().is_relative_to(Path(root).resolve())
+                    or receipt_path.is_symlink()):
+                raise PermissionError("exact local pilot count receipts required")
+            bundle = json.loads(receipt_path.read_bytes())
+            if digest(bundle) != envelope["count_receipts_sha256"]:
+                raise PermissionError("approved count receipt digest differs")
+            imported_counts = {}
+            for row in manifest["requests"]:
+                identity = count_id(row)
+                rec = bundle["records"][identity]
+                raw = rec["raw_response"]
+                n = rec["input_tokens"]
+                if (rec["status"] != "completed" or rec["request_body"] != count_body(row)
+                        or rec["raw_response_sha256"] != digest(raw)
+                        or raw.get("object") != "response.input_tokens"
+                        or type(n) is not int or raw.get("input_tokens") != n
+                        or not 0 < n <= row["input_tokens_bound"]):
+                    raise PermissionError("count receipt does not match the frozen request")
+                imported_counts[identity] = {**rec, "billable_this_stage": False,
+                                             "cost_microusd": 0}
+            if set(imported_counts) != set(bundle["records"]) or (counts and counts != imported_counts):
+                raise PermissionError("exact count inventory required")
+            counts.update(imported_counts)
+            _save(path, state)
+        if prior is not None:
+            imported, imported_counts = import_prior_successes(manifest, envelope, prior)
+            if records or counts:
+                if any(identity not in records or records[identity].get('reused_from')
+                       != record['reused_from'] or records[identity].get('cost_microusd') != 0
+                       for identity, record in imported.items()):
+                    raise PermissionError('resume must preserve every prior successful overlap')
+            else:
+                records.update(imported)
+                counts.update(imported_counts)
+                _save(path, state)
+        def worker(row):
+            logical_id = row["logical_id"]
+            require_ready(root, envelope["stage"], runner)
+            with mutex:
+                if stopped.is_set():
+                    return
+                now = clock()
+                _validate(root, manifest, envelope, authorization, now, git_fn)
+                if logical_id in records:
+                    return
+                measured_input = row["input_tokens_bound"]
+                if count_policy is not None:
+                    measured_input = counts[count_id(row)]["input_tokens"]
+                reservation = usage_cost({"input_tokens": measured_input,
+                    "output_tokens": SETTINGS["max_output_tokens"]}, envelope["prices"])
+                if (len(records) >= envelope["max_requests"]
+                        or state["spent_microusd"] + state["reserved_microusd"] + reservation
+                        > min(envelope["stage_cap_microusd"],
+                              envelope["chain_available_microusd"])):
+                    stopped.set()
+                    raise PermissionError("stage/whole-chain liability cap exceeded")
+                recent = [r for r in [*records.values(), *counts.values()]
+                          if r.get("billable_this_stage", True) and now - r["submitted_at"] < 60]
+                tokens = measured_input + SETTINGS["max_output_tokens"]
+                if (len(recent) >= envelope["rpm"] or tokens + sum(
+                        r["rate_tokens_reserved"] for r in recent) > envelope["tpm"]):
+                    stopped.set()
+                    raise PermissionError("rolling RPM/TPM exhausted; resume after window")
+                key = (key_reader or (lambda: os.environ["OPENAI_API_KEY"]))()
+                if not isinstance(key, str) or not key.strip() or "\n" in key or "\r" in key:
+                    stopped.set()
+                    raise PermissionError("valid external API key required")
+                body = copy.deepcopy(row["body"])
+                body["metadata"] = {"logical_id": logical_id, "attempt": "1",
+                                    "stage_sha256": digest(envelope)}
+                request = urllib.request.Request(ENDPOINT, data=json.dumps(body).encode(),
+                    headers={"Authorization": "Bearer " + key,
+                             "Content-Type": "application/json"}, method="POST")
+                record = {"logical_id": logical_id, "status": "ambiguous", "attempt": 1,
+                    "submitted_at": now, "rate_tokens_reserved": tokens,
+                    "reservation_microusd": reservation, "request_body": body}
+                records[logical_id] = record
+                state["reserved_microusd"] += reservation
+                _save(path, state)
+            try:
+                with (opener or _open)(request, timeout=envelope["timeout_seconds"]) as response:
+                    headers = {k.lower(): v for k, v in response.headers.items()
+                        if k.lower() == "x-request-id" or k.lower().startswith("x-ratelimit-")}
+                    raw_bytes = response.read(MAX_RESPONSE_BYTES + 1)
+                    if len(raw_bytes) > MAX_RESPONSE_BYTES:
+                        raise ValueError("response exceeds bounded artifact size")
+                    raw = json.loads(raw_bytes)
+                    with mutex:
+                        record.update(raw_response=raw, headers=headers,
+                                      http_status=response.status)
+                        _save(path, state)
+                    parsed = _parse(raw, logical_id, headers, reservation, envelope,
+                                    measured_input)
+            except Exception as error:
+                stopped.set()
+                with mutex:
+                    record["error"] = redact_error(str(error)).replace(key, "[REDACTED]")
+                    if isinstance(error, urllib.error.HTTPError):
+                        record["http_status"] = error.code
+                        record["raw_error"] = redact_error(error.read(MAX_RESPONSE_BYTES)
+                            .decode("utf-8", errors="replace")).replace(key, "[REDACTED]")
+                    _save(path, state)
+                raise AmbiguousSubmission(
+                    "unknown outcome; reconcile stage before resume") from error
+            with mutex:
+                record.update(parsed)
+                state["reserved_microusd"] -= reservation
+                state["spent_microusd"] += parsed["cost_microusd"]
+                _save(path, state)
+
+        def count_inputs(rows=None):
+            _count_inputs(root, manifest, envelope, authorization, path, state,
+                          runner=runner, git_fn=git_fn, key_reader=key_reader,
+                          opener=opener, clock=clock, rows=rows)
+
+        if envelope.get("first_candidate_capability_check") is True:
+            if count_policy is None or count_policy["phase"] != "pilot":
+                raise PermissionError("first candidate capability check requires counted pilot")
+            first = manifest["requests"][0]
+            count_inputs([first])
+            worker(first)
+            if records[first["logical_id"]]["status"] != "completed":
+                raise PermissionError("first candidate capability check did not complete")
+        if count_policy is not None:
+            count_inputs()
+        pending_rows = iter(r for r in manifest["requests"] if r["logical_id"] not in records)
+        errors = []
+        with ThreadPoolExecutor(max_workers=envelope["max_concurrency"]) as pool:
+            futures = set()
+            for _ in range(envelope["max_concurrency"]):
+                row = next(pending_rows, None)
+                if row is not None:
+                    futures.add(pool.submit(worker, row))
+            while futures:
+                done, futures = wait(futures, return_when=FIRST_COMPLETED)
+                for future in done:
+                    try:
+                        future.result()
+                    except Exception as error:
+                        stopped.set()
+                        errors.append(error)
+                if not stopped.is_set():
+                    for _ in done:
+                        row = next(pending_rows, None)
+                        if row is not None:
+                            futures.add(pool.submit(worker, row))
+        if errors:
+            raise errors[0]
+        return copy.deepcopy(state)
+
+def count_body(row):
+    return {k: copy.deepcopy(row['body'][k])
+            for k in ('model', 'input', 'tools', 'tool_choice')}
+
+
+def count_id(row):
+    return digest(count_body(row))
+
+
+def _validate_count_policy(manifest, envelope):
+    policy = envelope['count_policy']
+    if (set(policy) != {'phase', 'max_count_requests', 'max_generation_requests',
+                        'count_charge_microusd', 'count_charge_reference'}
+            or policy['phase'] not in {'preflight', 'pilot', 'full'}
+            or type(policy['count_charge_microusd']) is not int
+            or policy['count_charge_microusd'] < 0
+            or not isinstance(policy['count_charge_reference'], str)
+            or not policy['count_charge_reference'].strip()
+            or not _positive(policy['max_count_requests'])
+            or not _positive(policy['max_generation_requests'])):
+        raise PermissionError('explicit approved count pricing and request limits required')
+    unique_inputs = {count_id(row) for row in manifest['requests']}
+    limits = {'preflight': (1, 1, 10_000), 'pilot': (250, 1000, 2_000_000)}
+    if policy['phase'] in limits:
+        counts, generations, cap = limits[policy['phase']]
+        if (envelope['stage'] != 'pilot' or envelope['stage_cap_microusd'] > cap
+                or policy['max_count_requests'] > counts
+                or policy['max_generation_requests'] > generations):
+            raise PermissionError('preflight/pilot combined numeric envelope exceeded')
+    elif envelope['stage'] != 'full':
+        raise PermissionError('full count policy requires full scientific stage')
+    if (len(unique_inputs) > policy['max_count_requests']
+            or len(manifest['requests']) > policy['max_generation_requests']):
+        raise PermissionError('count/generation inventory exceeds approved envelope')
+
+
+def _count_inputs(root, manifest, envelope, authorization, path, state, *,
+                 runner, git_fn, key_reader, opener, clock, rows=None):
+    """Internal stage-lease operation: count exact API inputs, never infer encoding.
+
+    Endpoint schema: official Responses input_tokens/count API reference.
+    A separately approved fixed per-count charge (including explicit zero with
+    evidence) is required. Count and generation share spend/RPM/TPM accounting.
+    Unknown count outcomes retain reservations and stop; no automatic retries.
+    """
+    policy = envelope['count_policy']
+    counts = state['counts']
+    for row in manifest['requests'] if rows is None else rows:
+        identity = count_id(row)
+        if identity in counts:
+            record = counts[identity]
+            if (record['request_body'] != count_body(row)
+                    or record['status'] != 'completed'
+                    or type(record.get('input_tokens')) is not int
+                    or not 0 < record['input_tokens'] <= row['input_tokens_bound']
+                    or record.get('raw_response_sha256') != digest(record['raw_response'])
+                    or record['raw_response'].get('object') != 'response.input_tokens'
+                    or record['raw_response'].get('input_tokens') != record['input_tokens']):
+                raise PermissionError('saved input-count receipt drift')
+            continue
+        require_ready(root, envelope['stage'], runner)
+        now = clock()
+        _validate(root, manifest, envelope, authorization, now, git_fn)
+        reservation = policy['count_charge_microusd']
+        all_records = [*state['records'].values(), *counts.values()]
+        recent = [r for r in all_records
+                  if r.get('billable_this_stage', True) and now-r['submitted_at'] < 60]
+        if (len(counts) >= policy['max_count_requests']
+                or state['spent_microusd'] + state['reserved_microusd'] + reservation
+                > min(envelope['stage_cap_microusd'], envelope['chain_available_microusd'])
+                or len(recent) >= envelope['rpm']
+                or row['input_tokens_bound'] + sum(r['rate_tokens_reserved'] for r in recent)
+                > envelope['tpm']):
+            raise PermissionError('combined count/request/USD/RPM/TPM cap exhausted')
+        key = (key_reader or (lambda: os.environ['OPENAI_API_KEY']))()
+        if not isinstance(key, str) or not key.strip() or '\n' in key or '\r' in key:
+            raise PermissionError('valid external API key required')
+        body = count_body(row)
+        request = urllib.request.Request(COUNT_ENDPOINT, data=json.dumps(body).encode(),
+            headers={'Authorization':'Bearer '+key, 'Content-Type':'application/json'},
+            method='POST')
+        record = {'logical_id':identity, 'status':'ambiguous', 'attempt':1,
+                  'submitted_at':now, 'rate_tokens_reserved':row['input_tokens_bound'],
+                  'reservation_microusd':reservation, 'request_body':body}
+        counts[identity] = record
+        state['reserved_microusd'] += reservation
+        _save(path, state)
+        try:
+            with (opener or _open)(request, timeout=envelope['timeout_seconds']) as response:
+                record['headers'] = {k.lower():v for k,v in response.headers.items()
+                    if k.lower() == 'x-request-id' or k.lower().startswith('x-ratelimit-')}
+                record['http_status'] = response.status
+                raw_bytes = response.read(MAX_RESPONSE_BYTES+1)
+                if len(raw_bytes) > MAX_RESPONSE_BYTES:
+                    raise ValueError('count response exceeds bounded artifact size')
+                raw = json.loads(raw_bytes)
+                record['raw_response'] = raw
+                _save(path, state)
+                measured = raw.get('input_tokens')
+                if (raw.get('object') != 'response.input_tokens' or type(measured) is not int
+                        or not 0 < measured <= row['input_tokens_bound']):
+                    raise ValueError('actual count exceeds approved liability ceiling/schema')
+        except Exception as error:
+            if isinstance(error, urllib.error.HTTPError):
+                record['http_status'] = error.code
+                record['headers'] = {k.lower():v for k,v in error.headers.items()
+                    if k.lower() == 'x-request-id' or k.lower().startswith('x-ratelimit-')}
+                record['raw_error'] = redact_error(error.read(MAX_RESPONSE_BYTES)
+                    .decode('utf-8', errors='replace')).replace(key,'[REDACTED]')
+            record['error'] = redact_error(str(error)).replace(key,'[REDACTED]')
+            _save(path, state)
+            raise AmbiguousSubmission('count outcome requires explicit reconciliation') from error
+        record.update(status='completed', input_tokens=measured, cost_microusd=reservation,
+                      raw_response_sha256=digest(raw), billable_this_stage=True)
+        state['reserved_microusd'] -= reservation
+        state['spent_microusd'] += reservation
+        _save(path, state)
+
+
+def import_prior_successes(manifest, envelope, prior):
+    """Reuse every overlapping successful pilot candidate, irrespective of score.
+
+    Current full-stage LAUNCH binds exact historical manifest/envelope/auth/ledger
+    hashes. Preserve raw provider provenance and historical cost; newly billable
+    cost is zero. No failed/incomplete/unknown result is imported or resubmitted
+    implicitly. Full N/k still comes from Gate C/D18 and full-stage readiness.
+    """
+    if envelope.get('stage') != 'full' or set(prior) != {
+            'manifest', 'envelope', 'authorization', 'state'}:
+        raise PermissionError('explicit full stage and complete frozen pilot provenance required')
+    expected = {key+'_sha256': digest(value) for key,value in prior.items()}
+    if envelope.get('reuse_source') != expected:
+        raise PermissionError('exact historical pilot source hashes require full-stage approval')
+    old_manifest, old_envelope = prior['manifest'], prior['envelope']
+    old_auth, old_state = prior['authorization'], prior['state']
+    if (old_envelope.get('stage') != 'pilot'
+            or old_envelope.get('manifest_sha256') != digest(old_manifest)
+            or old_envelope.get('settings_sha256') != digest(SETTINGS)
+            or old_auth.get('request_sha256') != digest(old_envelope)
+            or old_state.get('binding_sha256') != digest(
+                {'envelope':old_envelope, 'authorization':old_auth})
+            or old_state.get('reserved_microusd') != 0
+            or any(r['status'] in {'ambiguous','incident'}
+                   for r in old_state['records'].values())):
+        raise PermissionError('historical pilot bindings/liabilities do not reconcile')
+    subject = digest(old_envelope)
+    humans = old_auth.get('human_authorizations', {})
+    if old_auth.get('stage') != 'LAUNCH' or set(humans) != {'rayyan', 'rija'}:
+        raise PermissionError('historical pilot must retain both genuine LAUNCH records')
+    for human, approval in humans.items():
+        if (approval.get('human') != human or approval.get('stage') != 'LAUNCH'
+                or approval.get('subject_sha256') != subject or not approval.get('reference')
+                or not re.fullmatch(r'[a-f0-9]{64}', approval.get('record_sha256', ''))):
+            raise PermissionError('historical human authorization provenance drift')
+    old_counts = old_state.get('counts', {})
+    if (any(record['status'] != 'completed' for record in old_counts.values())
+            or old_state.get('spent_microusd') != sum(r.get('cost_microusd', 0)
+                for r in [*old_state['records'].values(), *old_counts.values()])):
+        raise PermissionError('historical stage costs/count receipts do not reconcile')
+    prior_rows = {candidate_id(row):row for row in old_manifest['requests']}
+    imported, counts = {}, {}
+    for target in manifest['requests']:
+        source = prior_rows.get(candidate_id(target))
+        if source is None:
+            continue
+        record = old_state['records'].get(source['logical_id'])
+        if record is None:
+            continue
+        if record['status'] != 'completed':
+            raise PermissionError(
+                'prior terminal non-success needs separate reviewed retry authority')
+        if (record.get('logical_id') != source['logical_id']
+                or record['request_body'].get('metadata', {}).get('logical_id')
+                != source['logical_id']
+                or record['request_body'].get('metadata', {}).get('stage_sha256')
+                != digest(old_envelope)):
+            raise PermissionError('historical logical candidate/stage metadata drift')
+        body = {k:v for k,v in record['request_body'].items() if k != 'metadata'}
+        if body != source['body'] or body != target['body']:
+            raise PermissionError('historical request body/model/candidate provenance drift')
+        parsed = _parse(record['raw_response'], source['logical_id'], record['headers'],
+                        record['reservation_microusd'], old_envelope,
+                        source['input_tokens_bound'])
+        if any(record.get(k) != parsed[k] for k in (
+                'response_id','status','text','usage','cost_microusd')):
+            raise PermissionError('historical provider receipt does not reproduce saved success')
+        result = copy.deepcopy(record)
+        result.update(logical_id=target['logical_id'], billable_this_stage=False,
+                      cost_microusd=0, submitted_at=0, rate_tokens_reserved=0,
+                      prior_cost_microusd=record['cost_microusd'],
+                      prior_usage=copy.deepcopy(record['usage']),
+                      reused_from={'state_sha256':digest(old_state),
+                                   'logical_id':source['logical_id'],
+                                   'raw_response_sha256':digest(record['raw_response'])})
+        imported[target['logical_id']] = result
+        identity = count_id(target)
+        receipt = old_state.get('counts',{}).get(identity)
+        if receipt is not None:
+            if receipt['status'] != 'completed' or receipt['request_body'] != count_body(target):
+                raise PermissionError('historical input-count receipt drift')
+            counts[identity] = {**copy.deepcopy(receipt), 'cost_microusd':0,
+                'prior_cost_microusd':receipt['cost_microusd'], 'submitted_at':0,
+                'rate_tokens_reserved':0, 'billable_this_stage':False}
+    return imported, counts
