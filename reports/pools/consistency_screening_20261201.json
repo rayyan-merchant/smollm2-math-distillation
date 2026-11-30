@@ -1,0 +1,28 @@
+{
+  "human": {
+    "screened": 6973,
+    "counts": {
+      "no_flag": 5444,
+      "wrong_equation": 1384,
+      "final_answer_not_in_working": 166
+    }
+  },
+  "omi2": {
+    "screened": 13760,
+    "counts": {
+      "no_flag": 12488,
+      "wrong_equation": 1260,
+      "loop": 11,
+      "final_answer_not_in_working": 2
+    }
+  },
+  "teacher_pilot": {
+    "screened": 935,
+    "counts": {
+      "wrong_equation": 16,
+      "final_answer_not_in_working": 311,
+      "loop": 252,
+      "no_flag": 467
+    }
+  }
+}
