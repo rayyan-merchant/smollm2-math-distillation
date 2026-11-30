@@ -24,8 +24,9 @@
     "docs/owner_fixes/pr41_conflict_resolution_20261130.patch": "e78246dc2f6826ef4406726bd41d8ade3935d7c0bf92a10ee25980fc65a70dbf",
     "docs/owner_fixes/pr41_resolution_instructions_20261130.md": "b9ac9b1496641963ffecb25e9c8233a2f3154b1e7e3ca320a47f7a2050d8c3fb",
     "docs/owner_fixes/pr52_d21_c3_native_sampling_20261130.patch": "e2028cbc6eb1becebe06fd2864b077fdee88a36c5f85115e18e3a4799b8fd5c5",
-    "docs/owner_fixes/pr52_combined_recovery_instructions_20261130.md": "93d6efbfd8c50e5353ded0b4b007f2c1f9e93bf9070a8cc6ef4eab5c616ca158",
-    "docs/owner_fixes/pr52_combined_recovery_integration_20261130.patch": "81de52740ca1b45271a6e70901f440af7a2191269657dbd5e3fd2c1b3b9280d6"
+    "docs/owner_fixes/pr52_combined_recovery_instructions_20261130.md": "fac2de0fca12626ad416c5088952d4bb657b8313baa00708b139aa5a119d7e19",
+    "docs/owner_fixes/pr52_combined_recovery_integration_20261130.patch": "81de52740ca1b45271a6e70901f440af7a2191269657dbd5e3fd2c1b3b9280d6",
+    "docs/owner_fixes/pr52_combined_recovery_test_evidence_20261130.json": "27f307c84210839a748cd001fc649a3acf28cb12e06194bd8358970a84b25051"
   },
   "combined_integration": {
     "patch": "docs/owner_fixes/pr52_combined_recovery_integration_20261130.patch",
