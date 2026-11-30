@@ -1253,3 +1253,12 @@ still unapplied despite proposal48 merge. D21 remainsTBD. Found concrete replay
 controller gap (pilot/T2.10-only guards) before any attempted qualification.
 No new repeated labels, scorer, prompt search, Study02 or T2.6 qualification.
 Evidence results/runs/accelerated-rija-execution-20261130.json.
+
+
+## 2026-11-30 T5.3 owner integration
+
+Applied the exact supplied conflict-resolution aid after rebase onto adopted main;
+preserved both progress sections and all reporting/error-analysis tests. 126 synthetic
+statistics/report/error-analysis tests passed, changed-file Ruff and ownership passed.
+No duplicate top-level tests. Production T5.3 stays partial pending HO-19/20/21;
+no actual final-result read, report generation, GPU or API execution.
