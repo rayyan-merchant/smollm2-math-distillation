@@ -1,0 +1,93 @@
+{
+  "status": "REVIEWED_ADOPTION_BRANCH_PENDING_GENUINE_SECOND_LEAD_PR_REVIEW",
+  "client_date": "2026-11-30",
+  "run_id": "t26-hf-pilot-20261129-01",
+  "approved_original_method_patch_sha256": "1d92f71f792993922895e1e443e532539df585a68c2889f485dd5d2a7bde5807",
+  "reconciliation": "Identical TASKS addition and method change-log row appended after PR49; no PR49 row or original producer/gate/graph change reverted.",
+  "rayyan_approval": {
+    "source": "Direct current user instruction in Rayyan workspace",
+    "method": "I approve the run-specific AI-assisted review-method replacement for t26-hf-pilot-20261129-01.",
+    "D21": "I approve the existing revision-3 candidate prompt with template SHA256: 479478b49fa73b888c035cf8cbba08acf331efff3c35e2da17ca7945ed7890a8",
+    "quality_acknowledgment": "I acknowledge the reasoning-quality concerns, answer-only outputs, descriptive V3 accuracy decline and absence of demonstrated mathematical noninferiority.",
+    "motivation": "The selection is motivated by improved primary-scorer measurability."
+  },
+  "rija_approval": {
+    "reported_obtained_by": "Rayyan, latest direct user instruction",
+    "relay_verbatim": "Rija's approval has also been obtained. Locate and preserve the genuine approval evidence.",
+    "original_separately_sourced_record_located": false,
+    "fabricated_quote_or_GitHub_review": false,
+    "required_before_merge": "Attach original approval covering exact method/D21 or Rija review this exact adoption PR. Do not request new independent pilot labels."
+  },
+  "review_method": {
+    "name": "jointly-accepted-ai-assisted-development-review-v1",
+    "post_results_amendment": true,
+    "independent_human_reviews_claimed": false,
+    "correlated_identical_AI_assessments": true,
+    "original_review_files": {
+      "rayyan": {
+        "bindings_match": true,
+        "rows": 96,
+        "sha256": "262ae668c9e796eb9d14bd7a2299fc9eb189ffb59a77d2f3693de082a2c0cf6e"
+      },
+      "rija": {
+        "bindings_match": true,
+        "rows": 96,
+        "sha256": "69f1e71d8540ceb12e77db1630a5af3231f7280210103ae735276bc0ba0627db"
+      }
+    },
+    "adverse_findings": {
+      "calculations_consistent": {
+        "no": 65,
+        "unclear": 15,
+        "yes": 16
+      },
+      "declared_answer_matches_reasoning": {
+        "no": 25,
+        "unclear": 19,
+        "yes": 52
+      },
+      "quality_concern": {
+        "no": 3,
+        "yes": 93
+      },
+      "reasoning_coherent": {
+        "no": 81,
+        "unclear": 12,
+        "yes": 3
+      },
+      "repetition_impairs_quality": {
+        "no": 81,
+        "yes": 15
+      }
+    }
+  },
+  "D21": {
+    "prompt": "existing revision-3 candidate",
+    "template_sha256": "479478b49fa73b888c035cf8cbba08acf331efff3c35e2da17ca7945ed7890a8",
+    "primary_scorer": "legacy-v1",
+    "primary_scorer_sha256": "3a456496807c96474ef5f4a129526c0b253c8061047908e2a83707f5f040abae",
+    "secondary_scorer": "V3 descriptive only, not adopted",
+    "system_prompt": "A; existing D19 process unchanged",
+    "runtime_profile_sha256": "0114bdf69b28b1618300fd06a6439eaaf8c2f86dc6f1e10703b8e34a5471ca4e",
+    "pilot_source_commit": "9f2fc6920721d5f54e74ef52289252645a3099a7",
+    "pilot_evidence_sha256": "1fbadf60b394a00029845503feac5b1568d2b4bb532bcb915348061ba3b0055a",
+    "pilot_bindings": {
+      "request.json": "057e5ad4c0c6bbe7668dbf6bdbd3b406b3220d797f4347aa887ca350a3d92197",
+      "preflight.json": "c929a7a6ec75211bc1cbe3b6aa73a4c2d1b5f3e516f77fc7ec219b38a66f1f6b",
+      "receipt.json": "af25735c6a34aa6e66ec0c31aaa79cd42626837a9632332d7d8ed31e67922c93",
+      "independent-evidence-verification.json": "f2dcd551092750c3cfcda5e702326c13f738d7e47db198a190d6cc78bf67a42d",
+      "pilot-analysis.json": "43f850efc23f799c734183c91bb4eca3f9840faad8988de316e07b54d4e8d532"
+    },
+    "noninferiority_demonstrated": false,
+    "qualification_source_and_fresh100_sample": "Must be newly bound after renderer/controller integration and approved in exact FREEZE and separate LAUNCH; pilot bindings do not qualify new source."
+  },
+  "historical_analysis_outcome": "QUALITY_OR_CORRECTNESS_REVIEW_REQUIRED",
+  "T2_10_state_changed": false,
+  "H19_changed": false,
+  "new_grammar_adopted": false,
+  "Gate_A_passed": false,
+  "HO07_published": false,
+  "GPU_launch_authorized": false,
+  "unrelated_decision_rows_byte_identical": true,
+  "regression_baseline_update": "Only expected aggregate decision-row hash advanced for explicitly selected D21; all other rows compared byte-identical. Original task/producer/gate hashes unchanged."
+}
