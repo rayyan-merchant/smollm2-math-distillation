@@ -1310,3 +1310,15 @@ metadata and updated the old inactive-policy fixture for the now-adopted policy.
 Official Gate A six checks passed;697 tests/zero skips,122.99s. New source logic,
 prompt/scorer development, V3 adoption and historical T2.6 pass are not claimed.
 Gate signature/tag, review/integration and HO07 publication/acknowledgment remain.
+
+
+## 2026-11-30 Gate A signature/tag and HO07 publication
+
+Rayyan formally approved exact PR57/6b1f5bc in the conversation; merged02afcf3.
+Rija explicitly authorized her own signature, gate-a-passed tag and publication.
+Official gate.py sign/tag recorded Rija only; annotated tag points0c091028.
+Official handoff.py publish set HO07 READY after all prerequisites, main artifacts
+and gate checks passed. All15 hashes verify; Rayyan consumer acknowledgment is
+separate and remains pending. Authority and generated publication metadata are
+recorded under results/runs/t27-gate-ho07-*.json. No new GPU/API run, final-test
+access, Rayyan signature or consumer acknowledgment is fabricated.
