@@ -1287,3 +1287,26 @@ progress sections. Rayyan final PR52 source review/merge remains required before
 source-bound T2.11 preflight/FREEZE; separate LAUNCH is still required.
 Known exposure union148 verified,352 validation questions remain eligible; no fresh
 qualification sample selected. No new GPU/API job, final-test read or HO07 publication.
+
+
+## 2026-11-30 T2.11 / H19 / T2.7 — canonical qualification and acceptance
+
+Merged jointly approved PR54/1893c54 and owner integration PR52/dd6bd72;
+state-only PR56/19250fa recorded authorized qualification start. Fresh100 IDs
+exclude all148 previous generation exposures including48 pilot questions.
+Genuine renewed compact FREEZE and separate LAUNCH preserved with exact hashes.
+Two HTTP400 requests created no job; confirmed Kaggle1MB limit, compacted only
+transport using standard sparse Git retaining every bound runtime/coordination
+file and genuine tag.861128-byte code accepted as one private saved version1.
+Worker200/200 records,100/100 exact token pairs,50 calls/1 model/51 seed resets;
+all controller/runtime/cache/input/mask/order/EOS evidence verified before gold.
+Legacy primary80/100 numeric,7/100 correct,8 truncations; V3 descriptive41/100
+numeric,2/100 correct. Raw internal V2 diagnostic is separately labeled, never
+misrepresented as V3. Actual worker589.438s, bootstrap609.254s, settled account
+quota614.535s,zero reserved/resources released; no new paid resource/final test.
+Both humans genuinely accepted H19 NO_NEW_GRAMMAR in call5c395517; old scorer
+3a456496 and MATH500 semantics unchanged. Activated only approved D21 policy
+metadata and updated the old inactive-policy fixture for the now-adopted policy.
+Official Gate A six checks passed;697 tests/zero skips,122.99s. New source logic,
+prompt/scorer development, V3 adoption and historical T2.6 pass are not claimed.
+Gate signature/tag, review/integration and HO07 publication/acknowledgment remain.

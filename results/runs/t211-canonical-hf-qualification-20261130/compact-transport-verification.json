@@ -1,0 +1,31 @@
+{
+  "same_exact_commit": "19250fa056f73a109bd0bb103329fbdc0b789609",
+  "all_frozen_source_files_coordination_and_tags_match": true,
+  "git_status_clean": true,
+  "method": "standard shallow blob-filtered clone and non-cone sparse checkout; all runtime src/configs and all coordination inputs retained; only exact bound documentation/authority records included",
+  "sparse_patterns": [
+    "/src/",
+    "/configs/",
+    "/scripts/coord/",
+    "/state/tasks/",
+    "/gates/",
+    "/handoffs/",
+    "/blockers/",
+    "/tasks.yaml",
+    "/DECISIONS.md",
+    "/OWNERS.yaml",
+    "/.gitignore",
+    "/.gitattributes",
+    "/docs/t26_gate_a_v2_proposed.md",
+    "/docs/t26_canonical_hf_v1_proposed.md",
+    "/results/runs/t210-d21-adoption-authority-20261130.json"
+  ],
+  "old_archive_bytes": 2505327,
+  "compact_archive_bytes": 596585,
+  "estimated_wrapper_bytes": 861116,
+  "server_limit": 1000000,
+  "source_archive_sha256": "7f695a25c3b02f51171cae70ba2728b6cc4e74bd537d0b4ef914738a03c2deea",
+  "uploaded": false,
+  "archive_extracted_using_unchanged_bootstrap": true,
+  "clean_git_status_with_network_protocols_disabled": true
+}

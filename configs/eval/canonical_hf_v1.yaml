@@ -1,13 +1,17 @@
 schema_version: 1
-status: PROPOSED_NOT_ACTIVE
+status: APPROVED
 protocol: tinymath-hf-canonical-v1
 engine: hf
-prompt_version: null  # D21: original-v1 or natural-language-r3
-scorer_version: null  # D21: legacy-v1 or explicit-numeric-v2
+prompt_version: natural-language-r3  # jointly adopted D21, PR54
+scorer_version: legacy-v1  # unchanged production scorer; V3 descriptive only
 system: default
-approvals: {rija: null, rayyan: null}
-decisions: {D20: null, D21: null}
-new_grammar_review: null  # independent_confirmation or no_new_grammar
+approvals:
+  rija: https://github.com/rayyan-merchant/smollm2-math-distillation/pull/54#pullrequestreview-6110703483
+  rayyan: results/runs/t210-d21-adoption-authority-20261130.json#rayyan_approval
+decisions:
+  D20: results/runs/t26-D20-joint-approval-20261127.json
+  D21: results/runs/t210-d21-adoption-authority-20261130.json
+new_grammar_review: no_new_grammar  # results/runs/h19-no-new-grammar-20261130.json
 templates:
   original-v1: |-
     Solve the following math problem. Reason step by step, then give the final numerical answer in the form \boxed{answer}.

@@ -1,0 +1,28 @@
+{
+  "approvals": {
+    "rayyan": "Genuine separate compact-package LAUNCH relayed in request_user_input_async call_bb58907fbc74426089130d4291296b0e question0; compact-runtime/approvals/LAUNCH-joint.json",
+    "rija": "Genuine separate compact-package LAUNCH relayed in request_user_input_async call_bb58907fbc74426089130d4291296b0e question0; compact-runtime/approvals/LAUNCH-joint.json"
+  },
+  "controller_boundary": "controller-verified-ho06-v1",
+  "controller_preflight_sha256": "78808703dcc5e7aa11b8d06d13450534ccac885d1b3a2813ad021f8206d7dc1a",
+  "freeze_sha256": "d1f69427747a76566e965c00ba10288de03c4fbf739fbec3a2687acf435b139a",
+  "human_authorizations": {
+    "rayyan": {
+      "human": "rayyan",
+      "record_sha256": "16e009b0e81e958dc7cfcf677bb5d3fef5ba5e98f0e91594cce4cc56f12b1539",
+      "reference": "Genuine separate compact-package LAUNCH relayed in request_user_input_async call_bb58907fbc74426089130d4291296b0e question0; compact-runtime/approvals/LAUNCH-joint.json",
+      "stage": "LAUNCH",
+      "subject_sha256": "d1f69427747a76566e965c00ba10288de03c4fbf739fbec3a2687acf435b139a"
+    },
+    "rija": {
+      "human": "rija",
+      "record_sha256": "16e009b0e81e958dc7cfcf677bb5d3fef5ba5e98f0e91594cce4cc56f12b1539",
+      "reference": "Genuine separate compact-package LAUNCH relayed in request_user_input_async call_bb58907fbc74426089130d4291296b0e question0; compact-runtime/approvals/LAUNCH-joint.json",
+      "stage": "LAUNCH",
+      "subject_sha256": "d1f69427747a76566e965c00ba10288de03c4fbf739fbec3a2687acf435b139a"
+    }
+  },
+  "request_sha256": "a4c9b8d6e0bbaaeebc05c036c0fd9015fe5a1f68f4bb677a020826be585c34ac",
+  "run_id": "t26-hf-qualification-20261130-01",
+  "stage": "LAUNCH"
+}

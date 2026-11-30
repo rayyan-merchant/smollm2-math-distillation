@@ -2835,10 +2835,12 @@ def test_pilot_secondary_correctness_harm_prevents_adoption_recommendation():
     assert result["secondary_correctness_harm"] and not result["noninferiority_demonstrated"]
 
 
-def test_gate_v2_remains_inactive_and_preserves_exact_prompt_versions():
+def test_gate_v2_rejects_proposed_fixture_and_preserves_exact_prompt_versions():
     from tinymath.eval.gate_a_v2 import validate_policy
 
     cfg = load_yaml(evaluator.ROOT / "configs/eval/canonical_hf_v1.yaml")
+    # Retain the inactive-policy regression after genuine D21 adoption.
+    cfg["status"] = "PROPOSED_NOT_ACTIVE"
     validate_policy(cfg)
     with pytest.raises(PermissionError):
         validate_policy(cfg, require_active=True)
@@ -3226,3 +3228,13 @@ def test_pilot_controller_receipt_schema_remains_unchanged(controller_fixture):
     f.receipt["task"] = "T2.11"
     with pytest.raises(ValueError):
         hp.validate_controller_receipt_bindings(f.request, f.receipt)
+
+
+def test_gate_v2_adopted_policy_declares_the_already_qualified_selection():
+    from tinymath.eval.gate_a_v2 import validate_policy
+
+    cfg = load_yaml(evaluator.ROOT / "configs/eval/canonical_hf_v1.yaml")
+    validate_policy(cfg, require_active=True)
+    assert cfg["prompt_version"] == "natural-language-r3"
+    assert cfg["scorer_version"] == "legacy-v1"
+    assert cfg["new_grammar_review"] == "no_new_grammar"
