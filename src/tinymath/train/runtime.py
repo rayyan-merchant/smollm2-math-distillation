@@ -1,7 +1,6 @@
 """Deferred Kaggle SFT execution: import heavy libraries only after readiness.
 
-CPU fixture checks do not qualify this backend. Actual rendering integration,
-20-step dry run and ten-example overfit remain blocked by HO-07 and D19.
+Actual qualification uses the accepted renderer in a bounded dry run and overfit run.
 """
 
 import hashlib
@@ -311,9 +310,32 @@ def run_training(args, config, root):
     if not math.isfinite(result.training_loss):
         raise ValueError("non-finite training loss")
     if acceptance:
-        final_loss = trainer.evaluate(eval_dataset=dataset)["eval_loss"]
+        trainer.model.eval()
+        loss_sum = 0.0
+        supervised = 0
+        device = next(trainer.model.parameters()).device
+        with torch.no_grad(), trainer.compute_loss_context_manager():
+            for example in prepared:
+                batch = {key: value.to(device) for key, value in collator([example]).items()}
+                count = int((batch["labels"][:, 1:] != -100).sum().item())
+                if not count:
+                    raise ValueError("qualification example has no supervised target tokens")
+                loss = trainer.model(**batch).loss
+                loss_sum += float(loss.item()) * count
+                supervised += count
+        final_loss = loss_sum / supervised
         if not math.isfinite(final_loss) or trainer.state.global_step != kwargs["max_steps"]:
             raise ValueError("synthetic acceptance did not finish all requested steps")
+        checkpoint = out / "qualification-checkpoint"
+        trainer.save_model(str(checkpoint))
+        write_checkpoint_receipt(checkpoint, tokenizer, metadata)
+        from safetensors import safe_open
+
+        weights = sorted(checkpoint.glob("*.safetensors"))
+        for weight in weights:
+            with safe_open(weight, framework="pt", device="cpu") as saved:
+                if not saved.keys():
+                    raise ValueError("qualification checkpoint has no weights")
         torch.cuda.synchronize()
         wall = time.monotonic() - started
         if wall > args.max_wall_seconds:
@@ -322,6 +344,8 @@ def run_training(args, config, root):
             **metadata,
             "global_steps": trainer.state.global_step,
             "final_synthetic_loss": final_loss,
+            "supervised_tokens": supervised,
+            "checkpoint_weight_sha256": {p.name: sha256_file(p) for p in weights},
             "wall_time_s": wall,
             "gpu_hours_physical": wall * len(physical) / 3600,
             "near_zero_threshold": args.near_zero_loss,
