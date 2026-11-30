@@ -1,0 +1,84 @@
+{
+  "status": "MACOS_CPU_VERIFICATION_COMPLETE",
+  "before": {
+    "before": {
+      "producer_input": "c4c8041600302ea7ede9b2e52997926b47d9643b641ec477d53ad7f21fd98af1",
+      "producer_manifest": "e36388b301f9ade92d2d60b91ac18a8504aa28fff541275602db0f32f6c2dd2a",
+      "processing_script": "d4dc4b7ef78c74ae9ec3a28180ea12324171d7109d2a64ae2031334741b1b6ab",
+      "accepted_scorer": "3a456496807c96474ef5f4a129526c0b253c8061047908e2a83707f5f040abae"
+    },
+    "source_commit": "7e9958c2699392088a5dd826dbe2d954d92543fd",
+    "versions": {
+      "math-verify": "0.9.0",
+      "sympy": "1.14.0",
+      "transformers": "5.20.2",
+      "tokenizers": "0.23.3"
+    },
+    "scope": "Rija macOS CPU execution assisting Rayyan; unchanged producer pipeline; not human acceptance or task completion"
+  },
+  "after": {
+    "producer_input": "c4c8041600302ea7ede9b2e52997926b47d9643b641ec477d53ad7f21fd98af1",
+    "producer_manifest": "e36388b301f9ade92d2d60b91ac18a8504aa28fff541275602db0f32f6c2dd2a",
+    "processing_script": "d4dc4b7ef78c74ae9ec3a28180ea12324171d7109d2a64ae2031334741b1b6ab",
+    "accepted_scorer": "3a456496807c96474ef5f4a129526c0b253c8061047908e2a83707f5f040abae"
+  },
+  "all_hashes_unchanged": true,
+  "report": {
+    "accepted_training_pool": false,
+    "cap_tokens": null,
+    "human_review_complete": false,
+    "input_manifest_sha256": "e36388b301f9ade92d2d60b91ac18a8504aa28fff541275602db0f32f6c2dd2a",
+    "input_path": "data/pools/human_train.jsonl",
+    "input_rows": 6973,
+    "input_sha256": "c4c8041600302ea7ede9b2e52997926b47d9643b641ec477d53ad7f21fd98af1",
+    "output_rows": 6973,
+    "reasons": {
+      "correct": 6973
+    },
+    "rendered_prompt_tokens": 955512,
+    "scope": "production_cpu_intermediate",
+    "source": "human",
+    "student_revision": "a10cc1512eabd3dde888204e902eca88bddb4951",
+    "task": "T3.6"
+  },
+  "output_manifest_sha256": "ac7cf240890a6ce131ae1a5e6a89db57a23c406d201c3c09bd40d6616f86353b",
+  "report_sha256": "86b8eea8c0146b7fb04940e2507d0eaa6e8066928691d6a3ab4760bee00ce90f",
+  "scope": "Intermediate producer verification only, not accepted/frozen training pool",
+  "windows_failure_cause": "Not established: Windows failed run recorded neither mismatched file nor final hash; do not infer multiprocessing caused the hash mismatch.",
+  "private_transfer": {
+    "revision": "747880b4719c9a8547a1eb67a609a3506714d418",
+    "repo": "tinymath-research/tinymath-data",
+    "path": "transfers/rija-human-verification-results-20261201"
+  },
+  "private_transfer_all_files_downloaded_and_hash_verified": true,
+  "transfer_manifest": {
+    "files": [
+      {
+        "path": "output/records.jsonl",
+        "sha256": "9ce42dd84958f4457e51c4853d6f4e7b72512e8eca5cd7a7f1dc9497d50e3b90",
+        "bytes": 5970222
+      },
+      {
+        "path": "output/MANIFEST.json",
+        "sha256": "ac7cf240890a6ce131ae1a5e6a89db57a23c406d201c3c09bd40d6616f86353b",
+        "bytes": 334
+      },
+      {
+        "path": "output/report.json",
+        "sha256": "86b8eea8c0146b7fb04940e2507d0eaa6e8066928691d6a3ab4760bee00ce90f",
+        "bytes": 591
+      },
+      {
+        "path": "before.json",
+        "sha256": "fcce5e33f0f0d2437a58006efc9735b3a33aeb7723674258299806a11292af53",
+        "bytes": 705
+      },
+      {
+        "path": "verification-evidence.json",
+        "sha256": "d8d6f9c2f0ea394d00821b455cd85b1b75840f38293df40e25769f6572419a30",
+        "bytes": 2295
+      }
+    ],
+    "scope": "private intermediate verification, not accepted/frozen pool"
+  }
+}

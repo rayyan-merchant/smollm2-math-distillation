@@ -1386,3 +1386,24 @@ refuses absent five HO16 trained-checkpoint handoffs. Recorded actual upstream
 blocker and partial state; preserve D15 and execution approvals. Evidence:
 results/runs/verifier-acceptance-20261201.json. Rayyan can proceed with training
 acceptance under its own genuine stage approvals; D19 is no longer pending.
+
+## 2026-12-01 Private data outputs delivered; original OMI2 recovered
+
+Explicit user-authorized private HF human transfer completed revision747880b;
+row-level records6973/6973 correct plus manifests/reports downloaded back and
+hash-verified. Recovered original OMI2 export from ingestion worktree, exact
+c7a4cbbf hash,13776 candidates/6930 train questions; no reconstruction. Unchanged
+producer CPU verification:13760 correct,16 incorrect; input/manifest/scorer hashes
+unchanged. Explicit private OMI2 upload approval obtained after automatic review
+required exact payload/destination consent; transfer revision98bb303 and all six
+files downloaded back/hash-verified. Intermediate artifacts only, no pool freeze.
+Rayyan sent pinned row-level references/hashes in PR64 comment7293169107 and
+asked to stop duplicate reconstruction. Sparse Git/xz/base85 recipe and actual
+955605-byte notebook proof sent PR65 comment7293186166; no new GPU diagnostic.
+H17h recovered older107-test-pair queue rejected as substitute for approved104
+queue; broader retrieval rejected by auto-review scope. Requested minimal
+question-only104-pair projection, preserving default exclusions and all human
+decisions. H17h remains unfinished; no gold access/labels invented.
+Prepared actual T2.8 report sections separately, commit3409f04; data acceptance
+and D7/D18 review handoffs on this branch. No main merge or active teacher-source
+change, no repeated verifier tests, no GPU/API generation.
