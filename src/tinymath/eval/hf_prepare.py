@@ -69,14 +69,28 @@ def coordination_snapshot(root: Path) -> dict:
     }
 
 
+def _controller_scope(request: dict) -> tuple[str, tuple[str, ...]]:
+    """Only existing pilot and fixed-condition replay tasks use this boundary."""
+    validate_request(request)
+    if request["bindings"].get("controller_boundary") != CONTROLLER_BOUNDARY:
+        raise ValueError("unapproved controller boundary")
+    if request["kind"] == "pilot":
+        return "T2.10", ("HO-06",)
+    return "T2.11", ("HO-04", "HO-06")
+
+
+def _controller_checks(request: dict) -> tuple:
+    task, handoffs = _controller_scope(request)
+    return (("check_ready.py", [task]), *(
+        ("handoff.py", ["verify", hid]) for hid in handoffs
+    ))
+
+
 def _controller_evidence(root: Path, request: dict) -> dict:
     """Run real owner checks, with no skip flag, replacement files or gold export."""
     import yaml
 
-    validate_request(request)
-    if (request["kind"] != "pilot"
-        or request["bindings"].get("controller_boundary") != CONTROLLER_BOUNDARY):
-        raise ValueError("controller boundary is approved for T2.10 pilot only")
+    _, handoffs = _controller_scope(request)
     lead = os.environ.get("TINYMATH_LEAD") or (root / ".lead").read_text().strip()
     if lead != "rija" or os.environ.get("TINYMATH_SKIP_FETCH"):
         raise PermissionError("actual Rija controller without skip-fetch required")
@@ -94,8 +108,7 @@ def _controller_evidence(root: Path, request: dict) -> dict:
     env = {**os.environ, "TINYMATH_LEAD": "rija", "TINYMATH_ROOT": str(root),
            "PYTHONDONTWRITEBYTECODE": "1"}
     commands = []
-    for script, arguments in (("check_ready.py", ["T2.10"]),
-                              ("handoff.py", ["verify", "HO-06"])):
+    for script, arguments in _controller_checks(request):
         result = subprocess.run(
             [sys.executable, str(root / "scripts/coord" / script), *arguments],
             cwd=root, env=env, capture_output=True, text=True, timeout=120, check=True,
@@ -107,12 +120,14 @@ def _controller_evidence(root: Path, request: dict) -> dict:
         or commit != _git(root, "rev-parse", "origin/main")):
         raise ValueError("coordination changed during official verification")
     # References only: the scripts, not this parser, establish artifact usability.
-    text = (root / "handoffs/HO-06.md").read_text()
-    meta = yaml.safe_load(text.split("---", 2)[1])
-    if meta.get("status") != "READY" or not meta.get("acked_by", {}).get("rija"):
-        raise ValueError("genuine published and acknowledged HO-06 required")
-    return {"source_commit": commit, "coordination": after, "checks": commands,
-            "HO06_record_sha256": file_hash(root / "handoffs/HO-06.md")}
+    records = {}
+    for hid in handoffs:
+        path = root / f"handoffs/{hid}.md"
+        meta = yaml.safe_load(path.read_text().split("---", 2)[1])
+        if meta.get("status") != "READY" or not meta.get("acked_by", {}).get("rija"):
+            raise ValueError(f"genuine published and acknowledged {hid} required")
+        records[hid.replace("-", "") + "_record_sha256"] = file_hash(path)
+    return {"source_commit": commit, "coordination": after, "checks": commands, **records}
 
 
 def controller_preflight(request: dict, run_id: str, *, root: Path = ROOT) -> dict:
@@ -120,7 +135,7 @@ def controller_preflight(request: dict, run_id: str, *, root: Path = ROOT) -> di
     if not isinstance(run_id, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,99}", run_id):
         raise ValueError("one safe named run required")
     return {
-        "boundary": CONTROLLER_BOUNDARY, "task": "T2.10", "run_id": run_id,
+        "boundary": CONTROLLER_BOUNDARY, "task": _controller_scope(request)[0], "run_id": run_id,
         "request_sha256": digest(request),
         "sample_sha256": request["bindings"]["sample_manifest_sha256"],
         "evidence": _controller_evidence(Path(root), request),
@@ -132,7 +147,9 @@ def validate_controller_preflight(request: dict, receipt: dict, *, root: Path = 
     validate_controller_receipt_bindings(request, receipt)
     evidence = receipt["evidence"]
     if (evidence["coordination"] != coordination_snapshot(Path(root))
-        or evidence["HO06_record_sha256"] != file_hash(Path(root) / "handoffs/HO-06.md")):
+        or any(evidence[hid.replace("-", "") + "_record_sha256"]
+               != file_hash(Path(root) / f"handoffs/{hid}.md")
+               for hid in _controller_scope(request)[1])):
         raise ValueError("controller source/coordination membership or hashes differ")
 
 
@@ -142,31 +159,33 @@ def validate_controller_receipt_bindings(request: dict, receipt: dict) -> None:
     Post-run analysis binds the exact approved snapshot; it must not demand that
     live coordination or tags remain unchanged after the authorized run.
     """
-    validate_request(request)
+    task, handoffs = _controller_scope(request)
     if set(receipt) != {"boundary", "task", "run_id", "request_sha256", "sample_sha256",
                         "evidence"}:
         raise ValueError("strict text-free controller receipt required")
     if (
-        receipt["boundary"] != CONTROLLER_BOUNDARY or receipt["task"] != "T2.10"
+        receipt["boundary"] != CONTROLLER_BOUNDARY or receipt["task"] != task
         or request["bindings"].get("controller_boundary") != CONTROLLER_BOUNDARY
-        or request["kind"] != "pilot" or receipt["request_sha256"] != digest(request)
+        or receipt["request_sha256"] != digest(request)
         or receipt["sample_sha256"] != request["bindings"]["sample_manifest_sha256"]
         or not isinstance(receipt["run_id"], str)
         or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,99}", receipt["run_id"])
     ):
         raise ValueError("controller boundary/request/sample/run mismatch")
     evidence = receipt["evidence"]
-    if set(evidence) != {"source_commit", "coordination", "checks", "HO06_record_sha256"}:
+    record_keys = {hid.replace("-", "") + "_record_sha256" for hid in handoffs}
+    if set(evidence) != {"source_commit", "coordination", "checks", *record_keys}:
         raise ValueError("strict controller evidence required")
     if (evidence["source_commit"] != request["bindings"]["source_commit"]
-        or evidence["HO06_record_sha256"]
-        != evidence["coordination"]["files"].get("handoffs/HO-06.md")):
-        raise ValueError("controller source or HO-06 record binding differs")
+        or any(evidence[hid.replace("-", "") + "_record_sha256"]
+               != evidence["coordination"]["files"].get(f"handoffs/{hid}.md")
+               for hid in handoffs)):
+        raise ValueError("controller source or required handoff record binding differs")
     checks = evidence["checks"]
-    if not isinstance(checks, list) or len(checks) != 2:
-        raise ValueError("both official controller checks required")
-    for record, script, arguments in zip(checks, ("check_ready.py", "handoff.py"),
-                                         (["T2.10"], ["verify", "HO-06"])):
+    expected_checks = _controller_checks(request)
+    if not isinstance(checks, list) or len(checks) != len(expected_checks):
+        raise ValueError("all official controller checks required")
+    for record, (script, arguments) in zip(checks, expected_checks):
         if (set(record) != {"script", "arguments", "returncode", "stdout_sha256"}
             or record["script"] != script or record["arguments"] != arguments
             or type(record["returncode"]) is not int or record["returncode"] != 0

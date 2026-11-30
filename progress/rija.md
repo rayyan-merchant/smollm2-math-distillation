@@ -1262,3 +1262,28 @@ preserved both progress sections and all reporting/error-analysis tests. 126 syn
 statistics/report/error-analysis tests passed, changed-file Ruff and ownership passed.
 No duplicate top-level tests. Production T5.3 stays partial pending HO-19/20/21;
 no actual final-result read, report generation, GPU or API execution.
+## 2026-11-30 T6.6 CPU preparation — rija
+
+Explicitly authorized after joint PR47-policy adoption through mergedPR49
+(df4eb8a). Existing safe calculator and C1-C5 verifier with default C1/C2/C3 and explicit boxed-only policy; Greedy-first batched conditional resampling, at most5 candidates, D12 fallback/tie rules; Tool-free majority-vote@5 and predeclared saved-stream comparison with actual versus algorithmic accounting; Bound source/input/policy/stage guards before real reader/model factory; one-use prepared backend; Structured traces, failed-generation preservation and no gold/data dependency under agent/.
+217 focused synthetic tests passed; changed-file lint passed. Source/files
+and scope in results/runs/t66_cpu_preparation-20261130.json. No real data/model,
+API/GPU/spending, production parent completion, human signoff or handoff.
+Remaining: Natural-language D21 selection must explicitly align boxed-only C3 before real V6 use; Existing greedy-only native generator needs a reviewed sampling-capable driver; none is silently substituted; HO-03/HO-07, checkpoint selection/D15, actual runtime and separate stage launch remain required; No T6.2/T6.3 production acceptance, validation tuning, final evaluation or GPU run is claimed. Peer review/main integration pending.
+
+
+## 2026-11-30 T2.10 completion and owner integration
+
+PR54 jointly approved and merged1893c54: method replacement/D21 revision3 with
+legacy-v1 primary, V3 descriptive only. Official finish check and HO06 verification
+pass; task.py marked T2.10 done on this branch. Negative pilot findings and failed
+T2.6 remain historical; no independent-human-review or noninferiority claim.
+Applied exact combined owner patch81de5274 after all12 baseline/result hashes;
+user separately approved correction9db3e205 for frozen control references/test lint.
+512 focused tests passed with1 private-exemplar skip; real native goldens passed.
+Shared converter500/500 gold,0/500 mutations; all8 snapshot files and installed HF
+generation-source hash verify. Final rebase preserved tested source bytes and both
+progress sections. Rayyan final PR52 source review/merge remains required before
+source-bound T2.11 preflight/FREEZE; separate LAUNCH is still required.
+Known exposure union148 verified,352 validation questions remain eligible; no fresh
+qualification sample selected. No new GPU/API job, final-test read or HO07 publication.

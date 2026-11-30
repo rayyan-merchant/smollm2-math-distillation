@@ -1,0 +1,49 @@
+{
+  "status": "TESTED_PATCHES_FOR_RIJA_OWNER_APPLICATION_NOT_ACTIVE_SOURCE",
+  "client_date": "2026-11-30",
+  "PR41": {
+    "original_head": "d79f2f9f5399a988eba1eca7f79e5ede0bee06f8",
+    "conflicts": [
+      "progress/rija.md",
+      "tests/test_stats.py"
+    ],
+    "resolved_export_tests": "123 passed/1 skipped matplotlib/2 Windows symlink tests deselected"
+  },
+  "PR52": {
+    "original_head": "70caa2de5107def561491a27783ef8f45372606c",
+    "conflicts": [
+      "progress/rija.md"
+    ],
+    "integration_tests": "64 verifier/loop +7 native bridge/sampling/EOS cases passed; Ruff passed; full evaluator not claimed"
+  },
+  "owner": "rija",
+  "applied_to_live_source": false,
+  "legacy_scorer_changed": false,
+  "real_runtime_or_GPU_acceptance": false,
+  "files": {
+    "docs/owner_fixes/pr41_conflict_resolution_20261130.patch": "e78246dc2f6826ef4406726bd41d8ade3935d7c0bf92a10ee25980fc65a70dbf",
+    "docs/owner_fixes/pr41_resolution_instructions_20261130.md": "b9ac9b1496641963ffecb25e9c8233a2f3154b1e7e3ca320a47f7a2050d8c3fb",
+    "docs/owner_fixes/pr52_d21_c3_native_sampling_20261130.patch": "e2028cbc6eb1becebe06fd2864b077fdee88a36c5f85115e18e3a4799b8fd5c5",
+    "docs/owner_fixes/pr52_combined_recovery_instructions_20261130.md": "fac2de0fca12626ad416c5088952d4bb657b8313baa00708b139aa5a119d7e19",
+    "docs/owner_fixes/pr52_combined_recovery_integration_20261130.patch": "81de52740ca1b45271a6e70901f440af7a2191269657dbd5e3fd2c1b3b9280d6",
+    "docs/owner_fixes/pr52_combined_recovery_test_evidence_20261130.json": "27f307c84210839a748cd001fc649a3acf28cb12e06194bd8358970a84b25051"
+  },
+  "combined_integration": {
+    "patch": "docs/owner_fixes/pr52_combined_recovery_integration_20261130.patch",
+    "sha256": "81de52740ca1b45271a6e70901f440af7a2191269657dbd5e3fd2c1b3b9280d6",
+    "supersedes": "Use combined patch instead of standalone C3/controller/renderer patches; do not apply both.",
+    "baseline": "main d3eb38f + PR52 introduced source/tests; preserve main PR53 evaluator tests",
+    "scope": [
+      "legacy C3/natural answer boundary",
+      "native D12 sampling and renderer bridge",
+      "T2.11 actual readiness/HO04+HO06 replay controller",
+      "revision3 renderer/config and genuine pinned-tokenizer goldens",
+      "historical pilot control preserved"
+    ],
+    "combined_tests": "53 passed/1 intentional private-exemplar skip",
+    "individual_checks": "20 controller;39 prompt/1skip;71 C3/native cases; no double-counted full-suite claim",
+    "actual_native_goldens": 12,
+    "real_questions_or_GPU": false,
+    "owner_application_required": "rija; formal D21 adoption and source review precede actual qualification FREEZE/LAUNCH"
+  }
+}

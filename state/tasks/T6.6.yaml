@@ -1,0 +1,11 @@
+id: T6.6
+status: done
+lead: rija
+by: rija
+started: '2026-11-29T22:33:37Z'
+updated: '2026-11-29T23:10:12Z'
+evidence: 217 focused synthetic tests passed; changed-file lint passed; original-parent
+  pre-I/O guards retained. See results/runs/t66_cpu_preparation-20261130.json and
+  docs/t66_cpu_preparation.md. CPU preparation only; peer integration and all real
+  parent acceptance remain pending.
+finished: '2026-11-29T23:10:12Z'

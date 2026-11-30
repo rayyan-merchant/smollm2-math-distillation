@@ -9,8 +9,10 @@ from tinymath.utils.config import load_yaml
 
 ROOT = Path(__file__).resolve().parents[3]
 ZERO_SHOT = (
-    "Solve the following math problem. Reason step by step, then give the final numerical "
-    "answer in the form \\boxed{answer}.\n\nProblem: {question}"
+    "Solve the following math problem step by step.\n\n"
+    "Show your calculations clearly.\n\n"
+    'Write your final numerical answer on a separate line starting with "The final answer is", '
+    "followed by the number you calculated.\n\nProblem: {question}"
 )
 V1 = (
     "Solve the problem below.\n"

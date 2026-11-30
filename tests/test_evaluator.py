@@ -1661,8 +1661,7 @@ def test_format_pilot_does_not_hide_missing_or_duplicate_results():
 
 
 def test_format_pilot_native_rendering_and_no_gold_fields():
-    from tinymath.eval.format_pilot import CANDIDATE, render_pair
-    from tinymath.eval.prompts import ZERO_SHOT
+    from tinymath.eval.format_pilot import CANDIDATE, PILOT_CONTROL, render_pair
 
     class Native:
         def apply_chat_template(self, messages, *, add_generation_prompt, tokenize):
@@ -1674,7 +1673,7 @@ def test_format_pilot_native_rendering_and_no_gold_fields():
             return list(text.encode())
 
     packet = render_pair(Native(), 'Synthetic question?')
-    assert ZERO_SHOT.replace('{question}', 'Synthetic question?') in packet['control']['prompt']
+    assert PILOT_CONTROL.replace('{question}', 'Synthetic question?') in packet['control']['prompt']
     assert CANDIDATE.replace('{question}', 'Synthetic question?') in packet['candidate']['prompt']
     assert all(set(p) == {'prompt', 'prompt_sha256', 'input_token_ids'} for p in packet.values())
 
@@ -3061,3 +3060,169 @@ def test_canonical_collection_rejects_invalid_observed_cache_before_persisting(c
     with pytest.raises(ValueError, match="cache"):
         collect(_canonical_packet(), factory, lambda _: None, persisted.append)
     assert persisted == []
+
+
+@pytest.mark.parametrize("temperature", [.5, .7])
+def test_native_d12_sampling_uses_per_question_rng_and_exact_settings(monkeypatch, temperature):
+    torch = ModuleType('torch')
+    torch.cuda = SimpleNamespace(is_available=lambda: True)
+    torch.float16 = 'float16'
+    torch.random = SimpleNamespace(fork_rng=Mock(side_effect=lambda **kw: contextlib.nullcontext()))
+    torch.manual_seed = Mock()
+    torch.inference_mode = contextlib.nullcontext
+    transformers = ModuleType('transformers')
+    model = Mock(device='cuda:0', generation_config=SimpleNamespace(eos_token_id=[99]))
+    model.generate.return_value = np.array([[1, 2, 10, 99]])
+    transformers.AutoModelForCausalLM = SimpleNamespace(from_pretrained=Mock(return_value=model))
+    transformers.GenerationConfig = Mock(side_effect=lambda **kwargs: kwargs)
+    monkeypatch.setitem(sys.modules, 'torch', torch)
+    monkeypatch.setitem(sys.modules, 'transformers', transformers)
+
+    class Batch(dict):
+        def to(self, device):
+            assert device == 'cuda:0'
+            return self
+
+    class BatchTokenizer(Tokenizer):
+        def __call__(self, texts, **kwargs):
+            assert kwargs == dict(padding=True, truncation=False,
+                                  add_special_tokens=False, return_tensors='pt')
+            return Batch(input_ids=np.array([[1, 2]]), attention_mask=np.array([[1, 1]]))
+    tokenizer = BatchTokenizer()
+    generate = generation.make_generator(
+        config(), tokenizer, tokenizer_revision=config().revision, allow_sampling=True,
+    )
+    params = {"temperature": temperature, "top_p": .95, "max_new_tokens": 512,
+              "stop": "eos", "seeds": [17, 23]}
+    assert len(generate(['first', 'second'], params)) == 2
+    assert [call.args[0] for call in torch.manual_seed.call_args_list] == [17, 23]
+    assert torch.random.fork_rng.call_count == 2
+    assert transformers.GenerationConfig.call_args.kwargs == dict(
+        do_sample=True, num_beams=1, num_return_sequences=1, max_new_tokens=512,
+        eos_token_id=[99], pad_token_id=None, temperature=temperature, top_p=.95,
+    )
+    with pytest.raises(ValueError, match="D12"):
+        generate(['first'], {**params, "seeds": [17], "top_p": .8})
+
+
+def test_agent_native_adapter_preserves_rendering_and_candidate_metadata(monkeypatch):
+    from tinymath.agent.loop import Candidate
+
+    native = Mock(return_value=[evaluator.GenResult("The final answer is 5", "stop", 9)])
+    factory = Mock(return_value=native)
+    monkeypatch.setattr(generation, "make_generator", factory)
+    render = Mock(side_effect=lambda q: "accepted-render:" + q)
+    generate = generation.make_agent_generator(
+        config(), Tokenizer(), render, tokenizer_revision=config().revision,
+    )
+    params = {"temperature": .5, "top_p": .95, "max_new_tokens": 512,
+              "stop": "eos", "seeds": [17]}
+    assert generate(["Synthetic question?"], params) == [
+        Candidate("The final answer is 5", "stop", 9),
+    ]
+    native.assert_called_once_with(["accepted-render:Synthetic question?"], params)
+    assert factory.call_args.kwargs["allow_sampling"] is True
+
+
+@pytest.fixture
+def replay_controller_fixture(controller_fixture):
+    """Synthetic 100-item replay with real official T2.11/HO04/HO06 checks."""
+    from tinymath.eval import hf_prepare as hp
+
+    f = controller_fixture
+    with (f.root / "tasks.yaml").open("a") as stream:
+        stream.write(
+            "  T2.11: {lead: rija, needs: [T2.10], handoffs_in: [HO-04, HO-06], "
+            "decisions: [D20, D21]}\n"
+        )
+    (f.root / "state/tasks/T2.10.yaml").write_text("status: done\n")
+    with (f.root / "DECISIONS.md").open("a") as stream:
+        stream.write("| D21 | synthetic replay choice | fixture | DECIDED |\n")
+    with (f.root / "handoffs/registry.yaml").open("a") as stream:
+        stream.write(
+            "  HO-04: {name: fixture, producer: rayyan, consumers: [rija], "
+            "requires_ack: true}\n"
+        )
+    shutil.copyfile(f.root / "handoffs/HO-06.md", f.root / "handoffs/HO-04.md")
+    f.git("add", ".")
+    f.git("commit", "-qm", "synthetic replay dependencies")
+    f.git("fetch", "-q", "origin")
+    request = _canonical_packet("replay")
+    request["bindings"] = {**f.request["bindings"],
+                           "source_commit": f.git("rev-parse", "HEAD"),
+                           "sample_manifest_sha256": "c" * 64}
+    receipt = hp.controller_preflight(request, "synthetic-replay-01", root=f.root)
+    return SimpleNamespace(root=f.root, request=request, receipt=receipt, git=f.git)
+
+
+def test_replay_controller_uses_official_task_and_both_handoffs(replay_controller_fixture):
+    from tinymath.eval import hf_prepare as hp
+
+    f = replay_controller_fixture
+    hp.validate_controller_preflight(f.request, f.receipt, root=f.root)
+    assert f.receipt["task"] == "T2.11"
+    assert [(r["script"], r["arguments"]) for r in f.receipt["evidence"]["checks"]] == [
+        ("check_ready.py", ["T2.11"]), ("handoff.py", ["verify", "HO-04"]),
+        ("handoff.py", ["verify", "HO-06"])]
+    assert f.receipt["evidence"]["HO04_record_sha256"] == sha256_file(f.root / "handoffs/HO-04.md")
+    assert len(f.request["items"]) == 100
+
+
+@pytest.mark.parametrize(
+    "damage", ["task", "missing_ho04_binding", "ho04_binding", "missing_ho04_check"]
+)
+def test_replay_controller_rejects_cross_task_or_incomplete_receipts(
+    replay_controller_fixture, damage,
+):
+    from tinymath.eval import hf_prepare as hp
+
+    f = replay_controller_fixture
+    receipt = json.loads(json.dumps(f.receipt))
+    if damage == "task":
+        receipt["task"] = "T2.10"
+    elif damage == "missing_ho04_binding":
+        del receipt["evidence"]["HO04_record_sha256"]
+    elif damage == "ho04_binding":
+        receipt["evidence"]["HO04_record_sha256"] = "0" * 64
+    else:
+        del receipt["evidence"]["checks"][1]
+    with pytest.raises(ValueError):
+        hp.validate_controller_receipt_bindings(f.request, receipt)
+
+
+@pytest.mark.parametrize("damage", ["ho04_missing", "ho04_artifact", "d21_tbd", "pilot_partial"])
+def test_replay_controller_official_dependencies_fail_closed(replay_controller_fixture, damage):
+    import subprocess
+
+    from tinymath.eval import hf_prepare as hp
+
+    f = replay_controller_fixture
+    if damage == "ho04_missing":
+        (f.root / "handoffs/HO-04.md").unlink()
+    elif damage == "ho04_artifact":
+        p = f.root / "handoffs/HO-04.md"
+        p.write_text(p.read_text().replace("sha256:", "sha256: invalid #"))
+    elif damage == "d21_tbd":
+        p = f.root / "DECISIONS.md"
+        p.write_text(p.read_text().replace("| D21 | synthetic replay choice | fixture | DECIDED |",
+                                          "| D21 | synthetic replay choice | fixture | TBD |"))
+    else:
+        (f.root / "state/tasks/T2.10.yaml").write_text("status: partial\n")
+    f.git("add", ".")
+    f.git("commit", "-qm", "synthetic missing replay prerequisite")
+    f.git("fetch", "-q", "origin")
+    f.request["bindings"]["source_commit"] = f.git("rev-parse", "HEAD")
+    with pytest.raises(subprocess.CalledProcessError):
+        hp.controller_preflight(f.request, "synthetic-replay-02", root=f.root)
+
+
+def test_pilot_controller_receipt_schema_remains_unchanged(controller_fixture):
+    from tinymath.eval import hf_prepare as hp
+
+    f = controller_fixture
+    hp.validate_controller_receipt_bindings(f.request, f.receipt)
+    assert f.receipt["task"] == "T2.10"
+    assert "HO04_record_sha256" not in f.receipt["evidence"]
+    f.receipt["task"] = "T2.11"
+    with pytest.raises(ValueError):
+        hp.validate_controller_receipt_bindings(f.request, f.receipt)

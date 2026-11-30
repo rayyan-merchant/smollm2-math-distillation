@@ -219,3 +219,39 @@ def test_real_locked_exemplar_ids_and_selection_rule():
     assert len(ids) == len(set(ids)) == 5
     assert ids == random.Random(43).sample(eligible, 5)
     assert set(ids) <= {row["id"] for row in rows}
+
+
+def test_d21_selected_renderer_and_frozen_pilot_hashes():
+    import hashlib
+
+    from tinymath.eval.format_pilot import CANDIDATE, PILOT_CONTROL
+
+    assert prompts.ZERO_SHOT == CANDIDATE
+    assert hashlib.sha256(prompts.ZERO_SHOT.encode()).hexdigest() == (
+        "479478b49fa73b888c035cf8cbba08acf331efff3c35e2da17ca7945ed7890a8"
+    )
+    assert hashlib.sha256(PILOT_CONTROL.encode()).hexdigest() == (
+        "d29aeca8a4314eec10614accb51fc52f215a46e38c71063f54ac707ef3814366"
+    )
+    assert hashlib.sha256(prompts.V1.encode()).hexdigest() == (
+        "017946384b295950dd18a2974d497aab8c2796efd670771095f3c16a52795046"
+    )
+    assert prompts.prompt_config()["chat_template_sha256"] == (
+        "872be49dbb638044ad01b60388f48d469ff2980e5f0dccdc22ec907db54d0788"
+    )
+    assert prompts.prompt_config()["system_prompts"]["default"] == (
+        "You are a helpful AI assistant named SmolLM, trained by Hugging Face"
+    )
+
+
+def test_real_d21_renderer_does_not_collapse_historical_pilot_arms(tokenizer):
+    from tinymath.eval.format_pilot import CANDIDATE, PILOT_CONTROL, render_pair
+
+    question = "Synthetic D21 regression: what is 2 + 3?"
+    pair = render_pair(tokenizer, question)
+    assert pair["control"]["prompt_sha256"] != pair["candidate"]["prompt_sha256"]
+    assert PILOT_CONTROL.replace("{question}", question) in pair["control"]["prompt"]
+    assert CANDIDATE.replace("{question}", question) in pair["candidate"]["prompt"]
+    assert prompts.render(tokenizer, prompts.build_messages("zero_shot", question)) == (
+        pair["candidate"]["prompt"]
+    )

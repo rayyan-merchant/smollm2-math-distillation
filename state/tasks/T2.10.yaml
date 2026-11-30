@@ -1,9 +1,9 @@
 id: T2.10
-status: partial
+status: done
 lead: rija
 by: rija
 started: '2026-11-27T21:04:13Z'
-updated: '2026-11-29T21:56:16Z'
+updated: '2026-11-30T10:55:10Z'
 partial_note: 'Actual pilot version 3 and frozen analysis remain verified in results/runs/t26-hf-pilot-20261129-01.json.
   Both supplied 96-row AI-assisted drafts pass ID/hash/schema checks; labels/notes/findings
   are identical. User relayed both-lead endorsement, then explicitly requested replacing
@@ -18,3 +18,11 @@ partial_note: 'Actual pilot version 3 and frozen analysis remain verified in res
   drafts and negative findings preserved; no independent human review claimed. D21
   remains TBD pending separate explicit prompt/scorer choice. No V3 adoption, new
   GPU work, Gate A or HO-07 publication.'
+evidence: Pilot t26-hf-pilot-20261129-01:96/96 outputs and frozen controller evidence
+  verified in results/runs/t26-hf-pilot-20261129-01.json. Jointly approved PR54 merged
+  at1893c544 adopts disclosed correlated AI-assisted review and D21 revision3/legacy-v1;
+  Rija exact-commit GitHub review6110703483 and recorded Rayyan authority. All predeclared
+  primary/secondary analyses and adverse quality findings preserved; no noninferiority
+  or independent-human-review claim. Official finish readiness and HO06 all3 hashes
+  pass. No new GPU run or production Gate A claim.
+finished: '2026-11-30T10:55:10Z'
