@@ -1270,3 +1270,20 @@ Explicitly authorized after joint PR47-policy adoption through mergedPR49
 and scope in results/runs/t66_cpu_preparation-20261130.json. No real data/model,
 API/GPU/spending, production parent completion, human signoff or handoff.
 Remaining: Natural-language D21 selection must explicitly align boxed-only C3 before real V6 use; Existing greedy-only native generator needs a reviewed sampling-capable driver; none is silently substituted; HO-03/HO-07, checkpoint selection/D15, actual runtime and separate stage launch remain required; No T6.2/T6.3 production acceptance, validation tuning, final evaluation or GPU run is claimed. Peer review/main integration pending.
+
+
+## 2026-11-30 T2.10 completion and owner integration
+
+PR54 jointly approved and merged1893c54: method replacement/D21 revision3 with
+legacy-v1 primary, V3 descriptive only. Official finish check and HO06 verification
+pass; task.py marked T2.10 done on this branch. Negative pilot findings and failed
+T2.6 remain historical; no independent-human-review or noninferiority claim.
+Applied exact combined owner patch81de5274 after all12 baseline/result hashes;
+user separately approved correction9db3e205 for frozen control references/test lint.
+512 focused tests passed with1 private-exemplar skip; real native goldens passed.
+Shared converter500/500 gold,0/500 mutations; all8 snapshot files and installed HF
+generation-source hash verify. Final rebase preserved tested source bytes and both
+progress sections. Rayyan final PR52 source review/merge remains required before
+source-bound T2.11 preflight/FREEZE; separate LAUNCH is still required.
+Known exposure union148 verified,352 validation questions remain eligible; no fresh
+qualification sample selected. No new GPU/API job, final-test read or HO07 publication.
