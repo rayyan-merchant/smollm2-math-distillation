@@ -4,5 +4,5 @@
   "decision_after_sha256": "9cf8d0b59bba0dbacca46bcb57336cb83860158ceeffad1d9d347f06512d3d23",
   "registry_sha256": "71df5fa787a6d5562f6e972b363c5ab540f32913cd3d23e76ea03075c19b44d4",
   "gates_sha256": "1aeb353b2fc129d56afa8eafae077722aaa25f18da79e7a2ba6b79cc8ee17088",
-  "unaffected_decision_rows_sha256": "689920ba38df6bfc5387b42cb379496e4e6066ce37792b188fa3e2e29ffd96fc"
+  "unaffected_decision_rows_sha256": "20ae3db603de706e00ed6d59b9d5b370fae08c48d47bee85b793cf4425bdefe1"
 }

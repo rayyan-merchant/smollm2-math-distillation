@@ -131,6 +131,7 @@ Dependency spine: T0.* -> T2.1 -> T2.2 -> T2.3/T2.4 -> T2.5 -> T2.7 (Gate A) -> 
 - Exactly the single revision-3 natural-language candidate and unchanged control; 48 unexposed validation questions, complete approved exclusions, native system A, 96 generations, counterbalanced batch-4 order. Both scorers score the same saved outputs locally.
 - Follow docs/t26_hf_pilot_proposed.md. Original scorer is primary for prompt selection. Report paired harm/quality/uncertainty and human review; no 47/48 cross-engine screen or format minimum.
 - Accept: frozen protocol and separate LAUNCH, complete verified outputs and review, all predeclared analysis; inconclusive keeps original prompt. This is development, never independent extraction acceptance.
+- Review-method exception for run `t26-hf-pilot-20261129-01`: `docs/t26_pilot_review_method_amendment_20261130.md` replaces independent human reasoning review with the jointly accepted AI-assisted review. This is a disclosed post-results amendment; correlated labels are not independent human evidence. Preserve adverse findings; D21 remains a separate explicit selection. H19 and all other acceptance requirements remain unchanged.
 
 ### T2.11 Canonical HF fixed-condition qualification (CPU + GPU)
 - Coordination: lead **rija** | needs tasks: T2.10 | needs handoffs: HO-04, HO-06 | needs decisions: D20, D21 | feeds handoff: HO-07
