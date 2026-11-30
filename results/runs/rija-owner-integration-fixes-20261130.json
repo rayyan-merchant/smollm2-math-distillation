@@ -1,0 +1,28 @@
+{
+  "status": "TESTED_PATCHES_FOR_RIJA_OWNER_APPLICATION_NOT_ACTIVE_SOURCE",
+  "client_date": "2026-11-30",
+  "PR41": {
+    "original_head": "d79f2f9f5399a988eba1eca7f79e5ede0bee06f8",
+    "conflicts": [
+      "progress/rija.md",
+      "tests/test_stats.py"
+    ],
+    "resolved_export_tests": "123 passed/1 skipped matplotlib/2 Windows symlink tests deselected"
+  },
+  "PR52": {
+    "original_head": "70caa2de5107def561491a27783ef8f45372606c",
+    "conflicts": [
+      "progress/rija.md"
+    ],
+    "integration_tests": "64 verifier/loop +7 native bridge/sampling/EOS cases passed; Ruff passed; full evaluator not claimed"
+  },
+  "owner": "rija",
+  "applied_to_live_source": false,
+  "legacy_scorer_changed": false,
+  "real_runtime_or_GPU_acceptance": false,
+  "files": {
+    "docs/owner_fixes/pr41_conflict_resolution_20261130.patch": "e78246dc2f6826ef4406726bd41d8ade3935d7c0bf92a10ee25980fc65a70dbf",
+    "docs/owner_fixes/pr41_resolution_instructions_20261130.md": "b9ac9b1496641963ffecb25e9c8233a2f3154b1e7e3ca320a47f7a2050d8c3fb",
+    "docs/owner_fixes/pr52_d21_c3_native_sampling_20261130.patch": "e2028cbc6eb1becebe06fd2864b077fdee88a36c5f85115e18e3a4799b8fd5c5"
+  }
+}
