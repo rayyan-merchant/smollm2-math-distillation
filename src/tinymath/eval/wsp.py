@@ -9,6 +9,7 @@ import hashlib
 import json
 import math
 import random
+import statistics
 import struct
 from pathlib import Path
 
@@ -16,6 +17,37 @@ import numpy as np
 
 REVISION = "a10cc1512eabd3dde888204e902eca88bddb4951"
 WEIGHTS_SHA = "e6bffe7435d7ddc10fd3b9a9efd429dafbacb1cb17015fb5562664e7532bf86e"
+CALIBRATION_CONDITIONS = ("WSP-C0", "WSP-C1", "WSP-C2")
+
+
+def resolve_calibration_condition(edit_spec: dict | None, requested: str | None = None) -> str:
+    """Bind a calibration arm label to its actual edit attempt, not edit presence."""
+    if edit_spec is None:
+        if requested not in (None, "WSP-C0"):
+            raise ValueError("an edit condition requires a bound edit specification")
+        return "WSP-C0"
+    attempt = edit_spec.get("attempt")
+    if type(attempt) is not int:
+        raise ValueError("edit specification must identify attempt 1 or 2")
+    inferred = {1: "WSP-C1", 2: "WSP-C2"}.get(attempt)
+    if inferred is None:
+        raise ValueError("edit specification must identify attempt 1 or 2")
+    if requested is not None and requested != inferred:
+        raise ValueError("requested calibration condition conflicts with edit attempt")
+    return inferred
+
+
+def token_length_summary(lengths: list[int]) -> dict:
+    """Summarize integer output lengths using conventional median and nearest-rank P95."""
+    if (not lengths or any(type(value) is not int or value < 0 for value in lengths)):
+        raise ValueError("nonempty nonnegative integer output lengths required")
+    ordered = sorted(lengths)
+    return {
+        "mean": statistics.mean(ordered),
+        "median": statistics.median(ordered),
+        "p95_nearest_rank": ordered[math.ceil(0.95 * len(ordered)) - 1],
+        "max": ordered[-1],
+    }
 
 
 def sha(path: Path) -> str:

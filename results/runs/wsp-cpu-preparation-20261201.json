@@ -1,6 +1,6 @@
 {
   "experiment": "V-WSP",
-  "status": "CALIBRATION_COMPLETE_C0_SELECTED_BY_ACCURACY_FIRST_RULE_GPU_VALIDATION_NOT_RUN",
+  "status": "COMPLETE_CPU_ONLY_EXPLORATORY_CALIBRATION_NEGATIVE_OUTCOME_NO_VALIDATION",
   "architecture": {
     "revision": "a10cc1512eabd3dde888204e902eca88bddb4951",
     "weights_sha256": "e6bffe7435d7ddc10fd3b9a9efd429dafbacb1cb17015fb5562664e7532bf86e",
@@ -2073,20 +2073,21 @@
     "exposure_disclosure": "All500 validation questions previously generated under T2.8; earlier TinyMath diagnostics/pilot exposure also recorded. WSP design has used aggregates only. Prior baseline generation is reused evidence, not new independent validation."
   },
   "tests": {
-    "focused_passed": 3,
-    "seconds": 0.34,
-    "ruff": "passed"
+    "focused_passed": 4,
+    "focused_deselected": 388,
+    "ruff": "not installed in selected Python environment",
+    "diff_check": "passed"
   },
   "agent": "Codex; exact deployed model ID unavailable",
-  "targeted_edit_attempts": 0,
-  "calibration_generations": 0,
+  "targeted_edit_attempts": 2,
+  "calibration_generations": 154,
   "validation_generations": 0,
   "gpu_provider_seconds": 0,
   "paid_api_usd": 0,
   "original_checkpoint_unchanged": true,
   "core_task_states_and_decisions_changed": false,
   "calibration_results": "results/runs/wsp-calibration-results-20261201.json",
-  "calibration_results_sha256": "953aec0ff2c3a3dce2f2175d98ecc2665953b883bb1a472a8963fe8f7d26018a",
+  "calibration_results_sha256": "fccc5cc607f71b0241518a4f845c8b973cd86762eee8a48275ac03ca89203453",
   "calibration_generation_accounting": {
     "successful_arms": {
       "C0": 50,
@@ -2107,6 +2108,10 @@
     "gpu_provider_seconds": 0,
     "paid_api_usd": 0,
     "C0_control_reuse_available": true,
-    "C2_fallback_requires_human_direction_and_separate_FREEZE_LAUNCH": true
-  }
+    "C2_fallback_requires_human_direction_and_separate_FREEZE_LAUNCH": false,
+    "selection_outcome": "C0 selected by frozen accuracy-first rule; WSP study closed without validation"
+  },
+  "private_artifact_manifest": "results/runs/wsp-private-artifact-manifest-20261201.json",
+  "private_artifact_manifest_sha256": "6343440f71613d47afdfeb3272757b46e0f9b6a8ac523e8e49d922d1ef51e4c7",
+  "agent_decision_log": "private-evidence/wsp-20261201/agent-decision-log.md"
 }

@@ -19,7 +19,9 @@ from transformers import AutoModelForCausalLM, AutoTokenizer, GenerationConfig
 
 from tinymath.eval.prompts import build_messages, render
 from tinymath.eval.scorer import score_item
-from tinymath.eval.wsp import REVISION, WEIGHTS_SHA, sha
+from tinymath.eval.wsp import (
+    REVISION, WEIGHTS_SHA, resolve_calibration_condition, sha, token_length_summary,
+)
 
 
 def digest(value: bytes) -> str:
@@ -40,8 +42,11 @@ def main() -> None:
     parser.add_argument("--prompt-manifest", type=Path, required=True)
     parser.add_argument("--fewshot-ids", type=Path, required=True)
     parser.add_argument("--edit-spec", type=Path)
+    parser.add_argument("--condition", choices=("WSP-C0", "WSP-C1", "WSP-C2"))
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
+    edit_spec = json.loads(args.edit_spec.read_text()) if args.edit_spec else None
+    condition = resolve_calibration_condition(edit_spec, args.condition)
     if args.out.exists():
         raise ValueError("refusing to overwrite private calibration evidence")
     if torch.cuda.is_available():
@@ -101,7 +106,7 @@ def main() -> None:
 
     edit_metrics = None
     if args.edit_spec:
-        spec = json.loads(args.edit_spec.read_text())
+        spec = edit_spec
         layer_index = spec["layer_index"]
         columns = spec["neuron_indices"]
         strength = spec["strength"]
@@ -247,9 +252,10 @@ def main() -> None:
             output_file.flush()
 
     elapsed = time.perf_counter() - started
+    token_lengths = token_length_summary(counts["tokens"])
     summary = {
         "schema": "tinymath-vwsp-calibration-arm-v1",
-        "condition": "WSP-C1" if args.edit_spec else "WSP-C0",
+        "condition": condition,
         "model_revision": REVISION,
         "model_weights_sha256": sha(args.snapshot / "model.safetensors"),
         "tokenizer_revision": REVISION,
@@ -271,10 +277,11 @@ def main() -> None:
         "generation_count": len(ids_in_order), "ids_in_manifest_order": ids_in_order,
         "metrics": {"correct": counts["correct"], "valid_numeric": counts["valid"],
                     "format_failures": counts["format_failure"], "truncated": counts["truncated"],
-                    "repeated": counts["repeated"], "mean_output_tokens":
-                    sum(counts["tokens"]) / len(counts["tokens"]),
-                    "median_output_tokens": sorted(counts["tokens"])[len(counts["tokens"]) // 2],
-                    "max_output_tokens": max(counts["tokens"])},
+                    "repeated": counts["repeated"],
+                    "mean_output_tokens": token_lengths["mean"],
+                    "median_output_tokens": token_lengths["median"],
+                    "p95_output_tokens": token_lengths["p95_nearest_rank"],
+                    "max_output_tokens": token_lengths["max"]},
         "measured_generation_wall_seconds": elapsed,
         "measured_model_and_tokenizer_load_seconds": model_load_elapsed,
         "output_sha256": sha(predictions_path),

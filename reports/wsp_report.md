@@ -1,8 +1,6 @@
 # V-WSP: targeted original-model weight editing
 
-**Status:** CPU calibration and two bounded training-only edits are complete.
-The frozen accuracy-first rule selects unmodified C0. No validation or GPU run
-has started. These are calibration results, not validation performance.
+**Status:** Completed CPU-only exploratory calibration; negative outcome for the two tested edits. The frozen accuracy-first rule selects unmodified C0. Validation was not performed after that selection, per the frozen decision and resource priorities. No validation or final-test performance is claimed.
 
 ## Research question and related work
 
@@ -32,7 +30,7 @@ The pinned model is `HuggingFaceTB/SmolLM2-360M-Instruct` revision
 Inspection confirmed 32 Llama layers, hidden size960, intermediate size2560,
 15 query heads,5 KV heads and361,821,120 unique parameters. The MLP
 `down_proj.weight` tensors have shape `[960,2560]`. Stored weights are BF16;
-the qualified validation runtime is FP16/eager on Tesla T4.
+the original qualified evaluation path uses FP16/eager on Tesla T4; this CPU-only calibration used BF16.
 
 Both calibration edits were temporary in-memory changes, saved as sparse BF16
 patches. Each changed61,440 parameters (0.0170% of unique parameters), below the
@@ -69,11 +67,11 @@ new tokens. The strongest repeated-token association was in layer31 (score
 186.04), followed by layer30 (101.75). These associations are correlational,
 not evidence of causation.
 
-| Arm | Edit | Correct / 50 | Valid numeric | Format failures | Repeated | Truncated | Mean output tokens |
+| Arm | Edit | Correct / 50 | Valid numeric | Format failures | Repeated | Truncated | Mean / median / P95 tokens |
 |---|---|---:|---:|---:|---:|---:|---:|
-| C0 | Unmodified | 4 | 44 | 6 | 24 | 5 | 216.94 |
-| C1 | Layer31,64 columns,10% attenuation | 3 | 45 | 5 | 27 | 6 | 219.74 |
-| C2 | Layer30,64 columns,5% attenuation | 1 | 46 | 4 | 19 | 3 | 197.16 |
+| C0 | Unmodified | 4 | 44 | 6 | 24 | 5 | 216.94 / 185 / 512 |
+| C1 | Layer 31, 64 columns, α=0.10 | 3 | 45 | 5 | 27 | 6 | 219.74 / 208 / 512 |
+| C2 | Layer 30, 64 columns, α=0.05 | 1 | 46 | 4 | 19 | 3 | 197.16 / 179 / 512 |
 
 C1 changed one previously incorrect answer to correct and lost two correct
 answers; repeated outputs increased. It did not support the proposed layer31
@@ -84,53 +82,33 @@ set. Its paired calibration accuracy difference was−6 percentage points, with 
 descriptive seed0 bootstrap 95% interval of[−14,0] points. This is not an
 acceptance test or evidence of mathematical improvement.
 
-The frozen accuracy-first rule ranks C0 above both edits. C2 may be considered
-for the stated bounded-validation fallback because it reduced the targeted
-failure and truncation measures, but its calibration accuracy was worse. That
-tradeoff requires human direction and separate exact FREEZE and LAUNCH approvals.
+The frozen accuracy-first rule ranks C0 above both edits. Per the accepted outcome, no edit was selected for validation and no GPU validation was launched. C2’s reduction in repeated outputs and truncation does not compensate for its lower accuracy under the frozen rule.
 
 ## Validation and resource status
 
-The proposed C0 validation control is the first100 zero-shot A reference
-predictions from the prior baseline: the first25 complete batches in original
-order. This reuses prior validation/development observations, not independent
-test evidence. WSP edit design used no selected validation question text or
-individual outcome. If the fallback is authorized, a fresh C2 model must apply
-the same layer30/columns/5% formula at the qualified FP16 precision; the BF16
-calibration patch cannot be copied directly. No FP16 validation patch or GPU
-request has been finalized.
+Validation was not performed because the frozen accuracy-first selection outcome chose C0 and the user directed that the WSP study stop at CPU calibration. No validation or final-test performance is available or claimed.
 
 | Evidence | Result |
 |---|---|
 | Frozen calibration IDs / seed | 50 / 0 |
-| Valid calibration generations | 150 (50 per arm) |
+| Saved calibration generations | 150 (50 per arm) |
 | Failed unsaved initial C0 generations | 4 |
-| Total actual calibration generations | 154; four above the original150 total cap |
-| Focused WSP tests / Ruff | 3 passed / passed |
+| Total attempted generations | 154; the user explicitly authorized four extra C0 generations after the failed attempt |
+| Successful generation wall time | 1,888.761 s across three arms |
+| Model/tokenizer load wall time | 1.339 s across three arms |
+| Total measured successful-arm time | 1,890.100 s; failed-attempt and activation-replay wall times were not recorded |
+| Focused WSP tests | 4 passed (388 deselected) |
 | Validation generations | 0 |
 | GPU provider seconds / paid API spend | 0 / $0 |
 
-The initial C0 attempt generated four outputs but failed before saving them
-because the runner expected a `####` marker in a field that did not contain one.
-The failure was recorded; the scorer binding was corrected to use the split's
-provided `gold_answer`. After approval to rerun all50 C0 items, the valid C0 arm
-completed. In combination with the two edit arms this reached154 total
-generations, four above the original aggregate cap of150. This budget deviation
-is disclosed. No further generations have run. Any validation still requires
-fresh quota and resource checks, the1,800-second combined GPU ceiling, and
-separate human FREEZE/LAUNCH approvals.
+The initial C0 attempt generated four outputs but failed before saving them because the runner expected a `####` marker in a field that did not contain one. The failure was recorded; the scorer binding was corrected to use the split's provided `gold_answer`. The user then explicitly authorized the four extra C0 generations needed to complete a 50-item arm. With the two planned edit arms, the study used 154 attempted generations. No further generations were run.
 
 ## Limitations and current conclusion
 
-This experiment has not measured WSP-C0 versus WSP-C1 on validation. The two
-training-only edits did not improve calibration accuracy; one reduced repeated
-outputs but lost correctness cases. Therefore no mathematical-capability gain
-is claimed. The calibration sample is small, previous validation predictions
-are reused for the proposed control, and there is no random-edit control. The
-tested hypothesis is narrow; repetition reduction, answer format and
-mathematical correctness are distinct outcomes.
-
+Neither targeted edit improved calibration accuracy: C1 scored 3/50 and C2 1/50 versus 4/50 for C0. C2 reduced repeated outputs by five and truncations by two, but lost three correct answers. No mathematical-capability gain is claimed. This result covers two interventions on 50 training calibration questions; it does not show that WSP generally fails. There is no random-edit control. Repetition, answer format and mathematical correctness remain distinct outcomes.
 Private manifests, prompts, predictions, activation summaries and sparse
 patches are stored under `private-evidence/wsp-20261201/` and are not committed.
 The aggregate results are recorded in
-`results/runs/wsp-calibration-results-20261201.json`.
+`results/runs/wsp-calibration-results-20261201.json`. The private artifact index
+contains relative paths and hashes only; its SHA256 is
+`6343440f71613d47afdfeb3272757b46e0f9b6a8ac523e8e49d922d1ef51e4c7`.

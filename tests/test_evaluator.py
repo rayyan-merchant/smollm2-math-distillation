@@ -3816,3 +3816,16 @@ def test_wsp_calibration_requires_complete_exclusions_and_frozen_repetition():
     assert repeated(list(range(8)) * 3)
     assert not repeated(list(range(8)) * 2)
     assert not repeated([1] * 23)
+
+
+def test_wsp_calibration_condition_and_length_summary_are_unambiguous():
+    from tinymath.eval.wsp import resolve_calibration_condition, token_length_summary
+
+    assert resolve_calibration_condition(None) == "WSP-C0"
+    assert resolve_calibration_condition({"attempt": 1}) == "WSP-C1"
+    assert resolve_calibration_condition({"attempt": 2}) == "WSP-C2"
+    with pytest.raises(ValueError, match="conflicts"):
+        resolve_calibration_condition({"attempt": 2}, "WSP-C1")
+    assert token_length_summary([1, 2, 3, 4]) == {
+        "mean": 2.5, "median": 2.5, "p95_nearest_rank": 4, "max": 4,
+    }
