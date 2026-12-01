@@ -1,9 +1,9 @@
 id: T3.8
-status: partial
+status: done
 lead: rayyan
 by: rayyan
 started: '2026-11-29T02:36:06Z'
-updated: '2026-11-29T02:40:56Z'
+updated: '2026-11-30T23:51:39Z'
 partial_note: Verified-branch dedup library implemented with existing D8 exact/MinHash-Jaccard/guarded
   CPU embedding rules; seeded component representative and text-free per-method removal
   provenance. Raw branch unchanged, unresolved/review-only similarities never merged.
@@ -12,3 +12,7 @@ partial_note: Verified-branch dedup library implemented with existing D8 exact/M
   results/runs/t38-deduplication-synthetic-acceptance-20261129.json. Implementation
   ready for Rija peer review/merge; task remains partial pending review, not a completed
   production pool.
+evidence: 'PR #44 merged f9a107caf25dcc60580f5d3622120bf5dbb94ecb; Rija APPROVED exact
+  head 660d7037fa97cbc3e3ce2705c61c8b0cb722baf8; 59 synthetic/D8 tests passed, 0 skipped;
+  scoped Ruff passed; results/runs/t38-deduplication-synthetic-acceptance-20261129.json.'
+finished: '2026-11-30T23:51:39Z'

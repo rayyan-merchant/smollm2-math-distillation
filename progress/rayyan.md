@@ -286,3 +286,7 @@ Explicitly authorized after joint PR47-policy adoption through mergedPR49
 and scope in results/runs/t47_cpu_preparation-20261130.json. No real data/model,
 API/GPU/spending, production parent completion, human signoff or handoff.
 Remaining: Qualified real trainer/evaluator adapters and actual dry-run/overfit remain original parent acceptance; HO-07, D19, accepted pools, measured native stack and separate launch/resources remain required; No trained checkpoint, real pilot or seed uncertainty is claimed. Peer review/main integration pending.
+
+## 2026-12-01 — T3.8 completion
+
+T3.8 verified-branch dedup implementation passed its synthetic acceptance and D8 regression evidence (59 passed, 0 skipped) and scoped Ruff; PR #44 merged at `f9a107c` after Rija approved exact head `660d703`. The official task workflow now records T3.8 `done`. This closes the implementation task only; it does not claim a real pool export or pool acceptance. Evidence: `results/runs/t38-deduplication-synthetic-acceptance-20261129.json`.
