@@ -2086,7 +2086,7 @@
   "original_checkpoint_unchanged": true,
   "core_task_states_and_decisions_changed": false,
   "calibration_results": "results/runs/wsp-calibration-results-20261201.json",
-  "calibration_results_sha256": "f2cd7bc1d78c48bafa0a29314b5087b960f049ea4c4f4e90b46399aa306a9c0f",
+  "calibration_results_sha256": "953aec0ff2c3a3dce2f2175d98ecc2665953b883bb1a472a8963fe8f7d26018a",
   "calibration_generation_accounting": {
     "successful_arms": {
       "C0": 50,
@@ -2097,7 +2097,10 @@
     "actual_total": 154,
     "original_total_cap": 150,
     "overage": 4,
-    "no_further_generation_run": true
+    "no_further_generation_run": true,
+    "authorized_extra_c0_generations": 4,
+    "authorized_revised_total_cap": 154,
+    "authorization_note": "User authorized 4 extra C0 generations (54 C0 total); actual 154 includes planned 50 C0 + 100 across two edit attempts."
   },
   "validation": {
     "status": "NOT_RUN",

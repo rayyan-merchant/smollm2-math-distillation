@@ -7,7 +7,8 @@ primary_scorer: legacy-v1
 system: default
 calibration: {split: gsm8k_train, n: 50, seed: 0, exclude_locked_exemplars: true,
   source_exclusions: 105, source_exclusions_sha256: ffd11056651e355b7e56508d3bfc330d6c36e90cb5968627825f282546efe061,
-  actual_generations: 154, original_total_generation_cap: 150, overage: 4}
+  actual_generations: 154, original_total_generation_cap: 150,
+  authorized_extra_c0_generations: 4, authorized_revised_total_cap: 154}
 maximum_attempts: 2
 maximum_changed_fraction: 0.001
 selection_order: [calibration_accuracy, lower_diagnosed_failure_rate, smaller_perturbation]

@@ -58,6 +58,8 @@ batch size4, seed0 and a512-token limit. All three valid arms ran BF16 on CPU wi
 the same inputs and settings. The frozen repetition metric flags any exact
 eight-token ngram occurring at least three times without overlap.
 
+The original calibration plan capped aggregate generations at150. After an initial C0 attempt generated four unsaved outputs before a scorer error, the user explicitly authorized four extra C0 generations (54 C0 total). The complete rerun produced50 saved C0 outputs; with the two planned50-generation edit arms, the actual total is154, exactly the revised authorized cap. No further generation was performed.
+
 ## Diagnosis and bounded edits
 
 Unedited C0 produced4/50 correct answers,44 extractable numeric answers,24

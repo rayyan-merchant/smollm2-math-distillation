@@ -43,7 +43,11 @@
     "original_total_cap": 150,
     "overage": 4,
     "c0_retry_overage_explicitly_authorized": true,
-    "cumulative_cap_overage_was_not_resolved_before_edit2": true
+    "authorized_extra_c0_generations": 4,
+    "authorized_c0_total": 54,
+    "authorized_revised_total_cap": 154,
+    "overage_against_original_cap": 4,
+    "c0_retry_authorization": "User authorized 4 extra C0 generations (54 C0 total) before the complete C0 retry and edit arms."
   },
   "runs": {
     "WSP-C0": {
