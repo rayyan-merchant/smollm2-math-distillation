@@ -8,7 +8,10 @@ TinyMath is a controlled study of how far data and training choices can push a v
 > **Current best:** V2 (human SFT), **15.3%** vs **9.3%** for five-shot, about **+6.0 pp**. The target is not reached.
 
 Course project, FAST-NUCES Karachi (AI Engineering & Agentic AI, Fall 2026).
-Team: Riya Bhart, Rayyan Merchant, Syeda Rija Ali.
+Team: 
+- Riya Bhart (23K-0063)
+- Rayyan Merchant (23K-0073)
+- Syeda Rija Ali (23K-0057)
 
 ---
 
