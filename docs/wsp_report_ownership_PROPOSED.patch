@@ -1,0 +1,10 @@
+--- a/OWNERS.yaml
++++ b/OWNERS.yaml
+@@ -128,6 +128,7 @@
+   - tests/golden_prompts.txt
+   - notebooks/*
+   - reports/gate_a.json
++  - reports/wsp_report.md
+   - reports/tables/*
+   - reports/figures/*
+   - reports/audit/errors*
