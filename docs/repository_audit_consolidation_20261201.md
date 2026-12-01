@@ -52,3 +52,11 @@ Streamlit and Transformers are not installed locally. The helper tests passed, b
 5. Both leads decide D7 and D18 from the settled teacher pilot, then complete the official Gate C workflow.
 6. Rayyan resolves the T3.14 role-file consistency issue; coordination regression fixture for D19 also needs a governance-owned correction.
 7. Continue only after accepted pools and relevant exact execution approvals exist. No GPU, paid API or final-test run was launched by this consolidation work.
+
+## CLI and hygiene findings
+
+The implemented entry points include download/split, baseline evaluation, teacher generation, SFT, evaluation, final evaluation, and results-only table generation. The proposed names in the brief are not all literal repository commands. In particular, `scripts/build_pools.py` is absent; pool construction currently lives in library modules and has no consolidated CLI. Several Makefile experiment targets explicitly exit with “Not implemented.” These are real end-to-end usability gaps, and Makefile/training/data entrypoints are Rayyan-owned. Do not paper over them with README-only command examples.
+
+The tracked-file scan found no OpenAI-style, Hugging Face or AWS credential-shaped values and no tracked files larger than 20 MiB. Historical T2.6/T2.8 records contain local machine-path references; those are preserved historical evidence. New runtime and demo code uses repository-relative paths or explicit environment variables.
+
+The report methodology draft at Rija branch commit `3409f04e4f05419e70066996d4d59b71d4573fe5` is not in the current main tree. GitHub API access was unavailable, so PR #69’s current state could not be checked.
