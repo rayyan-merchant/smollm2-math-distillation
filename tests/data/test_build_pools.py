@@ -1,0 +1,51 @@
+import json
+
+from scripts.build_pools import HUMAN, MANIFEST, main
+from tinymath.train.sft import load_pool
+from tinymath.utils.io import sha256_file
+
+
+def test_build_pools_fixture_exports_deterministic_trainer_inputs(tmp_path):
+    paths = [tmp_path / label for label in ("first", "repeat")]
+    for path in paths:
+        assert main(["--fixture", "--cap", "240", "--output", str(path)]) == 0
+    for family, retained in (("human", 2), ("luna", 4)):
+        output = paths[0] / family
+        report = json.loads((output / "report.json").read_text(encoding="utf-8"))
+        assert report["scope"] == "synthetic_fixture"
+        assert report["accepted_training_pool"] is False
+        assert report["retained_rows"] == retained
+        assert report["rejections"]["contamination"] == (1 if family == "human" else 3)
+        for item in ("records.jsonl", "report.json", "MANIFEST.json"):
+            assert sha256_file(output / item) == sha256_file(paths[1] / family / item)
+        manifest = output / "MANIFEST.json"
+        rows = load_pool(output / "records.jsonl", manifest, sha256_file(manifest),
+                         allowed_root=output, verified=False)
+        token_total = sum(row["n_completion_tokens"] for row in rows)
+        assert token_total == report["retained_completion_tokens"]
+        assert HUMAN.as_posix() in report["source_sha256"]
+        assert MANIFEST.as_posix() in report["source_sha256"]
+        assert all(len(x) == 64 for x in report["source_sha256"].values())
+        if family == "luna":
+            assert report["rejections"]["candidate_limit"] == 2
+            assert {row["final_answer"] for row in rows} == {"99"}
+
+
+def test_real_builder_is_gated_before_input_access(monkeypatch, capsys):
+    monkeypatch.setenv("TINYMATH_SKIP_FETCH", "1")
+    assert main(["--source", "human", "--dry-run"]) == 10
+    assert "normal coordination freshness" in capsys.readouterr().err
+
+
+def test_human_fixture_manifest_rejects_changed_bytes(tmp_path):
+    import pytest
+
+    from scripts.build_pools import build, fixture_inputs
+
+    tokenizer, _ = fixture_inputs(tmp_path)
+    path = tmp_path / HUMAN
+    path.write_bytes(path.read_bytes() + b"\n")
+    out = tmp_path / "out"
+    with pytest.raises(ValueError, match="SHA256 mismatch"):
+        build(tmp_path, "human", out, tokenizer, 240, fixture=True)
+    assert not out.exists()

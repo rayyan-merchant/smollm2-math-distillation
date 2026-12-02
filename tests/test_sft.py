@@ -696,3 +696,93 @@ def test_real_stage_rejects_parent_config_mismatch(tmp_path, task, variant):
                            runner=lambda *a, **kw: SimpleNamespace(
                                returncode=0, stdout="", stderr="",
                            ))
+
+
+def test_shared_trl_trainer_on_cpu(tmp_path, monkeypatch):
+    import math
+
+    torch = pytest.importorskip("torch")
+    pytest.importorskip("trl")
+    from tokenizers import Tokenizer
+    from tokenizers.models import WordLevel
+    from tokenizers.pre_tokenizers import WhitespaceSplit
+    from transformers import (
+        AutoModelForCausalLM,
+        GPT2Config,
+        GPT2LMHeadModel,
+        PreTrainedTokenizerFast,
+    )
+
+    from tinymath.eval.prompts import build_messages, render
+    from tinymath.eval.scorer import score_item
+    from tinymath.train.runtime import build_trainer
+    from tinymath.train.sft import (
+        DEFAULTS,
+        prepare_example,
+        training_kwargs,
+        write_checkpoint_receipt,
+    )
+    from tinymath.utils.io import atomic_write_text
+
+    monkeypatch.setenv("HF_HUB_OFFLINE", "1")
+    monkeypatch.setenv("TRANSFORMERS_OFFLINE", "1")
+    torch.manual_seed(0)
+    torch.set_num_threads(1)
+    words = ["[UNK]", "[PAD]", "[EOS]", "The", "final", "answer", "is", "4.", "6."]
+    backend = Tokenizer(WordLevel({word: i for i, word in enumerate(words)}, unk_token="[UNK]"))
+    backend.pre_tokenizer = WhitespaceSplit()
+    tokenizer = PreTrainedTokenizerFast(tokenizer_object=backend, unk_token="[UNK]",
+                                         pad_token="[PAD]", eos_token="[EOS]")
+
+    def template(messages, *, add_generation_prompt, tokenize):
+        text = " ".join(f"{item['role']} {item['content']}" for item in messages)
+        return text + (" assistant " if add_generation_prompt else " [EOS]")
+
+    monkeypatch.setattr(tokenizer, "apply_chat_template", template)
+    prepared = [prepare_example(
+        {"id": str(i), "problem": question, "solution": answer},
+        tokenizer, render_fn=render,
+        build_messages_fn=lambda q, system: build_messages("zero_shot", q, system=system),
+    ) for i, (question, answer) in enumerate(
+        [("What is 2 + 2?", "The final answer is 4."), ("3 + 3?", "The final answer is 6.")]
+    )]
+    for example in prepared:
+        boundary = example["prompt_tokens"]
+        assert example["labels"][:boundary] == [-100] * boundary
+        assert example["labels"][boundary:] == example["input_ids"][boundary:]
+        assert example["labels"][-1] == tokenizer.eos_token_id
+
+    model = GPT2LMHeadModel(GPT2Config(
+        vocab_size=len(tokenizer), n_positions=128, n_embd=16, n_layer=1, n_head=1,
+        bos_token_id=None, eos_token_id=tokenizer.eos_token_id,
+        pad_token_id=tokenizer.pad_token_id,
+    ))
+    before = [p.detach().clone() for p in model.parameters()]
+    kwargs = training_kwargs(DEFAULTS, lr=2e-5, micro_batch=2, seed=0,
+                             bf16_supported=False, output_dir=tmp_path / "training")
+    # A one-step fixture has no warmup. The production schedule remains unchanged.
+    kwargs.update(use_cpu=True, warmup_steps=0, fp16=False, bf16=False, max_steps=1,
+                  gradient_accumulation_steps=1, save_strategy="no")
+    trainer = build_trainer(model, tokenizer, prepared, kwargs)
+    batch = trainer.data_collator(prepared)
+    assert (batch["labels"][batch["attention_mask"] == 0] == -100).all()
+    output = trainer.train()
+    assert output.global_step == 1 and math.isfinite(output.training_loss)
+    assert any(not torch.equal(old, new) for old, new in zip(before, model.parameters()))
+    checkpoint = tmp_path / "checkpoint"
+    trainer.save_model(str(checkpoint))
+    write_checkpoint_receipt(checkpoint, tokenizer, {"scope": "synthetic_cpu"})
+    reloaded = AutoModelForCausalLM.from_pretrained(checkpoint, local_files_only=True).eval()
+    assert all(torch.equal(a, b) for a, b in zip(model.parameters(), reloaded.parameters()))
+    assert next(reloaded.parameters()).device.type == "cpu"
+    input_ids = torch.tensor([prepared[0]["input_ids"][:prepared[0]["prompt_tokens"]]])
+    with torch.inference_mode():
+        generated = reloaded.generate(input_ids, attention_mask=torch.ones_like(input_ids),
+                                      max_new_tokens=1, do_sample=False)
+    completion = generated[0, input_ids.shape[1]:]
+    assert completion.numel() == 1
+    score = score_item(tokenizer.decode(completion, skip_special_tokens=True), "4", "length")
+    report = {"loss": output.training_loss, "generated_tokens": 1, "correct": score.correct}
+    path = tmp_path / "smoke.json"
+    atomic_write_text(path, json.dumps(report, allow_nan=False))
+    assert json.loads(path.read_text()) == report

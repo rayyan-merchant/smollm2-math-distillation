@@ -32,6 +32,25 @@ from tinymath.utils.runlog import RunLog
 from tinymath.utils.seeds import set_all_seeds
 
 
+def build_trainer(model, tokenizer, prepared, kwargs, *, callbacks=()):
+    """Construct the shared TRL trainer from pretokenized, completion-masked rows."""
+    import torch
+    from datasets import Dataset
+    from trl import SFTConfig, SFTTrainer
+
+    def collator(features):
+        batch = collate_examples(features, pad_token_id=tokenizer.pad_token_id)
+        return {key: torch.tensor(value, dtype=torch.long) for key, value in batch.items()}
+
+    dataset = Dataset.from_list(
+        [{k: p[k] for k in ("input_ids", "attention_mask", "labels")} for p in prepared]
+    )
+    return SFTTrainer(
+        model=model, args=SFTConfig(**kwargs), train_dataset=dataset, data_collator=collator,
+        processing_class=tokenizer, callbacks=list(callbacks),
+    )
+
+
 def run_training(args, config, root):
     """No model, pool, or output is opened before official coordination checks."""
     started = time.monotonic()
@@ -121,7 +140,6 @@ def run_training(args, config, root):
         raise ValueError("training runtime differs from measured native stack; review required")
     # Discovery on the installed package precedes model construction.
     import torch
-    from datasets import Dataset
     from transformers import AutoModelForCausalLM, AutoTokenizer, TrainerCallback
     from trl import SFTConfig, SFTTrainer
 
@@ -281,21 +299,7 @@ def run_training(args, config, root):
                 {**metadata, "epoch": state.epoch, "global_step": state.global_step},
             )
 
-    def collator(features):
-        batch = collate_examples(features, pad_token_id=tokenizer.pad_token_id)
-        return {key: torch.tensor(value, dtype=torch.long) for key, value in batch.items()}
-
-    dataset = Dataset.from_list(
-        [{k: p[k] for k in ("input_ids", "attention_mask", "labels")} for p in prepared]
-    )
-    trainer = SFTTrainer(
-        model=model,
-        args=SFTConfig(**kwargs),
-        train_dataset=dataset,
-        data_collator=collator,
-        processing_class=tokenizer,
-        callbacks=[CheckpointsAndLimit()],
-    )
+    trainer = build_trainer(model, tokenizer, prepared, kwargs, callbacks=[CheckpointsAndLimit()])
     observed_precision = getattr(trainer.accelerator, "mixed_precision", None)
     if (
         observed_precision != ("bf16" if bf16 else "fp16")
@@ -316,7 +320,8 @@ def run_training(args, config, root):
         device = next(trainer.model.parameters()).device
         with torch.no_grad(), trainer.compute_loss_context_manager():
             for example in prepared:
-                batch = {key: value.to(device) for key, value in collator([example]).items()}
+                batch = trainer.data_collator([example])
+                batch = {key: value.to(device) for key, value in batch.items()}
                 count = int((batch["labels"][:, 1:] != -100).sum().item())
                 if not count:
                     raise ValueError("qualification example has no supervised target tokens")
