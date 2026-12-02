@@ -37,8 +37,8 @@ TinyMath is a controlled study of how far **data and training choices** can push
 
 | | Resource | Link |
 |---|---|---|
-| 🤗 | **Model checkpoints** (V2 human SFT, V3b Luna raw) | [Hugging Face checkpoint repo](HF_CHECKPOINT_REPO_URL) |
-| 🤗 | **Datasets** (training pools, teacher generations, splits) | [Hugging Face data repo](HF_DATA_REPO_URL) |
+| 🤗 | **Model checkpoints** (V2 human SFT, V3b Luna raw) | [Hugging Face checkpoint repo]([HF_CHECKPOINT_REPO_URL](https://huggingface.co/tinymath-research/tinymath-checkpoints)) |
+| 🤗 | **Datasets** (training pools, teacher generations, splits) | [Hugging Face data repo](https://huggingface.co/datasets/tinymath-research/tinymath-data) |
 | 🧠 | Base model | [`HuggingFaceTB/SmolLM2-360M-Instruct`](https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct) (pinned revision `a10cc1512eabd3dde888204e902eca88bddb4951`) |
 | 💻 | Source code | [`rayyan-merchant/smollm2-math-distillation`](https://github.com/rayyan-merchant/smollm2-math-distillation) |
 
