@@ -1,6 +1,6 @@
 # Submission runbook
 
-Run commands from the repository root with the environment activated. On Windows PowerShell use Python 3.12 and activate it with .venv\Scripts\Activate.ps1.
+Run commands from the repository root with the environment activated. The joint review patch includes the demo hardening, checkpoint selection, and the reduced-scope graph. Those changes take effect once both leads approve and apply the exact patch. On Windows PowerShell use Python 3.12 and activate it with .venv\Scripts\Activate.ps1.
 
 ~~~text
 python -m venv .venv

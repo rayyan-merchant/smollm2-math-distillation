@@ -111,6 +111,7 @@ def teacher_records(root, inventory, manifest_path, envelope_path, authorization
                 or set(approvals) != {"rayyan", "rija"}
                 or any(record.get("human") != lead or record.get("stage") != "LAUNCH"
                        or record.get("subject_sha256") != subject or not record.get("reference")
+                       or not re.fullmatch(r"[0-9a-f]{64}", record.get("record_sha256", ""))
                        for lead, record in approvals.items())
                 or ledger.get("binding_sha256") != digest(
                     {"envelope": envelope, "authorization": authorization}
@@ -136,7 +137,7 @@ def teacher_records(root, inventory, manifest_path, envelope_path, authorization
         pairs.add((pid, slot))
         record = records.get(logical, {})
         if record.get("logical_id") != logical or record.get("status") not in {
-            "completed", "incomplete"
+            "completed", "incomplete", "failed", "refused"
         }:
             raise ValueError("Teacher generation ledger is incomplete or unsettled")
         if not fixture:
@@ -150,8 +151,8 @@ def teacher_records(root, inventory, manifest_path, envelope_path, authorization
         if not response_id or response_id in response_ids:
             raise ValueError("Missing or reused teacher response identity")
         response_ids.add(response_id)
-        if record["status"] == "incomplete":
-            rejected["incomplete"] += 1
+        if record["status"] != "completed":
+            rejected[record["status"]] += 1
             continue
         rows.append({"id": logical, "problem_id": pid, "problem": original["problem"],
                      "solution": record["text"], "source": "api_teacher",

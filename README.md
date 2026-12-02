@@ -101,4 +101,4 @@ The current reduced submission scope prioritizes V0/V1, V2, raw V3b, the complet
 
 ## Team
 
-TinyMath is a Fall 2026 course project at FAST-NUCES Karachi. Team roles and acknowledgements remain in the repository’s governance records. Use those files as the source of truth for current ownership.
+TinyMath is a Fall 2026 AI Engineering & Agentic AI course project at FAST-NUCES Karachi. The course team is Riya Bhart (23K-0063), Rayyan Merchant (23K-0073), and Syeda Rija Ali (23K-0057). See the coordination records for the active lead assignments.
