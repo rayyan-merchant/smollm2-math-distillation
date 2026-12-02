@@ -4,7 +4,7 @@ Run commands from the repository root with the environment activated. The joint 
 
 ~~~text
 python -m venv .venv
-python -m pip install -e ".[dev,demo,plots,eval]"
+python -m pip install -e ".[dev,eval,train,demo,plots]"
 python -m pytest -q
 python -m ruff check src tests envs app
 python scripts/coord/validate.py

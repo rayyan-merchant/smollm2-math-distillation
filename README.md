@@ -75,7 +75,10 @@ Use Python 3.12 for local verification. From the repository root:
 python -m venv .venv
 # Linux/macOS: source .venv/bin/activate
 # Windows PowerShell: .venv\Scripts\Activate.ps1
-python -m pip install -e ".[dev,demo,plots]"
+# Lightweight local demo
+python -m pip install -e ".[demo,plots]"
+# Full regression and CPU integration environment (includes train/eval dependencies)
+python -m pip install -e ".[dev,eval,train,demo,plots]"
 python -m pytest -q
 python -m streamlit run app/app.py
 ~~~

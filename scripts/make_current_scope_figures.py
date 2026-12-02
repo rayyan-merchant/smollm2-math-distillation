@@ -142,7 +142,7 @@ def generate(root: Path, output: Path) -> Path:
     plt.close(fig)
 
     working_tree = __import__("subprocess").run(
-        ["git", "-C", str(root), "status", "--porcelain"],
+        ["git", "--no-optional-locks", "-C", str(root), "status", "--porcelain"],
         check=True, capture_output=True, text=True,
     ).stdout
     report = {

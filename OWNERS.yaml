@@ -37,9 +37,6 @@ shared:
 - docs/*
 owners:
   rayyan:
-  - pyproject.toml
-  - Makefile
-  - README.md
   - jobs.md
   - setup_gpu.sh
   - envs/*
@@ -95,7 +92,21 @@ owners:
   - reports/audit/*_audit*
   - data/*
   rija:
+  # PR #72 submission-only delegation from Rayyan, 2026-12-02.
+  - .env.example
+  - pyproject.toml
+  - Makefile
+  - README.md
+  - scripts/build_pools.py
+  - src/tinymath/train/runtime.py
+  - src/tinymath/teacher/standard_transport.py
+  - tests/test_sft.py
+  - tests/data/test_build_pools.py
   - frozen_configs.json
+  - app/*
+  - src/tinymath/demo.py
+  - tests/test_demo.py
+  - scripts/make_current_scope_figures.py
   - configs/eval/*
   - configs/agent/*
   - configs/prompts.yaml

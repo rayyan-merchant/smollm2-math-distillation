@@ -1,5 +1,7 @@
 # Rayyan's agent instructions
 
+Current submission under D22 uses GSM8K, V0 zero-shot, V0 five-shot, V1, V2, and V3b. A/B validation and WSP CPU calibration are supporting evidence. Other experimental instructions describe deferred work. See the submission runbook.
+
 Active team since 26 November 2026: Rayyan and Rija. Follow CLAUDE.md and COORDINATION.md, then check readiness before work. tasks.yaml and OWNERS.yaml are authoritative. Keep completed evidence and frozen studies intact.
 
 | Task | Responsibility |
@@ -26,12 +28,14 @@ Active team since 26 November 2026: Rayyan and Rija. Follow CLAUDE.md and COORDI
 | `T3.11` | Build human pool |
 | `T3.12` | Build OMI-2 pools |
 | `T3.13` | Build Qwen3 pools |
+| `T3.14` | CPU preparation of data and teacher components |
 | `H17h` | Human: decontamination review, human pool |
 | `H16o` | Human: manual audit, OMI-2 verified pool |
 | `H17o` | Human: decontamination review, OMI-2 pools |
 | `H16q` | Human: manual audit, Qwen3 verified pool |
 | `H17q` | Human: decontamination review, Qwen3 pools |
 | `T4.1` | SFT script |
+| `T4.7` | Synthetic preparation: training runners T4.2-T4.4 |
 | `T4.2` | Training pilot |
 | `T4.3` | Sweep orchestrator |
 | `T4.4` | Seed runner |

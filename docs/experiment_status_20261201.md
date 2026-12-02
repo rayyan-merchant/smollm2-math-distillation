@@ -1,6 +1,6 @@
 # Experiment implementation and evidence status
 
-Evidence reviewed on 1 December 2026. Implementation status and experimental execution are tracked separately.
+Evidence reviewed on 2 December 2026. Implementation status and experimental execution are tracked separately.
 
 | Configuration | Implemented in repository | CPU tested | GPU qualified | Experimental run completed | Results verified |
 |---|---|---|---|---|---|
@@ -17,3 +17,7 @@ Evidence reviewed on 1 December 2026. Implementation status and experimental exe
 | Final GSM8K test comparison | Yes, gated runner | Yes, access protections | Runtime qualification exists | No final-test execution | Pending checkpoints and separate final-run authorization |
 
 The committed validation evidence is in `results/runs/t28-hf-baselines-20261130-01_*.json`. The teacher pilot is detailed in `reports/teacher_pilot.md`. No V2/V3b full-checkpoint result or final-test score is represented as verified here.
+
+## Submission verification (2 December 2026)
+
+The local CPU-only submission verification is recorded in `results/runs/submission-verification-20261202.json`. The complete regression suite passed 1,564 tests, skipped 18 protected or opt-in checks, and passed 24 subtests in the full training/evaluation extras environment. The package built and installed, the synthetic CPU TRL integration passed, both synthetic pool builders and the offline smoke passed, and the Streamlit interface rendered all three tabs. No production API, GPU, full training, WSP validation or final-test run was performed. The scope/ownership amendment remains a review proposal until the normal governance review and merge.

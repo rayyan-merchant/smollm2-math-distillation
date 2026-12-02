@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import argparse
-import json
 import re
 from pathlib import Path
 
@@ -37,11 +36,29 @@ def validate_report(root: Path, report: Path) -> list[str]:
     if any(re.search(r"(?i)\btest\b", line) and "%" in line for line in result_rows):
         errors.append("final GSM8K test score: no verified final-test result is present")
 
-    full_teacher_claims = re.findall(r"(?i)(?:full|generation run).{0,40}5,000\s+(?:responses|generations)", text)
+    full_teacher_claims = re.findall(
+        r"(?i)(?:full|generation run).{0,40}5,000\s+(?:responses|generations)", text,
+    )
     if full_teacher_claims:
         errors.append("full teacher generation: report contains an unverified 5,000-response claim")
-    if "WSP" in text and "no validation" not in text.lower() and "validation was not performed" not in text.lower():
+    if "WSP" in text and not any(
+        phrase in text.lower() for phrase in ("no validation", "validation was not performed")
+    ):
         errors.append("WSP: state explicitly that validation was not performed")
+    from tinymath.demo import load_teacher_pilot
+
+    pilot = load_teacher_pilot(root)
+    assert pilot is not None
+    tokens = (pilot["correct"], pilot["extractable"], pilot["settled_cost"],
+              f"{float(pilot['elapsed'].split()[0]):.1f} minutes")
+    for value in tokens:
+        if value not in text:
+            errors.append(f"Teacher pilot: expected {value}")
+    for run in evidence["wsp"]["runs"]:
+        label = run["condition"].removeprefix("WSP-")
+        correct = f'{run["correct"]}/{evidence["wsp"]["n"]}'
+        if not re.search(rf"\b{label}\b[^.,;]*?\b{correct}\b", text):
+            errors.append(f"WSP {label}: expected {correct}")
     if not EXPECTED <= {row["condition"] for row in evidence["baseline"]}:
         errors.append("baseline source inventory is incomplete")
     return errors

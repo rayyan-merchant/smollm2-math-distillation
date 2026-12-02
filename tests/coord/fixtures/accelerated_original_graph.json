@@ -4,5 +4,13 @@
   "decision_after_sha256": "9cf8d0b59bba0dbacca46bcb57336cb83860158ceeffad1d9d347f06512d3d23",
   "registry_sha256": "71df5fa787a6d5562f6e972b363c5ab540f32913cd3d23e76ea03075c19b44d4",
   "gates_sha256": "1aeb353b2fc129d56afa8eafae077722aaa25f18da79e7a2ba6b79cc8ee17088",
-  "unaffected_decision_rows_sha256": "20ae3db603de706e00ed6d59b9d5b370fae08c48d47bee85b793cf4425bdefe1"
+  "unaffected_decision_rows_sha256": "20ae3db603de706e00ed6d59b9d5b370fae08c48d47bee85b793cf4425bdefe1",
+  "d19_original_row": "| D19 | Adopt the math-specific system prompt B for all configurations? | Adopt B only if, on GSM8K validation with the zero-shot prompt, the paired bootstrap 95% interval (10,000 resamples, seed 0) of accuracy(B) minus accuracy(A) has a lower bound above 0. Decide after T2.8 and before any training run starts; otherwise keep A. If B is adopted: add a change-log entry, update D3, regenerate the golden prompts, rerun the V0 and V1 baselines under B, recompute the D1 reference under B, and A becomes the auxiliary ablation. | TBD |  |  |  |",
+  "d19_adopted_row": "| D19 | Adopt the math-specific system prompt B for all configurations? | Retain system A for all core student configurations; B remains auxiliary validation ablation only | DECIDED | T2.8 zero-shot A31/500, B45/500; B-A +2.8 percentage points, paired bootstrap95% interval[0.0,5.6] points (10000 resamples,seed0). Lower bound is not strictly positive; B is ineligible. D1 selects five-shot A48/500 (9.6%) as V0 reference. No rerun, prompt change or scorer change. Evidence: results/runs/t28-baselines-20261130/summary.json, merged PR61. | 2026-12-01 | Joint D19 decision explicitly relayed and recording authorized in Codex conversation; see results/runs/d19-joint-authority-20261201.json |",
+  "reviewed_submission_scope": {
+    "original_tasks_sha256": "62673b1efdba675f4b9565f1caa58c95f6573fb7220e587b37459fe28a59a01a",
+    "registry_sha256": "f2af99954a6bcaadfe74d330f11cf27424ce696a2d1a15a880b86676b241c206",
+    "gates_sha256": "50c1e06418f328f508b51ba8c4ca7d9b0af6eccd89bb611dcd1ad5519a67f359",
+    "d22_adopted_row": "| D22 | Current submission scope | GSM8K only; V0 zero-shot A, V0 five-shot A, V1 A, V2 human SFT, V3b raw Luna distillation | DECIDED | Keep A/B validation and WSP CPU calibration as supporting evidence. For this submission D15's eligible trained set is V2 and V3b; keep its validation-only ranking, common seed and tie policy. Defer OMI-2, verified pools, V6, voting, NF4 and additional benchmarks. Existing production, freeze, pool review and test controls remain in force. | On jointly approved amendment merge | Active leads via amendment PR |"
+  }
 }

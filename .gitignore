@@ -13,3 +13,12 @@ checkpoints/
 *.safetensors
 results/predictions/
 mlruns/
+
+# Local submission setup and verification
+.venv/
+.cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+results/final/**/predictions.jsonl

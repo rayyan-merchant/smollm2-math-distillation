@@ -170,7 +170,8 @@ def run_smoke(output_dir: Path | None = None) -> dict:
             },
             "mock_teacher": {
                 "requests": len(teacher["plan"]["requests"]),
-                "completed": sum(r["status"] == "completed" for r in teacher["state"]["records"].values()),
+                "completed": sum(r["status"] == "completed"
+                                 for r in teacher["state"]["records"].values()),
                 "spent_microusd": teacher["state"]["spent_microusd"],
                 "live_api_calls": 0,
             },

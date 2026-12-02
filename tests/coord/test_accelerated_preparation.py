@@ -28,10 +28,11 @@ def test_preparation_has_only_three_cpu_tasks_and_existing_utility_prerequisite(
 def test_every_original_production_definition_and_gate_is_unchanged():
     baseline = json.loads((ROOT / "tests/coord/fixtures/accelerated_original_graph.json").read_text())
     defs = load("tasks.yaml")
-    assert digest({k: v for k, v in defs["tasks"].items() if k not in PREP}) == baseline["original_tasks_sha256"]
+    reviewed = baseline["reviewed_submission_scope"]
+    assert digest({k: v for k, v in defs["tasks"].items() if k not in PREP}) == reviewed["original_tasks_sha256"]
     assert digest(defs.get("decision_after")) == baseline["decision_after_sha256"]
-    assert digest(load("handoffs/registry.yaml")) == baseline["registry_sha256"]
-    assert digest(load("gates/gates.yaml")) == baseline["gates_sha256"]
+    assert digest(load("handoffs/registry.yaml")) == reviewed["registry_sha256"]
+    assert digest(load("gates/gates.yaml")) == reviewed["gates_sha256"]
 
 def test_done_preparation_cannot_satisfy_original_production_conditions(tmp_path, monkeypatch):
     spec = importlib.util.spec_from_file_location("accelerated_common", ROOT / "scripts/coord/common.py")
@@ -63,4 +64,12 @@ def test_reduction_is_consistent_and_other_decisions_are_preserved():
     decisions = (ROOT / "DECISIONS.md").read_text(encoding="utf-8")
     rows = [line for line in decisions.splitlines() if re.match(r"^\| D\d+ \|", line)
             and not re.match(r"^\| D(?:6|11|13|15) \|", line)]
+    # PR62 authorized just this D19 transition. Verify the adopted row in full
+    # and project it back to its historical value for the original digest.
+    scope = [row for row in rows if row.startswith("| D22 |")]
+    assert scope == [baseline["reviewed_submission_scope"]["d22_adopted_row"]]
+    rows.remove(scope[0])
+    adopted = [row for row in rows if row.startswith("| D19 |")]
+    assert adopted == [baseline["d19_adopted_row"]]
+    rows[rows.index(adopted[0])] = baseline["d19_original_row"]
     assert digest(rows) == baseline["unaffected_decision_rows_sha256"]

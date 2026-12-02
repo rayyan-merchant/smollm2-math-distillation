@@ -48,7 +48,10 @@ def test_demo_never_invents_missing_training_checkpoints(tmp_path, monkeypatch):
 
 def test_recorded_example_loader_only_returns_saved_question_and_output(tmp_path):
     path = tmp_path / "predictions.jsonl"
-    path.write_text('{"question":"What is 2+2?","text":"The final answer is 4."}\n{"text":"missing question"}\n')
+    path.write_text(
+        '{"question":"What is 2+2?","text":"The final answer is 4."}\n'
+        '{"text":"missing question"}\n', encoding="utf-8",
+    )
     assert load_recorded_examples(path) == [{
         "question": "What is 2+2?", "output": "The final answer is 4.", "recorded": True,
     }]
@@ -74,15 +77,18 @@ def test_submission_readme_numbers_match_committed_evidence():
     from scripts.check_report_numbers import validate_report
 
     root = Path(__file__).resolve().parents[1]
-    proposal = root / "docs/README_SUBMISSION_PROPOSED.md"
-    assert validate_report(root, proposal) == []
+    assert validate_report(root, root / "README.md") == []
 
 
-def test_stale_root_readme_fails_report_number_audit():
+def test_report_rejects_unsupported_accuracy(tmp_path):
     from scripts.check_report_numbers import validate_report
 
     root = Path(__file__).resolve().parents[1]
-    errors = validate_report(root, root / "README.md")
+    report = tmp_path / "report.md"
+    text = (root / "README.md").read_text(encoding="utf-8")
+    report.write_text(text + "\n| V2 | 12% |\n| V3b | 15% |\n| Final test | 20% |\n",
+                      encoding="utf-8")
+    errors = validate_report(root, report)
     assert any("V2" in error for error in errors)
     assert any("V3b" in error for error in errors)
     assert any("final GSM8K test score" in error for error in errors)
