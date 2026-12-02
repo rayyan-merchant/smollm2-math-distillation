@@ -100,7 +100,7 @@ The baseline is one validation study per condition, and the training models have
 
 ## Future work
 
-The current reduced submission scope prioritizes V0/V1, V2, raw V3b, the completed system-prompt ablation and V-WSP. OMI-2 student training, verified-pool comparisons, V3a/V4a/V4b, agentic solver-verifier comparisons, majority voting, NF4, MATH-500, parameterized benchmarks, GRPO, curriculum learning, RAG, MCP/A2A and additional model families are preserved as future scope rather than being prerequisites for this submission. Production continues to use the adopted coordination graph until both leads approve the [scope amendment patch](docs/submission_scope_review.patch).
+The adopted reduced submission scope prioritizes V0/V1, V2, raw V3b, the completed system-prompt ablation and V-WSP. OMI-2 student training, verified-pool comparisons, V3a/V4a/V4b, agentic solver-verifier comparisons, majority voting, NF4, MATH-500, parameterized benchmarks, GRPO, curriculum learning, RAG, MCP/A2A and additional model families are preserved as future scope rather than being prerequisites for this submission. The D22 scope and ownership amendment was adopted through PR #72. Production training and final evaluation still require D7, D18, Gate C, accepted inputs and separate run authorizations.
 
 ## Team
 
