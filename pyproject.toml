@@ -7,11 +7,11 @@ name = "tinymath"
 version = "0.1.0"
 description = "Controlled experiments in small-model mathematical reasoning"
 requires-python = ">=3.10"
-dependencies = ["pyyaml", "numpy"]
+dependencies = ["pyyaml", "numpy", "math-verify==0.9.0"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "datasketch==2.0.0", "ruff>=0.11,<1", "build"]
-eval = ["math-verify==0.9.0", "torch==2.11.0; python_version >= '3.11'", "transformers==5.20.2; python_version >= '3.11'"]
+eval = ["torch==2.11.0; python_version >= '3.11'", "transformers==5.20.2; python_version >= '3.11'"]
 tokenizer = ["transformers==5.20.2; python_version >= '3.11'"]
 decontam = ["datasketch==2.0.0", "sentence-transformers==6.2.0; python_version >= '3.11'"]
 train = [
