@@ -1,0 +1,83 @@
+"""Cross-check reported baseline, pilot, and WSP values against committed evidence."""
+
+from __future__ import annotations
+
+import argparse
+import re
+from pathlib import Path
+
+try:
+    from scripts.make_current_scope_figures import EXPECTED, load_evidence
+except ModuleNotFoundError:  # direct ``python scripts/check_report_numbers.py`` use
+    from make_current_scope_figures import EXPECTED, load_evidence
+
+
+def validate_report(root: Path, report: Path) -> list[str]:
+    """Return unsupported or mismatching result claims in a Markdown report.
+
+    The validator is deliberately scoped to the active result aggregates. It
+    does not infer results from presentation slides, historical proposals, or
+    checkpoint names.
+    """
+    errors: list[str] = []
+    text = report.read_text(encoding="utf-8")
+    evidence = load_evidence(root)
+    for row in evidence["baseline"]:
+        percent = f'{row["accuracy"] * 100:.1f}%'
+        correct = f'{row["correct"]}/{row["n"]}'
+        if percent not in text or correct not in text:
+            errors.append(f'{row["condition"]}: expected {correct} and {percent}')
+
+    result_rows = [line for line in text.splitlines() if "|" in line and "%" in line]
+    if any(re.search(r"\bV2\b", line) for line in result_rows):
+        errors.append("V2: a numeric performance claim lacks a verified full-run receipt")
+    if any(re.search(r"\bV3b\b", line) for line in result_rows):
+        errors.append("V3b: a numeric performance claim lacks a verified full-run receipt")
+    if any(re.search(r"(?i)\btest\b", line) and "%" in line for line in result_rows):
+        errors.append("final GSM8K test score: no verified final-test result is present")
+
+    full_teacher_claims = re.findall(
+        r"(?i)(?:full|generation run).{0,40}5,000\s+(?:responses|generations)", text,
+    )
+    if full_teacher_claims:
+        errors.append("full teacher generation: report contains an unverified 5,000-response claim")
+    if "WSP" in text and not any(
+        phrase in text.lower() for phrase in ("no validation", "validation was not performed")
+    ):
+        errors.append("WSP: state explicitly that validation was not performed")
+    from tinymath.demo import load_teacher_pilot
+
+    pilot = load_teacher_pilot(root)
+    assert pilot is not None
+    tokens = (pilot["correct"], pilot["extractable"], pilot["settled_cost"],
+              f"{float(pilot['elapsed'].split()[0]):.1f} minutes")
+    for value in tokens:
+        if value not in text:
+            errors.append(f"Teacher pilot: expected {value}")
+    for run in evidence["wsp"]["runs"]:
+        label = run["condition"].removeprefix("WSP-")
+        correct = f'{run["correct"]}/{evidence["wsp"]["n"]}'
+        if not re.search(rf"\b{label}\b[^.,;]*?\b{correct}\b", text):
+            errors.append(f"WSP {label}: expected {correct}")
+    if not EXPECTED <= {row["condition"] for row in evidence["baseline"]}:
+        errors.append("baseline source inventory is incomplete")
+    return errors
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("report", type=Path, help="Markdown report to audit")
+    parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[1])
+    args = parser.parse_args(argv)
+    errors = validate_report(args.root.resolve(), args.report.resolve())
+    if errors:
+        print("REPORT AUDIT FAILED")
+        for error in errors:
+            print(f"- {error}")
+        return 1
+    print(f"REPORT AUDIT PASSED: {args.report}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

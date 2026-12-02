@@ -358,12 +358,12 @@ def test_docs_and_definitions_in_sync():
     import re
     r = subprocess.run([sys.executable, str(REAL / "scripts/coord/render_tasks.py"), "--check"], cwd=REAL, capture_output=True, text=True)
     assert r.returncode == 0, r.stdout
-    tasks = yaml.safe_load((REAL / "tasks.yaml").read_text())["tasks"]
-    human = (REAL / "HUMAN_TASKS.md").read_text()
+    tasks = yaml.safe_load((REAL / "tasks.yaml").read_text(encoding="utf-8"))["tasks"]
+    human = (REAL / "HUMAN_TASKS.md").read_text(encoding="utf-8")
     for tid, t in tasks.items():
         if t.get("kind") == "human" and tid.startswith("H"):
             assert f"`{tid}`" in human, f"{tid} missing from HUMAN_TASKS.md"
-    agents = {l: (REAL / f"agents/{l.upper()}.md").read_text() for l in ("rayyan", "riya", "rija")}
+    agents = {l: (REAL / f"agents/{l.upper()}.md").read_text(encoding="utf-8") for l in ("rayyan", "riya", "rija")}
     for tid, t in tasks.items():
         if t["kind"] == "agent" and not tid.startswith("X"):
             assert f"`{tid}`" in agents[t["lead"]], f"{tid} missing from agents/{t['lead'].upper()}.md"

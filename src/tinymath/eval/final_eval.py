@@ -37,6 +37,13 @@ DATASETS = {
     "math500": ("data/raw/math500.jsonl", "math500"),
     "param_test": ("data/param/param_test.jsonl", "param"),
 }
+SUBMISSION_CONFIGS = {
+    "V0_zero_A": ("zero_shot", 0),
+    "V0_five_A": ("zero_shot", 5),
+    "V1_A": ("v1", 0),
+    "V2": ("zero_shot", 0),
+    "V3b": ("zero_shot", 0),
+}
 FEWSHOT_INPUTS = {
     "ids": "data/splits/fewshot_ids.json",
     "training": "data/splits/gsm8k_train.jsonl",
@@ -129,7 +136,7 @@ def checkpoint_digest(path: Path) -> str:
 def validate_frozen_document(plan: dict) -> None:
     """Schema shared with the future T4.6 freeze builder; no gold data is opened."""
     _require(
-        type(plan.get("schema_version")) is int and plan["schema_version"] == 1,
+        type(plan.get("schema_version")) is int and plan["schema_version"] in (1, 2),
         "unsupported frozen schema version",
     )
     _require(
@@ -137,8 +144,11 @@ def validate_frozen_document(plan: dict) -> None:
         "tokenizer must have a pinned revision",
     )
     datasets = plan.get("datasets", {})
-    _require(set(datasets) == set(DATASETS), "freeze must list all three final benchmarks")
-    for name, (relative, _) in DATASETS.items():
+    current_scope = plan["schema_version"] == 2
+    expected_datasets = {"gsm8k_test"} if current_scope else set(DATASETS)
+    _require(set(datasets) == expected_datasets, "freeze benchmark inventory differs")
+    for name in expected_datasets:
+        relative, _ = DATASETS[name]
         entry = datasets[name]
         _require(entry.get("path") == relative, "unexpected frozen dataset path")
         _require(
@@ -234,6 +244,35 @@ def validate_frozen_document(plan: dict) -> None:
                 "quantization format must be frozen",
             )
     _require(len(set(ids)) == len(ids), "duplicate frozen config identifiers")
+    if current_scope:
+        _require(datasets["gsm8k_test"]["rows"] == 1319, "locked GSM8K test row count differs")
+        _require(set(ids) == set(SUBMISSION_CONFIGS), "freeze requires five exact models")
+        for cfg in configs:
+            identifier = cfg["config_id"]
+            binding = cfg["checkpoints"]["0"] if cfg["seeds"] == [0] else {}
+            _require(
+                cfg["kind"] == "model_only" and cfg["seeds"] == [0]
+                and cfg["system"] == "default"
+                and cfg["revision"] == plan["tokenizer_revision"]
+                and (cfg["prompt_id"], cfg["n_fewshot"]) == SUBMISSION_CONFIGS[identifier]
+                and cfg["decoding"] == {
+                    "engine": "hf", "batch_size": 4, "max_new_tokens": 512,
+                    "temperature": 0, "stop": "eos",
+                } and bool(binding),
+                f"{identifier}: configuration differs from adopted submission protocol",
+            )
+        by_id = {cfg["config_id"]: cfg["checkpoints"]["0"] for cfg in configs}
+        base = by_id["V0_zero_A"]
+        _require(all(by_id[variant] == base for variant in ("V0_five_A", "V1_A")),
+                 "prompting configurations require the same pinned original snapshot")
+        for trained in ("V2", "V3b"):
+            value = by_id[trained]
+            parts = Path(value["path"]).parts
+            _require(len(parts) >= 3 and parts[:2] == ("checkpoints", trained)
+                     and value["sha256"] != base["sha256"],
+                     "trained configuration requires its selected checkpoint")
+        _require(by_id["V2"]["sha256"] != by_id["V3b"]["sha256"],
+                 "trained checkpoint digests must be distinct")
     if any(cfg["n_fewshot"] for cfg in configs):
         inputs = plan.get("fewshot_inputs", {})
         _require(set(inputs) == set(FEWSHOT_INPUTS), "five-shot input pins required")
@@ -274,6 +313,12 @@ def _verified_config(root: Path, config_id: str, seed: int) -> tuple:
         )
     plan = json.loads(frozen.read_text())
     validate_frozen_document(plan)
+    if root.resolve() == ROOT.resolve():
+        decisions = _blob(root, freeze_commit, "DECISIONS.md").decode("utf-8")
+        adopted = any(line.split("|")[4].strip() == "DECIDED"
+                      for line in decisions.splitlines() if line.startswith("| D22 |"))
+        _require((plan["schema_version"] == 2) == adopted,
+                 "freeze schema must match the scope adopted at the freeze commit")
     _require(
         plan["tokenizer_revision"]
         == load_yaml(root / "configs/revisions.yaml")["models"]["student"]["sha"],
@@ -448,6 +493,8 @@ def _evaluate(
         )
     predictions, summaries = [], {}
     for split, (_, benchmark) in DATASETS.items():
+        if split not in plan["datasets"]:
+            continue
         path = _safe_path(root, plan["datasets"][split]["path"], "data")
         _require(
             sha256_file(path) == plan["datasets"][split]["sha256"], "dataset changed before read"

@@ -1,5 +1,7 @@
 # CLAUDE.md â€” TinyMath (read fully at the start of every session)
 
+Current submission under D22 uses GSM8K, V0 zero-shot, V0 five-shot, V1, V2, and V3b. A/B validation and WSP CPU calibration are supporting evidence. Other experimental instructions describe deferred work. See the submission runbook.
+
 You are a coding agent working for ONE of two active team leads on a shared repo. Two active humans (Rayyan and Rija) and their agents work in parallel. Work moves between people only through handoff files, gates and blockers that live in git and are enforced by scripts in `scripts/coord/`. Your job is to do your lead's tasks well, never to work around a block, and never to touch what is not yours.
 
 Read, in this order: this file, `agents/<YOUR_LEAD>.md`, `COORDINATION.md`, then `TASKS.md` for the task at hand. `DECISIONS.md` is human-owned.

@@ -57,6 +57,7 @@ handoffs:
     consumers: [rija]
     produced_by: [T2.1]
     requires_ack: true
+    informational: true
     artifacts:
       - {path: data/raw/MANIFEST.json, kind: git}
       - {path: data/raw, kind: external}
@@ -166,7 +167,7 @@ handoffs:
     how_to_consume: "V3a = raw set, V4a = verified set, budget-matched. Use both unchanged."
 
   HO-14:
-    name: own-teacher-pools (legacy qwen3 path)
+    name: raw-luna-pool (legacy qwen3 path)
     producer: rayyan
     consumers: []
     produced_by: [T3.13]
@@ -175,7 +176,7 @@ handoffs:
     artifacts:
       - {path: reports/pools/qwen3_card.md, kind: git}
       - {path: data/pools/qwen3, kind: external}
-    how_to_consume: "V3b = raw set, V4b = verified set, budget-matched. Legacy qwen3 paths are compatibility identifiers; read actual API/provider/model provenance in the card. Use both unchanged."
+    how_to_consume: "V3b consumes the accepted raw GPT-6 Luna records and manifest. The legacy qwen3 path is a compatibility identifier. Use the published raw artifacts unchanged."
 
   HO-15:
     name: training-compute-estimate
@@ -241,7 +242,7 @@ handoffs:
     requires_ack: true
     artifacts:
       - {path: frozen_configs.json, kind: git}
-    how_to_consume: "frozen_configs.json is final. Nothing about a frozen config may change; a change needs a revocation and a DECISIONS.md entry."
+    how_to_consume: "frozen_configs.json must use schema 2 with the five GSM8K configurations under D22. Nothing about a frozen config may change; a change needs a revocation and a DECISIONS.md entry."
 
   HO-19:
     name: final-results-model-only
@@ -258,6 +259,7 @@ handoffs:
     consumers: [rayyan]
     produced_by: [T6.5]
     requires_ack: true
+    informational: true
     artifacts:
       - {path: results/quant, kind: git}
 
@@ -267,6 +269,7 @@ handoffs:
     consumers: [rayyan]
     produced_by: [T5.6, T6.4]
     requires_ack: true
+    informational: true
     artifacts:
       - {path: results/final/system, kind: git}
 

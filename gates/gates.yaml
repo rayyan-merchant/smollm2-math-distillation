@@ -31,12 +31,12 @@ gates:
     requires_tasks: [T3.13]
     tag: pool-qwen3-frozen
   GATE_POOLS:
-    title: All pools frozen
+    title: Both current-scope pools frozen
     signers: [rayyan, rija]
-    requires_gates: [GATE_POOL_HUMAN, GATE_POOL_OMI2, GATE_POOL_QWEN3]
+    requires_gates: [GATE_POOL_HUMAN, GATE_POOL_QWEN3]
     tag: pools-frozen
   GATE_D:
-    title: Freeze (configs, checkpoints, verifier settings final; test may now be used)
+    title: Freeze (five GSM8K configurations and checkpoint hashes; test may now be used)
     signers: [rayyan, rija]
     requires_tasks: [T4.6]
     tag: freeze

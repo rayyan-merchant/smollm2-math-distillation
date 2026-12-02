@@ -1,0 +1,99 @@
+{
+  "schema": "tinymath-vwsp-private-artifact-index-v1",
+  "visibility": "local-private; raw predictions, prompts, question IDs and exclusions are not committed",
+  "storage_root_relative_to_user_desktop": "tiny math/private-evidence/wsp-20261201",
+  "files": [
+    {
+      "path": "architecture.json",
+      "sha256": "9232093d1d6631c79daad054c519c14c2f4f4b7ea131c30e39db1c97f882bf51"
+    },
+    {
+      "path": "source-manifest/t34/excluded-training-ids.jsonl",
+      "sha256": "ffd11056651e355b7e56508d3bfc330d6c36e90cb5968627825f282546efe061"
+    },
+    {
+      "path": "training-exclusion-ledger.verified.json",
+      "sha256": "4e33472d3724a8112ee35ed855a535c26dc3107ce748f25ecaf8c68b0e0865b9"
+    },
+    {
+      "path": "calibration-ids-50.seed0.json",
+      "sha256": "aec3114c26b98ea104a7d1c4c20730202f6ba0878707556f7d830081ef8e6371"
+    },
+    {
+      "path": "calibration-prompts.frozen.json",
+      "sha256": "13176766d2e2e3cb07657cc939e0750b201274a29b8848af0492075c4c5d0cb6"
+    },
+    {
+      "path": "control-reuse.json",
+      "sha256": "48137c3535a8cb836f6e447b15bfa63a99163f37c7c5660931fc691e04ce49f2"
+    },
+    {
+      "path": "activation-replay-c0.json",
+      "sha256": "388031e30df89d0df53da987f2e65cfbd3ffef0baa24a09f607d61cc333ba22d"
+    },
+    {
+      "path": "calibration-c0-cpu-01/failure.json",
+      "sha256": "f64d4e0021d867b485ba60b15c7cb35e8f90a90d7c43b5c54d5f3354ad018f7f"
+    },
+    {
+      "path": "calibration-c0-cpu-01/predictions.jsonl",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "calibration-c0-cpu-02/predictions.jsonl",
+      "sha256": "c932f1e5abee188acfefcca01159f5a2568fa63f87666a65987580782cec40f8"
+    },
+    {
+      "path": "calibration-c0-cpu-02/summary.json",
+      "sha256": "a850559ca0202e0e0e1ff1cb50248714d05d2f80f174eba86e72d8b66fcf5d28"
+    },
+    {
+      "path": "calibration-c0-cpu-02/summary.corrected.json",
+      "sha256": "25540a1c49d9c29ce886243f98bc6e22c1ffffcf3d99990936bc1cfd4b8faf32"
+    },
+    {
+      "path": "edit1-calibration-spec.json",
+      "sha256": "1ee021b2e1679b132f2a9d08058b65ede05e0934c4adfd012f6d59f59c3ccf65"
+    },
+    {
+      "path": "calibration-c1-cpu-01/predictions.jsonl",
+      "sha256": "8daf32d866bad567f06594d34be5c4dcd5e14b117edef63980ce1cfaff1abb84"
+    },
+    {
+      "path": "calibration-c1-cpu-01/summary.json",
+      "sha256": "339aa52c74a644548dc428ec9e0326d0219b518d93983a6fcb5093a3f4741bc8"
+    },
+    {
+      "path": "calibration-c1-cpu-01/summary.corrected.json",
+      "sha256": "fe0afd6540fbdbd1c09d7f1573737c9c3251c09bbd20b31b6d7fcf4c420368b4"
+    },
+    {
+      "path": "calibration-c1-cpu-01/edit.patch.npz",
+      "sha256": "8126ad076763fb00346d7e2b62b2bb75e3c988ec16b52446e53114d0e6d26701"
+    },
+    {
+      "path": "edit2-calibration-spec.json",
+      "sha256": "8176d261e2f03f53946da38a977267bda6e5ddd6641ceccfcdc291ada067c8a6"
+    },
+    {
+      "path": "calibration-c2-cpu-01/predictions.jsonl",
+      "sha256": "3d5110ed17e81f7c41a344ae35c9fa93cc71b7f04c37540b54351766478879ac"
+    },
+    {
+      "path": "calibration-c2-cpu-01/summary.json",
+      "sha256": "b8ca1b99d2939c02b8b48fed772b2d9121fe30e070abd667eec8d9a78ffaf578"
+    },
+    {
+      "path": "calibration-c2-cpu-01/summary.corrected.json",
+      "sha256": "2e22a2a8b44540898250795e4cf20f404fba0a184160e58e4b005ef633db767b"
+    },
+    {
+      "path": "calibration-c2-cpu-01/edit.patch.npz",
+      "sha256": "d5a778bb67c293c84dfb1349265205dd47a4b3a102986fc4ec2c218a62cd5357"
+    },
+    {
+      "path": "agent-decision-log.md",
+      "sha256": "e92a1e308759e35efaf4cab4d4d006131c6b438a0ab6d7ecba287a2a1001ce68"
+    }
+  ]
+}

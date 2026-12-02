@@ -1,5 +1,7 @@
 # Rija's agent instructions
 
+Current submission under D22 uses GSM8K, V0 zero-shot, V0 five-shot, V1, V2, and V3b. A/B validation and WSP CPU calibration are supporting evidence. Other experimental instructions describe deferred work. See the submission runbook.
+
 Active team since 26 November 2026: Rayyan and Rija. Follow CLAUDE.md and COORDINATION.md, then check readiness before work. tasks.yaml and OWNERS.yaml are authoritative. Keep completed evidence and frozen studies intact.
 
 | Task | Responsibility |
@@ -25,6 +27,7 @@ Active team since 26 November 2026: Rayyan and Rija. Follow CLAUDE.md and COORDI
 | `T5.6` | Run final evaluation: V6 and Q |
 | `H18` | Human: label 100 sampled errors (two labelers) |
 | `T6.1` | Safe calculator |
+| `T6.6` | Synthetic preparation: verifier/loop T6.2-T6.3 |
 | `T6.2` | Verifier |
 | `T6.3` | Solver-verifier loop and baselines |
 | `T6.4` | Verifier analysis |

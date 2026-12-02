@@ -1,5 +1,7 @@
 # COORDINATION.md â€” how Rayyan and Rija and their agents work together
 
+Current submission under D22 uses GSM8K, V0 zero-shot, V0 five-shot, V1, V2, and V3b. A/B validation and WSP CPU calibration are supporting evidence. Other experimental instructions describe deferred work. See the submission runbook.
+
 Goal: nobody starts work on an input that does not exist yet, nobody silently works around a missing piece, and every piece of work changes hands through a recorded, verifiable handoff. Chat is for talking; **git is the record**. If it is not in `main`, it did not happen.
 
 ## 1. The five mechanisms

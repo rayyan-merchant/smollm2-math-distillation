@@ -409,7 +409,8 @@ def run_standard(root, manifest, envelope, authorization, ledger_path, *,
                     raise PermissionError("count receipt does not match the frozen request")
                 imported_counts[identity] = {**rec, "billable_this_stage": False,
                                              "cost_microusd": 0}
-            if set(imported_counts) != set(bundle["records"]) or (counts and counts != imported_counts):
+            if (set(imported_counts) != set(bundle["records"])
+                    or (counts and counts != imported_counts)):
                 raise PermissionError("exact count inventory required")
             counts.update(imported_counts)
             _save(path, state)

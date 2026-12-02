@@ -3773,3 +3773,59 @@ def test_baseline_analysis_success_writes_four_runlogs_without_quadrupling_job_c
     assert all(log["source_sample_count"] == 500 for log in logs)
     assert all(log["gpu_hours"] is None and log["wall_time_s"] is None for log in logs)
     assert len({log["validation_metrics"][0]["shared_job_id"] for log in logs}) == 1
+def test_wsp_sparse_column_projection_is_bounded_and_exactly_reversible(tmp_path):
+    from tinymath.eval.wsp import column_edit, reconstruct
+
+    original = np.arange(1, 25, dtype=np.float16).reshape(4, 6)
+    edited, patch, metrics = column_edit(original, [2], .1, total_parameters=10000,
+                                        direction=np.array([1., 0., 0., 0.]))
+    assert metrics["changed_elements"] == 1
+    assert np.array_equal(original, np.arange(1, 25, dtype=np.float16).reshape(4, 6))
+    artifact = tmp_path / "patch.npz"
+    np.savez(artifact, **patch)
+    with np.load(artifact, allow_pickle=False) as saved:
+        loaded = {key: saved[key] for key in saved.files}
+    assert np.array_equal(reconstruct(original, loaded), edited)
+    assert np.array_equal(reconstruct(edited, loaded, reverse=True), original)
+
+
+def test_wsp_count_actual_elements_not_rank_and_refuse_wrong_direction():
+    from tinymath.eval.wsp import column_edit
+
+    weight = np.ones((4, 6), dtype=np.float32)
+    with pytest.raises(ValueError, match="0.1%"):
+        column_edit(weight, [1, 2], .1, total_parameters=1000)
+    with pytest.raises(ValueError, match="hidden dimension"):
+        column_edit(weight, [1], .1, total_parameters=10000, direction=np.ones(6))
+    with pytest.raises(ValueError):
+        column_edit(weight, [1, 1], .1, total_parameters=10000)
+
+
+def test_wsp_calibration_requires_complete_exclusions_and_frozen_repetition():
+    from tinymath.eval.wsp import calibration_ids, repeated
+
+    ids = [f"synthetic-train-{i:03}" for i in range(100)]
+    ledger = {"complete": True, "source_reference": "synthetic fixture only",
+              "excluded_ids": ids[5:25]}
+    selected = calibration_ids(ids, ids[:5], ledger)
+    assert len(selected) == 50 and not set(selected) & set(ids[:25])
+    assert selected == calibration_ids(list(reversed(ids)), ids[:5], ledger)
+    ledger["complete"] = False
+    with pytest.raises(PermissionError):
+        calibration_ids(ids, ids[:5], ledger)
+    assert repeated(list(range(8)) * 3)
+    assert not repeated(list(range(8)) * 2)
+    assert not repeated([1] * 23)
+
+
+def test_wsp_calibration_condition_and_length_summary_are_unambiguous():
+    from tinymath.eval.wsp import resolve_calibration_condition, token_length_summary
+
+    assert resolve_calibration_condition(None) == "WSP-C0"
+    assert resolve_calibration_condition({"attempt": 1}) == "WSP-C1"
+    assert resolve_calibration_condition({"attempt": 2}) == "WSP-C2"
+    with pytest.raises(ValueError, match="conflicts"):
+        resolve_calibration_condition({"attempt": 2}, "WSP-C1")
+    assert token_length_summary([1, 2, 3, 4]) == {
+        "mean": 2.5, "median": 2.5, "p95_nearest_rank": 4, "max": 4,
+    }

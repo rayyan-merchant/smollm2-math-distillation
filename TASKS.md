@@ -14,12 +14,12 @@ Tags: `(CPU)` runs and tests on CPU; `(GPU)` needs a GPU: finish the CPU-testabl
 | GATE_A | `reports/gate_a.json` all green | `gate-a-passed` |
 | GATE_C | Teacher pilot reviewed; D7 and D18 decided | none |
 | GATE_POOL_HUMAN / _OMI2 / _QWEN3 | Each pool built, decontaminated, audited, budget-matched | `pool-*-frozen` |
-| GATE_POOLS | All three pool gates passed | `pools-frozen` |
-| GATE_D | Freeze: configs, checkpoints, verifier settings final | `freeze` |
+| GATE_POOLS | The human and raw Luna pool gates passed | `pools-frozen` |
+| GATE_D | Freeze: configs, checkpoints, and GSM8K test spec final | `freeze` |
 | GATE_E | Optional work go/no-go | none |
 | GATE_FINAL | Submission package complete | `final` |
 
-Dependency spine: T0.* -> T2.1 -> T2.2 -> T2.3/T2.4 -> T2.5 -> T2.7 (Gate A) -> pools and training. T6.1 (calculator) is built early because T3.7 and T3.9 use it. The OMI-2 path needs no generation, so V3a/V4a train first.
+Dependency spine: T0.* -> T2.1 -> T2.2 -> T2.3/T2.4 -> T2.5 -> T2.7 (Gate A) -> pools and training. T6.1 (calculator) is built early because T3.7 and T3.9 use it. D22 limits the submission path to GSM8K, V2 and raw V3b. Other task rows preserve deferred protocols.
 
 ---
 
@@ -231,7 +231,7 @@ Pool definitions: **raw** = after hygiene and decontamination, no correctness ch
 - Accept: target `abs(raw_tokens - ver_tokens) / ver_tokens <= 0.02`; any fallback is recorded and never exceeds `hard_max=0.05`; stop and ask if the hard maximum cannot be met; deterministic; report written.
 
 ### T3.11 Build the human pool (CPU)
-- Coordination: lead **rayyan** | needs tasks: T3.1, T3.3, T3.4 | needs handoffs: HO-09 | needs decisions: D7 | to finish also needs: tasks H17h | feeds handoff: HO-12
+- Coordination: lead **rayyan** | needs tasks: T3.1, T3.3, T3.4 | needs handoffs: HO-07 | needs decisions: D7 | to finish also needs: tasks H17h | feeds handoff: HO-12
 - Do: `scripts/build_pools.py --source human`: ingest -> normalize -> hygiene -> decontam -> export `data/pools/human/` with `MANIFEST.json`, a rejection waterfall, a dataset card at `reports/pools/human_card.md` (counts, unique problems, token statistics) and rows in `reports/pool_waterfall.csv`. Generic pipeline order for all pools (this task defines it): ingest -> normalize -> hygiene -> decontam -> [raw: random sample | verified: verify -> consistency -> dedup -> balance] -> budget match -> export. Candidates per problem capped by D10 in both conditions.
 - State flow: after the first build, mark `partial` (review queue and report written). A human reviews decontamination flags (H17h); the agent re-runs the build to apply `review_decisions.csv`, then marks done.
 - Accept: pool passes schema validation; decontam flags against validation and test are zero after review decisions; manifests and card written. Gate: GATE_POOL_HUMAN, then handoff HO-12.
@@ -243,7 +243,8 @@ Pool definitions: **raw** = after hygiene and decontamination, no correctness ch
 - Accept: five conditions per T3.11 plus matched pair report meets tolerance; zero validation problems remain. Gate: GATE_POOL_OMI2, then handoff HO-13.
 
 ### T3.13 Build own-teacher pools: V3b raw and V4b verified (CPU)
-- Coordination: lead **rayyan** | needs tasks: T3.5, T3.3, T3.4, T3.6, T3.7, T3.8, T3.9, T3.10 | needs handoffs: HO-09 | needs decisions: D7, D10, D14 | to finish also needs: tasks H16q, H17q | feeds handoff: HO-14
+- Coordination: lead **rayyan** | needs tasks: T3.1, T3.5, T3.3, T3.4 | needs handoffs: HO-07 | needs decisions: D7, D10, D18, D22 | to finish also needs: tasks H17q | feeds handoff: HO-14
+- Current D22 deliverable: build and review only the raw Luna pool with the shared hygiene and contamination rules. Keep eligible incorrect answers and cap at two candidates per problem. The verified and budget-matched protocol below is deferred.
 - Do: future `scripts/build_pools.py --source teacher_api` adapters consume adopted T3.5 API shards with actual provider/model provenance, using the same pipeline/rules as T3.12. Legacy stable output paths remain `data/pools/qwen3/` and `reports/pools/qwen3_card.md`; they do not imply Qwen identity. Never label API output as Qwen or mix teachers in one condition. Stable H16q/H17q/HO-14/gate identifiers and acceptance remain unchanged.
 - State flow and acceptance: identical to T3.12 with H16q and H17q. Gate: GATE_POOL_QWEN3, then handoff HO-14. Tag `pools-frozen` (GATE_POOLS) once all three pool gates have passed.
 
@@ -274,15 +275,15 @@ Pool definitions: **raw** = after hygiene and decontamination, no correctness ch
 - Accept: mock resume/no-duplicate-success, common-seed enforcement and null-SD schema tests pass; real per-seed/checkpoint evidence is still required by T4.4/T4.5. CPU preparation is T4.7 only.
 
 ### T4.5 Execute fixed-LR selection and approved common seeds, one task per config (GPU)
-- Coordination: one task per config. `T4.5-V2`: lead **rayyan** | needs tasks: T4.2, T4.3, T4.4 | needs handoffs: HO-07, HO-12 | needs decisions: D6, D13, D19 | feeds handoff: HO-16-V2 ;; `T4.5-V3a`: lead **rayyan** | needs tasks: T4.2, T4.3, T4.4 | needs handoffs: HO-07, HO-13 | needs decisions: D6, D13, D19 | feeds handoff: HO-16-V3a ;; `T4.5-V4a`: lead **rayyan** | needs tasks: T4.2, T4.3, T4.4 | needs handoffs: HO-07, HO-13 | needs decisions: D6, D13, D19 | feeds handoff: HO-16-V4a ;; `T4.5-V3b`: lead **rayyan** | needs tasks: T4.2, T4.3, T4.4 | needs handoffs: HO-07, HO-14 | needs decisions: D6, D13, D19 | feeds handoff: HO-16-V3b ;; `T4.5-V4b`: lead **rayyan** | needs tasks: T4.2, T4.3, T4.4 | needs handoffs: HO-07, HO-14 | needs decisions: D6, D13, D19 | feeds handoff: HO-16-V4b
+- Coordination: one task per config. `T4.5-V2`: lead **rayyan** | needs tasks: T4.2 | needs handoffs: HO-07, HO-12 | needs decisions: D6, D13, D19, D22 | feeds handoff: HO-16-V2 ;; `T4.5-V3a`: lead **rayyan** | needs tasks: T4.2, T4.3, T4.4 | needs handoffs: HO-07, HO-13 | needs decisions: D6, D13, D19 | feeds handoff: HO-16-V3a ;; `T4.5-V4a`: lead **rayyan** | needs tasks: T4.2, T4.3, T4.4 | needs handoffs: HO-07, HO-13 | needs decisions: D6, D13, D19 | feeds handoff: HO-16-V4a ;; `T4.5-V3b`: lead **rayyan** | needs tasks: T4.2 | needs handoffs: HO-07, HO-14 | needs decisions: D6, D13, D19, D22 | feeds handoff: HO-16-V3b ;; `T4.5-V4b`: lead **rayyan** | needs tasks: T4.2, T4.3, T4.4 | needs handoffs: HO-07, HO-14 | needs decisions: D6, D13, D19 | feeds handoff: HO-16-V4b
 - Do: for the config named in the task id (`V2`, `V3a`, `V4a`, `V3b`, `V4b`), run `scripts/run_sweep.py --config X` then `scripts/run_seeds.py --config X`. Train only from the pool delivered by the handoff listed for that task. Write `results/selection/X.json`, the checkpoints under `checkpoints/X/`, run logs, and a validation results table. A human runs the GPU jobs; the agent prepares the exact commands and verifies the outputs.
 - Execution order: V2 first (human pool); V3a and V4a when HO-13 is READY and acked; V3b and V4b when HO-14 is; the identical approved seed set for all five configs before freeze (D13). Training pilot and sweeps wait for D19. Never start a config before its pool handoff is READY.
 - Accept: fixed-LR selection and approved seed runs complete and logged for that config; selection file validates; checkpoint hashes recorded; validation table written. Then create the handoff `HO-16-X`.
 
 ### T4.6 Freeze (CPU) — Gate D
-- Coordination: lead **rija** (support: rayyan) | needs tasks: T6.3 | needs handoffs: HO-16-V2, HO-16-V3a, HO-16-V4a, HO-16-V3b, HO-16-V4b | needs decisions: D1, D12, D15 | feeds handoff: HO-18
+- Coordination: lead **rija** (support: rayyan) | needs tasks: T2.8 | needs handoffs: HO-16-V2, HO-16-V3b | needs decisions: D1, D15, D19, D22 | feeds handoff: HO-18
 - Do: `scripts/freeze.py`: builds `frozen_configs.json` listing, for every config that will appear in the final table: `config_id`, checkpoint path and sha256, prompt id, decoding settings, scorer version (git commit), seeds, verifier settings and sampling temperature for V6, quantization format for Q. Prints a human-readable diff and requires `--confirm`.
-- Inputs: the five `HO-16-*` selection files and the tuned V6 settings from T6.3; the best model-only config comes from D15's rule, applied by script: highest mean GSM8K validation accuracy across the identical seed set at the selected LR and epoch; among configurations within0.5 points of the maximum, use lower seed SD only with at least two common seeds; otherwise use fixed order V2,V3a,V4a,V3b,V4b. One-seed SD is null/unavailable, never zero. Compute mean over identical approved seeds and SD only if at least two seeds exist; optional extensions are excluded unless frozen before Gate D.
+- Inputs: T2.8 and the V2 and V3b selection handoffs. Apply D15 within those trained models using GSM8K validation, shared seed 0, and the existing tie order V2 then V3b. One-seed SD is null/unavailable. Freeze all five D22 conditions with the GSM8K-only schema-2 validator.
 - Accept: file validates against a schema; refuses without `--confirm`. Gate: GATE_D (one eligible signer verifies and signs, then run `gate.py tag GATE_D`), then handoff HO-18.
 
 ---
@@ -302,7 +303,8 @@ Pool definitions: **raw** = after hygiene and decontamination, no correctness ch
 - Accept: tests with a mock generator: first run succeeds, second is refused; a modified checkpoint hash is refused; missing tag is refused. Finish this code task using fixtures once its lock tests pass. Real data is used only for T5.5 and T5.6, by a human after the freeze. Verify the raw data through HO-05 before T5.5.
 
 ### T5.3 Tables and figures (CPU)
-- Coordination: lead **rija** | needs tasks: T5.1 | to finish also needs: handoffs HO-19, HO-20, HO-21 | feeds handoff: HO-22
+- Coordination: lead **rija** | needs tasks: T5.1 | to finish also needs: handoffs HO-19 | feeds handoff: HO-22
+- Current D22 deliverable: report only the five GSM8K conditions plus the supporting A/B, teacher-pilot and WSP aggregates. Any unavailable measurements remain pending.
 - Files: `analysis/tables.py`, `analysis/figures.py`, `scripts/make_tables.py`.
 - Spec: generate from `results/` only: Table 1 main results (every config, three benchmarks, intervals, seed sd); Table 2 paired differences for the five primary comparisons (pp with 95% CI and McNemar p); Table 3 pool statistics and waterfalls; Table 4 GPU-hours and cost per stage vs budget (from `results/gpu_ledger.csv` and run logs); Table 5 V6 vs greedy vs majority-vote@5; Table 6 16-bit vs 4-bit. Figures: accuracy with intervals; val vs test; error categories; accuracy vs output tokens. Emit Markdown and CSV. Also state the D2 10-point outcome from the GSM8K test paired bootstrap (10,000 resamples, seed 0) of seed-averaged per-item correctness of the D15 best model-only config minus the D1 reference: reached if the lower bound is >= 10 points; reached in point estimate only if the estimate is >= 10 and the lower bound < 10; not reached if the estimate < 10. Always report the per-seed range alongside it.
 - State flow: build and test on fixtures, mark `partial`; when HO-19, HO-20 and HO-21 are READY, generate the real tables and mark done; then handoff HO-22.
@@ -315,7 +317,8 @@ Pool definitions: **raw** = after hygiene and decontamination, no correctness ch
 - Accept: runs on fixtures.
 
 ### T5.5 Run final evaluation: model-only configs (human, GPU)
-- Coordination: lead **rija** | needs tasks: T5.2 | needs handoffs: HO-05, HO-18 | needs gates: GATE_D | feeds handoff: HO-19
+- Coordination: lead **rija** | needs tasks: T5.2 | needs handoffs: HO-06, HO-18 | needs gates: GATE_D | needs decisions: D22 | feeds handoff: HO-19
+- Current D22 deliverable: human-only locked GSM8K evaluation of the five schema-2 configurations. Criteria below for additional benchmarks and model variants describe the historical scope.
 - Do (human, Rija): after the `freeze` tag, run `scripts/final_eval.py` for V0 (zero-shot and 5-shot), V1, and V2, V3a, V4a, V3b, V4b with the identical approved seed set frozen under D13. Summaries go to `results/final/model_only/` (small, committed); predictions go to shared storage. Agents prepare the command list but never run it on real data.
 - Accept: every frozen model-only config has exactly one result; lock files exist; then handoff HO-19.
 
@@ -387,12 +390,13 @@ Pool definitions: **raw** = after hygiene and decontamination, no correctness ch
 ## PHASE 7 — Documentation and reproducibility
 
 ### T7.1 README and runbook (CPU)
-- Coordination: lead **rayyan** | needs tasks: T0.1 | to finish also needs: tasks T5.6
+- Coordination: lead **rayyan** | needs tasks: T0.1
 - Do: `README.md` with exact commands in order (splits, param set, baselines, teacher pilot, pools, teacher full run, training, selection, freeze, final eval, verifier, quantization, tables); `jobs.md` runbook (command, expected duration, output path, shutdown step); `setup_gpu.sh` referenced.
 - Accept: every command in the README exists and runs with `--help`.
 
 ### T7.2 Demo notebook (CPU/GPU)
-- Coordination: lead **rija** | needs tasks: T6.3 | needs handoffs: HO-18 | to finish also needs: handoffs HO-21
+- Coordination: lead **rija** | needs tasks: T2.8
+- Current D22 deliverable: verify the CPU demo and source-bound notebook wrappers against committed aggregate evidence and graceful missing checkpoints.
 - Do: `notebooks/demo.ipynb` builder script: loads the frozen best checkpoint and the verifier; five curated questions (two solved, two where the verifier catches an error and resampling fixes it, one where arithmetic passes but the reading is wrong); shows candidates and per-check results; fixed seeds; includes a note that the model is experimental and not for high-stakes use. Curated examples come from `results/` (T6.4), never typed by hand.
 - Accept: notebook executes top to bottom on a free GPU or CPU with the checkpoint present.
 

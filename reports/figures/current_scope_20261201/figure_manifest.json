@@ -1,0 +1,114 @@
+{
+  "schema": "tinymath-current-scope-figures-v1",
+  "figure": "current_scope_results",
+  "matplotlib": "3.10.0",
+  "source_commit": "78dcfcd81606343deb606e9980c5c6b2d7abaa29",
+  "source_tree_clean": false,
+  "plot_script_sha256": "968dcaf7b6541f41ee660653c0de281a41ca111ac920a8bee5d5d2bf43c7e4a7",
+  "evidence": {
+    "baseline": [
+      {
+        "condition": "V0_five_A",
+        "n": 500,
+        "correct": 48,
+        "accuracy": 0.096,
+        "ci_low": 0.07317313790557156,
+        "ci_high": 0.12498755386739835,
+        "source": "results/runs/t28-hf-baselines-20261130-01_V0_five_A.json",
+        "sha256": "fda7b85951518490024d01b8746128cd9066976c47a8de66dd3dd2a771582a2e"
+      },
+      {
+        "condition": "V0_zero_A",
+        "n": 500,
+        "correct": 31,
+        "accuracy": 0.062,
+        "ci_low": 0.04401893261361028,
+        "ci_high": 0.08666023321946106,
+        "source": "results/runs/t28-hf-baselines-20261130-01_V0_zero_A.json",
+        "sha256": "53aba5ee621ab644368265b135e260635bb741e87d8078d4b305e8eb3682b1e8"
+      },
+      {
+        "condition": "V0_zero_B",
+        "n": 500,
+        "correct": 45,
+        "accuracy": 0.09,
+        "ci_low": 0.0679421955899675,
+        "ci_high": 0.11830999160537325,
+        "source": "results/runs/t28-hf-baselines-20261130-01_V0_zero_B.json",
+        "sha256": "df46d104b52f4f4e2efc37c22e70c5d3d8bfeb82713b007ca9d4e9d393ce3ae6"
+      },
+      {
+        "condition": "V1_A",
+        "n": 500,
+        "correct": 7,
+        "accuracy": 0.014,
+        "ci_low": 0.006797703071787358,
+        "ci_high": 0.02861342614025071,
+        "source": "results/runs/t28-hf-baselines-20261130-01_V1_A.json",
+        "sha256": "001e150a9b3467fdb7fd629301ba9bea7efc7068d12dcfa0d271748bc1aa48ba"
+      }
+    ],
+    "teacher": {
+      "n": 1000,
+      "correct": 935,
+      "pass_at_k": [
+        0.9440000000000001,
+        0.9520000000000001,
+        0.96,
+        0.96
+      ],
+      "source": "reports/teacher_pilot.md",
+      "sha256": "e4157d43490583fa5564ecae71538a46fa44836b7be0a44ac2496ea04e6f2b4b"
+    },
+    "wsp": {
+      "n": 50,
+      "runs": [
+        {
+          "condition": "WSP-C0",
+          "correct": 4,
+          "valid_numeric": 44,
+          "format_failures": 6,
+          "truncated": 5,
+          "repeated": 24,
+          "mean_output_tokens": 216.94,
+          "median_output_tokens": 185.0,
+          "p95_output_tokens_nearest_rank": 512,
+          "max_output_tokens": 512
+        },
+        {
+          "condition": "WSP-C1",
+          "correct": 3,
+          "valid_numeric": 45,
+          "format_failures": 5,
+          "truncated": 6,
+          "repeated": 27,
+          "mean_output_tokens": 219.74,
+          "median_output_tokens": 208.0,
+          "p95_output_tokens_nearest_rank": 512,
+          "max_output_tokens": 512
+        },
+        {
+          "condition": "WSP-C2",
+          "correct": 1,
+          "valid_numeric": 46,
+          "format_failures": 4,
+          "truncated": 3,
+          "repeated": 19,
+          "mean_output_tokens": 197.16,
+          "median_output_tokens": 179.0,
+          "p95_output_tokens_nearest_rank": 512,
+          "max_output_tokens": 512
+        }
+      ],
+      "source": "results/runs/wsp-calibration-results-20261201.json",
+      "sha256": "2e2ad387c2da83bb2edd048a04f6c1addc9358b1b4df1134b2f133568996e321",
+      "validation_performed": false
+    }
+  },
+  "caveats": [
+    "T2.8 values are GSM8K validation results.",
+    "Teacher correctness and ordered pass rates are pilot diagnostics.",
+    "WSP values are CPU training calibration only; validation was not performed.",
+    "No final-test results are plotted."
+  ]
+}

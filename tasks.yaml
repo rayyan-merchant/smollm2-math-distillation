@@ -55,9 +55,9 @@ tasks:
   T3.8: {title: Deduplication, lead: rayyan, kind: agent, compute: cpu, needs: [T3.4]}
   T3.9: {title: Balancing, lead: rayyan, kind: agent, compute: cpu, needs: [T3.6], handoffs_in: [HO-10]}
   T3.10: {title: Budget matching, lead: rayyan, kind: agent, compute: cpu, needs: [T3.8, T3.9], decisions: [D14]}
-  T3.11: {title: Build human pool, lead: rayyan, kind: agent, compute: cpu, needs: [T3.1, T3.3, T3.4], handoffs_in: [HO-09], decisions: [D7], after_partial: {needs: [H17h]}}
+  T3.11: {title: Build human pool, lead: rayyan, kind: agent, compute: cpu, needs: [T3.1, T3.3, T3.4], handoffs_in: [HO-07], decisions: [D7], after_partial: {needs: [H17h]}}
   T3.12: {title: Build OMI-2 pools, lead: rayyan, kind: agent, compute: cpu, needs: [T3.2, T3.3, T3.4, T3.6, T3.7, T3.8, T3.9, T3.10], handoffs_in: [HO-09], decisions: [D7, D9, D10, D14], after_partial: {needs: [H16o, H17o]}}
-  T3.13: {title: Build Qwen3 pools, lead: rayyan, kind: agent, compute: cpu, needs: [T3.5, T3.3, T3.4, T3.6, T3.7, T3.8, T3.9, T3.10], handoffs_in: [HO-09], decisions: [D7, D10, D14], after_partial: {needs: [H16q, H17q]}}
+  T3.13: {title: Build raw GPT-6 Luna pool, lead: rayyan, kind: agent, compute: cpu, needs: [T3.1, T3.5, T3.3, T3.4], handoffs_in: [HO-07], decisions: [D7, D10, D18, D22], after_partial: {needs: [H17q]}}
   H17h: {title: "Human: decontamination review, human pool", lead: rayyan, support: [rija], kind: human, needs: ["T3.11@partial"]}
   H16o: {title: "Human: manual audit, OMI-2 verified pool", lead: rayyan, support: [rija], kind: human, needs: ["T3.12@partial"]}
   H17o: {title: "Human: decontamination review, OMI-2 pools", lead: rayyan, support: [rija], kind: human, needs: ["T3.12@partial"]}
@@ -69,19 +69,19 @@ tasks:
   T4.2: {title: Training pilot, lead: rayyan, kind: agent, compute: gpu, needs: [T4.1], handoffs_in: [HO-12], decisions: [D19]}
   T4.3: {title: Sweep orchestrator, lead: rayyan, kind: agent, compute: gpu, needs: [T4.1], handoffs_in: [HO-07], decisions: [D6]}
   T4.4: {title: Seed runner, lead: rayyan, kind: agent, compute: gpu, needs: [T4.3], decisions: [D13]}
-  T4.5-V2: {title: "Run sweep and seeds: V2", lead: rayyan, kind: agent, compute: gpu, needs: [T4.2, T4.3, T4.4], handoffs_in: [HO-07, HO-12], decisions: [D6, D13, D19]}
+  T4.5-V2: {title: "Train fixed LR and select epoch: V2", lead: rayyan, kind: agent, compute: gpu, needs: [T4.2], handoffs_in: [HO-07, HO-12], decisions: [D6, D13, D19, D22]}
   T4.5-V3a: {title: "Run sweep and seeds: V3a", lead: rayyan, kind: agent, compute: gpu, needs: [T4.2, T4.3, T4.4], handoffs_in: [HO-07, HO-13], decisions: [D6, D13, D19]}
   T4.5-V4a: {title: "Run sweep and seeds: V4a", lead: rayyan, kind: agent, compute: gpu, needs: [T4.2, T4.3, T4.4], handoffs_in: [HO-07, HO-13], decisions: [D6, D13, D19]}
-  T4.5-V3b: {title: "Run sweep and seeds: V3b", lead: rayyan, kind: agent, compute: gpu, needs: [T4.2, T4.3, T4.4], handoffs_in: [HO-07, HO-14], decisions: [D6, D13, D19]}
+  T4.5-V3b: {title: "Train fixed LR and select epoch: V3b", lead: rayyan, kind: agent, compute: gpu, needs: [T4.2], handoffs_in: [HO-07, HO-14], decisions: [D6, D13, D19, D22]}
   T4.5-V4b: {title: "Run sweep and seeds: V4b", lead: rayyan, kind: agent, compute: gpu, needs: [T4.2, T4.3, T4.4], handoffs_in: [HO-07, HO-14], decisions: [D6, D13, D19]}
-  T4.6: {title: Freeze (Gate D), lead: rija, support: [rayyan], kind: agent, compute: cpu, needs: [T6.3], handoffs_in: [HO-16-V2, HO-16-V3a, HO-16-V4a, HO-16-V3b, HO-16-V4b], decisions: [D1, D12, D15]}
+  T4.6: {title: Freeze (Gate D), lead: rija, support: [rayyan], kind: agent, compute: cpu, needs: [T2.8], handoffs_in: [HO-16-V2, HO-16-V3b], decisions: [D1, D15, D19, D22]}
 
   # ---------------------------------------------------------------- Phase 5
   T5.1: {title: Statistics, lead: rija, kind: agent, compute: cpu, handoffs_in: [HO-02]}
   T5.2: {title: Final evaluation with lock (code), lead: rija, kind: agent, compute: cpu, needs: [T5.1], handoffs_in: [HO-03]}
-  T5.3: {title: Tables and figures, lead: rija, kind: agent, compute: cpu, needs: [T5.1], after_partial: {handoffs: [HO-19, HO-20, HO-21]}}
+  T5.3: {title: Tables and figures, lead: rija, kind: agent, compute: cpu, needs: [T5.1], after_partial: {handoffs: [HO-19]}}
   T5.4: {title: Error-analysis sampler, lead: rija, kind: agent, compute: cpu, needs: [T5.1], after_partial: {handoffs: [HO-19]}}
-  T5.5: {title: "Run final evaluation: model-only configs", lead: rija, kind: human, compute: gpu, needs: [T5.2], handoffs_in: [HO-05, HO-18], gates: [GATE_D]}
+  T5.5: {title: "Run final evaluation: model-only configs", lead: rija, kind: human, compute: gpu, needs: [T5.2], handoffs_in: [HO-06, HO-18], gates: [GATE_D], decisions: [D22]}
   T5.6: {title: "Run final evaluation: V6 and Q", lead: rija, kind: human, compute: gpu, needs: [T5.5, T6.3], handoffs_in: [HO-18], gates: [GATE_D]}
   H18: {title: "Human: label 100 sampled errors (two labelers)", lead: rija, support: [rayyan], kind: human, needs: ["T5.4@partial"]}
 
@@ -93,13 +93,13 @@ tasks:
   T6.5: {title: Quantization benchmark, lead: rija, kind: agent, compute: gpu, after_partial: {handoffs: [HO-07, HO-18], gates: [GATE_D]}}
 
   # ---------------------------------------------------------------- Phase 7
-  T7.1: {title: README and runbook, lead: rayyan, kind: agent, compute: cpu, needs: [T0.1], after_partial: {needs: [T5.6]}}
-  T7.2: {title: Demo notebook, lead: rija, kind: agent, compute: gpu, needs: [T6.3], handoffs_in: [HO-18], after_partial: {handoffs: [HO-21]}}
+  T7.1: {title: README and runbook, lead: rayyan, kind: agent, compute: cpu, needs: [T0.1]}
+  T7.2: {title: Demo notebook, lead: rija, kind: agent, compute: cpu, needs: [T2.8]}
   T7.3: {title: Clean-clone test, lead: rija, kind: agent, compute: gpu, needs: [T0.1], after_partial: {needs: [T7.1], handoffs: [HO-22], gates: [GATE_D]}}
   T7.4: {title: Report number integrity, lead: rija, kind: agent, compute: cpu, needs: [T5.3], handoffs_in: [HO-22]}
-  H12-rayyan: {title: "Human: write report sections (training, distillation, quantization)", lead: rayyan, kind: human, after_partial: {handoffs: [HO-19, HO-20, HO-21, HO-22]}}
-  H12-riya: {title: "Human: write report sections (data, generation, contamination)", lead: rayyan, kind: human, after_partial: {handoffs: [HO-19, HO-21, HO-22]}}
-  H12-rija: {title: "Human: write report sections (evaluation, statistics, verifier)", lead: rija, kind: human, after_partial: {handoffs: [HO-22, HO-23], needs: [H18]}}
+  H12-rayyan: {title: "Human: write report sections (training, distillation)", lead: rayyan, kind: human, after_partial: {handoffs: [HO-19, HO-22]}}
+  H12-riya: {title: "Human: write report sections (data, generation, contamination)", lead: rayyan, kind: human, after_partial: {handoffs: [HO-19, HO-22]}}
+  H12-rija: {title: "Human: write report sections (evaluation, statistics)", lead: rija, kind: human, after_partial: {handoffs: [HO-22, HO-23], needs: [H18]}}
 
 
   # CPU fixture preparation only; original production prerequisites are unchanged.

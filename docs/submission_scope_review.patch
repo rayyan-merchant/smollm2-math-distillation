@@ -1,0 +1,1101 @@
+--- /dev/null
++++ b/.env.example
+@@ -0,0 +1,10 @@
++# Copy to .env and fill only the credentials required for a separately approved run.
++# Never commit the resulting .env file.
++OPENAI_API_KEY=
++HF_TOKEN=
++
++# Optional local paths. Leave unset when no corresponding private artifact exists.
++TINYMATH_ROOT=
++TINYMATH_MODEL_PATH=
++TINYMATH_V2_CHECKPOINT=
++TINYMATH_V3B_CHECKPOINT=
+--- a/.gitignore
++++ b/.gitignore
+@@ -13,3 +13,12 @@
+ *.safetensors
+ results/predictions/
+ mlruns/
++
++# Local submission setup and verification
++.venv/
++.cache/
++.ruff_cache/
++*.egg-info/
++build/
++dist/
++results/final/**/predictions.jsonl
+--- a/CLAUDE.md
++++ b/CLAUDE.md
+@@ -1,4 +1,6 @@
+ # CLAUDE.md â€” TinyMath (read fully at the start of every session)
++
++Current submission under D22 uses GSM8K, V0 zero-shot, V0 five-shot, V1, V2, and V3b. A/B validation and WSP CPU calibration are supporting evidence. Other experimental instructions describe deferred work. See the submission runbook.
+ 
+ You are a coding agent working for ONE of two active team leads on a shared repo. Two active humans (Rayyan and Rija) and their agents work in parallel. Work moves between people only through handoff files, gates and blockers that live in git and are enforced by scripts in `scripts/coord/`. Your job is to do your lead's tasks well, never to work around a block, and never to touch what is not yours.
+ 
+--- a/COORDINATION.md
++++ b/COORDINATION.md
+@@ -1,4 +1,6 @@
+ # COORDINATION.md â€” how Rayyan and Rija and their agents work together
++
++Current submission under D22 uses GSM8K, V0 zero-shot, V0 five-shot, V1, V2, and V3b. A/B validation and WSP CPU calibration are supporting evidence. Other experimental instructions describe deferred work. See the submission runbook.
+ 
+ Goal: nobody starts work on an input that does not exist yet, nobody silently works around a missing piece, and every piece of work changes hands through a recorded, verifiable handoff. Chat is for talking; **git is the record**. If it is not in `main`, it did not happen.
+ 
+--- a/DECISIONS.md
++++ b/DECISIONS.md
+@@ -30,6 +30,7 @@
+ 
+ | D20 | Canonical student evaluator and Gate A v2 architecture | HF canonical for all applicable student comparisons; teacher backend governed separately by D11/T3.5 (jointly approved PR #33 API policy); 97/100 retained for separate substitution qualification. Gate A follows docs/t26_gate_a_v2_proposed.md; historical T2.6 failure remains failed. D20 authorizes the bounded T2.10 pilot protocol in principle; its source/request freeze and separate LAUNCH remain required. D21 is selected after T2.10, never before that pilot. Both leads must approve before changing this row to DECIDED. | DECIDED | HF canonical for all applicable student comparisons; teacher backend governed separately by D11/T3.5 (jointly approved PR #33 API policy); 97/100 retained for separate substitution qualification. Gate A follows docs/t26_gate_a_v2_proposed.md; historical T2.6 failure remains failed. D20 authorizes the bounded T2.10 pilot protocol in principle; its source/request freeze and separate LAUNCH remain required. D21 is selected after T2.10, never before that pilot. Both leads must approve before changing this row to DECIDED. Joint approval evidence: results/runs/t26-D20-joint-approval-20261127.json. Teacher-policy amendment approval: results/runs/t35-joint-policy-approval-20261128.json. | 2026-11-28 | Rayyan Merchant and Rija Ali; joint teacher-policy approval recorded in results/runs/t35-joint-policy-approval-20261128.json; student approvals preserved |
+ | D21 | Freeze evaluation protocol HF-v1 after the single HF-only pilot | Existing revision3 candidate; unchanged legacy-v1 primary; V3 descriptive only | DECIDED | Select the existing revision3 candidate template SHA256 479478b49fa73b888c035cf8cbba08acf331efff3c35e2da17ca7945ed7890a8 for improved primary-scorer measurability. Retain legacy-v1 production scorer, V3 descriptive secondary only, system A subject to D19 and existing canonical HF runtime/scientific settings. Accept disclosed reasoning concerns, answer-only outputs, secondary accuracy decline and no demonstrated mathematical noninferiority. Review is correlated AI-assisted endorsement under the disclosed post-results run-specific amendment, not independent human review. Exact pilot/scorer/runtime bindings and authority: results/runs/t210-d21-adoption-authority-20261130.json. Fresh qualification source/sample must be separately bound and approved; no launch authority. | 2026-11-30 | Rayyan direct approval; Rija approval reported obtained by Rayyan, original record or exact adoption-PR review required before merge |
++| D22 | Current submission scope | GSM8K only; V0 zero-shot A, V0 five-shot A, V1 A, V2 human SFT, V3b raw Luna distillation | DECIDED | Keep A/B validation and WSP CPU calibration as supporting evidence. For this submission D15's eligible trained set is V2 and V3b; keep its validation-only ranking, common seed and tie policy. Defer OMI-2, verified pools, V6, voting, NF4 and additional benchmarks. Existing production, freeze, pool review and test controls remain in force. | On jointly approved amendment merge | Active leads via amendment PR |
+ 
+ ## Change log
+ 
+--- a/OWNERS.yaml
++++ b/OWNERS.yaml
+@@ -37,6 +37,7 @@
+ - docs/*
+ owners:
+   rayyan:
++  - .env.example
+   - pyproject.toml
+   - Makefile
+   - README.md
+@@ -96,6 +97,10 @@
+   - data/*
+   rija:
+   - frozen_configs.json
++  - app/*
++  - src/tinymath/demo.py
++  - tests/test_demo.py
++  - scripts/make_current_scope_figures.py
+   - configs/eval/*
+   - configs/agent/*
+   - configs/prompts.yaml
+--- a/TASKS.md
++++ b/TASKS.md
+@@ -14,12 +14,12 @@
+ | GATE_A | `reports/gate_a.json` all green | `gate-a-passed` |
+ | GATE_C | Teacher pilot reviewed; D7 and D18 decided | none |
+ | GATE_POOL_HUMAN / _OMI2 / _QWEN3 | Each pool built, decontaminated, audited, budget-matched | `pool-*-frozen` |
+-| GATE_POOLS | All three pool gates passed | `pools-frozen` |
+-| GATE_D | Freeze: configs, checkpoints, verifier settings final | `freeze` |
++| GATE_POOLS | The human and raw Luna pool gates passed | `pools-frozen` |
++| GATE_D | Freeze: configs, checkpoints, and GSM8K test spec final | `freeze` |
+ | GATE_E | Optional work go/no-go | none |
+ | GATE_FINAL | Submission package complete | `final` |
+ 
+-Dependency spine: T0.* -> T2.1 -> T2.2 -> T2.3/T2.4 -> T2.5 -> T2.7 (Gate A) -> pools and training. T6.1 (calculator) is built early because T3.7 and T3.9 use it. The OMI-2 path needs no generation, so V3a/V4a train first.
++Dependency spine: T0.* -> T2.1 -> T2.2 -> T2.3/T2.4 -> T2.5 -> T2.7 (Gate A) -> pools and training. T6.1 (calculator) is built early because T3.7 and T3.9 use it. D22 limits the submission path to GSM8K, V2 and raw V3b. Other task rows preserve deferred protocols.
+ 
+ ---
+ 
+@@ -231,7 +231,7 @@
+ - Accept: target `abs(raw_tokens - ver_tokens) / ver_tokens <= 0.02`; any fallback is recorded and never exceeds `hard_max=0.05`; stop and ask if the hard maximum cannot be met; deterministic; report written.
+ 
+ ### T3.11 Build the human pool (CPU)
+-- Coordination: lead **rayyan** | needs tasks: T3.1, T3.3, T3.4 | needs handoffs: HO-09 | needs decisions: D7 | to finish also needs: tasks H17h | feeds handoff: HO-12
++- Coordination: lead **rayyan** | needs tasks: T3.1, T3.3, T3.4 | needs handoffs: HO-07 | needs decisions: D7 | to finish also needs: tasks H17h | feeds handoff: HO-12
+ - Do: `scripts/build_pools.py --source human`: ingest -> normalize -> hygiene -> decontam -> export `data/pools/human/` with `MANIFEST.json`, a rejection waterfall, a dataset card at `reports/pools/human_card.md` (counts, unique problems, token statistics) and rows in `reports/pool_waterfall.csv`. Generic pipeline order for all pools (this task defines it): ingest -> normalize -> hygiene -> decontam -> [raw: random sample | verified: verify -> consistency -> dedup -> balance] -> budget match -> export. Candidates per problem capped by D10 in both conditions.
+ - State flow: after the first build, mark `partial` (review queue and report written). A human reviews decontamination flags (H17h); the agent re-runs the build to apply `review_decisions.csv`, then marks done.
+ - Accept: pool passes schema validation; decontam flags against validation and test are zero after review decisions; manifests and card written. Gate: GATE_POOL_HUMAN, then handoff HO-12.
+@@ -243,7 +243,8 @@
+ - Accept: five conditions per T3.11 plus matched pair report meets tolerance; zero validation problems remain. Gate: GATE_POOL_OMI2, then handoff HO-13.
+ 
+ ### T3.13 Build own-teacher pools: V3b raw and V4b verified (CPU)
+-- Coordination: lead **rayyan** | needs tasks: T3.5, T3.3, T3.4, T3.6, T3.7, T3.8, T3.9, T3.10 | needs handoffs: HO-09 | needs decisions: D7, D10, D14 | to finish also needs: tasks H16q, H17q | feeds handoff: HO-14
++- Coordination: lead **rayyan** | needs tasks: T3.1, T3.5, T3.3, T3.4 | needs handoffs: HO-07 | needs decisions: D7, D10, D18, D22 | to finish also needs: tasks H17q | feeds handoff: HO-14
++- Current D22 deliverable: build and review only the raw Luna pool with the shared hygiene and contamination rules. Keep eligible incorrect answers and cap at two candidates per problem. The verified and budget-matched protocol below is deferred.
+ - Do: future `scripts/build_pools.py --source teacher_api` adapters consume adopted T3.5 API shards with actual provider/model provenance, using the same pipeline/rules as T3.12. Legacy stable output paths remain `data/pools/qwen3/` and `reports/pools/qwen3_card.md`; they do not imply Qwen identity. Never label API output as Qwen or mix teachers in one condition. Stable H16q/H17q/HO-14/gate identifiers and acceptance remain unchanged.
+ - State flow and acceptance: identical to T3.12 with H16q and H17q. Gate: GATE_POOL_QWEN3, then handoff HO-14. Tag `pools-frozen` (GATE_POOLS) once all three pool gates have passed.
+ 
+@@ -274,15 +275,15 @@
+ - Accept: mock resume/no-duplicate-success, common-seed enforcement and null-SD schema tests pass; real per-seed/checkpoint evidence is still required by T4.4/T4.5. CPU preparation is T4.7 only.
+ 
+ ### T4.5 Execute fixed-LR selection and approved common seeds, one task per config (GPU)
+-- Coordination: one task per config. `T4.5-V2`: lead **rayyan** | needs tasks: T4.2, T4.3, T4.4 | needs handoffs: HO-07, HO-12 | needs decisions: D6, D13, D19 | feeds handoff: HO-16-V2 ;; `T4.5-V3a`: lead **rayyan** | needs tasks: T4.2, T4.3, T4.4 | needs handoffs: HO-07, HO-13 | needs decisions: D6, D13, D19 | feeds handoff: HO-16-V3a ;; `T4.5-V4a`: lead **rayyan** | needs tasks: T4.2, T4.3, T4.4 | needs handoffs: HO-07, HO-13 | needs decisions: D6, D13, D19 | feeds handoff: HO-16-V4a ;; `T4.5-V3b`: lead **rayyan** | needs tasks: T4.2, T4.3, T4.4 | needs handoffs: HO-07, HO-14 | needs decisions: D6, D13, D19 | feeds handoff: HO-16-V3b ;; `T4.5-V4b`: lead **rayyan** | needs tasks: T4.2, T4.3, T4.4 | needs handoffs: HO-07, HO-14 | needs decisions: D6, D13, D19 | feeds handoff: HO-16-V4b
++- Coordination: one task per config. `T4.5-V2`: lead **rayyan** | needs tasks: T4.2 | needs handoffs: HO-07, HO-12 | needs decisions: D6, D13, D19, D22 | feeds handoff: HO-16-V2 ;; `T4.5-V3a`: lead **rayyan** | needs tasks: T4.2, T4.3, T4.4 | needs handoffs: HO-07, HO-13 | needs decisions: D6, D13, D19 | feeds handoff: HO-16-V3a ;; `T4.5-V4a`: lead **rayyan** | needs tasks: T4.2, T4.3, T4.4 | needs handoffs: HO-07, HO-13 | needs decisions: D6, D13, D19 | feeds handoff: HO-16-V4a ;; `T4.5-V3b`: lead **rayyan** | needs tasks: T4.2 | needs handoffs: HO-07, HO-14 | needs decisions: D6, D13, D19, D22 | feeds handoff: HO-16-V3b ;; `T4.5-V4b`: lead **rayyan** | needs tasks: T4.2, T4.3, T4.4 | needs handoffs: HO-07, HO-14 | needs decisions: D6, D13, D19 | feeds handoff: HO-16-V4b
+ - Do: for the config named in the task id (`V2`, `V3a`, `V4a`, `V3b`, `V4b`), run `scripts/run_sweep.py --config X` then `scripts/run_seeds.py --config X`. Train only from the pool delivered by the handoff listed for that task. Write `results/selection/X.json`, the checkpoints under `checkpoints/X/`, run logs, and a validation results table. A human runs the GPU jobs; the agent prepares the exact commands and verifies the outputs.
+ - Execution order: V2 first (human pool); V3a and V4a when HO-13 is READY and acked; V3b and V4b when HO-14 is; the identical approved seed set for all five configs before freeze (D13). Training pilot and sweeps wait for D19. Never start a config before its pool handoff is READY.
+ - Accept: fixed-LR selection and approved seed runs complete and logged for that config; selection file validates; checkpoint hashes recorded; validation table written. Then create the handoff `HO-16-X`.
+ 
+ ### T4.6 Freeze (CPU) — Gate D
+-- Coordination: lead **rija** (support: rayyan) | needs tasks: T6.3 | needs handoffs: HO-16-V2, HO-16-V3a, HO-16-V4a, HO-16-V3b, HO-16-V4b | needs decisions: D1, D12, D15 | feeds handoff: HO-18
++- Coordination: lead **rija** (support: rayyan) | needs tasks: T2.8 | needs handoffs: HO-16-V2, HO-16-V3b | needs decisions: D1, D15, D19, D22 | feeds handoff: HO-18
+ - Do: `scripts/freeze.py`: builds `frozen_configs.json` listing, for every config that will appear in the final table: `config_id`, checkpoint path and sha256, prompt id, decoding settings, scorer version (git commit), seeds, verifier settings and sampling temperature for V6, quantization format for Q. Prints a human-readable diff and requires `--confirm`.
+-- Inputs: the five `HO-16-*` selection files and the tuned V6 settings from T6.3; the best model-only config comes from D15's rule, applied by script: highest mean GSM8K validation accuracy across the identical seed set at the selected LR and epoch; among configurations within0.5 points of the maximum, use lower seed SD only with at least two common seeds; otherwise use fixed order V2,V3a,V4a,V3b,V4b. One-seed SD is null/unavailable, never zero. Compute mean over identical approved seeds and SD only if at least two seeds exist; optional extensions are excluded unless frozen before Gate D.
++- Inputs: T2.8 and the V2 and V3b selection handoffs. Apply D15 within those trained models using GSM8K validation, shared seed 0, and the existing tie order V2 then V3b. One-seed SD is null/unavailable. Freeze all five D22 conditions with the GSM8K-only schema-2 validator.
+ - Accept: file validates against a schema; refuses without `--confirm`. Gate: GATE_D (one eligible signer verifies and signs, then run `gate.py tag GATE_D`), then handoff HO-18.
+ 
+ ---
+@@ -302,7 +303,8 @@
+ - Accept: tests with a mock generator: first run succeeds, second is refused; a modified checkpoint hash is refused; missing tag is refused. Finish this code task using fixtures once its lock tests pass. Real data is used only for T5.5 and T5.6, by a human after the freeze. Verify the raw data through HO-05 before T5.5.
+ 
+ ### T5.3 Tables and figures (CPU)
+-- Coordination: lead **rija** | needs tasks: T5.1 | to finish also needs: handoffs HO-19, HO-20, HO-21 | feeds handoff: HO-22
++- Coordination: lead **rija** | needs tasks: T5.1 | to finish also needs: handoffs HO-19 | feeds handoff: HO-22
++- Current D22 deliverable: report only the five GSM8K conditions plus the supporting A/B, teacher-pilot and WSP aggregates. Any unavailable measurements remain pending.
+ - Files: `analysis/tables.py`, `analysis/figures.py`, `scripts/make_tables.py`.
+ - Spec: generate from `results/` only: Table 1 main results (every config, three benchmarks, intervals, seed sd); Table 2 paired differences for the five primary comparisons (pp with 95% CI and McNemar p); Table 3 pool statistics and waterfalls; Table 4 GPU-hours and cost per stage vs budget (from `results/gpu_ledger.csv` and run logs); Table 5 V6 vs greedy vs majority-vote@5; Table 6 16-bit vs 4-bit. Figures: accuracy with intervals; val vs test; error categories; accuracy vs output tokens. Emit Markdown and CSV. Also state the D2 10-point outcome from the GSM8K test paired bootstrap (10,000 resamples, seed 0) of seed-averaged per-item correctness of the D15 best model-only config minus the D1 reference: reached if the lower bound is >= 10 points; reached in point estimate only if the estimate is >= 10 and the lower bound < 10; not reached if the estimate < 10. Always report the per-seed range alongside it.
+ - State flow: build and test on fixtures, mark `partial`; when HO-19, HO-20 and HO-21 are READY, generate the real tables and mark done; then handoff HO-22.
+@@ -315,7 +317,8 @@
+ - Accept: runs on fixtures.
+ 
+ ### T5.5 Run final evaluation: model-only configs (human, GPU)
+-- Coordination: lead **rija** | needs tasks: T5.2 | needs handoffs: HO-05, HO-18 | needs gates: GATE_D | feeds handoff: HO-19
++- Coordination: lead **rija** | needs tasks: T5.2 | needs handoffs: HO-06, HO-18 | needs gates: GATE_D | needs decisions: D22 | feeds handoff: HO-19
++- Current D22 deliverable: human-only locked GSM8K evaluation of the five schema-2 configurations. Criteria below for additional benchmarks and model variants describe the historical scope.
+ - Do (human, Rija): after the `freeze` tag, run `scripts/final_eval.py` for V0 (zero-shot and 5-shot), V1, and V2, V3a, V4a, V3b, V4b with the identical approved seed set frozen under D13. Summaries go to `results/final/model_only/` (small, committed); predictions go to shared storage. Agents prepare the command list but never run it on real data.
+ - Accept: every frozen model-only config has exactly one result; lock files exist; then handoff HO-19.
+ 
+@@ -387,12 +390,13 @@
+ ## PHASE 7 — Documentation and reproducibility
+ 
+ ### T7.1 README and runbook (CPU)
+-- Coordination: lead **rayyan** | needs tasks: T0.1 | to finish also needs: tasks T5.6
++- Coordination: lead **rayyan** | needs tasks: T0.1
+ - Do: `README.md` with exact commands in order (splits, param set, baselines, teacher pilot, pools, teacher full run, training, selection, freeze, final eval, verifier, quantization, tables); `jobs.md` runbook (command, expected duration, output path, shutdown step); `setup_gpu.sh` referenced.
+ - Accept: every command in the README exists and runs with `--help`.
+ 
+ ### T7.2 Demo notebook (CPU/GPU)
+-- Coordination: lead **rija** | needs tasks: T6.3 | needs handoffs: HO-18 | to finish also needs: handoffs HO-21
++- Coordination: lead **rija** | needs tasks: T2.8
++- Current D22 deliverable: verify the CPU demo and source-bound notebook wrappers against committed aggregate evidence and graceful missing checkpoints.
+ - Do: `notebooks/demo.ipynb` builder script: loads the frozen best checkpoint and the verifier; five curated questions (two solved, two where the verifier catches an error and resampling fixes it, one where arithmetic passes but the reading is wrong); shows candidates and per-check results; fixed seeds; includes a note that the model is experimental and not for high-stakes use. Curated examples come from `results/` (T6.4), never typed by hand.
+ - Accept: notebook executes top to bottom on a free GPU or CPU with the checkpoint present.
+ 
+--- a/agents/RAYYAN.md
++++ b/agents/RAYYAN.md
+@@ -1,4 +1,6 @@
+ # Rayyan's agent instructions
++
++Current submission under D22 uses GSM8K, V0 zero-shot, V0 five-shot, V1, V2, and V3b. A/B validation and WSP CPU calibration are supporting evidence. Other experimental instructions describe deferred work. See the submission runbook.
+ 
+ Active team since 26 November 2026: Rayyan and Rija. Follow CLAUDE.md and COORDINATION.md, then check readiness before work. tasks.yaml and OWNERS.yaml are authoritative. Keep completed evidence and frozen studies intact.
+ 
+@@ -26,12 +28,14 @@
+ | `T3.11` | Build human pool |
+ | `T3.12` | Build OMI-2 pools |
+ | `T3.13` | Build Qwen3 pools |
++| `T3.14` | CPU preparation of data and teacher components |
+ | `H17h` | Human: decontamination review, human pool |
+ | `H16o` | Human: manual audit, OMI-2 verified pool |
+ | `H17o` | Human: decontamination review, OMI-2 pools |
+ | `H16q` | Human: manual audit, Qwen3 verified pool |
+ | `H17q` | Human: decontamination review, Qwen3 pools |
+ | `T4.1` | SFT script |
++| `T4.7` | Synthetic preparation: training runners T4.2-T4.4 |
+ | `T4.2` | Training pilot |
+ | `T4.3` | Sweep orchestrator |
+ | `T4.4` | Seed runner |
+--- a/agents/RIJA.md
++++ b/agents/RIJA.md
+@@ -1,4 +1,6 @@
+ # Rija's agent instructions
++
++Current submission under D22 uses GSM8K, V0 zero-shot, V0 five-shot, V1, V2, and V3b. A/B validation and WSP CPU calibration are supporting evidence. Other experimental instructions describe deferred work. See the submission runbook.
+ 
+ Active team since 26 November 2026: Rayyan and Rija. Follow CLAUDE.md and COORDINATION.md, then check readiness before work. tasks.yaml and OWNERS.yaml are authoritative. Keep completed evidence and frozen studies intact.
+ 
+@@ -25,6 +27,7 @@
+ | `T5.6` | Run final evaluation: V6 and Q |
+ | `H18` | Human: label 100 sampled errors (two labelers) |
+ | `T6.1` | Safe calculator |
++| `T6.6` | Synthetic preparation: verifier/loop T6.2-T6.3 |
+ | `T6.2` | Verifier |
+ | `T6.3` | Solver-verifier loop and baselines |
+ | `T6.4` | Verifier analysis |
+--- a/app/app.py
++++ b/app/app.py
+@@ -12,7 +12,6 @@
+     import streamlit as st
+ 
+     from tinymath.demo import (
+-        load_recorded_examples,
+         load_teacher_pilot,
+         load_validation_results,
+         load_wsp_results,
+@@ -38,10 +37,10 @@
+             else "cpu"
+         )
+         dtype = torch.float16 if device == "cuda" else torch.float32
+-        tokenizer = AutoTokenizer.from_pretrained(source, revision=revision)
++        tokenizer = AutoTokenizer.from_pretrained(source, revision=revision, local_files_only=True)
+         model = AutoModelForCausalLM.from_pretrained(
+             source, revision=revision, dtype=dtype, attn_implementation="eager",
+-            trust_remote_code=False,
++            trust_remote_code=False, local_files_only=True,
+         )
+         model.to(device).eval()
+         return tokenizer, model, device
+@@ -49,7 +48,7 @@
+     def generate(question: str, selection: str):
+         source = model_source(ROOT, selection)
+         if source is None:
+-            raise FileNotFoundError(f"{selection} checkpoint is unavailable; configure its local path after a real checkpoint exists.")
++            raise FileNotFoundError(f"{selection} checkpoint is unavailable.")
+         tokenizer, model, device = load_model(source)
+         messages = build_messages("zero_shot", question, system="default")
+         prompt = render(tokenizer, messages, system="default")
+@@ -65,49 +64,35 @@
+         text = tokenizer.decode(generated, skip_special_tokens=True)
+         return text, extract_answer(text).answer, int(generated.numel()), elapsed
+ 
++    models = ["Original SmolLM2", "Human SFT (V2)", "Raw Luna distillation (V3b)"]
+     with solve:
+-        mode = st.radio("Source", ["Live local inference", "Recorded prediction"], horizontal=True)
+-        if mode == "Recorded prediction":
+-            import os
+-            examples = load_recorded_examples(Path(os.environ["TINYMATH_RECORDED_PREDICTIONS"]) if os.environ.get("TINYMATH_RECORDED_PREDICTIONS") else None)
+-            if not examples:
+-                st.info("No local recorded prediction file is configured or available.")
++        selection = st.selectbox("Model", models)
++        question = st.text_area("Math question", height=130)
++        if selection != "Original SmolLM2" and model_source(ROOT, selection) is None:
++            st.info("Checkpoint unavailable. No trained model result is substituted.")
++        if st.button("Solve", type="primary"):
++            if not question.strip():
++                st.warning("Enter a math question first.")
+             else:
+-                item = st.selectbox("Recorded example", examples, format_func=lambda x: x["question"][:90])
+-                st.caption("Recorded output from a saved prediction artifact; no model was run.")
+-                st.markdown("**Question**")
+-                st.write(item["question"])
+-                st.markdown("**Recorded solution**")
+-                st.write(item["output"])
+-                st.metric("Extracted final answer", extract_answer(item["output"]).answer or "No valid explicit answer")
+-        else:
+-            selection = st.selectbox("Model", ["Original SmolLM2", "Human SFT (V2)", "Raw Luna distillation (V3b)"])
+-            question = st.text_area("Math question", height=130)
+-            if selection != "Original SmolLM2" and model_source(ROOT, selection) is None:
+-                st.info("Checkpoint unavailable. No trained model result is substituted.")
+-            if st.button("Solve", type="primary"):
+-                if not question.strip():
+-                    st.warning("Enter a math question first.")
+-                else:
+-                    try:
+-                        text, answer, count, elapsed = generate(question, selection)
+-                        st.markdown("**Generated solution**")
+-                        st.write(text)
+-                        st.metric("Extracted final answer", answer or "No valid explicit answer")
+-                        st.caption(f"{count} generated tokens · {elapsed:.2f} seconds")
+-                    except Exception as exc:
+-                        st.error(f"Inference unavailable: {exc}")
++                try:
++                    text, answer, count, elapsed = generate(question, selection)
++                    st.markdown("**Generated solution**")
++                    st.write(text)
++                    st.metric("Extracted final answer", answer or "No valid explicit answer")
++                    st.caption(f"{count} generated tokens · {elapsed:.2f} seconds")
++                except Exception as exc:
++                    st.error(f"Inference unavailable: {exc}")
+ 
+     with compare:
+         question = st.text_area("Question to compare", key="compare_question", height=110)
+-        selected = st.multiselect("Available models", ["Original SmolLM2", "Human SFT (V2)", "Raw Luna distillation (V3b)"], default=["Original SmolLM2"])
++        selected = st.multiselect("Models to compare", models, default=[models[0]])
+         if st.button("Compare selected models") and question.strip():
+             for name in selected:
+                 st.subheader(name)
+                 try:
+                     text, answer, count, elapsed = generate(question, name)
+                     st.write(text)
+-                    st.caption(f"Extracted answer: {answer or 'none'} · {count} tokens · {elapsed:.2f}s")
++                    st.caption(f"Answer: {answer or 'none'} · {count} tokens · {elapsed:.2f}s")
+                 except Exception as exc:
+                     st.info(str(exc))
+ 
+@@ -115,27 +100,33 @@
+         st.subheader("GSM8K validation baselines")
+         baseline = load_validation_results(ROOT)
+         if baseline:
+-            st.dataframe(baseline, hide_index=True, use_container_width=True)
++            st.dataframe(baseline, hide_index=True, width="stretch")
+         else:
+             st.info("No committed baseline RunLogs were found.")
+         pilot = load_teacher_pilot(ROOT)
+         st.subheader("GPT-6 Luna teacher pilot")
+-        if pilot:
+-            st.json(pilot)
+-            st.caption("Aggregate pilot values from reports/teacher_pilot.md; full generation remains pending.")
++        pilot_fields = {"correct", "extractable", "settled_cost", "elapsed", "pass_at_k"}
++        if pilot and pilot_fields <= pilot.keys():
++            for column, label, field in zip(
++                st.columns(3), ("Correct", "Extractable", "Settled cost"),
++                ("correct", "extractable", "settled_cost"),
++            ):
++                column.metric(label, pilot[field])
++            st.caption(f"Elapsed: {pilot['elapsed']} · Pass@1–4: {pilot['pass_at_k']}")
++            st.caption("Source: teacher pilot report. Full generation is pending.")
+         else:
+             st.info("Teacher pilot aggregate is not available.")
+         st.subheader("V-WSP CPU calibration")
+         wsp = load_wsp_results(ROOT)
+         if wsp:
+-            st.dataframe(wsp, hide_index=True, use_container_width=True)
++            st.dataframe(wsp, hide_index=True, width="stretch")
+             st.caption(
+                 "50 training calibration questions; C0 was selected by the frozen accuracy-first "
+                 "rule. This is not validation or test performance."
+             )
+         else:
+             st.info("WSP aggregate evidence is not present in this checkout.")
+-        st.caption("V2/V3b full training and final GSM8K evaluation remain pending. No correctness badge is shown for arbitrary user questions.")
++        st.caption("V2/V3b training and final GSM8K evaluation are pending.")
+ 
+ 
+ if __name__ == "__main__":
+--- a/gates/gates.yaml
++++ b/gates/gates.yaml
+@@ -31,12 +31,12 @@
+     requires_tasks: [T3.13]
+     tag: pool-qwen3-frozen
+   GATE_POOLS:
+-    title: All pools frozen
++    title: Both current-scope pools frozen
+     signers: [rayyan, rija]
+-    requires_gates: [GATE_POOL_HUMAN, GATE_POOL_OMI2, GATE_POOL_QWEN3]
++    requires_gates: [GATE_POOL_HUMAN, GATE_POOL_QWEN3]
+     tag: pools-frozen
+   GATE_D:
+-    title: Freeze (configs, checkpoints, verifier settings final; test may now be used)
++    title: Freeze (five GSM8K configurations and checkpoint hashes; test may now be used)
+     signers: [rayyan, rija]
+     requires_tasks: [T4.6]
+     tag: freeze
+--- a/handoffs/registry.yaml
++++ b/handoffs/registry.yaml
+@@ -57,6 +57,7 @@
+     consumers: [rija]
+     produced_by: [T2.1]
+     requires_ack: true
++    informational: true
+     artifacts:
+       - {path: data/raw/MANIFEST.json, kind: git}
+       - {path: data/raw, kind: external}
+@@ -166,7 +167,7 @@
+     how_to_consume: "V3a = raw set, V4a = verified set, budget-matched. Use both unchanged."
+ 
+   HO-14:
+-    name: own-teacher-pools (legacy qwen3 path)
++    name: raw-luna-pool (legacy qwen3 path)
+     producer: rayyan
+     consumers: []
+     produced_by: [T3.13]
+@@ -175,7 +176,7 @@
+     artifacts:
+       - {path: reports/pools/qwen3_card.md, kind: git}
+       - {path: data/pools/qwen3, kind: external}
+-    how_to_consume: "V3b = raw set, V4b = verified set, budget-matched. Legacy qwen3 paths are compatibility identifiers; read actual API/provider/model provenance in the card. Use both unchanged."
++    how_to_consume: "V3b consumes the accepted raw GPT-6 Luna records and manifest. The legacy qwen3 path is a compatibility identifier. Use the published raw artifacts unchanged."
+ 
+   HO-15:
+     name: training-compute-estimate
+@@ -241,7 +242,7 @@
+     requires_ack: true
+     artifacts:
+       - {path: frozen_configs.json, kind: git}
+-    how_to_consume: "frozen_configs.json is final. Nothing about a frozen config may change; a change needs a revocation and a DECISIONS.md entry."
++    how_to_consume: "frozen_configs.json must use schema 2 with the five GSM8K configurations under D22. Nothing about a frozen config may change; a change needs a revocation and a DECISIONS.md entry."
+ 
+   HO-19:
+     name: final-results-model-only
+@@ -258,6 +259,7 @@
+     consumers: [rayyan]
+     produced_by: [T6.5]
+     requires_ack: true
++    informational: true
+     artifacts:
+       - {path: results/quant, kind: git}
+ 
+@@ -267,6 +269,7 @@
+     consumers: [rayyan]
+     produced_by: [T5.6, T6.4]
+     requires_ack: true
++    informational: true
+     artifacts:
+       - {path: results/final/system, kind: git}
+ 
+--- a/notebooks/01_prompting_baselines.ipynb
++++ b/notebooks/01_prompting_baselines.ipynb
+@@ -27,6 +27,12 @@
+     "actual = subprocess.run([\"git\", \"-C\", str(ROOT), \"rev-parse\", \"HEAD\"], check=True, capture_output=True, text=True).stdout.strip()\n",
+     "if actual != EXPECTED_COMMIT:\n",
+     "    raise RuntimeError(f\"Source mismatch: {actual} != {EXPECTED_COMMIT}\")\n",
++    "dirty = subprocess.run(\n",
++    "    [\"git\", \"-C\", str(ROOT), \"status\", \"--porcelain\", \"--untracked-files=no\"],\n",
++    "    check=True, capture_output=True, text=True,\n",
++    ").stdout.strip()\n",
++    "if dirty:\n",
++    "    raise RuntimeError(\"Use the exact checkout with no modified tracked source files.\")\n",
+     "print(\"Source:\", actual)\n"
+    ]
+   },
+--- a/notebooks/02_v2_training.ipynb
++++ b/notebooks/02_v2_training.ipynb
+@@ -27,6 +27,12 @@
+     "actual = subprocess.run([\"git\", \"-C\", str(ROOT), \"rev-parse\", \"HEAD\"], check=True, capture_output=True, text=True).stdout.strip()\n",
+     "if actual != EXPECTED_COMMIT:\n",
+     "    raise RuntimeError(f\"Source mismatch: {actual} != {EXPECTED_COMMIT}\")\n",
++    "dirty = subprocess.run(\n",
++    "    [\"git\", \"-C\", str(ROOT), \"status\", \"--porcelain\", \"--untracked-files=no\"],\n",
++    "    check=True, capture_output=True, text=True,\n",
++    ").stdout.strip()\n",
++    "if dirty:\n",
++    "    raise RuntimeError(\"Use the exact checkout with no modified tracked source files.\")\n",
+     "print(\"Source:\", actual)\n"
+    ]
+   },
+--- a/notebooks/03_v3b_training.ipynb
++++ b/notebooks/03_v3b_training.ipynb
+@@ -27,6 +27,12 @@
+     "actual = subprocess.run([\"git\", \"-C\", str(ROOT), \"rev-parse\", \"HEAD\"], check=True, capture_output=True, text=True).stdout.strip()\n",
+     "if actual != EXPECTED_COMMIT:\n",
+     "    raise RuntimeError(f\"Source mismatch: {actual} != {EXPECTED_COMMIT}\")\n",
++    "dirty = subprocess.run(\n",
++    "    [\"git\", \"-C\", str(ROOT), \"status\", \"--porcelain\", \"--untracked-files=no\"],\n",
++    "    check=True, capture_output=True, text=True,\n",
++    ").stdout.strip()\n",
++    "if dirty:\n",
++    "    raise RuntimeError(\"Use the exact checkout with no modified tracked source files.\")\n",
+     "print(\"Source:\", actual)\n"
+    ]
+   },
+--- a/notebooks/04_gsm8k_evaluation.ipynb
++++ b/notebooks/04_gsm8k_evaluation.ipynb
+@@ -27,6 +27,12 @@
+     "actual = subprocess.run([\"git\", \"-C\", str(ROOT), \"rev-parse\", \"HEAD\"], check=True, capture_output=True, text=True).stdout.strip()\n",
+     "if actual != EXPECTED_COMMIT:\n",
+     "    raise RuntimeError(f\"Source mismatch: {actual} != {EXPECTED_COMMIT}\")\n",
++    "dirty = subprocess.run(\n",
++    "    [\"git\", \"-C\", str(ROOT), \"status\", \"--porcelain\", \"--untracked-files=no\"],\n",
++    "    check=True, capture_output=True, text=True,\n",
++    ").stdout.strip()\n",
++    "if dirty:\n",
++    "    raise RuntimeError(\"Use the exact checkout with no modified tracked source files.\")\n",
+     "print(\"Source:\", actual)\n"
+    ]
+   },
+@@ -60,12 +66,17 @@
+    "outputs": [],
+    "source": [
+     "VALIDATION_CONFIG = os.environ.get(\"TINYMATH_VALIDATION_CONFIG\")\n",
++    "VALIDATION_LAUNCH = os.environ.get(\"TINYMATH_VALIDATION_LAUNCH\")\n",
++    "VALIDATION_LAUNCH_SHA = os.environ.get(\"TINYMATH_VALIDATION_LAUNCH_SHA256\")\n",
+     "RUN_VALIDATION = False\n",
+     "if RUN_VALIDATION:\n",
+-    "    if not VALIDATION_CONFIG:\n",
+-    "        raise RuntimeError(\"Set TINYMATH_VALIDATION_CONFIG to the approved frozen YAML.\")\n",
+-    "    subprocess.run([sys.executable, str(ROOT / \"scripts/run_eval.py\"),\n",
+-    "                    \"--config\", VALIDATION_CONFIG], cwd=ROOT, check=True)\n"
++    "    if not all((VALIDATION_CONFIG, VALIDATION_LAUNCH, VALIDATION_LAUNCH_SHA)):\n",
++    "        raise RuntimeError(\"Provide the approved configuration and hashed LAUNCH file.\")\n",
++    "    subprocess.run(\n",
++    "        [sys.executable, str(ROOT / \"scripts/run_eval.py\"), \"--config\", VALIDATION_CONFIG,\n",
++    "         \"--authorization\", VALIDATION_LAUNCH,\n",
++    "         \"--authorization-sha256\", VALIDATION_LAUNCH_SHA], cwd=ROOT, check=True,\n",
++    "    )\n"
+    ]
+   },
+   {
+--- a/scripts/check_report_numbers.py
++++ b/scripts/check_report_numbers.py
+@@ -3,7 +3,6 @@
+ from __future__ import annotations
+ 
+ import argparse
+-import json
+ import re
+ from pathlib import Path
+ 
+@@ -37,11 +36,29 @@
+     if any(re.search(r"(?i)\btest\b", line) and "%" in line for line in result_rows):
+         errors.append("final GSM8K test score: no verified final-test result is present")
+ 
+-    full_teacher_claims = re.findall(r"(?i)(?:full|generation run).{0,40}5,000\s+(?:responses|generations)", text)
++    full_teacher_claims = re.findall(
++        r"(?i)(?:full|generation run).{0,40}5,000\s+(?:responses|generations)", text,
++    )
+     if full_teacher_claims:
+         errors.append("full teacher generation: report contains an unverified 5,000-response claim")
+-    if "WSP" in text and "no validation" not in text.lower() and "validation was not performed" not in text.lower():
++    if "WSP" in text and not any(
++        phrase in text.lower() for phrase in ("no validation", "validation was not performed")
++    ):
+         errors.append("WSP: state explicitly that validation was not performed")
++    from tinymath.demo import load_teacher_pilot
++
++    pilot = load_teacher_pilot(root)
++    assert pilot is not None
++    tokens = (pilot["correct"], pilot["extractable"], pilot["settled_cost"],
++              f"{float(pilot['elapsed'].split()[0]):.1f} minutes")
++    for value in tokens:
++        if value not in text:
++            errors.append(f"Teacher pilot: expected {value}")
++    for run in evidence["wsp"]["runs"]:
++        label = run["condition"].removeprefix("WSP-")
++        correct = f'{run["correct"]}/{evidence["wsp"]["n"]}'
++        if not re.search(rf"\b{label}\b[^.,;]*?\b{correct}\b", text):
++            errors.append(f"WSP {label}: expected {correct}")
+     if not EXPECTED <= {row["condition"] for row in evidence["baseline"]}:
+         errors.append("baseline source inventory is incomplete")
+     return errors
+--- /dev/null
++++ b/scripts/freeze.py
+@@ -0,0 +1,134 @@
++"""Prepare an unfrozen GSM8K-only plan from locked split metadata and selected checkpoints."""
++
++import argparse
++import json
++import subprocess
++import sys
++from pathlib import Path
++
++from tinymath.eval.final_eval import (
++    FEWSHOT_INPUTS,
++    SUBMISSION_CONFIGS,
++    checkpoint_digest,
++    validate_frozen_document,
++)
++from tinymath.train.sft import verify_local_snapshot
++from tinymath.utils.config import load_yaml
++from tinymath.utils.io import sha256_file
++
++ROOT = Path(__file__).resolve().parents[1]
++
++
++def selected_variant(root, variant, summaries):
++    """Validate two real validation summaries; keep the earlier epoch on ties."""
++    manifest = sha256_file(root / "data/splits/MANIFEST.json")
++    epochs = {}
++    for path in summaries:
++        result = json.loads(path.read_text(encoding="utf-8"))
++        provenance = result["provenance"]
++        config = provenance["config"]
++        accuracy = result["accuracy"]
++        if (
++            result["n"] != 500 or result["data_manifest_hash"] != manifest
++            or provenance["generation_mode"] != "hf" or config["config_id"] != variant
++            or config["split"] != "gsm8k_val" or config["system"] != "default"
++            or config["prompt_id"] != "zero_shot" or config["n_fewshot"] != 0
++            or type(accuracy) not in (int, float) or not 0 <= accuracy <= 1
++            or config["seed"] != 0 or config["batch_size"] != 4
++        ):
++            raise ValueError(f"{variant}: canonical 500-item validation summary required")
++        checkpoint = (root / config["model_path"]).resolve()
++        if not checkpoint.is_relative_to((root / "checkpoints" / variant).resolve()):
++            raise ValueError(f"{variant}: validation checkpoint outside its canonical directory")
++        receipt = json.loads((checkpoint / "training-provenance.json").read_text(encoding="utf-8"))
++        epoch = receipt["epoch"]
++        digest = checkpoint_digest(checkpoint)
++        path_binding = path.parent.with_name(path.parent.name + "-validation-binding.json")
++        validation = json.loads(path_binding.read_text(encoding="utf-8"))
++        if (
++            receipt["scope"] != "production-training" or receipt["config_id"] != variant
++            or epoch not in (1, 2) or epoch in epochs
++            or validation["summary_sha256"] != sha256_file(path)
++            or validation["request"]["config"] != config
++            or validation["request"]["checkpoint_sha256"] != digest
++            or validation["request"]["split_manifest_sha256"] != manifest
++            or validation["request"]["source_commit"] != provenance["git_commit"]
++        ):
++            raise ValueError(f"{variant}: validation summary and epoch checkpoint differ")
++        identity = receipt["run_id"], receipt["data_manifest_hash"]
++        epochs[epoch] = (accuracy, checkpoint, digest, identity)
++    if set(epochs) != {1, 2} or epochs[1][3] != epochs[2][3]:
++        raise ValueError(f"{variant}: both epochs must come from the same training run")
++    epoch = min(epochs, key=lambda item: (-epochs[item][0], item))
++    accuracy, checkpoint, digest, _ = epochs[epoch]
++    return {"path": checkpoint.relative_to(root).as_posix(), "sha256": digest}, epoch, accuracy
++
++
++def prepare(root, snapshot, v2, v3b):
++    student = load_yaml(root / "configs/revisions.yaml")["models"]["student"]
++    snapshot = snapshot.resolve()
++    if not snapshot.is_relative_to((root / "checkpoints").resolve()):
++        raise ValueError("Place the pinned original snapshot under checkpoints/")
++    receipt = root / "results/runs/t26-pinned-snapshot-20261128.json"
++    verify_local_snapshot(snapshot, json.loads(receipt.read_text()), student["sha"])
++    baseline = {
++        "path": snapshot.relative_to(root).as_posix(), "sha256": checkpoint_digest(snapshot),
++    }
++    v2_binding, v2_epoch, v2_accuracy = selected_variant(root, "V2", v2)
++    v3_binding, v3_epoch, v3_accuracy = selected_variant(root, "V3b", v3b)
++    bindings = {"V2": v2_binding, "V3b": v3_binding}
++    source = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
++    splits = root / "data/splits/MANIFEST.json"
++    files = {e["path"]: e for e in json.loads(splits.read_text())["files"]}
++    test = files["gsm8k_test.jsonl"]
++    plan = {
++        "schema_version": 2,
++        "tokenizer_revision": student["sha"],
++        "datasets": {"gsm8k_test": {"path": "data/splits/gsm8k_test.jsonl",
++                                   "rows": test["rows"], "sha256": test["sha256"]}},
++        "fewshot_inputs": {
++            name: {"path": rel, "sha256": sha256_file(root / rel)}
++            for name, rel in FEWSHOT_INPUTS.items()
++        },
++        "selection": {
++            "V2": {"epoch": v2_epoch, "validation_accuracy": v2_accuracy},
++            "V3b": {"epoch": v3_epoch, "validation_accuracy": v3_accuracy},
++            "best_trained": "V2" if v2_accuracy >= v3_accuracy - 0.005 else "V3b",
++        },
++        "configs": [
++            {
++                "config_id": variant, "kind": "model_only", "prompt_id": prompt,
++                "system": "default", "n_fewshot": fewshot, "seeds": [0],
++                "revision": student["sha"], "scorer_commit": source,
++                "prompt_config_sha256": sha256_file(root / "configs/prompts.yaml"),
++                "checkpoints": {"0": bindings.get(variant, baseline)},
++                "decoding": {"engine": "hf", "batch_size": 4, "max_new_tokens": 512,
++                             "temperature": 0, "stop": "eos"},
++            }
++            for variant, (prompt, fewshot) in SUBMISSION_CONFIGS.items()
++        ],
++    }
++    for name in ("ids", "training"):
++        item = plan["fewshot_inputs"][name]
++        if files[Path(item["path"]).name]["sha256"] != item["sha256"]:
++            raise ValueError("Five-shot inputs differ from the locked split manifest")
++    validate_frozen_document(plan)
++    return plan
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--snapshot", required=True, type=Path)
++    parser.add_argument("--v2", nargs=2, required=True, type=Path, metavar="VALIDATION_SUMMARY")
++    parser.add_argument("--v3b", nargs=2, required=True, type=Path, metavar="VALIDATION_SUMMARY")
++    args = parser.parse_args()
++    try:
++        print(json.dumps(prepare(ROOT, args.snapshot, args.v2, args.v3b), indent=2, sort_keys=True))
++    except (OSError, ValueError, KeyError, subprocess.SubprocessError) as error:
++        print(f"FREEZE DRAFT STOPPED: {error}", file=sys.stderr)
++        return 10
++    return 0
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())
+--- a/scripts/make_current_scope_figures.py
++++ b/scripts/make_current_scope_figures.py
+@@ -142,7 +142,7 @@
+     plt.close(fig)
+ 
+     working_tree = __import__("subprocess").run(
+-        ["git", "-C", str(root), "status", "--porcelain"],
++        ["git", "--no-optional-locks", "-C", str(root), "status", "--porcelain"],
+         check=True, capture_output=True, text=True,
+     ).stdout
+     report = {
+--- a/scripts/run_eval.py
++++ b/scripts/run_eval.py
+@@ -1,28 +1,99 @@
+-"""Run one configured validation evaluation (human-run for real engines)."""
++"""Prepare or run a review-bound GSM8K validation configuration."""
+ 
+ import argparse
++import json
++import os
+ import subprocess
+ import sys
++from dataclasses import asdict, replace
+ from pathlib import Path
+ 
+ from tinymath.eval.evaluator import EvalConfig, run_eval
++from tinymath.eval.final_eval import SUBMISSION_CONFIGS, checkpoint_digest
++from tinymath.train.orchestration import validate_launch_file
++from tinymath.train.sft import verify_local_snapshot
+ from tinymath.utils.config import load_yaml
++from tinymath.utils.io import atomic_write_text, sha256_file
++
++ROOT = Path(__file__).resolve().parents[1]
++
++
++def validation_request(cfg, root):
++    student = load_yaml(root / "configs/revisions.yaml")["models"]["student"]
++    if (
++        cfg.config_id not in SUBMISSION_CONFIGS
++        or (cfg.prompt_id, cfg.n_fewshot) != SUBMISSION_CONFIGS[cfg.config_id]
++        or cfg.split != "gsm8k_val" or cfg.engine != "hf" or cfg.system != "default"
++        or cfg.revision != student["sha"] or cfg.batch_size != 4 or cfg.seed != 0
++        or cfg.n_items not in (None, 500)
++    ):
++        raise PermissionError("Validation must use an exact current-scope GSM8K configuration")
++    checkpoint = (root / cfg.model_path).resolve()
++    allowed = root / "checkpoints"
++    if cfg.config_id in ("V2", "V3b"):
++        allowed = allowed / cfg.config_id
++    if not checkpoint.is_relative_to(allowed.resolve()) or not checkpoint.is_dir():
++        raise FileNotFoundError(f"Restore the local {cfg.config_id} checkpoint under {allowed}")
++    if cfg.config_id not in ("V2", "V3b"):
++        receipt = root / "results/runs/t26-pinned-snapshot-20261128.json"
++        verify_local_snapshot(checkpoint, json.loads(receipt.read_text()), student["sha"])
++    cfg = replace(cfg, model_path=checkpoint.relative_to(root).as_posix())
++    return cfg, {
++        "scope": "gsm8k-validation",
++        "source_commit": subprocess.check_output(
++            ["git", "rev-parse", "HEAD"], cwd=root, text=True,
++        ).strip(),
++        "config": asdict(cfg),
++        "checkpoint_sha256": checkpoint_digest(checkpoint),
++        "split_manifest_sha256": sha256_file(root / "data/splits/MANIFEST.json"),
++        "prompt_sha256": sha256_file(root / "configs/prompts.yaml"),
++    }
+ 
+ 
+ def main():
+     parser = argparse.ArgumentParser(description=__doc__)
+     parser.add_argument("--config", type=Path, required=True)
++    parser.add_argument("--request-only", action="store_true")
++    parser.add_argument("--authorization", type=Path)
++    parser.add_argument("--authorization-sha256")
+     args = parser.parse_args()
+-    cfg = EvalConfig(**load_yaml(args.config))
+-    root = Path(__file__).resolve().parents[1]
+-    ready = subprocess.run(
+-        [sys.executable, str(root / "scripts/coord/check_ready.py"), "T2.5"], check=False,
+-    )
+-    if ready.returncode not in (0, 20):
+-        raise SystemExit(ready.returncode)
+-    for path in run_eval(cfg):
+-        print(path)
++    try:
++        if not args.request_only and (not args.authorization or not args.authorization_sha256):
++            raise PermissionError("Inspect --request-only and obtain a separate hashed LAUNCH")
++        if subprocess.check_output(["git", "status", "--porcelain", "--untracked-files=no"],
++                                   cwd=ROOT).strip():
++            raise PermissionError("Validation requires clean committed source")
++        cfg, request = validation_request(EvalConfig(**load_yaml(args.config)), ROOT)
++        if args.request_only:
++            print(json.dumps(request, indent=2, sort_keys=True))
++            return 0
++        if os.environ.get("TINYMATH_SKIP_FETCH"):
++            raise PermissionError("Normal coordination freshness is required")
++        validate_launch_file(args.authorization, args.authorization_sha256, request)
++        ready = subprocess.run(
++            [sys.executable, str(ROOT / "scripts/coord/check_ready.py"), "T2.5"], cwd=ROOT,
++            check=False,
++        )
++        if ready.returncode not in (0, 20):
++            return ready.returncode
++        if Path(os.environ.get("TINYMATH_ROOT", ROOT)).resolve() != ROOT:
++            raise PermissionError("Evaluation and data loader roots must match")
++        os.chdir(ROOT)
++        predictions, summary = run_eval(cfg)
++        if request != validation_request(cfg, ROOT)[1]:
++            raise PermissionError("Validation source or checkpoint changed during the run")
++        receipt = summary.parent.with_name(summary.parent.name + "-validation-binding.json")
++        atomic_write_text(receipt, json.dumps({
++            "request": request, "summary_sha256": sha256_file(summary),
++            "authorization_sha256": args.authorization_sha256,
++        }, sort_keys=True, indent=2) + "\n")
++        for path in (predictions, summary, receipt):
++            print(path)
++    except (OSError, ValueError, KeyError, subprocess.SubprocessError) as error:
++        print(f"VALIDATION STOPPED: {error}", file=sys.stderr)
++        return 10
++    return 0
+ 
+ 
+ if __name__ == "__main__":
+-    main()
++    raise SystemExit(main())
+--- a/src/tinymath/eval/final_eval.py
++++ b/src/tinymath/eval/final_eval.py
+@@ -36,6 +36,13 @@
+     "gsm8k_test": ("data/splits/gsm8k_test.jsonl", "gsm8k"),
+     "math500": ("data/raw/math500.jsonl", "math500"),
+     "param_test": ("data/param/param_test.jsonl", "param"),
++}
++SUBMISSION_CONFIGS = {
++    "V0_zero_A": ("zero_shot", 0),
++    "V0_five_A": ("zero_shot", 5),
++    "V1_A": ("v1", 0),
++    "V2": ("zero_shot", 0),
++    "V3b": ("zero_shot", 0),
+ }
+ FEWSHOT_INPUTS = {
+     "ids": "data/splits/fewshot_ids.json",
+@@ -129,7 +136,7 @@
+ def validate_frozen_document(plan: dict) -> None:
+     """Schema shared with the future T4.6 freeze builder; no gold data is opened."""
+     _require(
+-        type(plan.get("schema_version")) is int and plan["schema_version"] == 1,
++        type(plan.get("schema_version")) is int and plan["schema_version"] in (1, 2),
+         "unsupported frozen schema version",
+     )
+     _require(
+@@ -137,8 +144,11 @@
+         "tokenizer must have a pinned revision",
+     )
+     datasets = plan.get("datasets", {})
+-    _require(set(datasets) == set(DATASETS), "freeze must list all three final benchmarks")
+-    for name, (relative, _) in DATASETS.items():
++    current_scope = plan["schema_version"] == 2
++    expected_datasets = {"gsm8k_test"} if current_scope else set(DATASETS)
++    _require(set(datasets) == expected_datasets, "freeze benchmark inventory differs")
++    for name in expected_datasets:
++        relative, _ = DATASETS[name]
+         entry = datasets[name]
+         _require(entry.get("path") == relative, "unexpected frozen dataset path")
+         _require(
+@@ -234,6 +244,35 @@
+                 "quantization format must be frozen",
+             )
+     _require(len(set(ids)) == len(ids), "duplicate frozen config identifiers")
++    if current_scope:
++        _require(datasets["gsm8k_test"]["rows"] == 1319, "locked GSM8K test row count differs")
++        _require(set(ids) == set(SUBMISSION_CONFIGS), "freeze requires five exact models")
++        for cfg in configs:
++            identifier = cfg["config_id"]
++            binding = cfg["checkpoints"]["0"] if cfg["seeds"] == [0] else {}
++            _require(
++                cfg["kind"] == "model_only" and cfg["seeds"] == [0]
++                and cfg["system"] == "default"
++                and cfg["revision"] == plan["tokenizer_revision"]
++                and (cfg["prompt_id"], cfg["n_fewshot"]) == SUBMISSION_CONFIGS[identifier]
++                and cfg["decoding"] == {
++                    "engine": "hf", "batch_size": 4, "max_new_tokens": 512,
++                    "temperature": 0, "stop": "eos",
++                } and bool(binding),
++                f"{identifier}: configuration differs from adopted submission protocol",
++            )
++        by_id = {cfg["config_id"]: cfg["checkpoints"]["0"] for cfg in configs}
++        base = by_id["V0_zero_A"]
++        _require(all(by_id[variant] == base for variant in ("V0_five_A", "V1_A")),
++                 "prompting configurations require the same pinned original snapshot")
++        for trained in ("V2", "V3b"):
++            value = by_id[trained]
++            parts = Path(value["path"]).parts
++            _require(len(parts) >= 3 and parts[:2] == ("checkpoints", trained)
++                     and value["sha256"] != base["sha256"],
++                     "trained configuration requires its selected checkpoint")
++        _require(by_id["V2"]["sha256"] != by_id["V3b"]["sha256"],
++                 "trained checkpoint digests must be distinct")
+     if any(cfg["n_fewshot"] for cfg in configs):
+         inputs = plan.get("fewshot_inputs", {})
+         _require(set(inputs) == set(FEWSHOT_INPUTS), "five-shot input pins required")
+@@ -274,6 +313,12 @@
+         )
+     plan = json.loads(frozen.read_text())
+     validate_frozen_document(plan)
++    if root.resolve() == ROOT.resolve():
++        decisions = _blob(root, freeze_commit, "DECISIONS.md").decode("utf-8")
++        adopted = any(line.split("|")[4].strip() == "DECIDED"
++                      for line in decisions.splitlines() if line.startswith("| D22 |"))
++        _require((plan["schema_version"] == 2) == adopted,
++                 "freeze schema must match the scope adopted at the freeze commit")
+     _require(
+         plan["tokenizer_revision"]
+         == load_yaml(root / "configs/revisions.yaml")["models"]["student"]["sha"],
+@@ -448,6 +493,8 @@
+         )
+     predictions, summaries = [], {}
+     for split, (_, benchmark) in DATASETS.items():
++        if split not in plan["datasets"]:
++            continue
+         path = _safe_path(root, plan["datasets"][split]["path"], "data")
+         _require(
+             sha256_file(path) == plan["datasets"][split]["sha256"], "dataset changed before read"
+--- a/src/tinymath/eval/generation.py
++++ b/src/tinymath/eval/generation.py
+@@ -73,7 +73,7 @@
+         tokenizer.pad_token = tokenizer.eos_token
+     model = AutoModelForCausalLM.from_pretrained(
+         cfg.model_path, revision=cfg.revision, trust_remote_code=False,
+-        dtype=torch.float16, device_map={"": 0},
++        dtype=torch.float16, device_map={"": 0}, attn_implementation="eager",
+     )
+     model.eval()
+     eos = model.generation_config.eos_token_id
+--- a/src/tinymath/eval/offline_smoke.py
++++ b/src/tinymath/eval/offline_smoke.py
+@@ -170,7 +170,8 @@
+             },
+             "mock_teacher": {
+                 "requests": len(teacher["plan"]["requests"]),
+-                "completed": sum(r["status"] == "completed" for r in teacher["state"]["records"].values()),
++                "completed": sum(r["status"] == "completed"
++                                 for r in teacher["state"]["records"].values()),
+                 "spent_microusd": teacher["state"]["spent_microusd"],
+                 "live_api_calls": 0,
+             },
+--- a/src/tinymath/eval/wsp_calibration.py
++++ b/src/tinymath/eval/wsp_calibration.py
+@@ -20,7 +20,11 @@
+ from tinymath.eval.prompts import build_messages, render
+ from tinymath.eval.scorer import score_item
+ from tinymath.eval.wsp import (
+-    REVISION, WEIGHTS_SHA, resolve_calibration_condition, sha, token_length_summary,
++    REVISION,
++    WEIGHTS_SHA,
++    resolve_calibration_condition,
++    sha,
++    token_length_summary,
+ )
+ 
+ 
+--- a/tasks.yaml
++++ b/tasks.yaml
+@@ -55,9 +55,9 @@
+   T3.8: {title: Deduplication, lead: rayyan, kind: agent, compute: cpu, needs: [T3.4]}
+   T3.9: {title: Balancing, lead: rayyan, kind: agent, compute: cpu, needs: [T3.6], handoffs_in: [HO-10]}
+   T3.10: {title: Budget matching, lead: rayyan, kind: agent, compute: cpu, needs: [T3.8, T3.9], decisions: [D14]}
+-  T3.11: {title: Build human pool, lead: rayyan, kind: agent, compute: cpu, needs: [T3.1, T3.3, T3.4], handoffs_in: [HO-09], decisions: [D7], after_partial: {needs: [H17h]}}
++  T3.11: {title: Build human pool, lead: rayyan, kind: agent, compute: cpu, needs: [T3.1, T3.3, T3.4], handoffs_in: [HO-07], decisions: [D7], after_partial: {needs: [H17h]}}
+   T3.12: {title: Build OMI-2 pools, lead: rayyan, kind: agent, compute: cpu, needs: [T3.2, T3.3, T3.4, T3.6, T3.7, T3.8, T3.9, T3.10], handoffs_in: [HO-09], decisions: [D7, D9, D10, D14], after_partial: {needs: [H16o, H17o]}}
+-  T3.13: {title: Build Qwen3 pools, lead: rayyan, kind: agent, compute: cpu, needs: [T3.5, T3.3, T3.4, T3.6, T3.7, T3.8, T3.9, T3.10], handoffs_in: [HO-09], decisions: [D7, D10, D14], after_partial: {needs: [H16q, H17q]}}
++  T3.13: {title: Build raw GPT-6 Luna pool, lead: rayyan, kind: agent, compute: cpu, needs: [T3.1, T3.5, T3.3, T3.4], handoffs_in: [HO-07], decisions: [D7, D10, D18, D22], after_partial: {needs: [H17q]}}
+   H17h: {title: "Human: decontamination review, human pool", lead: rayyan, support: [rija], kind: human, needs: ["T3.11@partial"]}
+   H16o: {title: "Human: manual audit, OMI-2 verified pool", lead: rayyan, support: [rija], kind: human, needs: ["T3.12@partial"]}
+   H17o: {title: "Human: decontamination review, OMI-2 pools", lead: rayyan, support: [rija], kind: human, needs: ["T3.12@partial"]}
+@@ -69,19 +69,19 @@
+   T4.2: {title: Training pilot, lead: rayyan, kind: agent, compute: gpu, needs: [T4.1], handoffs_in: [HO-12], decisions: [D19]}
+   T4.3: {title: Sweep orchestrator, lead: rayyan, kind: agent, compute: gpu, needs: [T4.1], handoffs_in: [HO-07], decisions: [D6]}
+   T4.4: {title: Seed runner, lead: rayyan, kind: agent, compute: gpu, needs: [T4.3], decisions: [D13]}
+-  T4.5-V2: {title: "Run sweep and seeds: V2", lead: rayyan, kind: agent, compute: gpu, needs: [T4.2, T4.3, T4.4], handoffs_in: [HO-07, HO-12], decisions: [D6, D13, D19]}
++  T4.5-V2: {title: "Train fixed LR and select epoch: V2", lead: rayyan, kind: agent, compute: gpu, needs: [T4.2], handoffs_in: [HO-07, HO-12], decisions: [D6, D13, D19, D22]}
+   T4.5-V3a: {title: "Run sweep and seeds: V3a", lead: rayyan, kind: agent, compute: gpu, needs: [T4.2, T4.3, T4.4], handoffs_in: [HO-07, HO-13], decisions: [D6, D13, D19]}
+   T4.5-V4a: {title: "Run sweep and seeds: V4a", lead: rayyan, kind: agent, compute: gpu, needs: [T4.2, T4.3, T4.4], handoffs_in: [HO-07, HO-13], decisions: [D6, D13, D19]}
+-  T4.5-V3b: {title: "Run sweep and seeds: V3b", lead: rayyan, kind: agent, compute: gpu, needs: [T4.2, T4.3, T4.4], handoffs_in: [HO-07, HO-14], decisions: [D6, D13, D19]}
++  T4.5-V3b: {title: "Train fixed LR and select epoch: V3b", lead: rayyan, kind: agent, compute: gpu, needs: [T4.2], handoffs_in: [HO-07, HO-14], decisions: [D6, D13, D19, D22]}
+   T4.5-V4b: {title: "Run sweep and seeds: V4b", lead: rayyan, kind: agent, compute: gpu, needs: [T4.2, T4.3, T4.4], handoffs_in: [HO-07, HO-14], decisions: [D6, D13, D19]}
+-  T4.6: {title: Freeze (Gate D), lead: rija, support: [rayyan], kind: agent, compute: cpu, needs: [T6.3], handoffs_in: [HO-16-V2, HO-16-V3a, HO-16-V4a, HO-16-V3b, HO-16-V4b], decisions: [D1, D12, D15]}
++  T4.6: {title: Freeze (Gate D), lead: rija, support: [rayyan], kind: agent, compute: cpu, needs: [T2.8], handoffs_in: [HO-16-V2, HO-16-V3b], decisions: [D1, D15, D19, D22]}
+ 
+   # ---------------------------------------------------------------- Phase 5
+   T5.1: {title: Statistics, lead: rija, kind: agent, compute: cpu, handoffs_in: [HO-02]}
+   T5.2: {title: Final evaluation with lock (code), lead: rija, kind: agent, compute: cpu, needs: [T5.1], handoffs_in: [HO-03]}
+-  T5.3: {title: Tables and figures, lead: rija, kind: agent, compute: cpu, needs: [T5.1], after_partial: {handoffs: [HO-19, HO-20, HO-21]}}
++  T5.3: {title: Tables and figures, lead: rija, kind: agent, compute: cpu, needs: [T5.1], after_partial: {handoffs: [HO-19]}}
+   T5.4: {title: Error-analysis sampler, lead: rija, kind: agent, compute: cpu, needs: [T5.1], after_partial: {handoffs: [HO-19]}}
+-  T5.5: {title: "Run final evaluation: model-only configs", lead: rija, kind: human, compute: gpu, needs: [T5.2], handoffs_in: [HO-05, HO-18], gates: [GATE_D]}
++  T5.5: {title: "Run final evaluation: model-only configs", lead: rija, kind: human, compute: gpu, needs: [T5.2], handoffs_in: [HO-06, HO-18], gates: [GATE_D], decisions: [D22]}
+   T5.6: {title: "Run final evaluation: V6 and Q", lead: rija, kind: human, compute: gpu, needs: [T5.5, T6.3], handoffs_in: [HO-18], gates: [GATE_D]}
+   H18: {title: "Human: label 100 sampled errors (two labelers)", lead: rija, support: [rayyan], kind: human, needs: ["T5.4@partial"]}
+ 
+@@ -93,13 +93,13 @@
+   T6.5: {title: Quantization benchmark, lead: rija, kind: agent, compute: gpu, after_partial: {handoffs: [HO-07, HO-18], gates: [GATE_D]}}
+ 
+   # ---------------------------------------------------------------- Phase 7
+-  T7.1: {title: README and runbook, lead: rayyan, kind: agent, compute: cpu, needs: [T0.1], after_partial: {needs: [T5.6]}}
+-  T7.2: {title: Demo notebook, lead: rija, kind: agent, compute: gpu, needs: [T6.3], handoffs_in: [HO-18], after_partial: {handoffs: [HO-21]}}
++  T7.1: {title: README and runbook, lead: rayyan, kind: agent, compute: cpu, needs: [T0.1]}
++  T7.2: {title: Demo notebook, lead: rija, kind: agent, compute: cpu, needs: [T2.8]}
+   T7.3: {title: Clean-clone test, lead: rija, kind: agent, compute: gpu, needs: [T0.1], after_partial: {needs: [T7.1], handoffs: [HO-22], gates: [GATE_D]}}
+   T7.4: {title: Report number integrity, lead: rija, kind: agent, compute: cpu, needs: [T5.3], handoffs_in: [HO-22]}
+-  H12-rayyan: {title: "Human: write report sections (training, distillation, quantization)", lead: rayyan, kind: human, after_partial: {handoffs: [HO-19, HO-20, HO-21, HO-22]}}
+-  H12-riya: {title: "Human: write report sections (data, generation, contamination)", lead: rayyan, kind: human, after_partial: {handoffs: [HO-19, HO-21, HO-22]}}
+-  H12-rija: {title: "Human: write report sections (evaluation, statistics, verifier)", lead: rija, kind: human, after_partial: {handoffs: [HO-22, HO-23], needs: [H18]}}
++  H12-rayyan: {title: "Human: write report sections (training, distillation)", lead: rayyan, kind: human, after_partial: {handoffs: [HO-19, HO-22]}}
++  H12-riya: {title: "Human: write report sections (data, generation, contamination)", lead: rayyan, kind: human, after_partial: {handoffs: [HO-19, HO-22]}}
++  H12-rija: {title: "Human: write report sections (evaluation, statistics)", lead: rija, kind: human, after_partial: {handoffs: [HO-22, HO-23], needs: [H18]}}
+ 
+ 
+   # CPU fixture preparation only; original production prerequisites are unchanged.
+--- a/tests/coord/fixtures/accelerated_original_graph.json
++++ b/tests/coord/fixtures/accelerated_original_graph.json
+@@ -4,5 +4,13 @@
+   "decision_after_sha256": "9cf8d0b59bba0dbacca46bcb57336cb83860158ceeffad1d9d347f06512d3d23",
+   "registry_sha256": "71df5fa787a6d5562f6e972b363c5ab540f32913cd3d23e76ea03075c19b44d4",
+   "gates_sha256": "1aeb353b2fc129d56afa8eafae077722aaa25f18da79e7a2ba6b79cc8ee17088",
+-  "unaffected_decision_rows_sha256": "20ae3db603de706e00ed6d59b9d5b370fae08c48d47bee85b793cf4425bdefe1"
++  "unaffected_decision_rows_sha256": "20ae3db603de706e00ed6d59b9d5b370fae08c48d47bee85b793cf4425bdefe1",
++  "d19_original_row": "| D19 | Adopt the math-specific system prompt B for all configurations? | Adopt B only if, on GSM8K validation with the zero-shot prompt, the paired bootstrap 95% interval (10,000 resamples, seed 0) of accuracy(B) minus accuracy(A) has a lower bound above 0. Decide after T2.8 and before any training run starts; otherwise keep A. If B is adopted: add a change-log entry, update D3, regenerate the golden prompts, rerun the V0 and V1 baselines under B, recompute the D1 reference under B, and A becomes the auxiliary ablation. | TBD |  |  |  |",
++  "d19_adopted_row": "| D19 | Adopt the math-specific system prompt B for all configurations? | Retain system A for all core student configurations; B remains auxiliary validation ablation only | DECIDED | T2.8 zero-shot A31/500, B45/500; B-A +2.8 percentage points, paired bootstrap95% interval[0.0,5.6] points (10000 resamples,seed0). Lower bound is not strictly positive; B is ineligible. D1 selects five-shot A48/500 (9.6%) as V0 reference. No rerun, prompt change or scorer change. Evidence: results/runs/t28-baselines-20261130/summary.json, merged PR61. | 2026-12-01 | Joint D19 decision explicitly relayed and recording authorized in Codex conversation; see results/runs/d19-joint-authority-20261201.json |",
++  "reviewed_submission_scope": {
++    "original_tasks_sha256": "62673b1efdba675f4b9565f1caa58c95f6573fb7220e587b37459fe28a59a01a",
++    "registry_sha256": "f2af99954a6bcaadfe74d330f11cf27424ce696a2d1a15a880b86676b241c206",
++    "gates_sha256": "50c1e06418f328f508b51ba8c4ca7d9b0af6eccd89bb611dcd1ad5519a67f359",
++    "d22_adopted_row": "| D22 | Current submission scope | GSM8K only; V0 zero-shot A, V0 five-shot A, V1 A, V2 human SFT, V3b raw Luna distillation | DECIDED | Keep A/B validation and WSP CPU calibration as supporting evidence. For this submission D15's eligible trained set is V2 and V3b; keep its validation-only ranking, common seed and tie policy. Defer OMI-2, verified pools, V6, voting, NF4 and additional benchmarks. Existing production, freeze, pool review and test controls remain in force. | On jointly approved amendment merge | Active leads via amendment PR |"
++  }
+ }
+--- a/tests/coord/test_accelerated_preparation.py
++++ b/tests/coord/test_accelerated_preparation.py
+@@ -28,10 +28,11 @@
+ def test_every_original_production_definition_and_gate_is_unchanged():
+     baseline = json.loads((ROOT / "tests/coord/fixtures/accelerated_original_graph.json").read_text())
+     defs = load("tasks.yaml")
+-    assert digest({k: v for k, v in defs["tasks"].items() if k not in PREP}) == baseline["original_tasks_sha256"]
++    reviewed = baseline["reviewed_submission_scope"]
++    assert digest({k: v for k, v in defs["tasks"].items() if k not in PREP}) == reviewed["original_tasks_sha256"]
+     assert digest(defs.get("decision_after")) == baseline["decision_after_sha256"]
+-    assert digest(load("handoffs/registry.yaml")) == baseline["registry_sha256"]
+-    assert digest(load("gates/gates.yaml")) == baseline["gates_sha256"]
++    assert digest(load("handoffs/registry.yaml")) == reviewed["registry_sha256"]
++    assert digest(load("gates/gates.yaml")) == reviewed["gates_sha256"]
+ 
+ def test_done_preparation_cannot_satisfy_original_production_conditions(tmp_path, monkeypatch):
+     spec = importlib.util.spec_from_file_location("accelerated_common", ROOT / "scripts/coord/common.py")
+@@ -63,4 +64,12 @@
+     decisions = (ROOT / "DECISIONS.md").read_text(encoding="utf-8")
+     rows = [line for line in decisions.splitlines() if re.match(r"^\| D\d+ \|", line)
+             and not re.match(r"^\| D(?:6|11|13|15) \|", line)]
++    # PR62 authorized just this D19 transition. Verify the adopted row in full
++    # and project it back to its historical value for the original digest.
++    scope = [row for row in rows if row.startswith("| D22 |")]
++    assert scope == [baseline["reviewed_submission_scope"]["d22_adopted_row"]]
++    rows.remove(scope[0])
++    adopted = [row for row in rows if row.startswith("| D19 |")]
++    assert adopted == [baseline["d19_adopted_row"]]
++    rows[rows.index(adopted[0])] = baseline["d19_original_row"]
+     assert digest(rows) == baseline["unaffected_decision_rows_sha256"]
+--- a/tests/coord/test_coord.py
++++ b/tests/coord/test_coord.py
+@@ -358,12 +358,12 @@
+     import re
+     r = subprocess.run([sys.executable, str(REAL / "scripts/coord/render_tasks.py"), "--check"], cwd=REAL, capture_output=True, text=True)
+     assert r.returncode == 0, r.stdout
+-    tasks = yaml.safe_load((REAL / "tasks.yaml").read_text())["tasks"]
+-    human = (REAL / "HUMAN_TASKS.md").read_text()
++    tasks = yaml.safe_load((REAL / "tasks.yaml").read_text(encoding="utf-8"))["tasks"]
++    human = (REAL / "HUMAN_TASKS.md").read_text(encoding="utf-8")
+     for tid, t in tasks.items():
+         if t.get("kind") == "human" and tid.startswith("H"):
+             assert f"`{tid}`" in human, f"{tid} missing from HUMAN_TASKS.md"
+-    agents = {l: (REAL / f"agents/{l.upper()}.md").read_text() for l in ("rayyan", "riya", "rija")}
++    agents = {l: (REAL / f"agents/{l.upper()}.md").read_text(encoding="utf-8") for l in ("rayyan", "riya", "rija")}
+     for tid, t in tasks.items():
+         if t["kind"] == "agent" and not tid.startswith("X"):
+             assert f"`{tid}`" in agents[t["lead"]], f"{tid} missing from agents/{t['lead'].upper()}.md"
+--- a/tests/test_demo.py
++++ b/tests/test_demo.py
+@@ -48,7 +48,10 @@
+ 
+ def test_recorded_example_loader_only_returns_saved_question_and_output(tmp_path):
+     path = tmp_path / "predictions.jsonl"
+-    path.write_text('{"question":"What is 2+2?","text":"The final answer is 4."}\n{"text":"missing question"}\n')
++    path.write_text(
++        '{"question":"What is 2+2?","text":"The final answer is 4."}\n'
++        '{"text":"missing question"}\n', encoding="utf-8",
++    )
+     assert load_recorded_examples(path) == [{
+         "question": "What is 2+2?", "output": "The final answer is 4.", "recorded": True,
+     }]
+@@ -74,15 +77,18 @@
+     from scripts.check_report_numbers import validate_report
+ 
+     root = Path(__file__).resolve().parents[1]
+-    proposal = root / "docs/README_SUBMISSION_PROPOSED.md"
+-    assert validate_report(root, proposal) == []
++    assert validate_report(root, root / "README.md") == []
+ 
+ 
+-def test_stale_root_readme_fails_report_number_audit():
++def test_report_rejects_unsupported_accuracy(tmp_path):
+     from scripts.check_report_numbers import validate_report
+ 
+     root = Path(__file__).resolve().parents[1]
+-    errors = validate_report(root, root / "README.md")
++    report = tmp_path / "report.md"
++    text = (root / "README.md").read_text(encoding="utf-8")
++    report.write_text(text + "\n| V2 | 12% |\n| V3b | 15% |\n| Final test | 20% |\n",
++                      encoding="utf-8")
++    errors = validate_report(root, report)
+     assert any("V2" in error for error in errors)
+     assert any("V3b" in error for error in errors)
+     assert any("final GSM8K test score" in error for error in errors)

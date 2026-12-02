@@ -73,7 +73,7 @@ def make_generator(
         tokenizer.pad_token = tokenizer.eos_token
     model = AutoModelForCausalLM.from_pretrained(
         cfg.model_path, revision=cfg.revision, trust_remote_code=False,
-        dtype=torch.float16, device_map={"": 0},
+        dtype=torch.float16, device_map={"": 0}, attn_implementation="eager",
     )
     model.eval()
     eos = model.generation_config.eos_token_id

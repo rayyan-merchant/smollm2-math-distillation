@@ -1,0 +1,26 @@
+experiment: V-WSP
+status: CALIBRATION_COMPLETE_C0_SELECTED_BY_ACCURACY_FIRST_RULE_GPU_VALIDATION_NOT_RUN
+model: HuggingFaceTB/SmolLM2-360M-Instruct
+revision: a10cc1512eabd3dde888204e902eca88bddb4951
+conditions: [WSP-C0, WSP-C1]
+primary_scorer: legacy-v1
+system: default
+calibration: {split: gsm8k_train, n: 50, seed: 0, exclude_locked_exemplars: true,
+  source_exclusions: 105, source_exclusions_sha256: ffd11056651e355b7e56508d3bfc330d6c36e90cb5968627825f282546efe061,
+  actual_generations: 154, original_total_generation_cap: 150,
+  authorized_extra_c0_generations: 4, authorized_revised_total_cap: 154}
+maximum_attempts: 2
+maximum_changed_fraction: 0.001
+selection_order: [calibration_accuracy, lower_diagnosed_failure_rate, smaller_perturbation]
+repetition_metric: Exact8-token ngram repeated at least3 times non-overlapping
+validation: {split: gsm8k_val, n: 100, reuse_complete_first25_zeroA_reference_batches: true,
+  status: awaiting_human_direction_for_C2_fallback_and_separate_FREEZE_LAUNCH}
+runtime: {engine: hf, dtype: float16, attention: eager, batch_size: 4, max_new_tokens: 512, seed: 0}
+gpu_provider_total_seconds_hard_cap: 1800
+maximum_new_generations_with_control_reuse: 250
+maximum_new_generations_without_control_reuse: 350
+paid_api_usd: 0
+paid_gpu_allowed: false
+automatic_retries: 0
+random_edit_control: false
+final_test_access: false
