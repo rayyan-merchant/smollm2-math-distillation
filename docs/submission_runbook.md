@@ -1,6 +1,6 @@
 # Submission runbook
 
-Run commands from the repository root with the environment activated. The joint review patch includes the demo hardening, checkpoint selection, and the reduced-scope graph. Those changes take effect once both leads approve and apply the exact patch. On Windows PowerShell use Python 3.12 and activate it with .venv\Scripts\Activate.ps1.
+Run commands from the repository root with the environment activated. PR #72 adopted the reviewed demo hardening, checkpoint selection and reduced-scope graph. On Windows PowerShell use Python 3.12 and activate it with .venv\Scripts\Activate.ps1.
 
 ~~~text
 python -m venv .venv
@@ -79,4 +79,4 @@ system: default
 
 The demo opens cached or explicitly configured local models. It displays the published aggregate results and has no prediction-file input. Missing checkpoints are surfaced in the solver and comparison views.
 
-The [experiment table](experiment_status_20261201.md) records completed evidence and pending work. The [scope amendment patch](submission_scope_review.patch) is the exact review artifact for both leads. Apply it only after joint authorization. D7, D18, Gate C, production input and pool acceptance, training qualification and separate run authorizations remain independent prerequisites. Future experiments and their original controls are preserved in the coordination history.
+The [experiment table](experiment_status_20261201.md) records completed evidence and pending work. The [scope amendment patch](submission_scope_review.patch) is preserved as the reviewed artifact adopted through PR #72. D7, D18, Gate C, production input and pool acceptance, training qualification and separate run authorizations remain independent prerequisites. Future experiments and their original controls are preserved in the coordination history.
