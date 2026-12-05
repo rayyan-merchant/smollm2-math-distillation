@@ -1,0 +1,12 @@
+id: T7.2
+status: partial
+lead: rija
+by: rija
+started: '2026-12-05T19:02:45Z'
+updated: '2026-12-05T19:05:30Z'
+partial_note: 'D22 CPU deliverable: built a source-bound notebook that reports committed
+  baseline, teacher-pilot and WSP aggregates and gracefully skips absent V2/V3b checkpoints.
+  It does not synthesize verifier examples or run inference; T6.4 evidence and trained
+  checkpoints are still unavailable. Focused demo tests pass (9 passed, README integrity
+  test excluded); the existing full module has a separate report-number failure to
+  track.'
