@@ -108,3 +108,30 @@ def test_offline_pipeline_smoke_is_synthetic_and_trains(tmp_path):
     assert report["synthetic_training"]["weights_changed"] is True
     assert report["synthetic_training"]["checkpoint_saved_and_reloaded"] is True
     assert report["prohibitions"]["heldout_data_accessed"] is False
+
+
+def test_demo_notebook_builder_is_source_bound_and_evidence_only(tmp_path):
+    import subprocess
+    import sys
+
+    root = Path(__file__).resolve().parents[1]
+    output = tmp_path / "demo.ipynb"
+    subprocess.run(
+        [sys.executable, str(root / "notebooks/build_demo.py"), "--output", str(output)],
+        cwd=root, check=True, capture_output=True, text=True,
+    )
+    notebook = json.loads(output.read_text(encoding="utf-8"))
+    assert notebook["nbformat"] == 4
+    assert all(not cell.get("outputs") for cell in notebook["cells"] if cell["cell_type"] == "code")
+    source = "\n".join(
+        "".join(cell["source"])
+        for cell in notebook["cells"] if cell["cell_type"] == "code"
+    )
+    assert "TINYMATH_SOURCE_COMMIT" in source
+    assert "--porcelain" in source
+    assert "load_validation_results" in source
+    assert "load_teacher_pilot" in source
+    assert "load_wsp_results" in source
+    assert "checkpoint unavailable; skipping model load and inference" in source
+    assert "scripts/gen_teacher.py" not in source
+    assert "scripts/final_eval.py" not in source
