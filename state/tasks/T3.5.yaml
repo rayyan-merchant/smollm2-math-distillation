@@ -3,7 +3,11 @@ status: partial
 lead: rayyan
 by: rayyan
 started: '2026-11-30T22:53:22Z'
-updated: '2026-11-30T22:53:26Z'
-partial_note: 'Pilot and export complete: reports/teacher_pilot.md. Both leads to
-  decide D7/D18 and review Gate C, then record exact full-stage spending/transfer
-  authority before generation.'
+updated: '2026-12-05T21:58:58Z'
+partial_note: Pilot and export are complete; D7 and D18 are adopted and Gate C passed.
+  The report is updated and HO-11 is being reissued. Full generation remains gated
+  on HO-01 refresh publication and consumer acknowledgement, plus separate exact LAUNCH
+  authorization.
+reopened_reason: Update the T3.5 partial note and teacher pilot report to reflect
+  D7/D18 adoption and passed Gate C; no full generation is authorized by this state
+  refresh.
