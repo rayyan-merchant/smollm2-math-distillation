@@ -188,6 +188,18 @@ class ProductionTests(StandardTransportTests):
                            http_status=None,response_id=None,headers=None)
         state['recovery_attempts'][auth['plan']['recovery_attempt_id']]['status']='ambiguous'
         self.path.write_text(json.dumps(state))
+        # Later launch rebinding must not rewrite the earlier saved intent's stage hash.
+        self.envelope['source_commit']='b'*40
+        self.authorize_changes()
+        self.git=lambda *args: '' if args[0]=='status' else 'b'*40
+        auth['plan']['source_commit']='b'*40
+        auth['plan']['envelope_sha256']=digest(self.envelope)
+        auth['human_authorization']['subject_sha256']=digest(auth['plan'])
+        auth['human_authorization']['record_sha256']=digest(
+            {k:v for k,v in auth['human_authorization'].items() if k!='record_sha256'})
+        state['binding_sha256']=digest({'envelope':self.envelope,
+                                        'authorization':self.authorization})
+        self.path.write_text(json.dumps(state))
         self.opener.side_effect = self.response
         resumed = self.run_concurrent(prior=prior,recovery_authorization=auth)
         self.assertEqual(resumed['records'][logical]['status'],'completed')

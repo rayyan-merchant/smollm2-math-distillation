@@ -417,13 +417,16 @@ def _validate_recovery_authorization(recovery, manifest, envelope):
 def _confirmed_dns_failure(record, row, envelope, recovery_id=None):
     """Recognize only a local DNS failure before any provider HTTP evidence exists."""
     error = record.get("error")
-    metadata = {"logical_id": row["logical_id"],
-                "attempt": str(record.get("attempt")),
-                "stage_sha256": digest(envelope)}
-    if recovery_id is not None:
-        metadata["attempt_id"] = recovery_id
+    metadata = record.get("request_body", {}).get("metadata", {})
+    if (not isinstance(metadata, dict)
+            or not re.fullmatch(r"[a-f0-9]{64}", metadata.get("stage_sha256", ""))
+            or metadata.get("logical_id") != row["logical_id"]
+            or metadata.get("attempt") != str(record.get("attempt"))
+            or (recovery_id is not None and metadata.get("attempt_id") != recovery_id)
+            or (recovery_id is None and "attempt_id" in metadata)):
+        return False
     expected_body = copy.deepcopy(row["body"])
-    expected_body["metadata"] = metadata
+    expected_body["metadata"] = copy.deepcopy(metadata)
     return (record.get("status") == "ambiguous"
             and isinstance(error, str)
             and re.fullmatch(r"<urlopen error \[Errno \d+\] getaddrinfo failed>", error)
