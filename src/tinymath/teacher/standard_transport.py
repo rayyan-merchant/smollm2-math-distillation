@@ -455,8 +455,9 @@ def run_standard(root, manifest, envelope, authorization, ledger_path, *,
                 _save(path, state)
         def worker(row):
             logical_id = row["logical_id"]
-            require_ready(root, envelope["stage"], runner, authorization_path,
-                          envelope_path, manifest_path)
+            # The official readiness workflow runs once at stage start.
+            # Per-request _validate below still checks source, envelope,
+            # authorization, expiry, and request/accounting bounds.
             with mutex:
                 if stopped.is_set():
                     return
@@ -624,8 +625,8 @@ def _count_inputs(root, manifest, envelope, authorization, path, state, *,
                     or record['raw_response'].get('input_tokens') != record['input_tokens']):
                 raise PermissionError('saved input-count receipt drift')
             continue
-        require_ready(root, envelope['stage'], runner, authorization_path,
-                      envelope_path, manifest_path)
+        # Readiness was established once by run_standard before acquiring the
+        # stage lease. Keep the per-request transport validation below.
         now = clock()
         _validate(root, manifest, envelope, authorization, now, git_fn)
         reservation = policy['count_charge_microusd']

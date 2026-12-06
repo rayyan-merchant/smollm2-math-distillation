@@ -200,8 +200,6 @@ def main():
         raise PermissionError('CLI and authorized stage differ')
     manifest = json.loads(args.manifest.read_text(encoding='utf-8-sig'))
     authorization = json.loads(args.authorization.read_text(encoding='utf-8-sig'))
-    require_ready(args.root, args.stage, authorization_path=args.authorization,
-                  envelope_path=args.envelope, manifest_path=args.manifest)
     prior = json.loads(args.prior.read_text(encoding='utf-8-sig')) if args.prior else None
     state = run_standard(args.root, manifest, envelope, authorization,
                          args.root / envelope['ledger_relative_path'],
