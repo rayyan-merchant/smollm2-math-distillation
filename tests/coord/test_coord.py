@@ -108,6 +108,41 @@ def test_real_definitions_valid():
     assert r.returncode == 0, r.stdout + r.stderr
 
 
+def test_t35_project_lead_override_is_exact_and_hash_bound(tmp_path, monkeypatch):
+    monkeypatch.syspath_prepend(str(REAL / "scripts/coord"))
+    import common
+
+    monkeypatch.setattr(common, "ROOT", tmp_path)
+    source = "a" * 40
+    monkeypatch.setattr(common, "git", lambda *args: (0, source))
+    scope = {
+        "principal": "rayyan", "basis": "project_lead_directive",
+        "task": "T3.5", "stage": "full",
+        "waived_requirements": ["manual_rpm", "manual_tpm",
+            "manual_whole_chain_bound", "rija_ho01_acknowledgment"],
+    }
+    human = {
+        "human": "rayyan", "stage": "LAUNCH",
+        "subject_sha256": "b" * 64,
+        "reference": "Synthetic fixture only; no real human authorization",
+    }
+    digest = lambda value: __import__("hashlib").sha256(
+        __import__("json").dumps(value, sort_keys=True, separators=(",", ":")).encode()
+    ).hexdigest()
+    human["record_sha256"] = digest(human)
+    authorization = tmp_path / "authorization.json"
+    authorization.write_text(__import__("json").dumps({
+        "stage": "LAUNCH", "request_sha256": "b" * 64,
+        "source_commit": source, "readiness_waivers": ["BL-0022"],
+        "project_lead_override": scope,
+        "human_authorizations": {"rayyan": human},
+    }))
+    assert common.valid_t35_project_lead_override(authorization, "rayyan")
+    assert not common.valid_t35_project_lead_override(authorization, "rija")
+    authorization.write_text(authorization.read_text().replace("BL-0022", "BL-0023"))
+    assert not common.valid_t35_project_lead_override(authorization, "rayyan")
+
+
 def test_validate_detects_cycle_and_bad_refs(tmp_path):
     tasks = yaml.safe_load(yaml.safe_dump(FIX_TASKS))
     tasks["tasks"]["A1"]["needs"] = ["C1"]            # A1 -> C1 -> B2 ... and HO-X <- A1 ; B1 needs HO-X

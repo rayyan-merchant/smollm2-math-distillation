@@ -1,14 +1,14 @@
 """Standard Responses HTTP adapter and bounded durable stage scheduler.
 
 No live acceptance is implied. The caller supplies a reviewed question-only
-manifest, measured input bounds, current account/price evidence and separate
-genuine human LAUNCH records. Existing T3.5 readiness remains mandatory on every
+manifest, measured input bounds, current conservative price evidence and an
+exact human LAUNCH record. Existing T3.5 readiness remains mandatory on every
 call. submit_standard retains the serial adapter; run_standard composes bounded
 HTTP concurrency, optional measured input counts and frozen prior-success reuse.
 Accepted rendering and private candidate export live in teacher.production.
 
 HTTP schema reference: https://developers.openai.com/api/reference/resources/
-responses/methods/create . Prices and account limits are never supplied here.
+responses/methods/create . Provider rates are enforced by the provider.
 """
 
 import copy
@@ -55,6 +55,13 @@ def _price(value):
     return result
 
 
+def _provider_headers(headers):
+    """Keep request IDs, provider rate-limit telemetry, and retry timing in receipts."""
+    return {key.lower(): value for key, value in headers.items()
+            if key.lower() in {"x-request-id", "retry-after"}
+            or key.lower().startswith("x-ratelimit-")}
+
+
 def usage_cost(usage, prices):
     """Ceil actual usage to integer micro-USD; cached input charged separately."""
     if set(prices) != {"input", "cached_input", "output"}:
@@ -75,7 +82,7 @@ def usage_cost(usage, prices):
     return int(cost.to_integral_value(rounding=ROUND_CEILING))
 
 
-def require_ready(root, stage, runner=None):
+def require_ready(root, stage, runner=None, authorization_path=None):
     """Use the official identity/freshness-aware CLI; never skip fetching."""
     root = Path(root)
     lead = os.environ.get("TINYMATH_LEAD")
@@ -86,16 +93,14 @@ def require_ready(root, stage, runner=None):
     if stage not in {"pilot", "full"}:
         raise PermissionError("explicit pilot/full stage required")
     command = [sys.executable, str(root / "scripts/coord/check_ready.py"), "T3.5"]
+    if stage == "full":
+        command.append("--finish")
+        if authorization_path is not None:
+            command.extend(["--project-lead-authorization", str(authorization_path)])
     result = (runner or subprocess.run)(command, cwd=root, capture_output=True,
                                        text=True, timeout=120, check=False)
     if result.returncode:
         raise PermissionError((result.stdout + result.stderr).strip())
-    if stage == "full":
-        result = (runner or subprocess.run)(command + ["--finish"], cwd=root,
-                                           capture_output=True, text=True,
-                                           timeout=120, check=False)
-        if result.returncode:
-            raise PermissionError((result.stdout + result.stderr).strip())
 
 
 def _validate(root, manifest, envelope, authorization, now, git_fn):
@@ -105,16 +110,14 @@ def _validate(root, manifest, envelope, authorization, now, git_fn):
             or envelope.get("transfer_authorized") is not True):
         raise PermissionError("exact task/stage/settings/manifest/data-transfer LAUNCH required")
     integers = ("expires_at", "max_requests", "max_attempts_per_request", "max_concurrency",
-                "rpm", "tpm", "timeout_seconds", "stage_cap_microusd",
-                "chain_available_microusd")
+                "timeout_seconds", "stage_cap_microusd")
     if any(not _positive(envelope.get(k)) for k in integers):
-        raise PermissionError("positive explicit account/stage limits required")
+        raise PermissionError("positive request/stage/expiry bounds required")
     if (now >= envelope["expires_at"] or envelope["max_concurrency"] > 4
-            or envelope["max_attempts_per_request"] > 3):
+            or envelope["max_attempts_per_request"] != 1):
         raise PermissionError("expired stage or unsupported concurrency/attempt ceiling")
-    for key in ("price_reference", "account_limits_reference"):
-        if not isinstance(envelope.get(key), str) or not envelope[key].strip():
-            raise PermissionError("actual approved price/account evidence reference required")
+    if not isinstance(envelope.get("price_reference"), str) or not envelope["price_reference"].strip():
+        raise PermissionError("current conservative price reference required")
     if not re.fullmatch(r"[a-f0-9]{40}", envelope.get("source_commit", "")):
         raise PermissionError("exact adopted source required")
     git_fn = git_fn or (lambda *args: subprocess.check_output(
@@ -127,8 +130,25 @@ def _validate(root, manifest, envelope, authorization, now, git_fn):
     if (authorization.get("stage") != "LAUNCH"
             or authorization.get("request_sha256") != subject):
         raise PermissionError("separate exact LAUNCH authorization required")
+    scope = authorization.get("project_lead_override")
     records = authorization.get("human_authorizations", {})
-    if set(records) != {"rayyan", "rija"}:
+    if scope is not None:
+        if (scope != {
+                "principal": "rayyan",
+                "basis": "project_lead_directive",
+                "task": "T3.5",
+                "stage": "full",
+                "waived_requirements": ["manual_rpm", "manual_tpm",
+                    "manual_whole_chain_bound", "rija_ho01_acknowledgment"],
+            } or set(records) != {"rayyan"}
+                or authorization.get("readiness_waivers") != ["BL-0022"]
+                or authorization.get("source_commit") != envelope.get("source_commit")):
+            raise PermissionError("invalid or out-of-scope single-run project-lead override")
+        lead_record = records["rayyan"]
+        if lead_record.get("record_sha256") != digest({
+                k: v for k, v in lead_record.items() if k != "record_sha256"}):
+            raise PermissionError("project-lead authorization record hash mismatch")
+    elif set(records) != {"rayyan", "rija"}:
         raise PermissionError("genuine separate human LAUNCH records required")
     for human, record in records.items():
         if (record.get("human") != human or record.get("stage") != "LAUNCH"
@@ -160,8 +180,6 @@ def _validate(root, manifest, envelope, authorization, now, git_fn):
                        or not isinstance(m["content"], str) or not m["content"].strip()
                        or "<|" in m["content"] for m in body["input"])):
             raise ValueError("exact D11 API messages required; no gold fields or serialized chat")
-        if row["input_tokens_bound"] + SETTINGS["max_output_tokens"] > envelope["tpm"]:
-            raise PermissionError("single-request token reservation exceeds approved TPM")
         usage_cost({"input_tokens": row["input_tokens_bound"],
                     "output_tokens": SETTINGS["max_output_tokens"]}, envelope["prices"])
         ids.add(row["logical_id"])
@@ -226,16 +244,16 @@ def _parse(raw, logical_id, headers, reservation, envelope, input_bound):
 
 
 def submit_standard(root, manifest, logical_id, envelope, authorization, ledger_path, *,
-                    runner=None, git_fn=None, key_reader=None, opener=None, clock=None):
+                    runner=None, git_fn=None, key_reader=None, opener=None, clock=None,
+                    authorization_path=None):
     """Submit one manifest request once; durable unknown outcomes never resubmit.
 
     Test seams inject only OS/HTTP dependencies; there is no fixture-mode flag.
-    The caller must share one ledger for the entire authorized stage, and include
-    other jobs' reservations in chain_available_microusd. This adapter is serial.
+    The adapter is serial and records one durable ledger for the authorized stage.
     Explicitly rejected/failed requests also require a new reviewed reconciliation
     path; max_attempts_per_request is a ceiling, never an automatic retry count.
     """
-    require_ready(root, envelope.get("stage"), runner)
+    require_ready(root, envelope.get("stage"), runner, authorization_path)
     if envelope.get("count_policy") is not None or envelope.get("reuse_source") is not None:
         raise PermissionError("count/reuse envelopes require the composed stage scheduler")
     clock = clock or time.time
@@ -275,14 +293,9 @@ def submit_standard(root, manifest, logical_id, envelope, authorization, ledger_
             {"input_tokens": row["input_tokens_bound"],
              "output_tokens": SETTINGS["max_output_tokens"]}, envelope["prices"])
         if (len(records) >= envelope["max_requests"] or state["spent_microusd"] + reservation
-                > min(envelope["stage_cap_microusd"], envelope["chain_available_microusd"])):
-            raise PermissionError("request/stage/whole-chain reservation cap exceeded")
-        recent = [r for r in records.values()
-                  if r.get("billable_this_stage", True) and now - r["submitted_at"] < 60]
+                > envelope["stage_cap_microusd"]):
+            raise PermissionError("request/stage reservation cap exceeded")
         token_bound = row["input_tokens_bound"] + SETTINGS["max_output_tokens"]
-        if (len(recent) >= envelope["rpm"]
-                or sum(r["rate_tokens_reserved"] for r in recent) + token_bound > envelope["tpm"]):
-            raise PermissionError("approved rolling RPM/TPM exhausted; no request sent")
         key = (key_reader or (lambda: os.environ["OPENAI_API_KEY"]))()
         if not isinstance(key, str) or not key.strip() or "\n" in key or "\r" in key:
             raise PermissionError("valid external API key required")
@@ -301,8 +314,7 @@ def submit_standard(root, manifest, logical_id, envelope, authorization, ledger_
         _save(path, state)  # Durable intent BEFORE POST. No catch path can resubmit it.
         try:
             with (opener or _open)(request, timeout=envelope["timeout_seconds"]) as response:
-                headers = {k.lower(): v for k, v in response.headers.items()
-                           if k.lower() == "x-request-id" or k.lower().startswith("x-ratelimit-")}
+                headers = _provider_headers(response.headers)
                 record["headers"] = headers
                 record["http_status"] = response.status
                 raw_bytes = response.read(MAX_RESPONSE_BYTES + 1)
@@ -327,9 +339,7 @@ def submit_standard(root, manifest, logical_id, envelope, authorization, ledger_
                     state["reserved_microusd"] -= reservation
             if isinstance(error, urllib.error.HTTPError):
                 record["http_status"] = error.code
-                record["headers"] = {k.lower(): v for k, v in error.headers.items()
-                                     if k.lower() == "x-request-id"
-                                     or k.lower().startswith("x-ratelimit-")}
+                record["headers"] = _provider_headers(error.headers)
                 record["raw_error"] = redact_error(
                     error.read(MAX_RESPONSE_BYTES).decode("utf-8", errors="replace")
                 ).replace(key, "[REDACTED]")
@@ -344,7 +354,8 @@ def submit_standard(root, manifest, logical_id, envelope, authorization, ledger_
 
 
 def run_standard(root, manifest, envelope, authorization, ledger_path, *,
-                 runner=None, git_fn=None, key_reader=None, opener=None, clock=None, prior=None):
+                 runner=None, git_fn=None, key_reader=None, opener=None, clock=None, prior=None,
+                 authorization_path=None):
     """Bounded standard HTTP scheduler with one durable stage lease.
 
     One scheduler owns the ledger across the entire run. Transactions reserve
@@ -352,7 +363,7 @@ def run_standard(root, manifest, envelope, authorization, ledger_path, *,
     Crashes leave ambiguous intents and require human reconciliation, not retry.
     """
     clock = clock or time.time
-    require_ready(root, envelope.get("stage"), runner)
+    require_ready(root, envelope.get("stage"), runner, authorization_path)
     _validate(root, manifest, envelope, authorization, clock(), git_fn)
     path = Path(ledger_path)
     relative = Path(envelope.get("ledger_relative_path", ""))
@@ -427,7 +438,7 @@ def run_standard(root, manifest, envelope, authorization, ledger_path, *,
                 _save(path, state)
         def worker(row):
             logical_id = row["logical_id"]
-            require_ready(root, envelope["stage"], runner)
+            require_ready(root, envelope["stage"], runner, authorization_path)
             with mutex:
                 if stopped.is_set():
                     return
@@ -442,17 +453,10 @@ def run_standard(root, manifest, envelope, authorization, ledger_path, *,
                     "output_tokens": SETTINGS["max_output_tokens"]}, envelope["prices"])
                 if (len(records) >= envelope["max_requests"]
                         or state["spent_microusd"] + state["reserved_microusd"] + reservation
-                        > min(envelope["stage_cap_microusd"],
-                              envelope["chain_available_microusd"])):
+                        > envelope["stage_cap_microusd"]):
                     stopped.set()
-                    raise PermissionError("stage/whole-chain liability cap exceeded")
-                recent = [r for r in [*records.values(), *counts.values()]
-                          if r.get("billable_this_stage", True) and now - r["submitted_at"] < 60]
+                    raise PermissionError("stage liability cap exceeded")
                 tokens = measured_input + SETTINGS["max_output_tokens"]
-                if (len(recent) >= envelope["rpm"] or tokens + sum(
-                        r["rate_tokens_reserved"] for r in recent) > envelope["tpm"]):
-                    stopped.set()
-                    raise PermissionError("rolling RPM/TPM exhausted; resume after window")
                 key = (key_reader or (lambda: os.environ["OPENAI_API_KEY"]))()
                 if not isinstance(key, str) or not key.strip() or "\n" in key or "\r" in key:
                     stopped.set()
@@ -471,8 +475,7 @@ def run_standard(root, manifest, envelope, authorization, ledger_path, *,
                 _save(path, state)
             try:
                 with (opener or _open)(request, timeout=envelope["timeout_seconds"]) as response:
-                    headers = {k.lower(): v for k, v in response.headers.items()
-                        if k.lower() == "x-request-id" or k.lower().startswith("x-ratelimit-")}
+                    headers = _provider_headers(response.headers)
                     raw_bytes = response.read(MAX_RESPONSE_BYTES + 1)
                     if len(raw_bytes) > MAX_RESPONSE_BYTES:
                         raise ValueError("response exceeds bounded artifact size")
@@ -503,7 +506,8 @@ def run_standard(root, manifest, envelope, authorization, ledger_path, *,
         def count_inputs(rows=None):
             _count_inputs(root, manifest, envelope, authorization, path, state,
                           runner=runner, git_fn=git_fn, key_reader=key_reader,
-                          opener=opener, clock=clock, rows=rows)
+                          opener=opener, clock=clock, rows=rows,
+                          authorization_path=authorization_path)
 
         if envelope.get("first_candidate_capability_check") is True:
             if count_policy is None or count_policy["phase"] != "pilot":
@@ -577,12 +581,13 @@ def _validate_count_policy(manifest, envelope):
 
 
 def _count_inputs(root, manifest, envelope, authorization, path, state, *,
-                 runner, git_fn, key_reader, opener, clock, rows=None):
+                 runner, git_fn, key_reader, opener, clock, rows=None,
+                 authorization_path=None):
     """Internal stage-lease operation: count exact API inputs, never infer encoding.
 
     Endpoint schema: official Responses input_tokens/count API reference.
-    A separately approved fixed per-count charge (including explicit zero with
-    evidence) is required. Count and generation share spend/RPM/TPM accounting.
+    A fixed per-count charge reference (including explicit zero with evidence)
+    is required. Count and generation share durable request and stage-spend accounting.
     Unknown count outcomes retain reservations and stop; no automatic retries.
     """
     policy = envelope['count_policy']
@@ -600,20 +605,14 @@ def _count_inputs(root, manifest, envelope, authorization, path, state, *,
                     or record['raw_response'].get('input_tokens') != record['input_tokens']):
                 raise PermissionError('saved input-count receipt drift')
             continue
-        require_ready(root, envelope['stage'], runner)
+        require_ready(root, envelope['stage'], runner, authorization_path)
         now = clock()
         _validate(root, manifest, envelope, authorization, now, git_fn)
         reservation = policy['count_charge_microusd']
-        all_records = [*state['records'].values(), *counts.values()]
-        recent = [r for r in all_records
-                  if r.get('billable_this_stage', True) and now-r['submitted_at'] < 60]
         if (len(counts) >= policy['max_count_requests']
                 or state['spent_microusd'] + state['reserved_microusd'] + reservation
-                > min(envelope['stage_cap_microusd'], envelope['chain_available_microusd'])
-                or len(recent) >= envelope['rpm']
-                or row['input_tokens_bound'] + sum(r['rate_tokens_reserved'] for r in recent)
-                > envelope['tpm']):
-            raise PermissionError('combined count/request/USD/RPM/TPM cap exhausted')
+                > envelope['stage_cap_microusd']):
+            raise PermissionError('count-request or stage USD cap exhausted')
         key = (key_reader or (lambda: os.environ['OPENAI_API_KEY']))()
         if not isinstance(key, str) or not key.strip() or '\n' in key or '\r' in key:
             raise PermissionError('valid external API key required')
@@ -622,15 +621,14 @@ def _count_inputs(root, manifest, envelope, authorization, path, state, *,
             headers={'Authorization':'Bearer '+key, 'Content-Type':'application/json'},
             method='POST')
         record = {'logical_id':identity, 'status':'ambiguous', 'attempt':1,
-                  'submitted_at':now, 'rate_tokens_reserved':row['input_tokens_bound'],
+                  'submitted_at':now,
                   'reservation_microusd':reservation, 'request_body':body}
         counts[identity] = record
         state['reserved_microusd'] += reservation
         _save(path, state)
         try:
             with (opener or _open)(request, timeout=envelope['timeout_seconds']) as response:
-                record['headers'] = {k.lower():v for k,v in response.headers.items()
-                    if k.lower() == 'x-request-id' or k.lower().startswith('x-ratelimit-')}
+                record['headers'] = _provider_headers(response.headers)
                 record['http_status'] = response.status
                 raw_bytes = response.read(MAX_RESPONSE_BYTES+1)
                 if len(raw_bytes) > MAX_RESPONSE_BYTES:
@@ -645,8 +643,7 @@ def _count_inputs(root, manifest, envelope, authorization, path, state, *,
         except Exception as error:
             if isinstance(error, urllib.error.HTTPError):
                 record['http_status'] = error.code
-                record['headers'] = {k.lower():v for k,v in error.headers.items()
-                    if k.lower() == 'x-request-id' or k.lower().startswith('x-ratelimit-')}
+                record['headers'] = _provider_headers(error.headers)
                 record['raw_error'] = redact_error(error.read(MAX_RESPONSE_BYTES)
                     .decode('utf-8', errors='replace')).replace(key,'[REDACTED]')
             record['error'] = redact_error(str(error)).replace(key,'[REDACTED]')

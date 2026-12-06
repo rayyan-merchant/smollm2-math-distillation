@@ -193,7 +193,6 @@ def main():
     parser.add_argument('--authorization', type=Path, required=True)
     parser.add_argument('--prior', type=Path, help='Frozen pilot manifest/envelope/auth/state JSON')
     args = parser.parse_args()
-    require_ready(args.root, args.stage)
     envelope = json.loads(args.envelope.read_text(encoding='utf-8-sig'))
     if 'count_policy' not in envelope:
         raise PermissionError('production CLI requires approved actual input-count policy')
@@ -201,10 +200,12 @@ def main():
         raise PermissionError('CLI and authorized stage differ')
     manifest = json.loads(args.manifest.read_text(encoding='utf-8-sig'))
     authorization = json.loads(args.authorization.read_text(encoding='utf-8-sig'))
+    require_ready(args.root, args.stage, authorization_path=args.authorization)
     prior = json.loads(args.prior.read_text(encoding='utf-8-sig')) if args.prior else None
     state = run_standard(args.root, manifest, envelope, authorization,
                          args.root / envelope['ledger_relative_path'],
-                         key_reader=lambda: local_key(args.root), prior=prior)
+                         key_reader=lambda: local_key(args.root), prior=prior,
+                         authorization_path=args.authorization)
     print(json.dumps({'saved_records': len(state['records']),
                       'spent_microusd': state['spent_microusd'],
                       'reserved_microusd': state['reserved_microusd']}))

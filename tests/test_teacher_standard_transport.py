@@ -39,11 +39,10 @@ class StandardTransportTests(unittest.TestCase):
             "task": "T3.5", "stage": "pilot", "source_commit": "a" * 40,
             "manifest_sha256": digest(self.manifest), "settings_sha256": digest(SETTINGS),
             "expires_at": 1000, "max_requests": 1, "max_attempts_per_request": 1,
-            "max_concurrency": 1, "rpm": 2, "tpm": 1000, "timeout_seconds": 30,
-            "stage_cap_microusd": 10000, "chain_available_microusd": 10000,
+            "max_concurrency": 1, "timeout_seconds": 30,
+            "stage_cap_microusd": 10000,
             "prices": {"input": "2", "cached_input": "1", "output": "5"},
             "price_reference": "SYNTHETIC PRICE FIXTURE",
-            "account_limits_reference": "SYNTHETIC ACCOUNT FIXTURE",
             "transfer_authorized": True,
             "ledger_relative_path": "ledger.json",
         }
@@ -119,7 +118,7 @@ class StandardTransportTests(unittest.TestCase):
     def test_manifest_settings_authorization_and_cost_caps_fail_before_io(self):
         for field, value in (("manifest_sha256", "f" * 64), ("settings_sha256", "f" * 64),
                              ("stage_cap_microusd", 1), ("transfer_authorized", False),
-                             ("expires_at", 99), ("tpm", 1)):
+                             ("expires_at", 99), ("timeout_seconds", 0)):
             with self.subTest(field=field):
                 original = deepcopy(self.envelope)
                 self.envelope[field] = value
@@ -176,27 +175,70 @@ class StandardTransportTests(unittest.TestCase):
             self.submit()
         self.assertEqual(self.opener.call_count, 1)
 
-    def test_actual_rpm_plan_stops_second_logical_request(self):
-        row = deepcopy(self.manifest["requests"][0])
-        row["candidate"] = 1
-        row["logical_id"] = digest({k: v for k, v in row.items() if k != "logical_id"})
-        self.manifest["requests"].append(row)
-        self.envelope.update(manifest_sha256=digest(self.manifest), max_requests=2, rpm=1)
-        self.authorize_changes()
+    def test_full_project_lead_override_needs_no_manual_account_bounds(self):
+        self.envelope["stage"] = "full"
+        self.envelope.pop("rpm", None)
+        self.envelope.pop("tpm", None)
+        self.envelope.pop("chain_available_microusd", None)
+        self.authorization = {
+            "stage": "LAUNCH", "request_sha256": digest(self.envelope),
+            "source_commit": self.envelope["source_commit"],
+            "readiness_waivers": ["BL-0022"],
+            "project_lead_override": {
+                "principal": "rayyan", "basis": "project_lead_directive",
+                "task": "T3.5", "stage": "full",
+                "waived_requirements": ["manual_rpm", "manual_tpm",
+                    "manual_whole_chain_bound", "rija_ho01_acknowledgment"],
+            },
+            "human_authorizations": {"rayyan": {
+                "human": "rayyan", "stage": "LAUNCH",
+                "subject_sha256": digest(self.envelope),
+                "reference": "Synthetic fixture; no real human authorization",
+            }},
+        }
+        record = self.authorization["human_authorizations"]["rayyan"]
+        record["record_sha256"] = digest(record)
         self.submit()
-        with patch.dict("os.environ", {"TINYMATH_LEAD": "rayyan"}, clear=True):
-            with self.assertRaisesRegex(PermissionError, "RPM/TPM"):
-                transport.submit_standard(
-                    self.root, self.manifest, row["logical_id"], self.envelope,
-                    self.authorization, self.path, runner=self.runner, git_fn=self.git,
-                    key_reader=self.key, opener=self.opener, clock=lambda: 101)
+        self.assertEqual(self.opener.call_count, 1)
+
+    def test_project_lead_override_cannot_waive_another_blocker(self):
+        self.envelope["stage"] = "full"
+        self.authorization = {
+            "stage": "LAUNCH", "request_sha256": digest(self.envelope),
+            "source_commit": self.envelope["source_commit"],
+            "readiness_waivers": ["BL-0022", "BL-0023"],
+            "project_lead_override": {
+                "principal": "rayyan", "basis": "project_lead_directive",
+                "task": "T3.5", "stage": "full",
+                "waived_requirements": ["manual_rpm", "manual_tpm",
+                    "manual_whole_chain_bound", "rija_ho01_acknowledgment"],
+            },
+            "human_authorizations": {"rayyan": {
+                "human": "rayyan", "stage": "LAUNCH",
+                "subject_sha256": digest(self.envelope),
+                "reference": "Synthetic fixture; no real human authorization",
+            }},
+        }
+        record = self.authorization["human_authorizations"]["rayyan"]
+        record["record_sha256"] = digest(record)
+        with self.assertRaisesRegex(PermissionError, "out-of-scope"):
+            self.submit()
+        self.key.assert_not_called()
+        self.opener.assert_not_called()
+
+    def test_two_manual_rate_limit_fields_are_not_schema_requirements(self):
+        self.envelope.pop("rpm", None)
+        self.envelope.pop("tpm", None)
+        self.envelope.pop("chain_available_microusd", None)
+        self.submit()
         self.assertEqual(self.opener.call_count, 1)
 
     def test_http_error_retains_redacted_body_and_never_retries(self):
         from urllib.error import HTTPError
 
         self.opener.side_effect = HTTPError(
-            transport.ENDPOINT, 429, "limited", {"x-request-id": "req_error"},
+            transport.ENDPOINT, 429, "limited", {"x-request-id": "req_error",
+                "Retry-After": "30", "x-ratelimit-remaining-requests": "0"},
             io.BytesIO(b'{"error":"synthetic-test-credential sk-secret123"}'))
         with self.assertRaises(transport.AmbiguousSubmission):
             self.submit()
@@ -206,6 +248,7 @@ class StandardTransportTests(unittest.TestCase):
         record = next(iter(json.loads(saved)["records"].values()))
         self.assertEqual(record["http_status"], 429)
         self.assertEqual(record["headers"]["x-request-id"], "req_error")
+        self.assertEqual(record["headers"]["retry-after"], "30")
         with self.assertRaises(transport.AmbiguousSubmission):
             self.submit()
         self.assertEqual(self.opener.call_count, 1)

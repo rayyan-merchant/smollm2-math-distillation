@@ -19,7 +19,7 @@ class ProductionTests(StandardTransportTests):
         del second['logical_id']
         second['logical_id'] = digest(second)
         self.manifest['requests'].append(second)
-        self.envelope.update(max_requests=2, max_concurrency=2, tpm=2000)
+        self.envelope.update(max_requests=2, max_concurrency=2)
         self.envelope['manifest_sha256'] = digest(self.manifest)
         self.authorize_changes()
 
@@ -141,7 +141,6 @@ class CountAndReuseTests(ProductionTests):
 
     def test_first_candidate_counts_and_generates_once_before_remaining_inputs(self):
         self.configure_two()
-        self.envelope['rpm'] = 10
         self.configure_counts('pilot')
         self.envelope['count_policy'].update(max_count_requests=2, max_generation_requests=2)
         self.envelope['first_candidate_capability_check'] = True
@@ -212,18 +211,15 @@ class CountAndReuseTests(ProductionTests):
         self.key.assert_not_called()
         self.opener.assert_not_called()
 
-    def test_counts_and_generations_share_rpm(self):
+    def test_count_and_generation_run_without_project_rate_numbers(self):
         self.configure_counts()
-        self.envelope['rpm'] = 1
-        self.authorize_changes()
-        with self.assertRaises(PermissionError):
-            self.run_concurrent()
-        self.assertEqual(self.opener.call_count,1)
-        self.assertEqual(len(json.loads(self.path.read_text())['counts']),1)
+        state = self.run_concurrent()
+        self.assertEqual(self.opener.call_count, 2)
+        self.assertEqual(len(state['counts']), 1)
+        self.assertEqual(len(state['records']), 1)
 
     def prepare_full_reuse(self):
         self.configure_two()
-        self.envelope['rpm'] = 10
         self.configure_counts('pilot')
         self.envelope['count_policy'].update(max_count_requests=2,max_generation_requests=2)
         self.authorize_changes()

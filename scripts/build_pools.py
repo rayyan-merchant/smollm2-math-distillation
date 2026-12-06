@@ -101,6 +101,25 @@ def teacher_records(root, inventory, manifest_path, envelope_path, authorization
     if not fixture:
         subject = digest(envelope)
         approvals = authorization.get("human_authorizations", {})
+        override = authorization.get("project_lead_override")
+        if override is not None:
+            expected_override = {
+                "principal": "rayyan", "basis": "project_lead_directive",
+                "task": "T3.5", "stage": "full",
+                "waived_requirements": ["manual_rpm", "manual_tpm",
+                    "manual_whole_chain_bound", "rija_ho01_acknowledgment"],
+            }
+            rayyan_record = approvals.get("rayyan", {})
+            override_valid = (
+                override == expected_override
+                and set(approvals) == {"rayyan"}
+                and authorization.get("readiness_waivers") == ["BL-0022"]
+                and authorization.get("source_commit") == envelope.get("source_commit")
+                and rayyan_record.get("record_sha256") == digest({
+                    k: v for k, v in rayyan_record.items() if k != "record_sha256"})
+            )
+        else:
+            override_valid = set(approvals) == {"rayyan", "rija"}
         if (envelope.get("stage") != "full" or envelope.get("task") != "T3.5"
                 or envelope.get("settings_sha256") != digest(SETTINGS)
                 or envelope.get("transfer_authorized") is not True
@@ -108,7 +127,7 @@ def teacher_records(root, inventory, manifest_path, envelope_path, authorization
                 or envelope.get("manifest_sha256") != digest(manifest)
                 or authorization.get("stage") != "LAUNCH"
                 or authorization.get("request_sha256") != subject
-                or set(approvals) != {"rayyan", "rija"}
+                or not override_valid
                 or any(record.get("human") != lead or record.get("stage") != "LAUNCH"
                        or record.get("subject_sha256") != subject or not record.get("reference")
                        or not re.fullmatch(r"[0-9a-f]{64}", record.get("record_sha256", ""))
