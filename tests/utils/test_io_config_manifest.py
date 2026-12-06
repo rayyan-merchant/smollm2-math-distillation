@@ -1,10 +1,11 @@
 import json
+import os
 
 import pytest
 
 from tinymath.utils import manifest
 from tinymath.utils.config import config_hash, load_yaml
-from tinymath.utils.io import iter_shards, read_jsonl, sha256_file, write_jsonl
+from tinymath.utils.io import atomic_write_text, iter_shards, read_jsonl, sha256_file, write_jsonl
 from tinymath.utils.manifest import write_manifest
 
 
@@ -30,6 +31,25 @@ def test_interrupted_write_preserves_destination(tmp_path, existing):
         write_jsonl(path, interrupted())
     assert path.read_bytes() == b'{"old":true}\n' if existing else not path.exists()
     assert list(tmp_path.iterdir()) == ([path] if existing else [])
+
+
+def test_atomic_replace_retries_transient_permission_error(tmp_path, monkeypatch):
+    path = tmp_path / "ledger.json"
+    path.write_text('{"old":true}\n', encoding="utf-8")
+    replace = os.replace
+    calls = 0
+
+    def transient_once(source, destination):
+        nonlocal calls
+        calls += 1
+        if calls == 1:
+            raise PermissionError("transient Windows file lock")
+        return replace(source, destination)
+
+    monkeypatch.setattr("tinymath.utils.io.os.replace", transient_once)
+    atomic_write_text(path, '{"new":true}\n')
+    assert calls == 2
+    assert path.read_text(encoding="utf-8") == '{"new":true}\n'
 
 
 def test_bad_record_has_file_and_line(tmp_path):
