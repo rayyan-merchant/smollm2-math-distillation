@@ -33,6 +33,11 @@ For the current Rayyan-authorized T3.5 recovery only:
   retaining the original reservation. Stage-cap checks include both. If the
   replacement is also ambiguous, stop and require a new explicit recovery
   decision; never send a third submission automatically.
+- A local DNS resolution error is recorded as `not_submitted` only when the
+  transport reports the failure before an HTTP exchange. Preserve that intent
+  and error under the recovery event, release only the unsent attempt's
+  reservation, and allow the same authorized candidate replacement to resume.
+  Other connection errors remain ambiguous.
 - Record confirmed replacement usage as spend and keep the original maximum
   liability as possible duplicate spend until separately reconciled. Report
   both values.
