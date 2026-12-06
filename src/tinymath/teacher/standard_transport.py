@@ -82,7 +82,8 @@ def usage_cost(usage, prices):
     return int(cost.to_integral_value(rounding=ROUND_CEILING))
 
 
-def require_ready(root, stage, runner=None, authorization_path=None):
+def require_ready(root, stage, runner=None, authorization_path=None,
+                  envelope_path=None, manifest_path=None):
     """Use the official identity/freshness-aware CLI; never skip fetching."""
     root = Path(root)
     lead = os.environ.get("TINYMATH_LEAD")
@@ -97,6 +98,8 @@ def require_ready(root, stage, runner=None, authorization_path=None):
         command.append("--finish")
         if authorization_path is not None:
             command.extend(["--project-lead-authorization", str(authorization_path)])
+            command.extend(["--launch-envelope", str(envelope_path),
+                            "--launch-manifest", str(manifest_path)])
     result = (runner or subprocess.run)(command, cwd=root, capture_output=True,
                                        text=True, timeout=120, check=False)
     if result.returncode:
@@ -252,7 +255,7 @@ def _parse(raw, logical_id, headers, reservation, envelope, input_bound):
 
 def submit_standard(root, manifest, logical_id, envelope, authorization, ledger_path, *,
                     runner=None, git_fn=None, key_reader=None, opener=None, clock=None,
-                    authorization_path=None):
+                    authorization_path=None, envelope_path=None, manifest_path=None):
     """Submit one manifest request once; durable unknown outcomes never resubmit.
 
     Test seams inject only OS/HTTP dependencies; there is no fixture-mode flag.
@@ -260,7 +263,8 @@ def submit_standard(root, manifest, logical_id, envelope, authorization, ledger_
     Explicitly rejected/failed requests also require a new reviewed reconciliation
     path; max_attempts_per_request is a ceiling, never an automatic retry count.
     """
-    require_ready(root, envelope.get("stage"), runner, authorization_path)
+    require_ready(root, envelope.get("stage"), runner, authorization_path,
+                  envelope_path, manifest_path)
     if envelope.get("count_policy") is not None or envelope.get("reuse_source") is not None:
         raise PermissionError("count/reuse envelopes require the composed stage scheduler")
     clock = clock or time.time
@@ -362,7 +366,7 @@ def submit_standard(root, manifest, logical_id, envelope, authorization, ledger_
 
 def run_standard(root, manifest, envelope, authorization, ledger_path, *,
                  runner=None, git_fn=None, key_reader=None, opener=None, clock=None, prior=None,
-                 authorization_path=None):
+                 authorization_path=None, envelope_path=None, manifest_path=None):
     """Bounded standard HTTP scheduler with one durable stage lease.
 
     One scheduler owns the ledger across the entire run. Transactions reserve
@@ -370,7 +374,8 @@ def run_standard(root, manifest, envelope, authorization, ledger_path, *,
     Crashes leave ambiguous intents and require human reconciliation, not retry.
     """
     clock = clock or time.time
-    require_ready(root, envelope.get("stage"), runner, authorization_path)
+    require_ready(root, envelope.get("stage"), runner, authorization_path,
+                  envelope_path, manifest_path)
     _validate(root, manifest, envelope, authorization, clock(), git_fn)
     path = Path(ledger_path)
     relative = Path(envelope.get("ledger_relative_path", ""))
@@ -450,7 +455,8 @@ def run_standard(root, manifest, envelope, authorization, ledger_path, *,
                 _save(path, state)
         def worker(row):
             logical_id = row["logical_id"]
-            require_ready(root, envelope["stage"], runner, authorization_path)
+            require_ready(root, envelope["stage"], runner, authorization_path,
+                          envelope_path, manifest_path)
             with mutex:
                 if stopped.is_set():
                     return
@@ -519,7 +525,8 @@ def run_standard(root, manifest, envelope, authorization, ledger_path, *,
             _count_inputs(root, manifest, envelope, authorization, path, state,
                           runner=runner, git_fn=git_fn, key_reader=key_reader,
                           opener=opener, clock=clock, rows=rows,
-                          authorization_path=authorization_path)
+                          authorization_path=authorization_path,
+                          envelope_path=envelope_path, manifest_path=manifest_path)
 
         if envelope.get("first_candidate_capability_check") is True:
             if count_policy is None or count_policy["phase"] != "pilot":
@@ -594,7 +601,7 @@ def _validate_count_policy(manifest, envelope):
 
 def _count_inputs(root, manifest, envelope, authorization, path, state, *,
                  runner, git_fn, key_reader, opener, clock, rows=None,
-                 authorization_path=None):
+                 authorization_path=None, envelope_path=None, manifest_path=None):
     """Internal stage-lease operation: count exact API inputs, never infer encoding.
 
     Endpoint schema: official Responses input_tokens/count API reference.
@@ -617,7 +624,8 @@ def _count_inputs(root, manifest, envelope, authorization, path, state, *,
                     or record['raw_response'].get('input_tokens') != record['input_tokens']):
                 raise PermissionError('saved input-count receipt drift')
             continue
-        require_ready(root, envelope['stage'], runner, authorization_path)
+        require_ready(root, envelope['stage'], runner, authorization_path,
+                      envelope_path, manifest_path)
         now = clock()
         _validate(root, manifest, envelope, authorization, now, git_fn)
         reservation = policy['count_charge_microusd']

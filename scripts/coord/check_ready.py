@@ -20,7 +20,8 @@ import common as c  # noqa: E402
 
 
 def evaluate(tid: str, lead: str, finish: bool = False, allow_support: bool = True,
-             project_lead_authorization: Path | None = None):
+             project_lead_authorization: Path | None = None,
+             launch_envelope: Path | None = None, launch_manifest: Path | None = None):
     defs = c.tasks_def()
     if tid not in defs:
         return c.EXIT_USAGE, [f"unknown task {tid}"], []
@@ -34,7 +35,8 @@ def evaluate(tid: str, lead: str, finish: bool = False, allow_support: bool = Tr
     phase = "finish" if (finish or st == "partial") else "start"
     unmet = c.unmet_conditions(tid, lead, phase)
     if (tid == "T3.5" and finish and project_lead_authorization
-            and c.valid_t35_project_lead_override(project_lead_authorization, lead)):
+            and c.valid_t35_project_lead_override(project_lead_authorization, lead,
+                                                   launch_envelope, launch_manifest)):
         unmet = [item for item in unmet if not item[0].startswith("open blocker BL-0022:")]
     if unmet:
         return c.EXIT_BLOCKED, [m for m, _ in unmet], [w for _, w in unmet]
@@ -48,6 +50,10 @@ def main() -> int:
     ap.add_argument("--finish", action="store_true")
     ap.add_argument("--project-lead-authorization", type=Path,
                     help="Rayyan's exact T3.5 full-run waiver record; waives BL-0022 only")
+    ap.add_argument("--launch-envelope", type=Path,
+                    help="Exact launch envelope bound by the project-lead authorization")
+    ap.add_argument("--launch-manifest", type=Path,
+                    help="Exact launch manifest bound by the project-lead authorization")
     ap.add_argument("--all", action="store_true")
     a = ap.parse_args()
     lead = c.get_lead(a.lead)
@@ -76,7 +82,9 @@ def main() -> int:
     if not a.task:
         c.die("give a task id or --all")
     code, msgs, who = evaluate(a.task, lead, a.finish,
-                               project_lead_authorization=a.project_lead_authorization)
+                               project_lead_authorization=a.project_lead_authorization,
+                               launch_envelope=a.launch_envelope,
+                               launch_manifest=a.launch_manifest)
     if code == c.EXIT_READY:
         suffix = " under the recorded Rayyan full-run override" if a.project_lead_authorization else ""
         print(f"READY: {a.task} may {'be marked done' if a.finish else 'start'}{suffix}.")

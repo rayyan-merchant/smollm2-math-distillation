@@ -115,6 +115,18 @@ def test_t35_project_lead_override_is_exact_and_hash_bound(tmp_path, monkeypatch
     monkeypatch.setattr(common, "ROOT", tmp_path)
     source = "a" * 40
     monkeypatch.setattr(common, "git", lambda *args: (0, source))
+    import time
+    manifest = {"split": "gsm8k_train", "requests": [{} for _ in range(4000)]}
+    envelope = {
+        "task": "T3.5", "stage": "full", "source_commit": source,
+        "transfer_authorized": True, "expires_at": int(time.time()) + 3600,
+        "manifest_sha256": __import__("hashlib").sha256(
+            __import__("json").dumps(manifest, sort_keys=True, separators=(",", ":")).encode()
+        ).hexdigest(),
+        "max_requests": 4000,
+        "reuse_policy": {"successful_candidates": 500, "completed_count_receipts": 250},
+        "count_policy": {"phase": "full"},
+    }
     scope = {
         "principal": "rayyan", "basis": "project_lead_directive",
         "task": "T3.5", "stage": "full",
@@ -123,24 +135,33 @@ def test_t35_project_lead_override_is_exact_and_hash_bound(tmp_path, monkeypatch
     }
     human = {
         "human": "rayyan", "stage": "LAUNCH",
-        "subject_sha256": "b" * 64,
+        "subject_sha256": "",
         "reference": "Synthetic fixture only; no real human authorization",
     }
     digest = lambda value: __import__("hashlib").sha256(
         __import__("json").dumps(value, sort_keys=True, separators=(",", ":")).encode()
     ).hexdigest()
+    subject = digest(envelope)
+    human["subject_sha256"] = subject
     human["record_sha256"] = digest(human)
     authorization = tmp_path / "authorization.json"
+    envelope_path = tmp_path / "envelope.json"
+    manifest_path = tmp_path / "manifest.json"
     authorization.write_text(__import__("json").dumps({
-        "stage": "LAUNCH", "request_sha256": "b" * 64,
+        "stage": "LAUNCH", "request_sha256": subject,
         "source_commit": source, "readiness_waivers": ["BL-0022"],
         "project_lead_override": scope,
         "human_authorizations": {"rayyan": human},
     }))
-    assert common.valid_t35_project_lead_override(authorization, "rayyan")
-    assert not common.valid_t35_project_lead_override(authorization, "rija")
+    envelope_path.write_text(__import__("json").dumps(envelope))
+    manifest_path.write_text(__import__("json").dumps(manifest))
+    assert common.valid_t35_project_lead_override(
+        authorization, "rayyan", envelope_path, manifest_path)
+    assert not common.valid_t35_project_lead_override(
+        authorization, "rija", envelope_path, manifest_path)
     authorization.write_text(authorization.read_text().replace("BL-0022", "BL-0023"))
-    assert not common.valid_t35_project_lead_override(authorization, "rayyan")
+    assert not common.valid_t35_project_lead_override(
+        authorization, "rayyan", envelope_path, manifest_path)
 
 
 def test_validate_detects_cycle_and_bad_refs(tmp_path):

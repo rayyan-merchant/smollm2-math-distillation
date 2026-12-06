@@ -18,6 +18,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 import yaml
@@ -388,13 +389,21 @@ def unmet_conditions(tid: str, lead: str, phase: str) -> list[tuple[str, str]]:
     return out
 
 
-def valid_t35_project_lead_override(path: str | Path, lead: str) -> bool:
+def valid_t35_project_lead_override(path: str | Path, lead: str,
+                                   envelope_path: str | Path | None,
+                                   manifest_path: str | Path | None) -> bool:
     """Verify Rayyan's exact, full-stage one-run waiver without changing blocker state."""
     try:
+        if envelope_path is None or manifest_path is None:
+            return False
         record = json.loads(Path(path).read_text(encoding="utf-8"))
+        envelope = json.loads(Path(envelope_path).read_text(encoding="utf-8-sig"))
+        manifest = json.loads(Path(manifest_path).read_text(encoding="utf-8-sig"))
         scope = record["project_lead_override"]
         humans = record["human_authorizations"]
         human = humans["rayyan"]
+        digest = lambda value: hashlib.sha256(json.dumps(
+            value, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
         expected_scope = {
             "principal": "rayyan", "basis": "project_lead_directive",
             "task": "T3.5", "stage": "full",
@@ -402,17 +411,32 @@ def valid_t35_project_lead_override(path: str | Path, lead: str) -> bool:
                 "manual_whole_chain_bound", "rija_ho01_acknowledgment"],
         }
         unsigned = {k: v for k, v in human.items() if k != "record_sha256"}
-        digest = lambda value: hashlib.sha256(json.dumps(
-            value, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+        _, head = git("rev-parse", "HEAD")
+        _, origin_main = git("rev-parse", "origin/main")
         if (lead != "rayyan" or record.get("stage") != "LAUNCH"
                 or record.get("readiness_waivers") != ["BL-0022"]
                 or scope != expected_scope or set(humans) != {"rayyan"}
                 or not re.fullmatch(r"[a-f0-9]{40}", record.get("source_commit", ""))
-                or record.get("source_commit") != git("rev-parse", "HEAD")[1]
+                or record.get("source_commit") != head or head != origin_main
+                or record.get("source_commit") != envelope.get("source_commit")
+                or record.get("request_sha256") != digest(envelope)
                 or record.get("request_sha256") != human.get("subject_sha256")
                 or human.get("human") != "rayyan" or human.get("stage") != "LAUNCH"
                 or not human.get("reference")
-                or human.get("record_sha256") != digest(unsigned)):
+                or human.get("record_sha256") != digest(unsigned)
+                or envelope.get("task") != "T3.5" or envelope.get("stage") != "full"
+                or envelope.get("transfer_authorized") is not True
+                or type(envelope.get("expires_at")) is not int
+                or envelope["expires_at"] <= int(time.time())
+                or not re.fullmatch(r"[a-f0-9]{64}", envelope.get("manifest_sha256", ""))
+                or envelope.get("manifest_sha256") != digest(manifest)
+                or manifest.get("split") != "gsm8k_train"
+                or len(manifest.get("requests", [])) != 4000
+                or envelope.get("max_requests") != 4000
+                or envelope.get("reuse_policy") != {
+                    "successful_candidates": 500, "completed_count_receipts": 250}
+                or envelope.get("count_policy", {}).get("phase") != "full"
+                or any(key in envelope for key in ("rpm", "tpm", "chain_available_microusd"))):
             return False
         return True
     except (OSError, ValueError, TypeError, KeyError, AttributeError):
