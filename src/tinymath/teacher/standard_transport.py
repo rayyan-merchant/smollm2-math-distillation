@@ -364,9 +364,55 @@ def submit_standard(root, manifest, logical_id, envelope, authorization, ledger_
         return copy.deepcopy(record)
 
 
+def _validate_recovery_authorization(recovery, manifest, envelope):
+    """Validate Rayyan's one-slot recovery decision, without inventing a signature."""
+    if not isinstance(recovery, dict) or set(recovery) != {"plan", "human_authorization"}:
+        raise PermissionError("exact one-slot recovery authorization required")
+    plan = recovery["plan"]
+    human = recovery["human_authorization"]
+    if not isinstance(human, dict):
+        raise PermissionError("recovery human authorization is missing")
+    required = {
+        "task", "stage", "source_commit", "manifest_sha256", "envelope_sha256",
+        "logical_id", "original_intent_sha256", "recovery_attempt_id",
+        "replacement_attempt_number", "max_replacements", "unresolved_reservation_microusd",
+        "possible_duplicate_spend_cap_microusd", "disposition",
+    }
+    if not isinstance(plan, dict) or set(plan) != required:
+        raise PermissionError("recovery authorization schema differs")
+    unsigned = {k: v for k, v in human.items() if k != "record_sha256"}
+    rows = {row["logical_id"] for row in manifest["requests"]}
+    if (plan.get("task") != "T3.5" or plan.get("stage") != "full"
+            or plan.get("source_commit") != envelope.get("source_commit")
+            or plan.get("manifest_sha256") != digest(manifest)
+            or plan.get("envelope_sha256") != digest(envelope)
+            or plan.get("logical_id") not in rows
+            or not re.fullmatch(r"[a-f0-9]{64}", plan.get("original_intent_sha256", ""))
+            or not re.fullmatch(r"T35-FULL-RECOVERY-[A-Z0-9-]{6,40}",
+                                plan.get("recovery_attempt_id", ""))
+            or type(plan.get("replacement_attempt_number")) is not int
+            or plan["replacement_attempt_number"] != 2
+            or type(plan.get("max_replacements")) is not int
+            or plan["max_replacements"] != 1
+            or type(plan.get("unresolved_reservation_microusd")) is not int
+            or plan["unresolved_reservation_microusd"] <= 0
+            or plan.get("possible_duplicate_spend_cap_microusd")
+                != plan.get("unresolved_reservation_microusd")
+            or plan.get("disposition") != "unresolved_possible_processing"
+            or not isinstance(human, dict)
+            or human.get("human") != "rayyan"
+            or human.get("basis") != "direct_project_lead_instruction"
+            or human.get("reference") != "User authorization to implement a documented recovery and resume T3.5."
+            or human.get("subject_sha256") != digest(plan)
+            or human.get("record_sha256") != digest(unsigned)):
+        raise PermissionError("recovery authorization binding or project-lead record is invalid")
+    return plan
+
+
 def run_standard(root, manifest, envelope, authorization, ledger_path, *,
                  runner=None, git_fn=None, key_reader=None, opener=None, clock=None, prior=None,
-                 authorization_path=None, envelope_path=None, manifest_path=None):
+                 authorization_path=None, envelope_path=None, manifest_path=None,
+                 recovery_authorization=None):
     """Bounded standard HTTP scheduler with one durable stage lease.
 
     One scheduler owns the ledger across the entire run. Transactions reserve
@@ -398,11 +444,80 @@ def run_standard(root, manifest, envelope, authorization, ledger_path, *,
         records = state["records"]
         counts = state.setdefault("counts", {})
         expected = {r["logical_id"] for r in manifest["requests"]}
+        unresolved = state.setdefault("unresolved_submissions", {})
+        recovery_attempts = state.setdefault("recovery_attempts", {})
+        current_liability = sum(
+            r.get("liability_microusd", r.get("reservation_microusd", 0))
+            for r in records.values() if r.get("status") in {"ambiguous", "incident"})
+        preserved_liability = sum(
+            item.get("reserved_liability_microusd", 0)
+            for item in unresolved.values()
+            if item.get("disposition") == "unresolved_possible_processing")
         if (state.get("binding_sha256") != binding or not set(records) <= expected
                 or state["spent_microusd"] != sum(r.get("cost_microusd", 0)
                                                   for r in [*records.values(), *counts.values()])
-                or state["reserved_microusd"] != 0):
+                or state["reserved_microusd"] != current_liability + preserved_liability):
             raise PermissionError("ledger binding/accounting or unresolved liability")
+        recovery_plan = (_validate_recovery_authorization(
+            recovery_authorization, manifest, envelope)
+            if recovery_authorization is not None else None)
+        ambiguous = {logical_id: record for logical_id, record in records.items()
+                     if record.get("status") in {"ambiguous", "incident"}}
+        if recovery_plan is None:
+            if ambiguous or unresolved or recovery_attempts or state["reserved_microusd"]:
+                raise AmbiguousSubmission("prior unknown outcome requires explicit recovery authorization")
+        else:
+            logical_id = recovery_plan["logical_id"]
+            if any(key != logical_id for key in ambiguous):
+                raise AmbiguousSubmission("recovery authorization does not cover every unknown outcome")
+            if recovery_attempts:
+                event = recovery_attempts.get(recovery_plan["recovery_attempt_id"])
+                saved = unresolved.get(logical_id)
+                if (len(recovery_attempts) != 1 or event is None or saved is None
+                        or saved.get("original_intent_sha256")
+                            != recovery_plan["original_intent_sha256"]
+                        or saved.get("reserved_liability_microusd")
+                            != recovery_plan["unresolved_reservation_microusd"]):
+                    raise PermissionError("recovery authorization differs from saved recovery history")
+                if logical_id in ambiguous:
+                    raise AmbiguousSubmission("replacement attempt has an unknown outcome; no second replacement")
+                if event.get("status") not in {"authorized_not_submitted", "completed",
+                                                  "incomplete", "failed", "refused"}:
+                    raise AmbiguousSubmission("recovery attempt is unresolved; no automatic retry")
+                if logical_id in records and records[logical_id].get("attempt_id") \
+                        != recovery_plan["recovery_attempt_id"]:
+                    raise PermissionError("candidate slot is occupied by a different attempt")
+            else:
+                original = ambiguous.get(logical_id)
+                if (original is None
+                        or digest(original) != recovery_plan["original_intent_sha256"]
+                        or original.get("attempt") != 1
+                        or original.get("reservation_microusd")
+                            != recovery_plan["unresolved_reservation_microusd"]
+                        or unresolved or len(ambiguous) != 1
+                        or recovery_plan["recovery_attempt_id"] in recovery_attempts):
+                    raise PermissionError("saved ambiguous intent differs from authorized recovery slot")
+                unresolved[logical_id] = {
+                    "logical_id": logical_id,
+                    "disposition": "unresolved_possible_processing",
+                    "possible_provider_processing": True,
+                    "reserved_liability_microusd": original["reservation_microusd"],
+                    "possible_duplicate_spend_cap_microusd": original["reservation_microusd"],
+                    "original_intent_sha256": digest(original),
+                    "intent": copy.deepcopy(original),
+                }
+                recovery_attempts[recovery_plan["recovery_attempt_id"]] = {
+                    "attempt_id": recovery_plan["recovery_attempt_id"],
+                    "logical_id": logical_id,
+                    "attempt_number": 2,
+                    "status": "authorized_not_submitted",
+                    "original_intent_sha256": digest(original),
+                    "possible_duplicate_provider_processing": True,
+                    "possible_duplicate_spend_cap_microusd": original["reservation_microusd"],
+                }
+                del records[logical_id]
+                _save(path, state)
+
         if any(r["status"] not in {"completed", "incomplete", "failed", "refused"}
                for r in records.values()):
             raise AmbiguousSubmission("prior unknown outcome requires reconciliation")
@@ -480,17 +595,37 @@ def run_standard(root, manifest, envelope, authorization, ledger_path, *,
                 if not isinstance(key, str) or not key.strip() or "\n" in key or "\r" in key:
                     stopped.set()
                     raise PermissionError("valid external API key required")
+                recovery = (recovery_attempts.get(recovery_plan["recovery_attempt_id"])
+                            if recovery_plan is not None
+                            and logical_id == recovery_plan["logical_id"] else None)
+                if recovery is not None and recovery.get("status") != "authorized_not_submitted":
+                    stopped.set()
+                    raise AmbiguousSubmission("replacement attempt is not eligible for submission")
                 body = copy.deepcopy(row["body"])
-                body["metadata"] = {"logical_id": logical_id, "attempt": "1",
+                body["metadata"] = {"logical_id": logical_id,
+                                    "attempt": str(recovery_plan["replacement_attempt_number"])
+                                        if recovery is not None else "1",
                                     "stage_sha256": digest(envelope)}
+                if recovery is not None:
+                    body["metadata"]["attempt_id"] = recovery["attempt_id"]
                 request = urllib.request.Request(ENDPOINT, data=json.dumps(body).encode(),
                     headers={"Authorization": "Bearer " + key,
                              "Content-Type": "application/json"}, method="POST")
                 record = {"logical_id": logical_id, "status": "ambiguous", "attempt": 1,
                     "submitted_at": now, "rate_tokens_reserved": tokens,
                     "reservation_microusd": reservation, "request_body": body}
+                if recovery is not None:
+                    record.update(attempt=2, attempt_id=recovery["attempt_id"],
+                                  replaces_unresolved_attempt_sha256=
+                                      recovery["original_intent_sha256"],
+                                  possible_duplicate_provider_processing=True,
+                                  possible_duplicate_spend_cap_microusd=
+                                      recovery["possible_duplicate_spend_cap_microusd"])
                 records[logical_id] = record
                 state["reserved_microusd"] += reservation
+                if recovery is not None:
+                    recovery["status"] = "ambiguous"
+                    recovery["replacement_submitted_at"] = now
                 _save(path, state)
             try:
                 with (opener or _open)(request, timeout=envelope["timeout_seconds"]) as response:
@@ -520,6 +655,11 @@ def run_standard(root, manifest, envelope, authorization, ledger_path, *,
                 record.update(parsed)
                 state["reserved_microusd"] -= reservation
                 state["spent_microusd"] += parsed["cost_microusd"]
+                if recovery is not None:
+                    recovery.update(status=parsed["status"],
+                                    response_id=parsed["response_id"],
+                                    cost_microusd=parsed["cost_microusd"],
+                                    completed_at=clock())
                 _save(path, state)
 
         def count_inputs(rows=None):

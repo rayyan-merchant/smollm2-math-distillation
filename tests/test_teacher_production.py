@@ -29,6 +29,115 @@ class ProductionTests(StandardTransportTests):
                 self.authorization, self.path, runner=self.runner, git_fn=self.git,
                 key_reader=self.key, opener=self.opener, clock=lambda:100, **kwargs)
 
+    def prepare_one_full_request(self):
+        """Build a synthetic full run with one frozen reuse and one new slot."""
+        self.configure_two()
+        self.authorize_changes()
+        pilot_state = self.run_concurrent()
+        prior = {'manifest':deepcopy(self.manifest), 'envelope':deepcopy(self.envelope),
+                 'authorization':deepcopy(self.authorization), 'state':pilot_state}
+        keep = self.manifest['requests'][1]['logical_id']
+        prior['state']['records'] = {keep:prior['state']['records'][keep]}
+        prior['state']['counts'] = {}
+        prior['state']['spent_microusd'] = prior['state']['records'][keep]['cost_microusd']
+        self.path = self.root / 'full.json'
+        self.envelope.update(stage='full', ledger_relative_path='full.json',
+            reuse_source={key+'_sha256':digest(value) for key,value in prior.items()})
+        self.envelope['reuse_policy'] = {'successful_candidates':1,'completed_count_receipts':0}
+        self.authorize_changes()
+        self.opener.reset_mock()
+        self.key.reset_mock()
+        return prior
+
+    def recovery_record(self, original):
+        plan = {
+            'task':'T3.5','stage':'full','source_commit':self.envelope['source_commit'],
+            'manifest_sha256':digest(self.manifest),'envelope_sha256':digest(self.envelope),
+            'logical_id':original['logical_id'],'original_intent_sha256':digest(original),
+            'recovery_attempt_id':'T35-FULL-RECOVERY-20261206-001',
+            'replacement_attempt_number':2,'max_replacements':1,
+            'unresolved_reservation_microusd':original['reservation_microusd'],
+            'possible_duplicate_spend_cap_microusd':original['reservation_microusd'],
+            'disposition':'unresolved_possible_processing'}
+        human = {'human':'rayyan','basis':'direct_project_lead_instruction',
+            'reference':'User authorization to implement a documented recovery and resume T3.5.',
+            'subject_sha256':digest(plan)}
+        human['record_sha256'] = digest(human)
+        return {'plan':plan,'human_authorization':human}
+
+    def test_ambiguous_original_replaced_once_and_resumes_without_duplicate(self):
+        prior = self.prepare_one_full_request()
+        self.opener.side_effect = TimeoutError('synthetic original timeout')
+        with self.assertRaises(transport.AmbiguousSubmission):
+            self.run_concurrent(prior=prior)
+        before = json.loads(self.path.read_text())
+        logical = self.manifest['requests'][0]['logical_id']
+        original = deepcopy(before['records'][logical])
+        auth = self.recovery_record(original)
+        self.opener.side_effect = self.response
+        state = self.run_concurrent(prior=prior,recovery_authorization=auth)
+        self.assertEqual(state['unresolved_submissions'][logical]['intent'],original)
+        self.assertEqual(state['unresolved_submissions'][logical]['disposition'],
+                         'unresolved_possible_processing')
+        self.assertEqual(state['reserved_microusd'],original['reservation_microusd'])
+        replacement = state['records'][logical]
+        self.assertEqual(replacement['status'],'completed')
+        self.assertEqual(replacement['attempt'],2)
+        self.assertEqual(replacement['attempt_id'],auth['plan']['recovery_attempt_id'])
+        self.assertEqual(replacement['replaces_unresolved_attempt_sha256'],digest(original))
+        self.assertTrue(replacement['possible_duplicate_provider_processing'])
+        self.assertEqual(len(state['records']),2)
+        self.assertEqual(state['recovery_attempts'][replacement['attempt_id']]['status'],'completed')
+        calls = self.opener.call_count
+        self.run_concurrent(prior=prior,recovery_authorization=auth)
+        self.assertEqual(self.opener.call_count,calls)
+
+    def test_ambiguous_replacement_retains_both_reserves_and_never_third_posts(self):
+        prior = self.prepare_one_full_request()
+        self.opener.side_effect = TimeoutError('synthetic original timeout')
+        with self.assertRaises(transport.AmbiguousSubmission):
+            self.run_concurrent(prior=prior)
+        ledger = json.loads(self.path.read_text())
+        logical = self.manifest['requests'][0]['logical_id']
+        auth = self.recovery_record(ledger['records'][logical])
+        self.opener.side_effect = TimeoutError('synthetic replacement timeout')
+        with self.assertRaises(transport.AmbiguousSubmission):
+            self.run_concurrent(prior=prior,recovery_authorization=auth)
+        saved = json.loads(self.path.read_text())
+        self.assertEqual(saved['reserved_microusd'],2*auth['plan']['unresolved_reservation_microusd'])
+        self.assertEqual(saved['unresolved_submissions'][logical]['intent'],ledger['records'][logical])
+        self.assertEqual(saved['records'][logical]['attempt'],2)
+        calls = self.opener.call_count
+        with self.assertRaises(transport.AmbiguousSubmission):
+            self.run_concurrent(prior=prior,recovery_authorization=auth)
+        self.assertEqual(self.opener.call_count,calls)
+
+    def test_replacement_reservation_counts_original_possible_duplicate_liability(self):
+        prior = self.prepare_one_full_request()
+        row = self.manifest['requests'][0]
+        liability = transport.usage_cost({'input_tokens':row['input_tokens_bound'],
+            'output_tokens':SETTINGS['max_output_tokens']},self.envelope['prices'])
+        self.envelope['stage_cap_microusd'] = liability
+        self.authorize_changes()
+        self.opener.side_effect = TimeoutError('synthetic original timeout')
+        with self.assertRaises(transport.AmbiguousSubmission):
+            self.run_concurrent(prior=prior)
+        ledger = json.loads(self.path.read_text())
+        logical = row['logical_id']
+        self.assertEqual(ledger['records'][logical]['reservation_microusd'],liability)
+        auth = self.recovery_record(ledger['records'][logical])
+        self.opener.reset_mock()
+        self.key.reset_mock()
+        self.opener.side_effect = self.response
+        with self.assertRaisesRegex(PermissionError,'stage liability cap exceeded'):
+            self.run_concurrent(prior=prior,recovery_authorization=auth)
+        saved = json.loads(self.path.read_text())
+        self.assertEqual(saved['reserved_microusd'],liability)
+        self.assertEqual(saved['recovery_attempts'][auth['plan']['recovery_attempt_id']]['status'],
+                         'authorized_not_submitted')
+        self.opener.assert_not_called()
+        self.assertEqual(len(saved['unresolved_submissions']),1)
+
     def test_two_posts_overlap_and_resume_skips(self):
         self.configure_two()
         barrier = threading.Barrier(2)

@@ -192,6 +192,8 @@ def main():
     parser.add_argument('--envelope', type=Path, required=True)
     parser.add_argument('--authorization', type=Path, required=True)
     parser.add_argument('--prior', type=Path, help='Frozen pilot manifest/envelope/auth/state JSON')
+    parser.add_argument('--recovery-authorization', type=Path,
+                        help='Rayyan-signed one-slot ambiguous-request recovery plan')
     args = parser.parse_args()
     envelope = json.loads(args.envelope.read_text(encoding='utf-8-sig'))
     if 'count_policy' not in envelope:
@@ -201,11 +203,16 @@ def main():
     manifest = json.loads(args.manifest.read_text(encoding='utf-8-sig'))
     authorization = json.loads(args.authorization.read_text(encoding='utf-8-sig'))
     prior = json.loads(args.prior.read_text(encoding='utf-8-sig')) if args.prior else None
+    recovery = (json.loads(args.recovery_authorization.read_text(encoding='utf-8-sig'))
+                if args.recovery_authorization else None)
     state = run_standard(args.root, manifest, envelope, authorization,
                          args.root / envelope['ledger_relative_path'],
                          key_reader=lambda: local_key(args.root), prior=prior,
                          authorization_path=args.authorization,
-                         envelope_path=args.envelope, manifest_path=args.manifest)
+                         envelope_path=args.envelope, manifest_path=args.manifest,
+                         recovery_authorization=recovery)
     print(json.dumps({'saved_records': len(state['records']),
                       'spent_microusd': state['spent_microusd'],
-                      'reserved_microusd': state['reserved_microusd']}))
+                      'reserved_microusd': state['reserved_microusd'],
+                      'unresolved_submissions': len(state.get('unresolved_submissions', {})),
+                      'recovery_attempts': len(state.get('recovery_attempts', {}))}))
