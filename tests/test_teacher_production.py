@@ -170,6 +170,32 @@ class ProductionTests(StandardTransportTests):
         self.assertEqual(len(resumed['recovery_attempts'][replacement['attempt_id']]
                              ['pre_submission_failures']),1)
 
+    def test_restart_reconciles_legacy_saved_dns_error_before_resume(self):
+        prior = self.prepare_one_full_request()
+        self.opener.side_effect = TimeoutError('synthetic original timeout')
+        with self.assertRaises(transport.AmbiguousSubmission):
+            self.run_concurrent(prior=prior)
+        state = json.loads(self.path.read_text())
+        logical = self.manifest['requests'][0]['logical_id']
+        auth = self.recovery_record(state['records'][logical])
+        self.opener.side_effect = TimeoutError('simulated old-client post-connect error')
+        with self.assertRaises(transport.AmbiguousSubmission):
+            self.run_concurrent(prior=prior,recovery_authorization=auth)
+
+        state = json.loads(self.path.read_text())
+        replacement = state['records'][logical]
+        replacement.update(error='<urlopen error [Errno 11001] getaddrinfo failed>',
+                           http_status=None,response_id=None,headers=None)
+        state['recovery_attempts'][auth['plan']['recovery_attempt_id']]['status']='ambiguous'
+        self.path.write_text(json.dumps(state))
+        self.opener.side_effect = self.response
+        resumed = self.run_concurrent(prior=prior,recovery_authorization=auth)
+        self.assertEqual(resumed['records'][logical]['status'],'completed')
+        self.assertEqual(len(resumed['confirmed_not_submitted']),1)
+        self.assertEqual(resumed['confirmed_not_submitted'][0]['intent_sha256'],
+                         digest(replacement))
+        self.assertEqual(resumed['reserved_microusd'],auth['plan']['unresolved_reservation_microusd'])
+
     def test_two_posts_overlap_and_resume_skips(self):
         self.configure_two()
         barrier = threading.Barrier(2)
