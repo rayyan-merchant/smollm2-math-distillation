@@ -1,7 +1,9 @@
 """Synthetic injected HTTP only; production scheduler remains real stdlib HTTP."""
 import io
 import json
+import socket
 import threading
+import urllib.error
 from copy import deepcopy
 from unittest.mock import patch
 
@@ -137,6 +139,36 @@ class ProductionTests(StandardTransportTests):
                          'authorized_not_submitted')
         self.opener.assert_not_called()
         self.assertEqual(len(saved['unresolved_submissions']),1)
+
+    def test_confirmed_dns_failure_preserves_evidence_then_resumes_authorized_slot(self):
+        prior = self.prepare_one_full_request()
+        self.opener.side_effect = TimeoutError('synthetic original timeout')
+        with self.assertRaises(transport.AmbiguousSubmission):
+            self.run_concurrent(prior=prior)
+        ledger = json.loads(self.path.read_text())
+        logical = self.manifest['requests'][0]['logical_id']
+        auth = self.recovery_record(ledger['records'][logical])
+        self.opener.side_effect = urllib.error.URLError(socket.gaierror(11001,'getaddrinfo failed'))
+        with self.assertRaises(transport.ConfirmedNotSubmitted):
+            self.run_concurrent(prior=prior,recovery_authorization=auth)
+        after_dns = json.loads(self.path.read_text())
+        event = after_dns['recovery_attempts'][auth['plan']['recovery_attempt_id']]
+        self.assertEqual(event['status'],'authorized_not_submitted')
+        self.assertEqual(len(event['pre_submission_failures']),1)
+        failure = event['pre_submission_failures'][0]
+        self.assertEqual(failure['status'],'not_submitted')
+        self.assertEqual(failure['submission_evidence']['kind'],'local_dns_resolution_failure')
+        self.assertFalse(failure['submission_evidence']['provider_http_exchange'])
+        self.assertNotIn(logical,after_dns['records'])
+        self.assertEqual(after_dns['reserved_microusd'],auth['plan']['unresolved_reservation_microusd'])
+
+        self.opener.side_effect = self.response
+        resumed = self.run_concurrent(prior=prior,recovery_authorization=auth)
+        replacement = resumed['records'][logical]
+        self.assertEqual(replacement['status'],'completed')
+        self.assertEqual(replacement['attempt_id'],auth['plan']['recovery_attempt_id'])
+        self.assertEqual(len(resumed['recovery_attempts'][replacement['attempt_id']]
+                             ['pre_submission_failures']),1)
 
     def test_two_posts_overlap_and_resume_skips(self):
         self.configure_two()

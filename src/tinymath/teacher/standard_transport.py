@@ -15,6 +15,7 @@ import copy
 import json
 import os
 import re
+import socket
 import subprocess
 import sys
 import threading
@@ -32,6 +33,10 @@ from tinymath.utils.io import atomic_write_text
 ENDPOINT = "https://api.openai.com/v1/responses"
 MAX_RESPONSE_BYTES = 10_000_000
 COUNT_ENDPOINT = ENDPOINT + "/input_tokens"
+
+
+class ConfirmedNotSubmitted(Exception):
+    """Local DNS resolution failed before an HTTP connection could be opened."""
 
 
 def candidate_id(row):
@@ -644,6 +649,24 @@ def run_standard(root, manifest, envelope, authorization, ledger_path, *,
                 stopped.set()
                 with mutex:
                     record["error"] = redact_error(str(error)).replace(key, "[REDACTED]")
+                    if (recovery is not None and isinstance(error, urllib.error.URLError)
+                            and isinstance(error.reason, socket.gaierror)):
+                        record["status"] = "not_submitted"
+                        record["submission_evidence"] = {
+                            "kind": "local_dns_resolution_failure",
+                            "exception_type": type(error.reason).__name__,
+                            "provider_http_exchange": False,
+                        }
+                        recovery.setdefault("pre_submission_failures", []).append(
+                            copy.deepcopy(record))
+                        recovery["status"] = "authorized_not_submitted"
+                        recovery.pop("replacement_submitted_at", None)
+                        recovery.pop("pre_submission_failure", None)
+                        state["reserved_microusd"] -= reservation
+                        del records[logical_id]
+                        _save(path, state)
+                        raise ConfirmedNotSubmitted(
+                            "local DNS resolution failed before provider submission; safe to resume") from error
                     if isinstance(error, urllib.error.HTTPError):
                         record["http_status"] = error.code
                         record["raw_error"] = redact_error(error.read(MAX_RESPONSE_BYTES)
