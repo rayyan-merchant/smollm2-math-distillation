@@ -283,7 +283,7 @@ def submit_standard(root, manifest, logical_id, envelope, authorization, ledger_
         raise PermissionError("exact approved local ledger path required")
     with _locked(path):
         binding = digest({"envelope": envelope, "authorization": authorization})
-        state = json.loads(path.read_text()) if path.exists() else {
+        state = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {
             "binding_sha256": binding, "records": {}, "spent_microusd": 0,
             "reserved_microusd": 0}
         if state.get("binding_sha256") != binding:
@@ -392,7 +392,7 @@ def run_standard(root, manifest, envelope, authorization, ledger_path, *,
     mutex = threading.Lock()
     stopped = threading.Event()
     with _locked(path):
-        state = json.loads(path.read_text()) if path.exists() else {
+        state = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {
             "binding_sha256": binding, "records": {}, "spent_microusd": 0,
             "reserved_microusd": 0}
         records = state["records"]
