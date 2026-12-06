@@ -414,6 +414,26 @@ def _validate_recovery_authorization(recovery, manifest, envelope):
     return plan
 
 
+def _confirmed_dns_failure(record, row, envelope, recovery_id=None):
+    """Recognize only a local DNS failure before any provider HTTP evidence exists."""
+    error = record.get("error")
+    metadata = {"logical_id": row["logical_id"],
+                "attempt": str(record.get("attempt")),
+                "stage_sha256": digest(envelope)}
+    if recovery_id is not None:
+        metadata["attempt_id"] = recovery_id
+    expected_body = copy.deepcopy(row["body"])
+    expected_body["metadata"] = metadata
+    return (record.get("status") == "ambiguous"
+            and isinstance(error, str)
+            and re.fullmatch(r"<urlopen error \[Errno \d+\] getaddrinfo failed>", error)
+            and record.get("http_status") is None
+            and record.get("response_id") is None
+            and record.get("raw_response") is None
+            and record.get("headers") in (None, {})
+            and record.get("request_body") == expected_body)
+
+
 def run_standard(root, manifest, envelope, authorization, ledger_path, *,
                  runner=None, git_fn=None, key_reader=None, opener=None, clock=None, prior=None,
                  authorization_path=None, envelope_path=None, manifest_path=None,
@@ -468,6 +488,40 @@ def run_standard(root, manifest, envelope, authorization, ledger_path, *,
             if recovery_authorization is not None else None)
         ambiguous = {logical_id: record for logical_id, record in records.items()
                      if record.get("status") in {"ambiguous", "incident"}}
+        if recovery_plan is not None and ambiguous:
+            rows_by_id = {row["logical_id"]: row for row in manifest["requests"]}
+            retryable_dns = []
+            for failed_id, failed in ambiguous.items():
+                recovery_id = (recovery_plan["recovery_attempt_id"]
+                               if failed_id == recovery_plan["logical_id"]
+                               and failed.get("attempt") == 2 else None)
+                if _confirmed_dns_failure(failed, rows_by_id[failed_id], envelope,
+                                          recovery_id=recovery_id):
+                    retryable_dns.append((failed_id, failed, recovery_id))
+            confirmed = state.setdefault("confirmed_not_submitted", [])
+            for failed_id, failed, recovery_id in retryable_dns:
+                evidence = {
+                    "logical_id": failed_id,
+                    "disposition": "not_submitted",
+                    "intent": copy.deepcopy(failed),
+                    "intent_sha256": digest(failed),
+                    "evidence": {"kind": "local_dns_resolution_failure",
+                                 "error": failed["error"],
+                                 "provider_http_exchange": False},
+                }
+                confirmed.append(evidence)
+                state["reserved_microusd"] -= failed["reservation_microusd"]
+                if recovery_id is not None:
+                    event = recovery_attempts.get(recovery_id)
+                    if event is None or event.get("status") != "ambiguous":
+                        raise PermissionError("DNS evidence does not match the active authorized replacement")
+                    event.setdefault("pre_submission_failures", []).append(evidence)
+                    event["status"] = "authorized_not_submitted"
+                    event.pop("replacement_submitted_at", None)
+                del records[failed_id]
+                _save(path, state)
+            ambiguous = {logical_id: record for logical_id, record in records.items()
+                         if record.get("status") in {"ambiguous", "incident"}}
         if recovery_plan is None:
             if ambiguous or unresolved or recovery_attempts or state["reserved_microusd"]:
                 raise AmbiguousSubmission("prior unknown outcome requires explicit recovery authorization")
