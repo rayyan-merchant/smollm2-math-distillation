@@ -230,6 +230,8 @@ class CountAndReuseTests(ProductionTests):
         self.envelope.update(stage='full', ledger_relative_path='full.json',
             reuse_source={key+'_sha256':digest(value) for key,value in prior.items()})
         self.envelope['count_policy']['phase'] = 'full'
+        self.envelope['reuse_policy'] = {
+            'successful_candidates': 2, 'completed_count_receipts': 1}
         self.authorize_changes()
         self.opener.reset_mock()
         self.key.reset_mock()

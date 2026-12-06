@@ -118,6 +118,13 @@ def _validate(root, manifest, envelope, authorization, now, git_fn):
         raise PermissionError("expired stage or unsupported concurrency/attempt ceiling")
     if not isinstance(envelope.get("price_reference"), str) or not envelope["price_reference"].strip():
         raise PermissionError("current conservative price reference required")
+    if envelope.get("stage") == "full" and envelope.get("count_policy") is not None:
+        reuse_policy = envelope.get("reuse_policy")
+        if (not isinstance(reuse_policy, dict)
+                or set(reuse_policy) != {"successful_candidates", "completed_count_receipts"}
+                or not _positive(reuse_policy.get("successful_candidates"))
+                or not _positive(reuse_policy.get("completed_count_receipts"))):
+            raise PermissionError("full generation requires explicit exact pilot-reuse counts")
     if not re.fullmatch(r"[a-f0-9]{40}", envelope.get("source_commit", "")):
         raise PermissionError("exact adopted source required")
     git_fn = git_fn or (lambda *args: subprocess.check_output(
@@ -427,6 +434,11 @@ def run_standard(root, manifest, envelope, authorization, ledger_path, *,
             _save(path, state)
         if prior is not None:
             imported, imported_counts = import_prior_successes(manifest, envelope, prior)
+            if envelope.get("stage") == "full" and envelope.get("count_policy") is not None:
+                policy = envelope["reuse_policy"]
+                if (len(imported) != policy["successful_candidates"]
+                        or len(imported_counts) != policy["completed_count_receipts"]):
+                    raise PermissionError("exact completed pilot-response and count-receipt reuse required")
             if records or counts:
                 if any(identity not in records or records[identity].get('reused_from')
                        != record['reused_from'] or records[identity].get('cost_microusd') != 0
