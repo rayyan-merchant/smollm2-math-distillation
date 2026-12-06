@@ -62,10 +62,13 @@ class StandardTransportTests(unittest.TestCase):
         self.assertEqual(request.method, "POST")
         body = json.loads(request.data)
         self.assertEqual({k: body[k] for k in SETTINGS}, SETTINGS)
-        self.assertEqual(body["metadata"]["attempt"], "1")
+        self.assertIn(body["metadata"]["attempt"], {"1", "2"})
         logical_id = self.manifest["requests"][0]["logical_id"]
         intent = json.loads(self.path.read_text())["records"][logical_id]
         self.assertEqual(intent["status"], "ambiguous")
+        self.assertEqual(body["metadata"]["attempt"], str(intent["attempt"]))
+        if intent["attempt"] == 2:
+            self.assertEqual(body["metadata"]["attempt_id"], intent["attempt_id"])
         response = io.BytesIO(json.dumps({
             "id": "resp_synthetic_1", "model": SETTINGS["model"], "status": "completed",
             "output": [{"type": "reasoning", "summary": []},

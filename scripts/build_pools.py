@@ -141,6 +141,46 @@ def teacher_records(root, inventory, manifest_path, envelope_path, authorization
         raise ValueError("Teacher generation manifest is empty")
     identities, pairs, response_ids = set(), set(), set()
     records = ledger["records"]
+    unresolved = ledger.get("unresolved_submissions", {})
+    recovery_attempts = ledger.get("recovery_attempts", {})
+    unresolved_reserve = 0
+    if unresolved:
+        if len(unresolved) != 1 or len(recovery_attempts) != 1:
+            raise ValueError("Only the single authorized T3.5 replacement may retain unknown liability")
+        logical_id, old = next(iter(unresolved.items()))
+        attempt_id, event = next(iter(recovery_attempts.items()))
+        original = old.get("intent", {})
+        replacement = records.get(logical_id, {})
+        if (old.get("logical_id") != logical_id
+                or old.get("disposition") != "unresolved_possible_processing"
+                or old.get("possible_provider_processing") is not True
+                or old.get("original_intent_sha256") != digest(original)
+                or original.get("logical_id") != logical_id
+                or original.get("status") != "ambiguous"
+                or event.get("attempt_id") != attempt_id
+                or event.get("logical_id") != logical_id
+                or event.get("original_intent_sha256") != digest(original)
+                or event.get("status") not in {"completed", "incomplete", "failed", "refused"}
+                or replacement.get("attempt_id") != attempt_id
+                or replacement.get("replaces_unresolved_attempt_sha256") != digest(original)
+                or replacement.get("logical_id") != logical_id
+                or replacement.get("status") not in {"completed", "incomplete", "failed", "refused"}):
+            raise ValueError("Unresolved original must map to exactly one terminal replacement candidate")
+        unresolved_reserve = old.get("reserved_liability_microusd", 0)
+        if (type(unresolved_reserve) is not int or unresolved_reserve <= 0
+                or old.get("possible_duplicate_spend_cap_microusd") != unresolved_reserve
+                or event.get("possible_duplicate_spend_cap_microusd") != unresolved_reserve
+                or replacement.get("possible_duplicate_spend_cap_microusd") != unresolved_reserve):
+            raise ValueError("Possible duplicate provider spend is not fully reserved")
+    live_liability = sum(
+        record.get("liability_microusd", record.get("reservation_microusd", 0))
+        for record in records.values() if record.get("status") in {"ambiguous", "incident"})
+    expected_spend = sum(record.get("cost_microusd", 0)
+                         for record in [*records.values(), *ledger.get("counts", {}).values()])
+    if (live_liability != 0
+            or ledger.get("reserved_microusd", 0) != unresolved_reserve
+            or (not fixture and ledger.get("spent_microusd") != expected_spend)):
+        raise ValueError("Teacher ledger accounting includes unreviewed or unreserved outcomes")
     rows, rejected = [], Counter()
     for request in requests:
         pid, slot, logical = request["problem_id"], request["candidate"], request["logical_id"]
@@ -176,8 +216,13 @@ def teacher_records(root, inventory, manifest_path, envelope_path, authorization
         rows.append({"id": logical, "problem_id": pid, "problem": original["problem"],
                      "solution": record["text"], "source": "api_teacher",
                      "meta": {"candidate": slot, "response_id": response_id,
-                              "provider_model": SETTINGS["model"], "split": "gsm8k_train"}})
-    if identities != set(records) or ledger.get("reserved_microusd") != 0:
+                              "provider_model": SETTINGS["model"], "split": "gsm8k_train",
+                              **({"attempt_id": record["attempt_id"],
+                                  "replaces_unresolved_attempt_sha256":
+                                      record["replaces_unresolved_attempt_sha256"],
+                                  "possible_duplicate_provider_processing": True}
+                                 if record.get("attempt_id") else {})}})
+    if identities != set(records) or ledger.get("reserved_microusd") != unresolved_reserve:
         raise ValueError("Teacher ledger request inventory or unsettled liability differs")
     return rows, rejected
 

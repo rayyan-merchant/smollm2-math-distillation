@@ -1,4 +1,5 @@
 import json
+import pytest
 
 from scripts.build_pools import HUMAN, MANIFEST, main
 from tinymath.train.sft import load_pool
@@ -49,3 +50,53 @@ def test_human_fixture_manifest_rejects_changed_bytes(tmp_path):
     with pytest.raises(ValueError, match="SHA256 mismatch"):
         build(tmp_path, "human", out, tokenizer, 240, fixture=True)
     assert not out.exists()
+
+
+def test_pool_builder_includes_only_terminal_replacement_for_unresolved_slot(tmp_path, monkeypatch):
+    from copy import deepcopy
+    import scripts.build_pools as pools
+    from tinymath.teacher.preparation import digest, SETTINGS
+
+    logical = "a" * 64
+    original = {"logical_id":logical,"status":"ambiguous","attempt":1,
+                "reservation_microusd":399,"request_body":{"metadata":{"attempt":"1"}}}
+    original_hash = digest(original)
+    attempt_id = "T35-FULL-RECOVERY-20261206-001"
+    replacement = {"logical_id":logical,"status":"completed","response_id":"resp_new",
+        "text":"raw teacher answer","cost_microusd":38,"attempt":2,
+        "attempt_id":attempt_id,"replaces_unresolved_attempt_sha256":original_hash,
+        "possible_duplicate_provider_processing":True,
+        "possible_duplicate_spend_cap_microusd":399}
+    state = {"records":{logical:replacement},"counts":{},"spent_microusd":38,
+        "reserved_microusd":399,"unresolved_submissions":{logical:{
+            "logical_id":logical,"disposition":"unresolved_possible_processing",
+            "possible_provider_processing":True,"reserved_liability_microusd":399,
+            "possible_duplicate_spend_cap_microusd":399,"original_intent_sha256":original_hash,
+            "intent":original}},"recovery_attempts":{attempt_id:{
+            "attempt_id":attempt_id,"logical_id":logical,"original_intent_sha256":original_hash,
+            "status":"completed","possible_duplicate_spend_cap_microusd":399}}}
+    request = {"problem_id":"gsm8k_train_1","candidate":0,"logical_id":logical,
+               "body":{**deepcopy(SETTINGS),"input":[]}}
+    manifest = {"split":"gsm8k_train","renderer_sha256":"b"*64,"requests":[request]}
+    envelope = {}
+    authorization = {}
+    files = {"manifest.json":manifest,"envelope.json":envelope,
+             "authorization.json":authorization,"ledger.json":state}
+    monkeypatch.setattr(pools,"json_file",lambda path: files[path.name])
+    monkeypatch.setattr(pools,"renderer_binding",lambda root: "b"*64)
+    monkeypatch.setattr(pools,"candidate_id",lambda row: logical)
+    monkeypatch.setattr(pools,"build_messages",lambda *args,**kwargs: [])
+
+    paths = [tmp_path / name for name in files]
+    rows, rejected = pools.teacher_records(tmp_path, {"gsm8k_train_1":{"problem":"2+2?"}},
+        *paths, fixture=True)
+    assert len(rows) == 1
+    assert rows[0]["id"] == logical
+    assert rows[0]["meta"]["attempt_id"] == attempt_id
+    assert rows[0]["meta"]["possible_duplicate_provider_processing"] is True
+    assert not rejected
+
+    state["records"]["duplicate-original"] = deepcopy(original)
+    with pytest.raises(ValueError):
+        pools.teacher_records(tmp_path, {"gsm8k_train_1":{"problem":"2+2?"}},
+            *paths, fixture=True)
