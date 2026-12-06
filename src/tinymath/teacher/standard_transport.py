@@ -414,8 +414,8 @@ def _validate_recovery_authorization(recovery, manifest, envelope):
     return plan
 
 
-def _confirmed_dns_failure(record, row, envelope, recovery_id=None):
-    """Recognize only a local DNS failure before any provider HTTP evidence exists."""
+def _confirmed_preconnect_failure(record, row, envelope, recovery_id=None):
+    """Recognize only local DNS/connect failure before any provider HTTP evidence."""
     error = record.get("error")
     metadata = record.get("request_body", {}).get("metadata", {})
     if (not isinstance(metadata, dict)
@@ -427,14 +427,24 @@ def _confirmed_dns_failure(record, row, envelope, recovery_id=None):
         return False
     expected_body = copy.deepcopy(row["body"])
     expected_body["metadata"] = copy.deepcopy(metadata)
+    dns_failure = (isinstance(error, str) and re.fullmatch(
+        r"<urlopen error \[Errno \d+\] getaddrinfo failed>", error))
+    connect_unreachable = (isinstance(error, str) and re.fullmatch(
+        r"<urlopen error \[WinError 10065\] A socket operation was attempted to an unreachable host>",
+        error))
     return (record.get("status") == "ambiguous"
-            and isinstance(error, str)
-            and re.fullmatch(r"<urlopen error \[Errno \d+\] getaddrinfo failed>", error)
+            and (dns_failure or connect_unreachable)
             and record.get("http_status") is None
             and record.get("response_id") is None
             and record.get("raw_response") is None
             and record.get("headers") in (None, {})
             and record.get("request_body") == expected_body)
+
+
+def _preconnect_error(error):
+    return (isinstance(error, urllib.error.URLError)
+            and (isinstance(error.reason, socket.gaierror)
+                 or getattr(error.reason, "winerror", None) == 10065))
 
 
 def run_standard(root, manifest, envelope, authorization, ledger_path, *,
@@ -498,8 +508,8 @@ def run_standard(root, manifest, envelope, authorization, ledger_path, *,
                 recovery_id = (recovery_plan["recovery_attempt_id"]
                                if failed_id == recovery_plan["logical_id"]
                                and failed.get("attempt") == 2 else None)
-                if _confirmed_dns_failure(failed, rows_by_id[failed_id], envelope,
-                                          recovery_id=recovery_id):
+                if _confirmed_preconnect_failure(failed, rows_by_id[failed_id], envelope,
+                                                 recovery_id=recovery_id):
                     retryable_dns.append((failed_id, failed, recovery_id))
             confirmed = state.setdefault("confirmed_not_submitted", [])
             for failed_id, failed, recovery_id in retryable_dns:
@@ -508,7 +518,9 @@ def run_standard(root, manifest, envelope, authorization, ledger_path, *,
                     "disposition": "not_submitted",
                     "intent": copy.deepcopy(failed),
                     "intent_sha256": digest(failed),
-                    "evidence": {"kind": "local_dns_resolution_failure",
+                    "evidence": {"kind": ("local_dns_resolution_failure"
+                                             if "getaddrinfo failed" in failed["error"]
+                                             else "local_connect_unreachable"),
                                  "error": failed["error"],
                                  "provider_http_exchange": False},
                 }
@@ -530,8 +542,8 @@ def run_standard(root, manifest, envelope, authorization, ledger_path, *,
                 raise AmbiguousSubmission("prior unknown outcome requires explicit recovery authorization")
         else:
             logical_id = recovery_plan["logical_id"]
-            if any(key != logical_id for key in ambiguous):
-                raise AmbiguousSubmission("recovery authorization does not cover every unknown outcome")
+            if any(record.get("status") == "incident" for record in ambiguous.values()):
+                raise AmbiguousSubmission("provider response incident requires explicit reconciliation")
             if recovery_attempts:
                 event = recovery_attempts.get(recovery_plan["recovery_attempt_id"])
                 saved = unresolved.get(logical_id)
@@ -556,7 +568,7 @@ def run_standard(root, manifest, envelope, authorization, ledger_path, *,
                         or original.get("attempt") != 1
                         or original.get("reservation_microusd")
                             != recovery_plan["unresolved_reservation_microusd"]
-                        or unresolved or len(ambiguous) != 1
+                        or unresolved
                         or recovery_plan["recovery_attempt_id"] in recovery_attempts):
                     raise PermissionError("saved ambiguous intent differs from authorized recovery slot")
                 unresolved[logical_id] = {
@@ -580,7 +592,7 @@ def run_standard(root, manifest, envelope, authorization, ledger_path, *,
                 del records[logical_id]
                 _save(path, state)
 
-        if any(r["status"] not in {"completed", "incomplete", "failed", "refused"}
+        if any(r["status"] not in {"completed", "incomplete", "failed", "refused", "ambiguous"}
                for r in records.values()):
             raise AmbiguousSubmission("prior unknown outcome requires reconciliation")
 
@@ -706,11 +718,12 @@ def run_standard(root, manifest, envelope, authorization, ledger_path, *,
                 stopped.set()
                 with mutex:
                     record["error"] = redact_error(str(error)).replace(key, "[REDACTED]")
-                    if (recovery is not None and isinstance(error, urllib.error.URLError)
-                            and isinstance(error.reason, socket.gaierror)):
+                    if recovery is not None and _preconnect_error(error):
                         record["status"] = "not_submitted"
                         record["submission_evidence"] = {
-                            "kind": "local_dns_resolution_failure",
+                            "kind": ("local_dns_resolution_failure"
+                                     if isinstance(error.reason, socket.gaierror)
+                                     else "local_connect_unreachable"),
                             "exception_type": type(error.reason).__name__,
                             "provider_http_exchange": False,
                         }

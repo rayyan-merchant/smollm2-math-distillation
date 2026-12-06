@@ -33,11 +33,15 @@ For the current Rayyan-authorized T3.5 recovery only:
   retaining the original reservation. Stage-cap checks include both. If the
   replacement is also ambiguous, stop and require a new explicit recovery
   decision; never send a third submission automatically.
-- A local DNS resolution error is recorded as `not_submitted` only when the
-  transport reports the failure before an HTTP exchange. Preserve that intent
-  and error under the recovery event, release only the unsent attempt's
-  reservation, and allow the same authorized candidate replacement to resume.
-  Other connection errors remain ambiguous.
+- A local DNS resolution error or Windows host-unreachable connect error is
+  recorded as `not_submitted` only when no HTTP status, provider ID, response
+  body, or headers exist and the saved request body matches the manifest.
+  Preserve that intent and error in the ledger, release only its unsent
+  reservation, and allow unfinished slots to resume. A remote close after a
+  connection is established remains ambiguous and is never retried.
+- When an unrelated request remains ambiguous, preserve its full reservation
+  and skip that candidate while the scheduler processes other manifest slots.
+  Pool construction remains blocked until every canonical slot is terminal.
 - Record confirmed replacement usage as spend and keep the original maximum
   liability as possible duplicate spend until separately reconciled. Report
   both values.

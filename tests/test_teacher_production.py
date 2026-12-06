@@ -208,6 +208,46 @@ class ProductionTests(StandardTransportTests):
                          digest(replacement))
         self.assertEqual(resumed['reserved_microusd'],auth['plan']['unresolved_reservation_microusd'])
 
+    def test_unrelated_unknown_is_preserved_while_other_manifest_slots_resume(self):
+        prior = self.prepare_one_full_request()
+        third = deepcopy(self.manifest['requests'][1])
+        third['candidate'] = 2
+        third['logical_id'] = digest({k:v for k,v in third.items() if k!='logical_id'})
+        self.manifest['requests'].append(third)
+        self.envelope.update(max_requests=3,max_concurrency=1,
+                             stage_cap_microusd=20000,
+                             manifest_sha256=digest(self.manifest))
+        self.authorize_changes()
+        logical = self.manifest['requests'][0]['logical_id']
+        other = third['logical_id']
+        self.opener.side_effect = TimeoutError('synthetic original timeout')
+        with self.assertRaises(transport.AmbiguousSubmission):
+            self.run_concurrent(prior=prior)
+        state = json.loads(self.path.read_text())
+        original = state['records'][logical]
+        auth = self.recovery_record(original)
+
+        liability = transport.usage_cost({'input_tokens':third['input_tokens_bound'],
+            'output_tokens':SETTINGS['max_output_tokens']},self.envelope['prices'])
+        state['records'][other] = {'logical_id':other,'status':'ambiguous','attempt':1,
+            'submitted_at':101,'reservation_microusd':liability,
+            'request_body':{**deepcopy(third['body']),'metadata':{
+                'logical_id':other,'attempt':'1','stage_sha256':digest(self.envelope)}},
+            'error':'Remote end closed connection without response'}
+        state['reserved_microusd'] += liability
+        self.path.write_text(json.dumps(state))
+
+        self.opener.reset_mock()
+        self.opener.side_effect = self.response
+        resumed = self.run_concurrent(prior=prior,recovery_authorization=auth)
+        self.assertEqual(resumed['records'][logical]['status'],'completed')
+        self.assertEqual(resumed['records'][other]['status'],'ambiguous')
+        self.assertEqual(resumed['records'][other]['error'],
+                         'Remote end closed connection without response')
+        self.assertEqual(self.opener.call_count,1)
+        self.assertEqual(resumed['reserved_microusd'],
+                         auth['plan']['unresolved_reservation_microusd']+liability)
+
     def test_two_posts_overlap_and_resume_skips(self):
         self.configure_two()
         barrier = threading.Barrier(2)
