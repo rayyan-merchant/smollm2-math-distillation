@@ -45,10 +45,22 @@ For the current Rayyan-authorized T3.5 recovery only:
 - Record confirmed replacement usage as spend and keep the original maximum
   liability as possible duplicate spend until separately reconciled. Report
   both values.
-- The pool builder may consume a complete canonical candidate inventory only
-  when the sole unresolved submission has a terminal, successful replacement
-  for the same logical ID and the ledger reserve exactly matches that saved
-  possible-duplicate liability. It reads `records`, never `unresolved_submissions`.
+- The pool builder may consume a complete canonical candidate inventory with
+  unresolved provider liability only when each liability is either paired with
+  a terminal replacement for the same logical ID or covered by the project-lead
+  exclusion below. It reads candidate rows from `records`, never from
+  `unresolved_submissions`.
+
+## Project-lead exclusion from the final pool
+
+If Rayyan explicitly removes a still-ambiguous candidate from the final training
+pool, retain its ambiguous ledger record and full possible-spend reserve. Record
+an exclusion bound to the manifest, envelope, candidate-intent digest, and
+Rayyan's direct instruction. The pool builder omits only that candidate, reports
+one `project_lead_exclusion`, and keeps the unresolved reserve in ledger
+accounting. It does not turn the request into a failure or success, release its
+reserve, or make the canonical 4,000-request run complete. The resulting pool
+contains only successfully completed responses and has one fewer teacher row.
 
 This procedure changes neither the approved manifest nor candidate ordering and
 does not apply correctness, verifier, or quality filtering.
