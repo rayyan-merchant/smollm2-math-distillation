@@ -90,6 +90,42 @@ def exclusions(path, inventory, expected_sha, expected_count):
     return ids
 
 
+def _validate_candidate_exclusions(ledger, records, manifest, envelope):
+    """Validate direct project-lead pool exclusions without erasing run evidence."""
+    exclusions = ledger.get("candidate_exclusions", {})
+    if not isinstance(exclusions, dict) or len(exclusions) > 1:
+        raise ValueError("At most one explicitly authorized T3.5 candidate exclusion is supported")
+    result = {}
+    for logical_id, item in exclusions.items():
+        if not isinstance(item, dict):
+            raise ValueError("Malformed teacher candidate exclusion")
+        human = item.get("human_authorization")
+        if not isinstance(human, dict):
+            raise ValueError("Candidate exclusion requires direct project-lead authorization")
+        unsigned_human = {k:v for k,v in human.items() if k != "record_sha256"}
+        unsigned_item = {k:v for k,v in item.items() if k != "record_sha256"}
+        record = records.get(logical_id, {})
+        if (item.get("logical_id") != logical_id
+                or item.get("disposition") != "excluded_from_final_pool"
+                or item.get("intent_sha256") != digest(record)
+                or record.get("logical_id") != logical_id
+                or record.get("status") != "ambiguous"
+                or record.get("reservation_microusd") != item.get("reserved_liability_microusd")
+                or item.get("manifest_sha256") != digest(manifest)
+                or item.get("envelope_sha256") != digest(envelope)
+                or type(item.get("reserved_liability_microusd")) is not int
+                or item["reserved_liability_microusd"] <= 0
+                or human.get("human") != "rayyan"
+                or human.get("basis") != "direct_project_lead_instruction"
+                or human.get("subject_sha256") != digest({
+                    k:v for k,v in unsigned_item.items() if k != "human_authorization"})
+                or human.get("record_sha256") != digest(unsigned_human)
+                or item.get("record_sha256") != digest(unsigned_item)):
+            raise ValueError("Candidate exclusion authorization, intent, or liability binding differs")
+        result[logical_id] = item
+    return result
+
+
 def teacher_records(root, inventory, manifest_path, envelope_path, authorization_path,
                     ledger_path, *, fixture=False):
     manifest, envelope, authorization, ledger = map(
@@ -141,6 +177,8 @@ def teacher_records(root, inventory, manifest_path, envelope_path, authorization
         raise ValueError("Teacher generation manifest is empty")
     identities, pairs, response_ids = set(), set(), set()
     records = ledger["records"]
+    candidate_exclusions = _validate_candidate_exclusions(
+        ledger, records, manifest, envelope)
     unresolved = ledger.get("unresolved_submissions", {})
     recovery_attempts = ledger.get("recovery_attempts", {})
     unresolved_reserve = 0
@@ -177,8 +215,10 @@ def teacher_records(root, inventory, manifest_path, envelope_path, authorization
         for record in records.values() if record.get("status") in {"ambiguous", "incident"})
     expected_spend = sum(record.get("cost_microusd", 0)
                          for record in [*records.values(), *ledger.get("counts", {}).values()])
-    if (live_liability != 0
-            or ledger.get("reserved_microusd", 0) != unresolved_reserve
+    exclusion_reserve = sum(item["reserved_liability_microusd"]
+                            for item in candidate_exclusions.values())
+    if (live_liability != exclusion_reserve
+            or ledger.get("reserved_microusd", 0) != unresolved_reserve + exclusion_reserve
             or (not fixture and ledger.get("spent_microusd") != expected_spend)):
         raise ValueError("Teacher ledger accounting includes unreviewed or unreserved outcomes")
     rows, rejected = [], Counter()
@@ -195,6 +235,9 @@ def teacher_records(root, inventory, manifest_path, envelope_path, authorization
         identities.add(logical)
         pairs.add((pid, slot))
         record = records.get(logical, {})
+        if logical in candidate_exclusions:
+            rejected["project_lead_exclusion"] += 1
+            continue
         if record.get("logical_id") != logical or record.get("status") not in {
             "completed", "incomplete", "failed", "refused"
         }:
@@ -222,7 +265,8 @@ def teacher_records(root, inventory, manifest_path, envelope_path, authorization
                                       record["replaces_unresolved_attempt_sha256"],
                                   "possible_duplicate_provider_processing": True}
                                  if record.get("attempt_id") else {})}})
-    if identities != set(records) or ledger.get("reserved_microusd") != unresolved_reserve:
+    if identities != set(records) or ledger.get("reserved_microusd") != (
+            unresolved_reserve + exclusion_reserve):
         raise ValueError("Teacher ledger request inventory or unsettled liability differs")
     return rows, rejected
 

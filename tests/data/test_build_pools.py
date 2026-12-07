@@ -100,3 +100,49 @@ def test_pool_builder_includes_only_terminal_replacement_for_unresolved_slot(tmp
     with pytest.raises(ValueError):
         pools.teacher_records(tmp_path, {"gsm8k_train_1":{"problem":"2+2?"}},
             *paths, fixture=True)
+
+
+def test_pool_excludes_project_lead_removed_candidate_but_preserves_reserved_intent(
+        tmp_path, monkeypatch):
+    from copy import deepcopy
+    import scripts.build_pools as pools
+    from tinymath.teacher.preparation import digest, SETTINGS
+
+    logical = "b" * 64
+    intent = {"logical_id":logical,"status":"ambiguous","attempt":1,
+              "reservation_microusd":402,"request_body":{"metadata":{"attempt":"1"}},
+              "error":"Remote end closed connection without response"}
+    row = {"problem_id":"gsm8k_train_1","candidate":0,"logical_id":logical,
+           "body":{**deepcopy(SETTINGS),"input":[]}}
+    manifest = {"split":"gsm8k_train","renderer_sha256":"b"*64,"requests":[row]}
+    envelope = {"source_commit":"a"*40}
+    base = {"logical_id":logical,"disposition":"excluded_from_final_pool",
+        "intent_sha256":digest(intent),"reserved_liability_microusd":402,
+        "manifest_sha256":digest(manifest),"envelope_sha256":digest(envelope)}
+    human = {"human":"rayyan","basis":"direct_project_lead_instruction",
+        "reference":"Rayyan instruction in Codex on 2026-12-07: exclude this unresolved candidate from the final pool; preserve its ledger and reserve.",
+        "subject_sha256":digest(base)}
+    human["record_sha256"] = digest(human)
+    exclusion = {**base,"human_authorization":human}
+    exclusion["record_sha256"] = digest(exclusion)
+    state = {"records":{logical:intent},"counts":{},"spent_microusd":0,
+        "reserved_microusd":402,"candidate_exclusions":{logical:exclusion}}
+    files = {"manifest.json":manifest,"envelope.json":envelope,
+             "authorization.json":{},"ledger.json":state}
+    monkeypatch.setattr(pools,"json_file",lambda path: files[path.name])
+    monkeypatch.setattr(pools,"renderer_binding",lambda root: "b"*64)
+    monkeypatch.setattr(pools,"candidate_id",lambda request: logical)
+    monkeypatch.setattr(pools,"build_messages",lambda *args,**kwargs: [])
+    paths = [tmp_path/name for name in files]
+
+    teacher_rows, rejected = pools.teacher_records(tmp_path,
+        {"gsm8k_train_1":{"problem":"2+2?"}}, *paths, fixture=True)
+    assert teacher_rows == []
+    assert rejected["project_lead_exclusion"] == 1
+    assert state["records"][logical] == intent
+    assert state["reserved_microusd"] == 402
+
+    exclusion["reserved_liability_microusd"] = 0
+    with pytest.raises(ValueError, match="Candidate exclusion authorization"):
+        pools.teacher_records(tmp_path, {"gsm8k_train_1":{"problem":"2+2?"}},
+                              *paths, fixture=True)
