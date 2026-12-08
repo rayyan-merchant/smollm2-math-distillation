@@ -1,0 +1,11 @@
+id: T3.13
+status: partial
+lead: rayyan
+by: rayyan
+started: '2026-12-08T02:37:10Z'
+updated: '2026-12-08T02:37:11Z'
+partial_note: Official raw Luna candidate pool built locally at data/pools/qwen3.
+  Verified 2,972 train-only rows, 306,949 pinned student completion tokens, exact
+  manifest hashes, and one authorized unresolved-candidate exclusion. H17q decontamination
+  review remains. Either active lead may inspect the report and exclusion evidence
+  and record review before freezing the pool.
