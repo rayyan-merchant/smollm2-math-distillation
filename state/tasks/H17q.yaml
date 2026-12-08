@@ -1,0 +1,11 @@
+id: H17q
+status: partial
+lead: rayyan
+by: rayyan
+started: '2026-12-08T02:45:06Z'
+updated: '2026-12-08T02:52:24Z'
+partial_note: Ran frozen D8 CPU scan on all 2,972 Luna candidate completions across
+  the five pinned held-out sets. Zero exact matches and zero automatic removals. Ten
+  word 8-gram pairs affect ten candidates, all excluded by default in the verified
+  2,962-row D8 export. Either lead can review the question-only sheet at data/decontam/h17q-luna-20261208-review-sheet.csv
+  and record decisions or document acceptance of conservative exclusion before freezing.
