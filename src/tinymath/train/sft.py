@@ -259,6 +259,8 @@ def main(argv=None, *, pilot=False):
                          help="Print the exact LAUNCH request without loading the pool or model")
     if pilot:
         parser.set_defaults(mode="pilot")
+        parser.add_argument("--validation-probe", type=Path,
+                            help="Pinned question-only validation probe for a remote pilot")
     else:
         parser.add_argument("--mode", choices=["train", "dry-run", "overfit"], default="train")
     parser.add_argument("--pool", type=Path)

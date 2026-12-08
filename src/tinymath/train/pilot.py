@@ -1,5 +1,6 @@
 """Metrics and an output-free validation probe for the V2 training pilot."""
 
+import hashlib
 import math
 import statistics
 import time
@@ -71,22 +72,50 @@ class PilotMeasurements:
         }
 
 
-def validation_probe(root, model, tokenizer, torch, *, check_time):
-    """Verify the locked validation file and generate without scoring or saving text."""
+def load_validation_sample(root, question_file=None):
+    """Load the fixed probe from the locked split or its pinned question-only export."""
     import json
-
-    from tinymath.eval.prompts import build_messages, render
 
     splits = Path(root) / "data/splits"
     source = splits / "gsm8k_val.jsonl"
-    manifest = json.loads((splits / "MANIFEST.json").read_bytes())
+    manifest_path = splits / "MANIFEST.json"
+    manifest = json.loads(manifest_path.read_bytes())
     entries = [entry for entry in manifest["files"] if entry["path"] == source.name]
-    if len(entries) != 1 or sha256_file(source) != entries[0]["sha256"]:
-        raise ValueError("validation split differs from the locked manifest")
-    rows = [(row["id"], row["question"]) for row in read_jsonl(source)]
-    if len(rows) != 500 or len({pid for pid, _ in rows}) != 500:
-        raise ValueError("expected 500 unique locked GSM8K validation IDs")
-    sample = sorted(rows)[:PROBE_QUESTIONS]
+    if len(entries) != 1:
+        raise ValueError("locked validation manifest entry missing or duplicated")
+    validation_sha = entries[0]["sha256"]
+    if question_file is None:
+        if sha256_file(source) != validation_sha:
+            raise ValueError("validation split differs from the locked manifest")
+        rows = [(row["id"], row["question"]) for row in read_jsonl(source)]
+        if len(rows) != 500 or len({pid for pid, _ in rows}) != 500:
+            raise ValueError("expected 500 unique locked GSM8K validation IDs")
+        return sorted(rows)[:PROBE_QUESTIONS], validation_sha
+
+    pin = json.loads((Path(root) / "configs/train/t42_validation_probe.json").read_bytes())
+    if (pin["split_manifest_sha256"] != sha256_file(manifest_path)
+            or pin["validation_split_sha256"] != validation_sha):
+        raise ValueError("question-only probe does not match the locked split")
+    payload = Path(question_file).read_bytes()
+    if hashlib.sha256(payload).hexdigest() != pin["questions_sha256"]:
+        raise ValueError("question-only probe hash differs")
+    rows = json.loads(payload)
+    if (not isinstance(rows, list) or len(rows) != PROBE_QUESTIONS
+            or any(not isinstance(row, dict) or set(row) != {"id", "question"}
+                   or any(not isinstance(value, str) or not value for value in row.values())
+                   for row in rows)):
+        raise ValueError("expected exactly 20 question-only validation records")
+    sample = [(row["id"], row["question"]) for row in rows]
+    ids = [pid for pid, _ in sample]
+    if ids != sorted(set(ids)) or config_hash({"ids": ids}) != pin["sample_ids_sha256"]:
+        raise ValueError("question-only validation sample IDs differ")
+    return sample, validation_sha
+
+
+def validation_probe(sample, validation_sha, model, tokenizer, torch, *, check_time):
+    """Generate on the verified sample without scoring or saving text."""
+    from tinymath.eval.prompts import build_messages, render
+
     device = next(model.parameters()).device
     model.eval()
     generated_lengths = []
@@ -108,5 +137,5 @@ def validation_probe(root, model, tokenizer, torch, *, check_time):
     check_time()
     return {"split": "gsm8k_val", "outputs": len(generated_lengths),
             "sample_ids_sha256": config_hash({"ids": [pid for pid, _ in sample]}),
-            "validation_split_sha256": entries[0]["sha256"],
+            "validation_split_sha256": validation_sha,
             "generated_tokens": sum(generated_lengths)}

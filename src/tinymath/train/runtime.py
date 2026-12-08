@@ -22,6 +22,7 @@ from tinymath.train.pilot import (
     PROBE_MAX_NEW_TOKENS,
     PROBE_QUESTIONS,
     PilotMeasurements,
+    load_validation_sample,
     validation_probe,
 )
 from tinymath.train.sft import (
@@ -69,8 +70,9 @@ def run_training(args, config, root):
         if args.config_id != "V2":
             raise ValueError("the training pilot uses the accepted V2 human pool")
         require_parent_readiness(root, "T4.2")
-        subprocess.run([sys.executable, str(root / "scripts/coord/handoff.py"),
-                        "verify", "HO-06"], cwd=root, check=True, timeout=120)
+        if args.validation_probe is None:
+            subprocess.run([sys.executable, str(root / "scripts/coord/handoff.py"),
+                            "verify", "HO-06"], cwd=root, check=True, timeout=120)
     else:
         require_readiness(root, args.config_id, acceptance=acceptance)
     validate_config(config)
@@ -142,12 +144,18 @@ def run_training(args, config, root):
             validation_probe_max_new_tokens=PROBE_MAX_NEW_TOKENS,
             split_manifest_sha256=sha256_file(root / "data/splits/MANIFEST.json"),
         )
+        if args.validation_probe is not None:
+            launch_request["validation_probe_pin_sha256"] = sha256_file(
+                root / "configs/train/t42_validation_probe.json"
+            )
     if not acceptance and not re.fullmatch(r"[a-f0-9]{64}", args.manifest_sha256 or ""):
         raise ValueError("explicit frozen pool manifest hash required")
     if request_only:
         print(json.dumps(launch_request, sort_keys=True, indent=2, allow_nan=False))
         return launch_request
     validate_launch_file(args.authorization, args.authorization_sha256, launch_request, root=root)
+    if pilot:
+        sample, validation_sha = load_validation_sample(root, args.validation_probe)
     pins = load_yaml(root / "configs/revisions.yaml")
     student = pins["models"]["student"]
     if student["id"] != "HuggingFaceTB/SmolLM2-360M-Instruct":
@@ -378,7 +386,8 @@ def run_training(args, config, root):
             if time.monotonic() - started > args.max_wall_seconds:
                 raise TimeoutError("authorized pilot worker bound exceeded")
 
-        probe = validation_probe(root, trainer.model, tokenizer, torch, check_time=check_time)
+        probe = validation_probe(sample, validation_sha, trainer.model, tokenizer, torch,
+                                 check_time=check_time)
         wall = time.monotonic() - started
         report = {
             **metadata, **summary,

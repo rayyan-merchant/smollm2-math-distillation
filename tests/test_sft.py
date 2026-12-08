@@ -843,3 +843,43 @@ def test_independent_pilot_authorization_is_bound_to_single_lead_and_request(tmp
         assert validate_launch(authorization, request, root=tmp_path) == subject
         with pytest.raises(PermissionError):
             validate_launch(authorization, {**request, "pilot_optimizer_steps": 201}, root=tmp_path)
+
+def test_question_only_validation_probe_matches_locked_sample_without_full_split(tmp_path):
+    from tinymath.train.pilot import load_validation_sample
+    from tinymath.utils.config import config_hash
+
+    splits = tmp_path / "data/splits"
+    splits.mkdir(parents=True)
+    configs = tmp_path / "configs/train"
+    configs.mkdir(parents=True)
+    full = splits / "gsm8k_val.jsonl"
+    rows = [{"id": f"val-{i:03d}", "question": f"Problem {i}", "answer": "gold"}
+            for i in reversed(range(500))]
+    full.write_bytes("".join(json.dumps(row) + "\n" for row in rows).encode())
+    source_sha = hashlib.sha256(full.read_bytes()).hexdigest()
+    manifest = splits / "MANIFEST.json"
+    manifest.write_text(json.dumps({"files": [{"path": full.name, "sha256": source_sha}]}),
+                        encoding="utf-8")
+    expected, _ = load_validation_sample(tmp_path)
+    questions = [{"id": pid, "question": question} for pid, question in expected]
+    probe = tmp_path / "validation_probe.json"
+    probe.write_text(json.dumps(questions), encoding="utf-8")
+    pin = {
+        "split_manifest_sha256": hashlib.sha256(manifest.read_bytes()).hexdigest(),
+        "validation_split_sha256": source_sha,
+        "sample_ids_sha256": config_hash({"ids": [pid for pid, _ in expected]}),
+        "questions_sha256": hashlib.sha256(probe.read_bytes()).hexdigest(),
+    }
+    pin_path = configs / "t42_validation_probe.json"
+    pin_path.write_text(json.dumps(pin), encoding="utf-8")
+    full.unlink()
+    assert load_validation_sample(tmp_path, probe) == (expected, source_sha)
+
+    questions[0]["answer"] = "leaked"
+    probe.write_text(json.dumps(questions), encoding="utf-8")
+    with pytest.raises(ValueError, match="probe hash differs"):
+        load_validation_sample(tmp_path, probe)
+    pin["questions_sha256"] = hashlib.sha256(probe.read_bytes()).hexdigest()
+    pin_path.write_text(json.dumps(pin), encoding="utf-8")
+    with pytest.raises(ValueError, match="question-only validation records"):
+        load_validation_sample(tmp_path, probe)
