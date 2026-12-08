@@ -1,0 +1,11 @@
+id: T3.11
+status: partial
+lead: rayyan
+by: rayyan
+started: '2026-12-08T05:42:39Z'
+updated: '2026-12-08T05:42:40Z'
+partial_note: 'Built and verified the private V2 human candidate: 6,815 train-only
+  rows and 674,081 completion tokens. All 105 pinned excluded IDs are absent. The
+  40 approved validation decisions remain in force and no candidate carries any of
+  the 104 unresolved test flags. Manifest 0eb37da619a2fe0ffa6a6c1f7c1badab83b8b42e01215c180767dfb121e80a51.
+  H17h still requires the lead to record its disposition before freeze and HO-12.'
