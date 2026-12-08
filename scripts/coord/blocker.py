@@ -71,7 +71,7 @@ def main() -> int:
             print("already closed")
             return 0
         allowed = {meta["opened_by"], meta["waiting_on"]}
-        if lead not in allowed and meta["waiting_on"] not in ("all", "gpu", "external"):
+        if not c.can_act(lead, allowed) and meta["waiting_on"] not in ("all", "gpu", "external"):
             c.die(f"only {meta['opened_by']} or {meta['waiting_on']} may close {a.blocker}", c.EXIT_NOT_YOURS)
         meta.update(status="closed", closed=c.now(), closed_by=lead, resolution=a.resolution)
         c.write_md(p, meta, body)

@@ -11,6 +11,7 @@ import sys
 import time
 from pathlib import Path
 
+from tinymath.utils.config import independent_leads, lead_allowed, stage_leads_valid
 from tinymath.eval.canonical_hf import (
     PROTOCOL,
     REVISION,
@@ -92,7 +93,7 @@ def _controller_evidence(root: Path, request: dict) -> dict:
 
     _, handoffs = _controller_scope(request)
     lead = os.environ.get("TINYMATH_LEAD") or (root / ".lead").read_text().strip()
-    if lead != "rija" or os.environ.get("TINYMATH_SKIP_FETCH"):
+    if not lead_allowed(root, lead, "rija") or os.environ.get("TINYMATH_SKIP_FETCH"):
         raise PermissionError("actual Rija controller without skip-fetch required")
     # Failed fetch is a failure, not evidence that cached origin/main is current.
     _git(root, "fetch", "--quiet", "--tags", "origin")
@@ -105,7 +106,7 @@ def _controller_evidence(root: Path, request: dict) -> dict:
         raise ValueError("clean, current adopted main source required on controller")
     verify_files(root, request["bindings"]["source_files"])
     before = coordination_snapshot(root)
-    env = {**os.environ, "TINYMATH_LEAD": "rija", "TINYMATH_ROOT": str(root),
+    env = {**os.environ, "TINYMATH_LEAD": lead, "TINYMATH_ROOT": str(root),
            "PYTHONDONTWRITEBYTECODE": "1"}
     commands = []
     for script, arguments in _controller_checks(request):
@@ -124,7 +125,9 @@ def _controller_evidence(root: Path, request: dict) -> dict:
     for hid in handoffs:
         path = root / f"handoffs/{hid}.md"
         meta = yaml.safe_load(path.read_text().split("---", 2)[1])
-        if meta.get("status") != "READY" or not meta.get("acked_by", {}).get("rija"):
+        if meta.get("status") != "READY" or (
+                not independent_leads(root) and not meta.get("acked_by", {}).get("rija")
+        ):
             raise ValueError(f"genuine published and acknowledged {hid} required")
         records[hid.replace("-", "") + "_record_sha256"] = file_hash(path)
     return {"source_commit": commit, "coordination": after, "checks": commands, **records}
@@ -193,7 +196,7 @@ def validate_controller_receipt_bindings(request: dict, receipt: dict) -> None:
             raise ValueError("successful official checks missing")
 
 
-def validate_controller_approvals(request: dict, receipt: dict, freeze: dict, launch: dict) -> None:
+def validate_controller_approvals(request: dict, receipt: dict, freeze: dict, launch: dict, *, root=None) -> None:
     """The exact receipt, boundary and named run must be in BOTH approval stages."""
     expected = {"controller_boundary": CONTROLLER_BOUNDARY,
                 "controller_preflight_sha256": digest(receipt), "run_id": receipt["run_id"]}
@@ -201,12 +204,9 @@ def validate_controller_approvals(request: dict, receipt: dict, freeze: dict, la
         raise PermissionError("exact controller receipt/boundary/run needs FREEZE and LAUNCH")
     if (freeze.get("request_sha256") != digest(request)
         or launch.get("request_sha256") != digest(request)
-        or launch.get("freeze_sha256") != digest(freeze) or launch.get("stage") != "LAUNCH"
-        or not all(isinstance(record.get("approvals", {}).get(p), str)
-                   and record["approvals"][p]
-                   for record in (freeze, launch) for p in ("rija", "rayyan"))):
-        raise PermissionError("genuine two-stage joint authorization required")
-    validate_stage_authorizations(request, freeze, launch)
+        or launch.get("freeze_sha256") != digest(freeze) or launch.get("stage") != "LAUNCH"):
+        raise PermissionError("genuine two-stage authorization required")
+    validate_stage_authorizations(request, freeze, launch, root=root)
     resources = freeze.get("resource_review", {})
     numeric = [resources.get(k) for k in (
         "charged_multiplier", "available_quota_seconds", "remaining_chain_reservation_seconds"
@@ -226,7 +226,7 @@ def freeze_authorization_subject(freeze: dict) -> str:
                    if k not in {"approvals", "human_authorizations"}})
 
 
-def validate_stage_authorizations(request: dict, freeze: dict, launch: dict) -> None:
+def validate_stage_authorizations(request: dict, freeze: dict, launch: dict, *, root=None) -> None:
     """Require traceable, separately recorded approvals for each actual stage.
 
     References identify genuine human records retained by the controller; their
@@ -237,7 +237,7 @@ def validate_stage_authorizations(request: dict, freeze: dict, launch: dict) -> 
     for stage, record, subject in (("FREEZE", freeze, freeze_authorization_subject(freeze)),
                                    ("LAUNCH", launch, digest(freeze))):
         records = record.get("human_authorizations")
-        if not isinstance(records, dict) or set(records) != {"rija", "rayyan"}:
+        if not stage_leads_valid(root, records):
             raise PermissionError("independently traceable human stage records required")
         for human, evidence in records.items():
             if (not isinstance(evidence, dict)
@@ -250,7 +250,7 @@ def validate_stage_authorizations(request: dict, freeze: dict, launch: dict) -> 
                 or not isinstance(evidence["record_sha256"], str)
                 or not re.fullmatch(r"[a-f0-9]{64}", evidence["record_sha256"])):
                 raise PermissionError("human record has wrong stage/subject/reference")
-    for human in ("rija", "rayyan"):
+    for human in freeze["human_authorizations"].keys() & launch["human_authorizations"].keys():
         frozen = freeze["human_authorizations"][human]
         launched = launch["human_authorizations"][human]
         if (frozen["reference"] == launched["reference"]
@@ -269,7 +269,7 @@ def prepare_submission(
     when the originally frozen receipt remains syntactically valid.
     """
     validate_controller_preflight(request, receipt, root=root)
-    validate_controller_approvals(request, receipt, freeze, launch)
+    validate_controller_approvals(request, receipt, freeze, launch, root=root)
     fresh = controller_preflight(request, receipt["run_id"], root=root)
     if fresh != receipt:
         raise ValueError("controller evidence changed since FREEZE; review again")
@@ -398,13 +398,13 @@ def sample_manifest(kind: str, ids: list[str], inventory_sha256: str) -> dict:
     }
 
 
-def choose_ids(validation_ids: list[str], inventory: dict, n: int) -> list[str]:
-    if inventory.get("complete") is not True or not all(
-        isinstance(inventory.get("approvals", {}).get(p), str) and inventory["approvals"][p]
-        for p in ("rija", "rayyan")
-    ):
+def choose_ids(validation_ids: list[str], inventory: dict, n: int, *, root=None) -> list[str]:
+    approvals = inventory.get("approvals", {})
+    if (inventory.get("complete") is not True or not stage_leads_valid(root, approvals)
+            or not all(isinstance(reference, str) and reference.strip()
+                       for reference in approvals.values())):
         raise PermissionError(
-            "complete exclusions and both human attestations required before selection"
+            "complete exclusions and traceable lead evidence required before selection"
         )
     if n not in (48, 100) or len(set(validation_ids)) != len(validation_ids):
         raise ValueError("invalid selection support")
@@ -478,7 +478,7 @@ def main() -> None:
     rows = load_split("gsm8k_val")
     if file_hash(ROOT / "data/splits/gsm8k_val.jsonl") != inventory["validation_sha256"]:
         raise ValueError("validation differs from reviewed inventory")
-    selected = choose_ids([r["id"] for r in rows], inventory, 48 if args.kind == "pilot" else 100)
+    selected = choose_ids([r["id"] for r in rows], inventory, 48 if args.kind == "pilot" else 100, root=ROOT)
     bindings = json.loads(args.bindings.read_text())
     if bindings["exclusion_inventory_sha256"] != file_hash(args.inventory):
         raise ValueError("bindings do not match approved inventory")

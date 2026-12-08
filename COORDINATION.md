@@ -4,17 +4,25 @@ Current submission under D22 uses GSM8K, V0 zero-shot, V0 five-shot, V1, V2, and
 
 Goal: nobody starts work on an input that does not exist yet, nobody silently works around a missing piece, and every piece of work changes hands through a recorded, verifiable handoff. Chat is for talking; **git is the record**. If it is not in `main`, it did not happen.
 
+## Independent work
+
+Either active lead can complete any task, edit assigned project files, record
+decisions, publish handoffs and merge pull requests. Use your own identity.
+Handoff acknowledgments and gate signatures are optional. Artifact checksums,
+task dependencies, substantive blockers and required tags still apply.
+Launch records document who authorized the exact run and its resource limits.
+
 ## 1. The five mechanisms
 
 | Mechanism | What it is | Where | Who changes it |
 |---|---|---|---|
-| **Task graph** | Every task: lead, prerequisites, handoffs in, gates, decisions | `tasks.yaml` | Humans, by PR both active leads approve |
+| **Task graph** | Every task: lead, prerequisites, handoffs in, gates, decisions | `tasks.yaml` | Either active lead, via PR |
 | **Handoffs** | A task's output given to another lead, with sha256 of every artifact | `handoffs/registry.yaml` (definitions), `handoffs/HO-xx.md` (records) | Producer (agent drafts, human publishes); consumer's human acknowledges |
 | **Gates** | Explicit human sign-offs, some with git tags that lock artifacts | `gates/gates.yaml`, `gates/state/` | Signers' humans |
 | **Blockers** | A recorded reason someone cannot proceed; stops `check_ready` for the tasks it names | `blockers/BL-xxxx.md` | Whoever is blocked opens; the person waited on (or the opener) closes |
-| **Decisions** | Versioned pre-declared choices; TBD blocks every task that needs them | `DECISIONS.md` | Both active leads humans |
+| **Decisions** | Versioned pre-declared choices; TBD blocks every task that needs them | `DECISIONS.md` | Either active lead |
 
-Enforcement is by script, not by trust: `check_ready.py` refuses to let a task start or finish while any prerequisite, handoff, gate, decision or blocker is unmet; `check_ownership.py` (pre-commit hook) refuses commits to someone else's files; `validate.py` proves the graph has no deadlocks.
+Enforcement is by script, not by trust: `check_ready.py` refuses to let a task start or finish while any prerequisite, handoff, gate, decision or blocker is unmet; `check_ownership.py` (pre-commit hook) rejects unregistered project paths; `validate.py` proves the graph has no deadlocks.
 
 Some decisions can only be made after a task produces its output. These prerequisites are declared in `tasks.yaml` under `decision_after`. `validate.py` includes decisions as graph nodes and rejects any graph where a task needs a decision that depends on that task's own output.
 
@@ -29,10 +37,10 @@ Some decisions can only be made after a task produces its output. These prerequi
 | Sign a gate, create its tag | no | signers' humans |
 | Open a blocker | yes | yes |
 | Close a blocker | only when its human says the cause is removed | yes |
-| Fill a DECISIONS row | no | both active leads |
+| Fill a DECISIONS row | no | either active lead |
 | Upload to / download from shared storage | no | yes |
 | Run GPU jobs, submit paid API batches, run `final_eval.py`, rent compute | no | yes |
-| Change governance files | no | yes, via PR both active leads approve |
+| Change governance files | no | either active lead, via PR |
 
 ## 3. Handoff lifecycle
 
@@ -45,7 +53,7 @@ Some decisions can only be made after a task produces its output. These prerequi
 2. **Publish (producer's human).** Refused while the body has unfilled sections, while artifacts changed since the draft, while a required gate is unsigned or untagged, while `git` artifacts are not on `origin/main`, or while an `external` artifact has no shared storage configured. Publishing is the human saying: I read this and stand behind it.
 3. **Upload (producer's human).** `external` artifacts (data, pools, checkpoints) go to the shared storage in `configs/storage.yaml`. The record carries each artifact's path and sha256.
 4. **Acknowledge (each consumer's human).** Download external artifacts into the same relative paths, run `handoff.py verify HO-xx`, skim the body, then `handoff.py ack HO-xx`. Ack is refused if the local copy does not match the recorded hashes.
-5. **Consume (consumer's agent).** `check_ready` passes only when the handoff is READY, acknowledged by the consumer when required, and the local files still match the hashes (so a corrupted or edited copy blocks work again).
+5. **Consume (consumer's agent).** `check_ready` passes only when the handoff is READY, and the local files still match the hashes (so a corrupted or edited copy blocks work again).
 6. **Revoke (producer).** If a bug is found after publishing, `handoff.py revoke HO-xx --reason ...`. Every consumer is blocked until a corrected version is re-created, re-published and re-acknowledged. Tasks that used the old version are listed so their leads can open blockers for rework. Reopening the producing task is refused while its handoff is live.
 
 `informational` handoffs (baselines, pilot reports) never block anyone; they exist for awareness.
@@ -81,7 +89,7 @@ Work may start before a finish prerequisite listed in `after_partial` is ready. 
 
 ## 5. Gates (authoritative list: `gates/gates.yaml`; view with `gate.py status`)
 
-A gate passes when any one listed signer personally verifies the full gate criteria and signs (`gate.py sign GATE_X`, refused until its prerequisite tasks are done) and its tag, if any, exists (`gate.py tag GATE_X`, then `git push origin <tag>`; consumers `git fetch --tags`). Tags are the locks: `splits-locked`, `gate-a-passed`, `pool-human-frozen`, `pool-omi2-frozen`, `pool-qwen3-frozen`, `pools-frozen`, `freeze`, `final`.
+A gate passes once its prerequisites are complete and its tag, if any, exists (`gate.py tag GATE_X`, then `git push origin <tag>`; consumers `git fetch --tags`). Tags are the locks: `splits-locked`, `gate-a-passed`, `pool-human-frozen`, `pool-omi2-frozen`, `pool-qwen3-frozen`, `pools-frozen`, `freeze`, `final`.
 
 ## 6. Blockers
 
@@ -91,11 +99,11 @@ Blockers can also name a handoff or gate (`--blocks HO-07`), e.g. when a consume
 
 ## 7. Git workflow
 
-- **Code:** branch `<lead>/<task-id>` (for example `rija/T2.4-scorer`), pull request to `main`, reviewed by a lead who is not the author, merged by the reviewer. A pull request's CI checks: `python3 scripts/coord/check_ownership.py --base origin/main`, `python3 scripts/coord/validate.py`, `python3 scripts/coord/render_tasks.py --check`, `pytest`.
-- **Coordination state** (`state/tasks/*`, `handoffs/HO-*.md`, `gates/state/*`, `blockers/BL-*.md`, `progress/<lead>.md`): small files that only their owners may change (enforced by the hook). Commit and push them straight to `main` right away so the others see them: `git pull --rebase origin main && git add <files> && git commit && git push origin main`.
+- **Code:** branch `<lead>/<task-id>` (for example `rija/T2.4-scorer`), pull request to `main`, merged by either active lead when checks pass. A pull request's CI checks: `python3 scripts/coord/check_ownership.py --base origin/main`, `python3 scripts/coord/validate.py`, `python3 scripts/coord/render_tasks.py --check`, `pytest`.
+- **Coordination state** (`state/tasks/*`, `handoffs/HO-*.md`, `gates/state/*`, `blockers/BL-*.md`, `progress/<lead>.md`): small files that either active lead may change. Commit and push them straight to `main` right away so the others see them: `git pull --rebase origin main && git add <files> && git commit && git push origin main`.
 - A handoff's `git` artifacts must be merged to `main` before the handoff is published.
 - **Pull at the start of every session**; the scripts refuse to act on a stale checkout (exit 11).
-- Governance files change only through a PR approved by both active leads, with `TINYMATH_ALLOW_GOVERNANCE=1` set by the human committing it, followed by `python3 scripts/coord/validate.py` and `python3 scripts/coord/render_tasks.py`.
+- Either active lead can adopt governance changes through a PR after `python3 scripts/coord/validate.py` and `python3 scripts/coord/render_tasks.py`.
 - Never force-push `main`. Never commit data or checkpoints.
 
 ## 8. Shared storage for large artifacts

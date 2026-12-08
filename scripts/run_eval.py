@@ -69,7 +69,7 @@ def main():
             return 0
         if os.environ.get("TINYMATH_SKIP_FETCH"):
             raise PermissionError("Normal coordination freshness is required")
-        validate_launch_file(args.authorization, args.authorization_sha256, request)
+        validate_launch_file(args.authorization, args.authorization_sha256, request, root=ROOT)
         ready = subprocess.run(
             [sys.executable, str(ROOT / "scripts/coord/check_ready.py"), "T2.5"], cwd=ROOT,
             check=False,

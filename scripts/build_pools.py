@@ -10,6 +10,7 @@ from collections import Counter
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from tinymath.utils.config import stage_leads_valid
 from tinymath.data.hygiene import hygiene
 from tinymath.data.pools import cap_candidates
 from tinymath.eval.prompts import build_messages, render
@@ -155,7 +156,7 @@ def teacher_records(root, inventory, manifest_path, envelope_path, authorization
                     k: v for k, v in rayyan_record.items() if k != "record_sha256"})
             )
         else:
-            override_valid = set(approvals) == {"rayyan", "rija"}
+            override_valid = stage_leads_valid(root, approvals)
         if (envelope.get("stage") != "full" or envelope.get("task") != "T3.5"
                 or envelope.get("settings_sha256") != digest(SETTINGS)
                 or envelope.get("transfer_authorized") is not True

@@ -98,6 +98,16 @@ def fill_body(repo, hid):
         "(test output, counts, Gate reports; fill in. Do not publish without evidence.)", "tests ok").replace("(none / list)", "none"))
 
 
+@pytest.mark.parametrize("lead", ["rayyan", "rija"])
+def test_independent_lead_can_close_another_leads_task(tmp_path, lead):
+    repo = make_repo(tmp_path, own={**FIX_OWN, "independent_leads": True})
+    assert run(repo, lead, "task.py", "start", "A1")[0] == 0
+    assert run(repo, lead, "task.py", "done", "A1", "--evidence", "Fixture verified")[0] == 0
+    state = yaml.safe_load((repo / "state/tasks/A1.yaml").read_text())
+    assert state["status"] == "done"
+    assert state["by"] == lead
+
+
 @pytest.fixture()
 def repo(tmp_path):
     return make_repo(tmp_path)
