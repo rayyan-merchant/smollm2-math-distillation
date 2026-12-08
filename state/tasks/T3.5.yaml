@@ -1,15 +1,21 @@
 id: T3.5
-status: partial
+status: done
 lead: rayyan
 by: rayyan
 started: '2026-11-30T22:53:22Z'
-updated: '2026-12-06T05:31:56Z'
+updated: '2026-12-08T02:33:12Z'
 partial_note: Pilot and export are complete; D7 and D18 are adopted and Gate C passed.
-  HO-11 and refreshed HO-01 are published. Rija's HO-01 acknowledgement remains
-  outstanding and BL-0022 remains open. Rayyan's 2026-12-06 project-lead authorization
-  waives that acknowledgement only as a prerequisite for the exact T3.5 full run;
-  see docs/t35_project_lead_override_20261206.md. Exact source-bound envelope,
-  launch record, readiness and executable checks remain required.
+  HO-11 and refreshed HO-01 are published. Rija's HO-01 acknowledgement remains outstanding
+  and BL-0022 remains open. Rayyan's 2026-12-06 project-lead authorization waives
+  that acknowledgement only as a prerequisite for the exact T3.5 full run; see docs/t35_project_lead_override_20261206.md.
+  Exact source-bound envelope, launch record, readiness and executable checks remain
+  required.
 reopened_reason: Update the T3.5 partial note and teacher pilot report to reflect
   D7/D18 adoption and passed Gate C. The 2026-12-06 project-lead override is narrowly
   scoped to the current full run and does not record another lead's acknowledgement.
+evidence: Full manifest accounted for all 4,000 slots. 500 pilot responses reused
+  and 3,499 new responses completed. Rayyan authorized exclusion of the one unresolved
+  slot from the pool, with its intent and reserve preserved. All 2,000 count receipts
+  verified. The original timeout replacement completed. PR 84 implements the verified
+  exclusion.
+finished: '2026-12-08T02:33:12Z'
