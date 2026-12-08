@@ -75,7 +75,8 @@ def run_training(args, config, root):
                             "verify", "HO-06"], cwd=root, check=True, timeout=120)
     else:
         require_readiness(root, args.config_id, acceptance=acceptance)
-    validate_config(config)
+    study = getattr(args, "five_epoch_study", False)
+    validate_config(config, epoch_study=study)
     request_only = getattr(args, "request_only", False)
     if not request_only and (
         os.environ.get("CUDA_VISIBLE_DEVICES") != "0" or os.environ.get("WORLD_SIZE", "1") != "1"
@@ -87,7 +88,7 @@ def run_training(args, config, root):
         or not args.run_id
         or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,199}", args.run_id)
         or type(args.max_wall_seconds) is not int
-        or not 0 < args.max_wall_seconds <= 3600
+        or not 0 < args.max_wall_seconds <= (5700 if study else 3600)
     ):
         raise ValueError("explicit snapshot, output, safe run ID and bounded time required")
     out = Path(args.output).resolve()
@@ -109,7 +110,7 @@ def run_training(args, config, root):
         raise PermissionError("reviewed resource-plan hash required before real inputs")
     # Reject unadopted LR/seed/batch settings before snapshot or model I/O.
     training_kwargs(config, lr=args.lr, micro_batch=args.micro_batch, seed=args.seed,
-                    bf16_supported=False, output_dir=args.output)
+                    bf16_supported=False, output_dir=args.output, epoch_study=study)
 
     def git(*values):
         return subprocess.check_output(["git", *values], cwd=root, text=True).strip()
@@ -121,7 +122,7 @@ def run_training(args, config, root):
     if pilot and pilot_report.exists():
         raise FileExistsError("a training pilot report already exists")
     launch_request = {
-        "scope": "production-training",
+        "scope": "five-epoch-study" if study else "production-training",
         "task": "T4.2" if pilot else "T4.1" if acceptance else f"T4.5-{args.config_id}",
         "mode": args.mode, "run_id": args.run_id, "config_id": args.config_id,
         "source_commit": commit, "config_sha256": config_hash(config),
@@ -215,7 +216,10 @@ def run_training(args, config, root):
         seed=args.seed,
         bf16_supported=bf16,
         output_dir=out,
+        epoch_study=study,
     )
+    if study:
+        kwargs["save_only_model"] = True
     if acceptance:
         kwargs.update(
             max_steps=20 if args.mode == "dry-run" else args.overfit_steps,
@@ -283,7 +287,7 @@ def run_training(args, config, root):
         for row in rows
     ]
     metadata = {
-        "scope": "synthetic-acceptance" if acceptance else "production-training",
+        "scope": "synthetic-acceptance" if acceptance else launch_request["scope"],
         "mode": args.mode,
         "config_id": args.config_id,
         "run_id": args.run_id,

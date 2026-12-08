@@ -28,9 +28,10 @@ DEFAULTS = {
 }
 
 
-def validate_config(config):
-    """D6's approved default only; extensions require a reviewed code/config change."""
-    if config_hash(config) != config_hash(DEFAULTS):
+def validate_config(config, *, epoch_study=False):
+    """Verify the fixed production configuration or the explicit five-epoch study."""
+    expected = {**DEFAULTS, "epochs": 5} if epoch_study else DEFAULTS
+    if config_hash(config) != config_hash(expected):
         raise ValueError("training config differs from approved D6 defaults")
     return config
 
@@ -104,8 +105,9 @@ def collate_examples(examples, *, pad_token_id):
     return batch
 
 
-def training_kwargs(config, *, lr, micro_batch, seed, bf16_supported, output_dir):
-    validate_config(config)
+def training_kwargs(config, *, lr, micro_batch, seed, bf16_supported, output_dir,
+                    epoch_study=False):
+    validate_config(config, epoch_study=epoch_study)
     if (
         type(lr) not in (int, float)
         or lr not in config["learning_rates"]
@@ -262,6 +264,7 @@ def main(argv=None, *, pilot=False):
         parser.add_argument("--validation-probe", type=Path,
                             help="Pinned question-only validation probe for a remote pilot")
     else:
+        parser.add_argument("--five-epoch-study", action="store_true")
         parser.add_argument("--mode", choices=["train", "dry-run", "overfit"], default="train")
     parser.add_argument("--pool", type=Path)
     parser.add_argument("--manifest", type=Path)
@@ -291,7 +294,14 @@ def main(argv=None, *, pilot=False):
         if args.check_only:
             print("READY: production/acceptance prerequisites passed; no model loaded")
             return 0
-        config = validate_config(load_yaml(args.config))
+        study = getattr(args, "five_epoch_study", False)
+        if study and (args.mode != "train" or args.config_id not in ("V2", "V3b")):
+            raise ValueError("five-epoch study requires V2 or V3b training")
+        config = load_yaml(args.config)
+        if study:
+            validate_config(config)
+            config = {**config, "epochs": 5}
+        validate_config(config, epoch_study=study)
         from tinymath.train.runtime import run_training
 
         run_training(args, config, ROOT)
