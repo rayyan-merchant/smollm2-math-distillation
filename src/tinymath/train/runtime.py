@@ -110,7 +110,7 @@ def run_training(args, config, root):
         "near_zero_loss": args.near_zero_loss if args.mode == "overfit" else None,
         "resource_plan_sha256": args.resource_plan_sha256,
     }
-    validate_launch_file(args.authorization, args.authorization_sha256, launch_request)
+    validate_launch_file(args.authorization, args.authorization_sha256, launch_request, root=root)
     pins = load_yaml(root / "configs/revisions.yaml")
     student = pins["models"]["student"]
     if student["id"] != "HuggingFaceTB/SmolLM2-360M-Instruct":

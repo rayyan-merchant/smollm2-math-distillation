@@ -14,6 +14,7 @@ import sys
 from contextlib import contextmanager
 from pathlib import Path
 
+from tinymath.utils.config import stage_leads_valid
 from tinymath.train.sft import DEFAULTS, VARIANTS
 from tinymath.utils.config import config_hash
 from tinymath.utils.io import atomic_write_text, sha256_file
@@ -232,15 +233,15 @@ def require_parent_readiness(root, task, *, runner=None):
             raise PermissionError((completed.stdout + completed.stderr).strip())
 
 
-def validate_launch(authorization, request):
+def validate_launch(authorization, request, *, root=None):
     """Bind separate genuine human launch records; this code creates no approval."""
     subject = config_hash(request)
     if (not isinstance(authorization, dict) or authorization.get("stage") != "LAUNCH"
             or authorization.get("request_sha256") != subject):
         raise PermissionError("separate exact stage LAUNCH authorization required")
     records = authorization.get("human_authorizations", {})
-    if set(records) != {"rayyan", "rija"}:
-        raise PermissionError("both genuine lead authorization records required")
+    if not stage_leads_valid(root, records):
+        raise PermissionError("valid lead LAUNCH record required")
     for human, record in records.items():
         if (record.get("human") != human or record.get("stage") != "LAUNCH"
                 or record.get("subject_sha256") != subject or not record.get("reference")
@@ -249,7 +250,7 @@ def validate_launch(authorization, request):
     return subject
 
 
-def validate_launch_file(path, expected_sha256, request):
+def validate_launch_file(path, expected_sha256, request, *, root=None):
     if (path is None or not isinstance(expected_sha256, str)
             or not re.fullmatch(r"[a-f0-9]{64}", expected_sha256)):
         raise PermissionError("separate hashed LAUNCH file is required before real inputs")
@@ -257,7 +258,7 @@ def validate_launch_file(path, expected_sha256, request):
     if sha256_file(path) != expected_sha256:
         raise PermissionError("LAUNCH file hash differs")
     value = json.loads(path.read_text())
-    validate_launch(value, request)
+    validate_launch(value, request, root=root)
     return expected_sha256
 
 
@@ -304,7 +305,7 @@ def execute_stage(root, task, request, authorization, operation, *, runner=None)
     ).strip()
     if dirty or request["source_commit"] != source:
         raise PermissionError("clean source must match the approved stage request")
-    validate_launch(authorization, request)
+    validate_launch(authorization, request, root=root)
     return operation()
 
 

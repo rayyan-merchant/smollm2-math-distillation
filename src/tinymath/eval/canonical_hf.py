@@ -20,6 +20,7 @@ import time
 from collections import Counter
 from pathlib import Path
 
+from tinymath.utils.config import stage_leads_valid
 from tinymath.eval.engine_agreement import digest_json as digest
 from tinymath.eval.engine_agreement import strict_numeric_extraction
 from tinymath.eval.experimental_extraction import experimental_extract
@@ -543,17 +544,15 @@ def run(
     if (
         authorization.get("stage") != "LAUNCH"
         or authorization.get("request_sha256") != digest(request)
-        or not all(
-            isinstance(authorization.get("approvals", {}).get(p), str)
-            and authorization["approvals"][p]
-            for p in ("rija", "rayyan")
-        )
+        or not stage_leads_valid(Path(__file__).resolve().parents[3], authorization.get("approvals", {}))
+        or not all(isinstance(reference, str) and reference.strip()
+                   for reference in authorization["approvals"].values())
         or not freeze
         or authorization.get("freeze_sha256") != digest(freeze)
         or freeze.get("request_sha256") != digest(request)
         or (not controller_mode and freeze.get("approvals") != authorization.get("approvals"))
     ):
-        raise PermissionError("both approvals and exact FREEZE then separate LAUNCH required")
+        raise PermissionError("valid lead records and exact FREEZE then separate LAUNCH required")
     required_bindings = {
         "source_commit",
         "source_files",

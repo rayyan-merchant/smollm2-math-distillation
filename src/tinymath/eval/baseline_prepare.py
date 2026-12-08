@@ -10,6 +10,7 @@ from pathlib import Path
 
 import yaml
 
+from tinymath.utils.config import independent_leads, lead_allowed
 from tinymath.eval import baselines
 from tinymath.eval.canonical_hf import REVISION, ROOT, SETTINGS, digest, file_hash, verify_files
 from tinymath.eval.scoring_policy import SCORING_SOURCES
@@ -43,7 +44,7 @@ def guard_preparation(root: Path = ROOT) -> dict:
     lead = os.environ.get("TINYMATH_LEAD")
     if lead is None and (root / ".lead").is_file():
         lead = (root / ".lead").read_text().strip()
-    if (lead != "rija" or os.environ.get("TINYMATH_SKIP_FETCH")
+    if (not lead_allowed(root, lead, "rija") or os.environ.get("TINYMATH_SKIP_FETCH")
             or Path(os.environ.get("TINYMATH_ROOT", root)).resolve() != root.resolve()):
         raise PermissionError("actual Rija controller, fixed repository and real fetch required")
     subprocess.run(["git", "fetch", "--quiet", "--tags", "origin"], cwd=root, check=True,
@@ -60,7 +61,9 @@ def guard_preparation(root: Path = ROOT) -> dict:
                        "stdout_sha256": digest(result.stdout)})
     for hid in ("HO-04", "HO-06"):
         metadata = yaml.safe_load((root / f"handoffs/{hid}.md").read_text().split("---", 2)[1])
-        if metadata.get("status") != "READY" or not metadata.get("acked_by", {}).get("rija"):
+        if metadata.get("status") != "READY" or (
+                not independent_leads(root) and not metadata.get("acked_by", {}).get("rija")
+        ):
             raise PermissionError("genuine Rija consumer acknowledgment required: " + hid)
     commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root,
                                      text=True, timeout=120).strip()

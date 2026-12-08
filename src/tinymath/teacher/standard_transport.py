@@ -27,6 +27,7 @@ from contextlib import contextmanager
 from decimal import ROUND_CEILING, Decimal, InvalidOperation
 from pathlib import Path
 
+from tinymath.utils.config import lead_allowed, stage_leads_valid
 from tinymath.teacher.preparation import SETTINGS, AmbiguousSubmission, digest, redact_error
 from tinymath.utils.io import atomic_write_text
 
@@ -94,7 +95,7 @@ def require_ready(root, stage, runner=None, authorization_path=None,
     lead = os.environ.get("TINYMATH_LEAD")
     if lead is None and (root / ".lead").is_file():
         lead = (root / ".lead").read_text().strip()
-    if lead != "rayyan" or os.environ.get("TINYMATH_SKIP_FETCH"):
+    if not lead_allowed(root, lead, "rayyan") or os.environ.get("TINYMATH_SKIP_FETCH"):
         raise PermissionError("actual Rayyan identity and normal freshness required")
     if stage not in {"pilot", "full"}:
         raise PermissionError("explicit pilot/full stage required")
@@ -163,8 +164,8 @@ def _validate(root, manifest, envelope, authorization, now, git_fn):
         if lead_record.get("record_sha256") != digest({
                 k: v for k, v in lead_record.items() if k != "record_sha256"}):
             raise PermissionError("project-lead authorization record hash mismatch")
-    elif set(records) != {"rayyan", "rija"}:
-        raise PermissionError("genuine separate human LAUNCH records required")
+    elif not stage_leads_valid(root, records):
+        raise PermissionError("valid lead LAUNCH record required")
     for human, record in records.items():
         if (record.get("human") != human or record.get("stage") != "LAUNCH"
                 or record.get("subject_sha256") != subject or not record.get("reference")
@@ -627,7 +628,7 @@ def run_standard(root, manifest, envelope, authorization, ledger_path, *,
             counts.update(imported_counts)
             _save(path, state)
         if prior is not None:
-            imported, imported_counts = import_prior_successes(manifest, envelope, prior)
+            imported, imported_counts = import_prior_successes(manifest, envelope, prior, root=root)
             if envelope.get("stage") == "full" and envelope.get("count_policy") is not None:
                 policy = envelope["reuse_policy"]
                 if (len(imported) != policy["successful_candidates"]
@@ -910,7 +911,7 @@ def _count_inputs(root, manifest, envelope, authorization, path, state, *,
         _save(path, state)
 
 
-def import_prior_successes(manifest, envelope, prior):
+def import_prior_successes(manifest, envelope, prior, *, root=None):
     """Reuse every overlapping successful pilot candidate, irrespective of score.
 
     Current full-stage LAUNCH binds exact historical manifest/envelope/auth/ledger
@@ -938,8 +939,8 @@ def import_prior_successes(manifest, envelope, prior):
         raise PermissionError('historical pilot bindings/liabilities do not reconcile')
     subject = digest(old_envelope)
     humans = old_auth.get('human_authorizations', {})
-    if old_auth.get('stage') != 'LAUNCH' or set(humans) != {'rayyan', 'rija'}:
-        raise PermissionError('historical pilot must retain both genuine LAUNCH records')
+    if old_auth.get('stage') != 'LAUNCH' or not stage_leads_valid(root, humans):
+        raise PermissionError('historical pilot must retain valid lead LAUNCH records')
     for human, approval in humans.items():
         if (approval.get('human') != human or approval.get('stage') != 'LAUNCH'
                 or approval.get('subject_sha256') != subject or not approval.get('reference')

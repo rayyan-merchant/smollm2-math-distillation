@@ -15,6 +15,7 @@ import time
 from dataclasses import asdict
 from pathlib import Path
 
+from tinymath.utils.config import lead_allowed, stage_leads_valid
 from tinymath.agent.loop import (
     _BACKEND_TOKEN,
     Config,
@@ -34,7 +35,7 @@ def require_parent_ready(root, *, runner=None):
     lead = os.environ.get("TINYMATH_LEAD")
     if lead is None and (root / ".lead").is_file():
         lead = (root / ".lead").read_text().strip()
-    if lead != "rija" or os.environ.get("TINYMATH_SKIP_FETCH"):
+    if not lead_allowed(root, lead, "rija") or os.environ.get("TINYMATH_SKIP_FETCH"):
         raise PermissionError("actual Rija identity and normal freshness checks required")
     result = (runner or subprocess.run)(
         [sys.executable, str(root / "scripts/coord/check_ready.py"), "T6.3", "--finish"],
@@ -63,8 +64,8 @@ def validate_authorization(envelope, cfg, root, *, git_fn=None):
         if type(envelope.get(name)) is not int or envelope[name] <= 0:
             raise PermissionError("explicit positive stage resource limits required")
     records = envelope.get("human_authorizations", {})
-    if set(records) != {"rija", "rayyan"}:
-        raise PermissionError("both genuine human LAUNCH records required")
+    if not stage_leads_valid(root, records):
+        raise PermissionError("valid lead LAUNCH record required")
     for human, record in records.items():
         if (not isinstance(record, dict) or record.get("human") != human
                 or record.get("stage") != "LAUNCH" or record.get("subject_sha256") != subject

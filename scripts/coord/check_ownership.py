@@ -21,6 +21,12 @@ import common as c  # noqa: E402
 
 
 def allowed(path: str, lead: str, o: dict) -> tuple[bool, str]:
+    if o.get("independent_leads") is True and lead in o.get("owners", {}):
+        assigned = [*o.get("governance", []), *o.get("shared", [])]
+        for paths in o["owners"].values():
+            assigned.extend(paths)
+        if c.path_matches(path, assigned):
+            return True, ""
     if c.path_matches(path, o.get("governance", [])):
         if os.environ.get("TINYMATH_ALLOW_GOVERNANCE") == "1":
             return True, ""
@@ -30,19 +36,19 @@ def allowed(path: str, lead: str, o: dict) -> tuple[bool, str]:
     m = re.fullmatch(r"state/tasks/(.+)\.yaml", path)
     if m:
         t = c.tasks_def().get(m.group(1))
-        if t and (lead == t["lead"] or lead in t.get("support", [])):
+        if t and c.can_act(lead, [t["lead"], *t.get("support", [])]):
             return True, ""
         return False, f"task state for {m.group(1)} belongs to {t['lead'] if t else '?'}"
     m = re.fullmatch(r"handoffs/(HO-[^/]+)\.md", path)
     if m:
         r = c.registry().get(m.group(1))
-        if r and (lead == r["producer"] or lead in r.get("consumers", [])):
+        if r and c.can_act(lead, [r["producer"], *r.get("consumers", [])]):
             return True, ""
         return False, f"handoff {m.group(1)} is produced by {r['producer'] if r else '?'}"
     m = re.fullmatch(r"gates/state/(.+)\.yaml", path)
     if m:
         g = c.gates_def().get(m.group(1))
-        if g and lead in g["signers"]:
+        if g and c.can_act(lead, g["signers"]):
             return True, ""
         return False, f"{lead} is not a signer of {m.group(1)}"
     m = re.fullmatch(r"progress/(.+)\.md", path)

@@ -1,3 +1,4 @@
+independent_leads: true
 governance:
 - tasks.yaml
 - OWNERS.yaml

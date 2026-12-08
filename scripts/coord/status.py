@@ -35,17 +35,17 @@ def owe(lead: str) -> list[str]:
     for hid, r in reg.items():
         m = c.load_handoff(hid)
         st = m["status"] if m else None
-        if r["producer"] == lead and st != "READY":
+        if c.can_act(lead, [r["producer"]]) and st != "READY":
             waiting = users.get(hid, [])
             if st == "DRAFT":
                 out.append(f"PUBLISH {hid} ({r['name']}): draft exists; review and publish. Waiting: {', '.join(waiting) or 'nobody yet'}")
             elif all(c.token_met(t)[0] for t in r.get("produced_by", [])):
                 out.append(f"CREATE {hid} ({r['name']}): producing tasks are done. Waiting: {', '.join(waiting) or 'nobody yet'}")
-        if m and m["status"] == "READY" and r.get("requires_ack") and lead in r["consumers"] and lead not in (m.get("acked_by") or {}):
+        if m and m["status"] == "READY" and not c.independent_leads() and r.get("requires_ack") and lead in r["consumers"] and lead not in (m.get("acked_by") or {}):
             out.append(f"ACK {hid} ({r['name']}) from {r['producer']}: review it, then run handoff.py ack {hid}")
     for gid, g in c.gates_def().items():
         st = c.gate_state(gid)
-        if lead in g["signers"] and not c.gate_signatures(g, st):
+        if not c.independent_leads() and lead in g["signers"] and not c.gate_signatures(g, st):
             if all(c.token_met(t)[0] for t in g.get("requires_tasks", [])) and all(not c.gate_unmet(d) for d in g.get("requires_gates", [])):
                 out.append(f"SIGN {gid} ({g['title']}): prerequisites are done; any eligible signer can verify and sign")
     for b in c.blockers():
@@ -58,9 +58,9 @@ def owe(lead: str) -> list[str]:
             needed |= set(c.effective_task(tid)["decisions"]) | set(c.effective_task(tid)["after_partial"]["decisions"])
     tbd_needed = [d for d in tbd if d in needed]
     if tbd_needed:
-        out.append("DECISIONS still TBD (both active leads decide): " + ", ".join(tbd_needed))
+        out.append("DECISIONS still TBD: " + ", ".join(tbd_needed))
     for tid, t in c.tasks_def().items():
-        if t.get("kind") == "human" and t["lead"] == lead and c.task_state(tid)["status"] in ("todo", "in_progress", "partial"):
+        if t.get("kind") == "human" and c.can_act(lead, [t["lead"]]) and c.task_state(tid)["status"] in ("todo", "in_progress", "partial"):
             if not c.unmet_conditions(tid, lead, "start"):
                 out.append(f"HUMAN TASK {tid} is ready: {t['title']}")
     return out

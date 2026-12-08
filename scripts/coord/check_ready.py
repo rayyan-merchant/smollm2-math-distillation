@@ -26,7 +26,8 @@ def evaluate(tid: str, lead: str, finish: bool = False, allow_support: bool = Tr
     if tid not in defs:
         return c.EXIT_USAGE, [f"unknown task {tid}"], []
     t = c.effective_task(tid)
-    mine = t["lead"] == lead or (allow_support and lead in t["support"])
+    assigned = [t["lead"], *(t["support"] if allow_support else [])]
+    mine = c.can_act(lead, assigned)
     if not mine:
         return c.EXIT_NOT_YOURS, [f"{tid} belongs to {t['lead']}; you are {lead}. Do not work on it."], []
     st = c.task_state(tid)["status"]
@@ -66,7 +67,7 @@ def main() -> int:
     if a.all:
         rows = []
         for tid, t in c.tasks_def().items():
-            if t["lead"] != lead:
+            if not c.can_act(lead, [t["lead"]]):
                 continue
             code, msgs, who = evaluate(tid, lead)
             st = c.task_state(tid)["status"]

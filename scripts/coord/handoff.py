@@ -49,7 +49,7 @@ def reg_entry(hid: str) -> dict:
 
 
 def need_producer(r: dict, lead: str, hid: str) -> None:
-    if lead != r["producer"]:
+    if not c.can_act(lead, [r["producer"]]):
         c.die(f"{hid} is produced by {r['producer']}; you are {lead}.", c.EXIT_NOT_YOURS)
 
 

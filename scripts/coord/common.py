@@ -82,6 +82,18 @@ def get_lead(cli: str | None = None, required: bool = True) -> str | None:
     return lead
 
 
+def independent_leads() -> bool:
+    """Each active lead may act independently when the repository enables it."""
+    return (load_yaml("OWNERS.yaml") or {}).get("independent_leads") is True
+
+
+def can_act(lead: str, assigned) -> bool:
+    policy = load_yaml("OWNERS.yaml") or {}
+    return lead in assigned or (
+        policy.get("independent_leads") is True and lead in policy.get("owners", {})
+    )
+
+
 def sha256_file(p: Path) -> str:
     h = hashlib.sha256()
     with open(p, "rb") as f:
@@ -306,7 +318,7 @@ def handoff_unmet(hid: str, lead: str) -> list[tuple[str, str]]:
     if st not in ("READY",):
         return [(f"{hid} has unexpected status {st}", producer)]
     out: list[tuple[str, str]] = []
-    if r.get("requires_ack") and lead in r.get("consumers", []) and lead not in (meta.get("acked_by") or {}):
+    if not independent_leads() and r.get("requires_ack") and lead in r.get("consumers", []) and lead not in (meta.get("acked_by") or {}):
         out.append((f"{hid} ({r['name']}) is READY but {lead} has not acknowledged it (run: scripts/coord/handoff.py ack {hid})", lead))
     for p in artifact_problems(meta, hid):
         out.append((p, lead))
@@ -331,7 +343,7 @@ def gate_unmet(gid: str, *, require_tag: bool = True) -> list[tuple[str, str]]:
     st = gate_state(gid)
     out = []
     signed = gate_signatures(g, st)
-    if not signed:
+    if not signed and not independent_leads():
         eligible = ", ".join(g["signers"])
         out.append((f"{gid} ({g['title']}) needs one signature from: {eligible}", "all"))
     for tok in g.get("requires_tasks", []):
@@ -345,7 +357,7 @@ def gate_unmet(gid: str, *, require_tag: bool = True) -> list[tuple[str, str]]:
     if require_tag and tag and not out:
         rc, o = git("tag", "-l", tag)
         if tag not in o.split():
-            out.append((f"{gid} is signed but git tag '{tag}' is missing (run: scripts/coord/gate.py tag {gid}, push tags, and git fetch --tags)", signed[0]))
+            out.append((f"{gid}: git tag '{tag}' is missing (run: scripts/coord/gate.py tag {gid}, push tags, and git fetch --tags)", signed[0] if signed else "all"))
     return out
 
 

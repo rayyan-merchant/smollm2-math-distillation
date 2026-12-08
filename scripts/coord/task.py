@@ -25,7 +25,7 @@ def must_own(tid: str, lead: str) -> dict:
     if tid not in c.tasks_def():
         c.die(f"unknown task {tid}")
     t = c.effective_task(tid)
-    if lead != t["lead"] and lead not in t["support"]:
+    if not c.can_act(lead, [t["lead"], *t["support"]]):
         c.die(f"{tid} belongs to {t['lead']}; {lead} may not change its state.", c.EXIT_NOT_YOURS)
     return t
 

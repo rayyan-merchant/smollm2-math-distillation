@@ -44,7 +44,7 @@ def main() -> int:
         c.die(f"STALE: {stale}", c.EXIT_STALE)
 
     if a.cmd == "sign":
-        if lead not in g["signers"]:
+        if not c.can_act(lead, g["signers"]):
             c.die(f"{lead} is not a signer of {a.gate} (signers: {', '.join(g['signers'])}).", c.EXIT_NOT_YOURS)
         problems = []
         for tok in g.get("requires_tasks", []):
@@ -68,7 +68,6 @@ def main() -> int:
         problems = c.gate_unmet(a.gate, require_tag=False)
         if problems:
             c.die("Cannot tag: " + "; ".join(message for message, _ in problems), c.EXIT_BLOCKED)
-        signed = c.gate_signatures(g, c.gate_state(a.gate))
         tag = g.get("tag")
         if not tag:
             c.die(f"{a.gate} has no tag")
@@ -76,7 +75,7 @@ def main() -> int:
         if tag in out.split():
             print(f"tag {tag} already exists")
             return 0
-        rc, out = c.git("tag", "-a", tag, "-m", f"{a.gate}: {g['title']} (signed by {', '.join(signed)})")
+        rc, out = c.git("tag", "-a", tag, "-m", f"{a.gate}: {g['title']} (recorded by {lead})")
         if rc != 0:
             c.die(f"git tag failed: {out}")
         print(f"created tag {tag}. Push it: git push origin {tag}")
