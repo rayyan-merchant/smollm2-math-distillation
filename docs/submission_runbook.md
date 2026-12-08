@@ -52,6 +52,16 @@ python scripts/build_pools.py --source luna --dry-run --generation-manifest data
 
 V2 consumes data/pools/human/records.jsonl with its MANIFEST.json through HO-12. V3b consumes data/pools/qwen3/records.jsonl with its MANIFEST.json through HO-14. The qwen3 directory is a compatibility path for GPT-6 Luna records. Use the corresponding notebook in notebooks/ for the exact trainer argument list. Both models use the same original pin, completion-only loss, 2e-5, two epochs, batch size 32, maximum sequence length 1,024 and seed 0. Compare epoch checkpoints using GSM8K validation and select the earlier epoch on a tie.
 
+After T4.1 acceptance and HO-12 publication, use `scripts/train_pilot.py` with
+the V2 pool, its manifest and SHA-256, the pinned snapshot, a fresh output
+directory under `checkpoints/`, a run ID, and the measured resource plan hash
+and wall-time bound. Add `--request-only` to print the exact request for the
+lead's LAUNCH record. For execution, supply the LAUNCH file and its SHA-256.
+The pilot measures 200 optimizer steps with effective batch 32 and generates
+on 20 locked GSM8K validation questions. It writes aggregate probe counts,
+timing, memory and first/last loss windows to `reports/train_pilot.json` on
+successful acceptance.
+
 Use GSM8K validation for checkpoint selection. Put an epoch-specific model directory under
 checkpoints/V2/ or checkpoints/V3b/ and use the exact config fields shown below. Run
 scripts/run_eval.py --config CONFIG --request-only to prepare a source-bound request, then

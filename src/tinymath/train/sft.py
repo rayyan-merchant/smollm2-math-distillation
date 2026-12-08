@@ -249,12 +249,18 @@ def write_checkpoint_receipt(checkpoint, tokenizer, metadata):
     )
 
 
-def main(argv=None):
+def main(argv=None, *, pilot=False):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config-id", choices=VARIANTS, default="V2")
     parser.add_argument("--config", type=Path, default=ROOT / "configs/train/sft.yaml")
-    parser.add_argument("--check-only", action="store_true")
-    parser.add_argument("--mode", choices=["train", "dry-run", "overfit"], default="train")
+    actions = parser.add_mutually_exclusive_group()
+    actions.add_argument("--check-only", action="store_true")
+    actions.add_argument("--request-only", action="store_true",
+                         help="Print the exact LAUNCH request without loading the pool or model")
+    if pilot:
+        parser.set_defaults(mode="pilot")
+    else:
+        parser.add_argument("--mode", choices=["train", "dry-run", "overfit"], default="train")
     parser.add_argument("--pool", type=Path)
     parser.add_argument("--manifest", type=Path)
     parser.add_argument("--manifest-sha256")
@@ -272,7 +278,14 @@ def main(argv=None):
     parser.add_argument("--resource-plan-sha256")
     args = parser.parse_args(argv)
     try:
-        require_readiness(ROOT, args.config_id, acceptance=args.mode != "train")
+        if pilot:
+            if args.config_id != "V2":
+                raise ValueError("the training pilot uses the accepted V2 human pool")
+            from tinymath.train.orchestration import require_parent_readiness
+
+            require_parent_readiness(ROOT, "T4.2")
+        else:
+            require_readiness(ROOT, args.config_id, acceptance=args.mode != "train")
         if args.check_only:
             print("READY: production/acceptance prerequisites passed; no model loaded")
             return 0

@@ -12,10 +12,18 @@ import os
 import platform
 import re
 import subprocess
+import sys
 import time
 from pathlib import Path
 
-from tinymath.train.orchestration import validate_launch_file
+from tinymath.train.orchestration import require_parent_readiness, validate_launch_file
+from tinymath.train.pilot import (
+    PILOT_STEPS,
+    PROBE_MAX_NEW_TOKENS,
+    PROBE_QUESTIONS,
+    PilotMeasurements,
+    validation_probe,
+)
 from tinymath.train.sft import (
     collate_examples,
     load_pool,
@@ -32,7 +40,7 @@ from tinymath.utils.runlog import RunLog
 from tinymath.utils.seeds import set_all_seeds
 
 
-def build_trainer(model, tokenizer, prepared, kwargs, *, callbacks=()):
+def build_trainer(model, tokenizer, prepared, kwargs, *, callbacks=(), trainer_class=None):
     """Construct the shared TRL trainer from pretokenized, completion-masked rows."""
     import torch
     from datasets import Dataset
@@ -45,7 +53,7 @@ def build_trainer(model, tokenizer, prepared, kwargs, *, callbacks=()):
     dataset = Dataset.from_list(
         [{k: p[k] for k in ("input_ids", "attention_mask", "labels")} for p in prepared]
     )
-    return SFTTrainer(
+    return (trainer_class or SFTTrainer)(
         model=model, args=SFTConfig(**kwargs), train_dataset=dataset, data_collator=collator,
         processing_class=tokenizer, callbacks=list(callbacks),
     )
@@ -55,10 +63,21 @@ def run_training(args, config, root):
     """No model, pool, or output is opened before official coordination checks."""
     started = time.monotonic()
     root = Path(root)
-    acceptance = args.mode != "train"
-    require_readiness(root, args.config_id, acceptance=acceptance)
+    pilot = args.mode == "pilot"
+    acceptance = args.mode in {"dry-run", "overfit"}
+    if pilot:
+        if args.config_id != "V2":
+            raise ValueError("the training pilot uses the accepted V2 human pool")
+        require_parent_readiness(root, "T4.2")
+        subprocess.run([sys.executable, str(root / "scripts/coord/handoff.py"),
+                        "verify", "HO-06"], cwd=root, check=True, timeout=120)
+    else:
+        require_readiness(root, args.config_id, acceptance=acceptance)
     validate_config(config)
-    if os.environ.get("CUDA_VISIBLE_DEVICES") != "0" or os.environ.get("WORLD_SIZE", "1") != "1":
+    request_only = getattr(args, "request_only", False)
+    if not request_only and (
+        os.environ.get("CUDA_VISIBLE_DEVICES") != "0" or os.environ.get("WORLD_SIZE", "1") != "1"
+    ):
         raise ValueError("use one visible compute device: CUDA_VISIBLE_DEVICES=0; no DDP")
     if (
         not args.output
@@ -80,7 +99,9 @@ def run_training(args, config, root):
         or not 0 < args.near_zero_loss < 1
     ):
         raise ValueError("overfit requires bounded steps and a reviewed near-zero criterion")
-    if not getattr(args, "authorization", None) or not getattr(args, "authorization_sha256", None):
+    if not request_only and (
+        not getattr(args, "authorization", None) or not getattr(args, "authorization_sha256", None)
+    ):
         raise PermissionError("separate hashed LAUNCH authorization required before real inputs")
     if not re.fullmatch(r"[a-f0-9]{64}", getattr(args, "resource_plan_sha256", "") or ""):
         raise PermissionError("reviewed resource-plan hash required before real inputs")
@@ -94,8 +115,12 @@ def run_training(args, config, root):
     if git("status", "--porcelain"):
         raise ValueError("clean committed source required before training")
     commit = git("rev-parse", "HEAD")
+    pilot_report = root / "reports/train_pilot.json"
+    if pilot and pilot_report.exists():
+        raise FileExistsError("a training pilot report already exists")
     launch_request = {
-        "scope": "production-training", "task": "T4.1" if acceptance else f"T4.5-{args.config_id}",
+        "scope": "production-training",
+        "task": "T4.2" if pilot else "T4.1" if acceptance else f"T4.5-{args.config_id}",
         "mode": args.mode, "run_id": args.run_id, "config_id": args.config_id,
         "source_commit": commit, "config_sha256": config_hash(config),
         "policy_sha256": sha256_file(root / "DECISIONS.md"),
@@ -110,6 +135,18 @@ def run_training(args, config, root):
         "near_zero_loss": args.near_zero_loss if args.mode == "overfit" else None,
         "resource_plan_sha256": args.resource_plan_sha256,
     }
+    if pilot:
+        launch_request.update(
+            pilot_optimizer_steps=PILOT_STEPS,
+            validation_probe_questions=PROBE_QUESTIONS,
+            validation_probe_max_new_tokens=PROBE_MAX_NEW_TOKENS,
+            split_manifest_sha256=sha256_file(root / "data/splits/MANIFEST.json"),
+        )
+    if not acceptance and not re.fullmatch(r"[a-f0-9]{64}", args.manifest_sha256 or ""):
+        raise ValueError("explicit frozen pool manifest hash required")
+    if request_only:
+        print(json.dumps(launch_request, sort_keys=True, indent=2, allow_nan=False))
+        return launch_request
     validate_launch_file(args.authorization, args.authorization_sha256, launch_request, root=root)
     pins = load_yaml(root / "configs/revisions.yaml")
     student = pins["models"]["student"]
@@ -177,6 +214,8 @@ def run_training(args, config, root):
             save_strategy="no",
             gradient_accumulation_steps=1,
         )
+    elif pilot:
+        kwargs.update(max_steps=PILOT_STEPS, save_strategy="no")
     if not set(kwargs) <= set(inspect.signature(SFTConfig).parameters):
         raise ValueError("installed SFTConfig API differs; stop for discovery/review")
     if "processing_class" not in inspect.signature(SFTTrainer).parameters:
@@ -299,7 +338,23 @@ def run_training(args, config, root):
                 {**metadata, "epoch": state.epoch, "global_step": state.global_step},
             )
 
-    trainer = build_trainer(model, tokenizer, prepared, kwargs, callbacks=[CheckpointsAndLimit()])
+    callbacks = [CheckpointsAndLimit()]
+    trainer_class = None
+    if pilot:
+        class PilotCallback(PilotMeasurements, TrainerCallback):
+            pass
+
+        metrics = PilotCallback(torch.cuda)
+        callbacks.append(metrics)
+
+        class PilotTrainer(SFTTrainer):
+            def training_step(self, model, inputs, *args, **kwargs):
+                metrics.record_microbatch(inputs["labels"])
+                return super().training_step(model, inputs, *args, **kwargs)
+
+        trainer_class = PilotTrainer
+    trainer = build_trainer(model, tokenizer, prepared, kwargs, callbacks=callbacks,
+                            trainer_class=trainer_class)
     observed_precision = getattr(trainer.accelerator, "mixed_precision", None)
     if (
         observed_precision != ("bf16" if bf16 else "fp16")
@@ -313,6 +368,36 @@ def run_training(args, config, root):
     torch.cuda.synchronize()
     if not math.isfinite(result.training_loss):
         raise ValueError("non-finite training loss")
+    if pilot:
+        if trainer.state.global_step != PILOT_STEPS:
+            raise ValueError("training pilot did not finish exactly 200 optimizer steps")
+        summary = metrics.summary(examples=len(rows), batch_size=config["effective_batch_size"],
+                                  epochs=config["epochs"], physical_gpus=len(physical))
+
+        def check_time():
+            if time.monotonic() - started > args.max_wall_seconds:
+                raise TimeoutError("authorized pilot worker bound exceeded")
+
+        probe = validation_probe(root, trainer.model, tokenizer, torch, check_time=check_time)
+        wall = time.monotonic() - started
+        report = {
+            **metadata, **summary,
+            "scope": "production-training-pilot",
+            "epoch_selection": "not applicable to the training pilot",
+            "validation_probe": probe,
+            "wall_time_s": wall,
+            "gpu_hours_physical": wall * len(physical) / 3600,
+            "launch_request_sha256": config_hash(launch_request),
+            "authorization_sha256": args.authorization_sha256,
+        }
+        atomic_write_text(out / "training-pilot.json",
+                          json.dumps(report, indent=2, allow_nan=False) + "\n")
+        if not report["loss_decreased"]:
+            raise ValueError("pilot loss did not decrease across the measured windows")
+        if pilot_report.exists():
+            raise FileExistsError("a training pilot report already exists")
+        atomic_write_text(pilot_report, json.dumps(report, indent=2, allow_nan=False) + "\n")
+        return report
     if acceptance:
         trainer.model.eval()
         loss_sum = 0.0

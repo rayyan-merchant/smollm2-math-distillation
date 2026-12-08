@@ -584,7 +584,7 @@ def test_launch_authority_is_separate_and_bound_to_exact_request():
     with pytest.raises(PermissionError):
         validate_launch(approval, {**request, "run_id": "different"})
     approval["human_authorizations"].pop("rija")
-    with pytest.raises(PermissionError, match="both"):
+    with pytest.raises(PermissionError, match="valid lead LAUNCH"):
         validate_launch(approval, request)
 
 
@@ -786,3 +786,60 @@ def test_shared_trl_trainer_on_cpu(tmp_path, monkeypatch):
     path = tmp_path / "smoke.json"
     atomic_write_text(path, json.dumps(report, allow_nan=False))
     assert json.loads(path.read_text()) == report
+
+
+def test_measures_optimizer_steps_with_gradient_accumulation():
+    from tinymath.train.pilot import PILOT_STEPS, PilotMeasurements
+    import numpy as np
+
+    times = iter(range(PILOT_STEPS * 2))
+    cuda = SimpleNamespace(synchronize=lambda: None, max_memory_allocated=lambda: 1024,
+                           max_memory_reserved=lambda: 2048)
+    measurements = PilotMeasurements(cuda, clock=lambda: next(times))
+    for step in range(1, PILOT_STEPS + 1):
+        measurements.on_step_begin(None, None, None)
+        for _ in range(2):
+            measurements.record_microbatch(np.array([[-100, -100, 7, 2, -100]]))
+        state = SimpleNamespace(global_step=step)
+        measurements.on_step_end(None, state, None)
+        measurements.on_log(None, state, None, logs={"loss": 201.0 - step})
+    result = measurements.summary(examples=65, batch_size=32, epochs=2, physical_gpus=2)
+    assert result["optimizer_steps"] == 200
+    assert result["loss_decreased"]
+    assert result["supervised_tokens_per_second"] == 4
+    assert result["projected_full_optimizer_steps"] == 6
+    assert result["projected_full_training_gpu_hours"] == 12 / 3600
+    assert result["peak_allocated_bytes"] == 1024
+
+
+def test_rejects_out_of_order_step_and_incomplete_measurements():
+    from tinymath.train.pilot import PILOT_STEPS, PilotMeasurements
+    import numpy as np
+
+    times = iter([0, 1])
+    measurements = PilotMeasurements(SimpleNamespace(synchronize=lambda: None),
+                                     clock=lambda: next(times))
+    measurements.on_step_begin(None, None, None)
+    measurements.record_microbatch(np.array([[-100, 2]]))
+    with pytest.raises(ValueError, match="step or measurement"):
+        measurements.on_step_end(None, SimpleNamespace(global_step=2), None)
+    with pytest.raises(ValueError, match="200 optimizer steps"):
+        measurements.summary(examples=32, batch_size=32, epochs=2, physical_gpus=2)
+
+
+def test_independent_pilot_authorization_is_bound_to_single_lead_and_request(tmp_path):
+    from tinymath.train.orchestration import validate_launch
+    from tinymath.utils.config import config_hash
+
+    (tmp_path / "OWNERS.yaml").write_text("independent_leads: true\n", encoding="utf-8")
+    request = {"task": "T4.2", "pilot_optimizer_steps": 200}
+    subject = config_hash(request)
+    for lead in ("rayyan", "rija"):
+        authorization = {"stage": "LAUNCH", "request_sha256": subject,
+                         "human_authorizations": {
+                             lead: {"human": lead, "stage": "LAUNCH",
+                                    "subject_sha256": subject, "reference": "synthetic fixture",
+                                    "record_sha256": "a" * 64}}}
+        assert validate_launch(authorization, request, root=tmp_path) == subject
+        with pytest.raises(PermissionError):
+            validate_launch(authorization, {**request, "pilot_optimizer_steps": 201}, root=tmp_path)
