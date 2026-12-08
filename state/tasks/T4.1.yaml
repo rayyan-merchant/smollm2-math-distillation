@@ -1,9 +1,9 @@
 id: T4.1
-status: partial
+status: done
 lead: rayyan
 by: rayyan
 started: '2026-11-29T02:44:32Z'
-updated: '2026-11-29T03:02:52Z'
+updated: '2026-12-08T06:15:08Z'
 partial_note: 'CPU SFT preparation implemented: shared-renderer injection/token-prefix
   checks, completion-only/EOS-safe collation, no truncation, frozen D6 config, native
   TRL warmup API discovered from official5.20.2 source, guarded offline snapshots/frozen
@@ -15,3 +15,8 @@ partial_note: 'CPU SFT preparation implemented: shared-renderer injection/token-
   and10-example near-zero overfit with reviewed criterion; native backend/checkpoint
   serialization remain unqualified. Evidence results/runs/t41-sft-cpu-preparation-20261129.json.
   Do not mark done or reuse historical environment smoke as acceptance.'
+evidence: Kaggle T4x2 version 1 completed both synthetic checks on the pinned stock
+  student. Verified exact LAUNCH records, 20 dry-run and 200 overfit steps, 10 fixtures,
+  FP16, and serialized checkpoint hashes. Final overfit loss 5.511858e-6 <= 0.10.
+  Evidence results/runs/t41-kaggle-acceptance-20261208.json. No private data used.
+finished: '2026-12-08T06:15:08Z'
