@@ -1,0 +1,11 @@
+{
+  "config_id": "V2",
+  "seed": 0,
+  "selected_epoch": 3,
+  "validation_accuracy": 0.19,
+  "checkpoint": {
+    "path": "checkpoints/V2/study/epoch-3",
+    "sha256": "47657aa2fdfb8ce4139af89ad14465f1eaa2de767a0a4f88e3158776894b1213"
+  },
+  "study_evidence_sha256": "b87f1883f6fceee052a5a1fe74adb9ec92445b275503a5981c004e9ca050f5cc"
+}
