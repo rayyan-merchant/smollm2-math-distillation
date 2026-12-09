@@ -1,4 +1,4 @@
-"""Submit an authorized V6 synthetic job once from the designated local host."""
+"""Submit an authorized V6 job once from the designated local host."""
 
 import argparse
 import hashlib
@@ -11,7 +11,9 @@ from tinymath.agent.loop import Config
 from tinymath.agent.runtime import ROOT, validate_authorization
 from tinymath.agent.v6_validation import reserve_launch
 
-KERNEL = "rayyannmerchant/tinymath-v6-synthetic-qualification"
+QUALIFICATION_KERNEL = "rayyannmerchant/tinymath-v6-synthetic-qualification"
+VALIDATION_KERNEL = "rayyannmerchant/tinymath-v6-validation"
+VALIDATION_DATASET = "rayyannmerchant/tinymath-epoch-val-input-20261208"
 CHECKPOINT_SOURCE = "rayyannmerchant/tinymath-five-epoch-v2-seed0-20261209"
 PLACEHOLDER = "__V6_AUTHORIZATION_JSON__"
 JOURNAL = Path.home() / ".tinymath" / "v6-kaggle-submissions"
@@ -20,13 +22,14 @@ JOURNAL = Path.home() / ".tinymath" / "v6-kaggle-submissions"
 def submit(root, template, envelope):
     validate_authorization(envelope, Config(), root)
     payload = template.read_bytes()
+    qualification = envelope["purpose"] == "synthetic_qualification"
+    worker_seconds, provider_seconds = (600, 900) if qualification else (5400, 6000)
     if (
         envelope.get("submission_protocol") != "local-kaggle-v1"
-        or envelope["purpose"] != "synthetic_qualification"
         or envelope["mode"] != "shared"
         or tuple(envelope.get(key) for key in (
             "max_wall_seconds", "provider_max_seconds", "automatic_retries", "paid_budget_usd",
-        )) != (600, 900, 0, 0)
+        )) != (worker_seconds, provider_seconds, 0, 0)
         or hashlib.sha256(payload).hexdigest() != envelope.get("kaggle_runner_sha256")
     ):
         raise PermissionError("exact local Kaggle runner and submission bounds required")
@@ -39,16 +42,20 @@ def submit(root, template, envelope):
             source.replace(PLACEHOLDER, repr(json.dumps(envelope))), encoding="utf-8",
         )
         metadata = {
-            "id": KERNEL,
-            "title": "TinyMath V6 Synthetic Qualification",
+            "id": QUALIFICATION_KERNEL if qualification else VALIDATION_KERNEL,
+            "title": (
+                "TinyMath V6 Synthetic Qualification" if qualification else "TinyMath V6 Validation"
+            ),
             "code_file": "run.py",
             "language": "python",
             "kernel_type": "script",
             "is_private": True,
             "enable_gpu": True,
             "enable_internet": True,
-            "dataset_sources": [],
-            "kernel_sources": [CHECKPOINT_SOURCE],
+            "dataset_sources": [] if qualification else [VALIDATION_DATASET],
+            "kernel_sources": (
+                [CHECKPOINT_SOURCE] if qualification else [CHECKPOINT_SOURCE, QUALIFICATION_KERNEL]
+            ),
             "competition_sources": [],
             "model_sources": [],
         }
@@ -56,7 +63,7 @@ def submit(root, template, envelope):
         reserve_launch(JOURNAL, envelope)
         subprocess.run(
             ["kaggle", "kernels", "push", "-p", staging, "--accelerator",
-             "NvidiaTeslaT4", "--timeout", "900"],
+             "NvidiaTeslaT4", "--timeout", str(provider_seconds)],
             check=True, timeout=120,
         )
 
