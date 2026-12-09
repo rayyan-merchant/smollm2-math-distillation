@@ -1,0 +1,83 @@
+{
+  "subject_sha256": "376d1dc2b5391368b495d78a2be8d611ee6915d93ff9b587118fae47ce0d4bfe",
+  "decisions_sha256": "5e81f04a88071cd650c5d740df344741e6b3d815e2ecd84cab95c02777209ed3",
+  "judge_model": "gpt-6-luna",
+  "questions": 100,
+  "calls": 100,
+  "candidate_sha256": "2bbbdd75fc7142aceae85f2f3309c37604b831d253808a1161e7047e476e2d08",
+  "results": {
+    "greedy": {
+      "correct": 22,
+      "accuracy": 0.22,
+      "wilson95": [
+        0.15001174503655804,
+        0.3107053471500031
+      ]
+    },
+    "majority": {
+      "correct": 22,
+      "accuracy": 0.22,
+      "wilson95": [
+        0.15001174503655804,
+        0.3107053471500031
+      ]
+    },
+    "v6": {
+      "correct": 19,
+      "accuracy": 0.19,
+      "wilson95": [
+        0.1251465399270426,
+        0.27779024070807856
+      ]
+    },
+    "v6b": {
+      "correct": 27,
+      "accuracy": 0.27,
+      "wilson95": [
+        0.1926946091766482,
+        0.3643230022623127
+      ]
+    }
+  },
+  "paired_v6b_minus_baseline": {
+    "greedy": {
+      "delta": 0.05,
+      "ci95": [
+        0.0,
+        0.1
+      ]
+    },
+    "majority": {
+      "delta": 0.05,
+      "ci95": [
+        0.01,
+        0.1
+      ]
+    },
+    "v6": {
+      "delta": 0.08,
+      "ci95": [
+        0.03,
+        0.14
+      ]
+    }
+  },
+  "c3_oracle_correct": 31,
+  "oracle_headroom_recovery": 0.6666666666666666,
+  "fallback_counts": {
+    "abstain": 52
+  },
+  "fallback_total": 52,
+  "latency_seconds": {
+    "wall": 109.54699999990407,
+    "p50": 1.0,
+    "p95": 1.815950000035809
+  },
+  "external_usage": {
+    "input_tokens": 71599,
+    "cached_input_tokens": 0,
+    "output_tokens": 604
+  },
+  "external_cost_estimate_standard_usd": 0.0074619000000000005,
+  "external_cost_conservative_usd": 0.020021925
+}
