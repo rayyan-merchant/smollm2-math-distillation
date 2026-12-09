@@ -45,6 +45,9 @@ def allowed(path: str, lead: str, o: dict) -> tuple[bool, str]:
         if r and c.can_act(lead, [r["producer"], *r.get("consumers", [])]):
             return True, ""
         return False, f"handoff {m.group(1)} is produced by {r['producer'] if r else '?'}"
+    # The replacement freeze has a distinct receipt, owned by the same Gate D signers.
+    if path == "gates/state/GATE_D_D20_D21.json":
+        return allowed("gates/state/GATE_D.yaml", lead, o)
     m = re.fullmatch(r"gates/state/(.+)\.yaml", path)
     if m:
         g = c.gates_def().get(m.group(1))
