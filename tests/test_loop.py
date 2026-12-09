@@ -1,11 +1,13 @@
 """D12 scripted-generator orchestration; every response is synthetic fixture text."""
 
+import json
+import subprocess
 from dataclasses import replace
 from unittest.mock import Mock
 
 import pytest
 
-from tinymath.agent import loop
+from tinymath.agent import loop, v6_submit
 from tinymath.agent.loop import (
     Candidate,
     Config,
@@ -272,3 +274,58 @@ def test_shared_synthetic_pipeline_and_cross_output_replay(tmp_path, monkeypatch
                          tmp_path / "output-b", prior)
     assert not (tmp_path / "output-b").exists()
     stage.validation_rows.assert_not_called()
+
+
+@pytest.fixture
+def kaggle_launch(monkeypatch, tmp_path):
+    from tinymath.utils.io import sha256_file
+
+    template = tmp_path / "runner.py"
+    template.write_text("AUTH = __V6_AUTHORIZATION_JSON__", encoding="utf-8")
+    envelope = {
+        "purpose": "synthetic_qualification",
+        "mode": "shared",
+        "submission_protocol": "local-kaggle-v1",
+        "max_wall_seconds": 600,
+        "provider_max_seconds": 900,
+        "automatic_retries": 0,
+        "paid_budget_usd": 0,
+        "kaggle_runner_sha256": sha256_file(template),
+    }
+    monkeypatch.setattr(v6_submit, "JOURNAL", tmp_path / "persistent")
+    monkeypatch.setattr(v6_submit, "validate_authorization", lambda *_: None)
+    return template, envelope
+
+
+def test_ambiguous_submission_consumes_subject(monkeypatch, kaggle_launch, tmp_path):
+    template, envelope = kaggle_launch
+    calls = []
+
+    def push(args, **kwargs):
+        stage = v6_submit.Path(args[4])
+        metadata = json.loads((stage / "kernel-metadata.json").read_bytes())
+        assert metadata["is_private"] and not metadata["dataset_sources"]
+        assert metadata["kernel_sources"] == [v6_submit.CHECKPOINT_SOURCE]
+        assert args[-4:] == ["--accelerator", "NvidiaTeslaT4", "--timeout", "900"]
+        assert kwargs == {"check": True, "timeout": 120}
+        assert len(list(v6_submit.JOURNAL.glob("*.json"))) == 1
+        calls.append(args)
+        raise subprocess.TimeoutExpired(args, 120)
+
+    monkeypatch.setattr(v6_submit.subprocess, "run", push)
+    with pytest.raises(subprocess.TimeoutExpired):
+        v6_submit.submit(tmp_path, template, envelope)
+    with pytest.raises(PermissionError, match="already consumed"):
+        v6_submit.submit(
+            tmp_path / "other-checkout", template, {**envelope, "human_authorizations": {}},
+        )
+    assert len(calls) == 1
+
+
+def test_changed_runner_never_claims(monkeypatch, kaggle_launch, tmp_path):
+    template, envelope = kaggle_launch
+    template.write_text("changed", encoding="utf-8")
+    monkeypatch.setattr(v6_submit.subprocess, "run", lambda *a, **k: pytest.fail("submitted"))
+    with pytest.raises(PermissionError, match="exact local Kaggle runner"):
+        v6_submit.submit(tmp_path, template, envelope)
+    assert not v6_submit.JOURNAL.exists()

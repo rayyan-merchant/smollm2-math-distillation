@@ -28,9 +28,7 @@ Use `scripts/run_v6.py` with `--config configs/agent/v6_validation.json`,
 fingerprint, frozen V2 checkpoint SHA, SHA-256 of `src/tinymath/agent/v6_hf.py`,
 and the prior runtime receipt SHA. Use the repository's existing lead LAUNCH
 record format. This PR creates no approval. The guarded runner reserves each exact signed
-subject once under the fixed `.cache/v6-launch-journal/` directory. Keep that
-journal in the private persistent launch workspace and retain it across provider
-sessions. Changing `--output` or resupplying the same approval cannot clear the
+subject once under the fixed `.cache/v6-launch-journal/` directory. For synthetic Kaggle, the durable local submission journal described below is authoritative. Changing `--output` or resupplying the same approval cannot clear the
 reservation. An interrupted launch is consumed and must never be retried.
 
 1. Separately authorize the four synthetic questions declared in
@@ -74,3 +72,26 @@ V2, V3b and final-test claims. The README also lists old percentages and lacks
 four exact pilot strings (935/1,000, 999/1,000, $0.062589, 76.7 minutes).
 Reconcile the README and checker separately against approved privacy-safe final
 aggregate evidence. This PR changes neither those published claims nor results.
+
+### Synthetic Kaggle submission amendment
+
+Use one designated local account and host for all submissions. Keep
+`~/.tinymath/v6-kaggle-submissions/` on its private persistent local disk and
+preserve it across restarts, checkouts and backups. Use the controller as the
+only submission path. Restrict Kaggle submission credentials to the designated
+operator and leave the Kaggle workspace inert until launch. Direct Kaggle
+submissions and additional controller hosts are outside this authorization.
+
+Before separate launch approval, bind `submission_protocol: local-kaggle-v1`,
+the SHA-256 of the exact reviewed Kaggle runner template as
+`kaggle_runner_sha256`, and the adopted commit into a fresh unsigned subject.
+The template must contain one `__V6_AUTHORIZATION_JSON__` Python expression
+where the controller injects the signed envelope. It must invoke the official
+synthetic worker and retain the existing worker-side attempt journal.
+
+Run `python -m tinymath.agent.v6_submit --authorization <signed-json>
+--runner-template <reviewed-template>` from clean adopted main. The controller
+claims the subject on local disk before contacting Kaggle, then submits once
+with `--timeout 900`. The worker bound stays at 600 seconds. Every claim is
+permanent, including CLI failure, timeout, interruption, or unknown provider
+status. Check Kaggle status on ambiguity and preserve the claim.

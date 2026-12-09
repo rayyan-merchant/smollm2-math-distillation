@@ -37,8 +37,12 @@ SYNTHETIC_GOLD = ("5", "10", "7", "12")
 
 def claim_shared_launch(root, envelope):
     """Reserve the signed subject once in a fixed repository journal."""
+    return reserve_launch(root / ".cache/v6-launch-journal", envelope)
+
+
+def reserve_launch(journal, envelope):
+    """Permanently claim one subject before crossing a launch boundary."""
     subject = fingerprint({k: v for k, v in envelope.items() if k != "human_authorizations"})
-    journal = root / ".cache/v6-launch-journal"
     journal.mkdir(parents=True, exist_ok=True)
     path = journal / f"{subject}.json"
     try:
