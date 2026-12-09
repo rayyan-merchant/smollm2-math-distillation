@@ -199,7 +199,8 @@ handoffs:
   HO-16-V3a:
     name: training-complete-V3a
     producer: rayyan
-    consumers: [rija]
+    consumers: []
+    informational: true
     produced_by: [T4.5-V3a]
     requires_ack: true
     artifacts:
@@ -208,7 +209,8 @@ handoffs:
   HO-16-V4a:
     name: training-complete-V4a
     producer: rayyan
-    consumers: [rija]
+    consumers: []
+    informational: true
     produced_by: [T4.5-V4a]
     requires_ack: true
     artifacts:
@@ -226,7 +228,8 @@ handoffs:
   HO-16-V4b:
     name: training-complete-V4b
     producer: rayyan
-    consumers: [rija]
+    consumers: []
+    informational: true
     produced_by: [T4.5-V4b]
     requires_ack: true
     artifacts:

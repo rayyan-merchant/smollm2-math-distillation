@@ -23,7 +23,9 @@ def main() -> None:
     st.set_page_config(page_title="TinyMath", page_icon="∑", layout="centered")
     st.title("TinyMath")
     st.caption("Small-model mathematical reasoning experiments")
-    solve, compare, results = st.tabs(["Math Solver", "Compare Models", "Experiment Results"])
+    solve, compare, v6, results = st.tabs(
+        ["Math Solver", "Compare Models", "Solver–verifier", "Experiment Results"],
+    )
 
     @st.cache_resource(show_spinner="Loading the selected local model…")
     def load_model(source: str):
@@ -96,6 +98,32 @@ def main() -> None:
                 except Exception as exc:
                     st.info(str(exc))
 
+    with v6:
+        question = st.text_area("Question for the solver–verifier", key="v6_question")
+        if st.button("Run solver–verifier") and question.strip():
+            from tinymath.agent.demo import solve_user_question
+
+            try:
+                answer = solve_user_question(ROOT, question)
+            except (RuntimeError, ValueError, OSError) as error:
+                st.error(f"Solver–verifier unavailable: {error}")
+            else:
+                for candidate in answer.trace:
+                    number = candidate["candidate_index"] + 1
+                    verdict = "Pass" if candidate["passed"] else "Fail"
+                    with st.expander(f"Candidate {number} · {verdict}", expanded=True):
+                        st.write(candidate["text"])
+                        for name, check in candidate["checks"].items():
+                            st.write(f"{name} · {'Pass' if check['passed'] else 'Fail'}")
+                            st.caption(check["detail"])
+                        if not candidate["passed"] and number < answer.n_candidates:
+                            st.caption("Check failed. Generated another candidate.")
+                st.metric("Selected answer", answer.answer or "No answer")
+                st.caption(
+                    f"{answer.method.replace('_', ' ')} · {answer.n_candidates} candidates "
+                    f"· {answer.total_tokens} generated tokens"
+                )
+
     with results:
         st.subheader("GSM8K validation baselines")
         baseline = load_validation_results(ROOT)
@@ -126,7 +154,7 @@ def main() -> None:
             )
         else:
             st.info("WSP aggregate evidence is not present in this checkout.")
-        st.caption("V2/V3b training and final GSM8K evaluation are pending.")
+
 
 
 if __name__ == "__main__":

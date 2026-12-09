@@ -1,0 +1,58 @@
+# V6 exploratory GSM8K validation
+
+This amendment removes the obsolete V3a/V4a/V3b/V4b dependency from T6.3 and
+requires the completed submission, frozen V2 handoff, and HO-18. It does not
+change D22's submission or either freeze. No test data may be mounted. The
+validation data is private. Only the scorer receives its reference answers,
+after candidates and verifier decisions are saved or fixed.
+
+The predeclared IDs and policy are in `configs/agent/v6_validation.json`.
+Select 100 IDs by ascending SHA-256 of `0:<id>`, then ID. Candidate one is
+greedy. Four candidates are sampled individually with per-question seeds,
+temperature 0.5 and top-p 0.95. C1-C3 stop on the first pass, otherwise V6
+uses the majority with greedy ties. All methods share the same outputs.
+There is no prompt or threshold sweep.
+
+## Qualification and validation launch
+
+Use one visible Tesla T4 with the exact D20/D21 stack. Restore the pinned base
+tokenizer and frozen V2 epoch 3 under the paths in `frozen_configs.json`.
+Restore only the V2 training handoff artifacts needed for coordination. Neither
+job needs test or gold data mounted beyond the locked validation file used in
+validation scoring. Keep outputs in an exclusive private directory.
+
+Use `scripts/run_v6.py` with `--config configs/agent/v6_validation.json`,
+`--authorization <reviewed LAUNCH JSON>`, `--runtime-receipt <pinned JSON>`, and
+`--output <fresh private directory>`. The launch envelopes use task T6.3, mode
+`shared`, the adopted source SHA, the ordered question-text fingerprint, policy
+fingerprint, frozen V2 checkpoint SHA, SHA-256 of `src/tinymath/agent/v6_hf.py`,
+and the prior runtime receipt SHA. Use the repository's existing lead LAUNCH
+record format. This PR creates no approval.
+
+1. Separately authorize the four synthetic questions declared in
+   `src/tinymath/agent/v6_validation.py`. Use purpose `synthetic_qualification`,
+   max questions 4, max generated tokens 10,240, worker bound 600 seconds,
+   and a 900-second provider hard cap. Bind the existing amended T4 canonical
+   receipt as the prior runtime receipt. Expect 20 candidates. Inspect the
+   synthetic outputs and runtime summary before approving validation. Estimated
+   2–5 minutes with checkpoints staged.
+2. Separately authorize the exact 100-question order and successful synthetic
+   receipt for purpose `validation_tuning`. Max questions 100, max generated
+   tokens 256,000, worker bound 5,400 seconds, provider hard cap 6,000 seconds.
+   Both jobs have zero automatic retries, $0 incremental paid budget and no
+   paid fallback. Reserve approximately 1 hour 40 minutes of provider session
+   time for validation (at most 3.34 physical GPU-hours on T4×2).
+3. Report the three accuracies, paired bootstrap intervals, verifier confusion
+   counts/precision/recall, failure categories, and actual token counts.
+   Physical work includes all 500 candidates. V6 consumes only its saved prefix
+   algorithmically. It does not claim wall-clock savings from this replay.
+
+Measured V2 validation took 866 seconds for 500 batch-4 outputs. Scaling the
+greedy portion and treating 400 sampled singleton calls as up to four times
+the batch-4 per-item time gives about 49 minutes before setup. Plan for 35–70
+minutes, subject to actual output lengths and sampling throughput.
+
+To try the separate demo on a compatible local GPU, run
+`PYTHONPATH=src streamlit run app/app.py` and open Solver–verifier. It generates
+on demand for one user-entered question, shows the arithmetic checks and
+candidate decisions, and displays the selected fallback when all checks fail.

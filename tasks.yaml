@@ -88,7 +88,7 @@ tasks:
   # ---------------------------------------------------------------- Phase 6
   T6.1: {title: Safe calculator, lead: rija, kind: agent, compute: cpu, handoffs_in: [HO-02]}
   T6.2: {title: Verifier, lead: rija, kind: agent, compute: cpu, needs: [T6.1], handoffs_in: [HO-03, HO-07]}
-  T6.3: {title: Solver-verifier loop and baselines, lead: rija, kind: agent, compute: gpu, needs: [T6.2], handoffs_in: [HO-07], decisions: [D12], after_partial: {handoffs: [HO-16-V2, HO-16-V3a, HO-16-V4a, HO-16-V3b, HO-16-V4b], decisions: [D15]}}
+  T6.3: {title: Solver-verifier loop and baselines, lead: rija, kind: agent, compute: gpu, needs: [T6.2], handoffs_in: [HO-07], decisions: [D12], after_partial: {needs: [T5.5], handoffs: [HO-16-V2, HO-18], decisions: [D15, D19, D22]}}
   T6.4: {title: Verifier analysis, lead: rija, kind: agent, compute: cpu, needs: [T6.3], after_partial: {needs: [T5.6]}}
   T6.5: {title: Quantization benchmark, lead: rija, kind: agent, compute: gpu, after_partial: {handoffs: [HO-07, HO-18], gates: [GATE_D]}}
 

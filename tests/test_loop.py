@@ -157,3 +157,44 @@ def test_sampling_seeds_are_distinct_and_independent_of_active_batch():
     assert seeds == [call["params"]["seeds"][0] for call in second.calls]
     assert len(set(seeds)) == 5
     assert first.calls[0]["params"]["seeds"][0] != seeds[0]
+
+
+QUESTION = "What is 2 + 3?"
+GOOD = Candidate("2+3=5. \\boxed{5}", "stop", 7)
+BAD = Candidate("2+3=4. \\boxed{4}", "stop", 8)
+
+
+def test_shared_stream_report_separates_physical_and_prefix_counts():
+    from tinymath.agent.v6_validation import summarize
+
+    rows = compare_saved_candidates(
+        [QUESTION],
+        [[GOOD, BAD, BAD, BAD, BAD]],
+        Config(),
+        reuse_declared=True,
+    )
+    report = summarize(rows, ["5"], score=lambda answer, gold: answer == gold)
+    assert report["physical"] == {"candidates": 5, "generated_tokens": 39}
+    assert report["methods"]["v6"]["mean_candidates"] == 1
+    assert report["methods"]["v6"]["mean_generated_tokens"] == 7
+    assert report["methods"]["v6"]["accuracy"] == 1
+    assert report["methods"]["majority"]["accuracy"] == 0
+    assert report["paired"]["majority"]["v6_minus_baseline"] == 1
+    assert report["verifier"]["precision"] == report["verifier"]["recall"] == 1
+    assert report["failure_categories"]["verifier:C1"] == 4
+
+
+@pytest.mark.parametrize(
+    "stream,method,count",
+    [
+        ((BAD, GOOD), "verified", 2),
+        ((BAD, BAD, BAD, BAD, BAD), "majority_fallback", 5),
+    ],
+)
+def test_demo_regeneration_and_fallback(stream, method, count):
+    from tinymath.agent.demo import solve_user_question
+
+    scripted = ScriptedGenerator({QUESTION: stream})
+    answer = solve_user_question(None, QUESTION, backend_factory=lambda _: scripted)
+    assert answer.method == method and answer.n_candidates == count
+    assert [call["params"]["candidate_index"] for call in scripted.calls] == list(range(count))

@@ -15,7 +15,6 @@ import time
 from dataclasses import asdict
 from pathlib import Path
 
-from tinymath.utils.config import lead_allowed, stage_leads_valid
 from tinymath.agent.loop import (
     _BACKEND_TOKEN,
     Config,
@@ -25,6 +24,7 @@ from tinymath.agent.loop import (
     majority_vote_batch,
     solve_batch,
 )
+from tinymath.utils.config import lead_allowed, stage_leads_valid
 from tinymath.utils.io import sha256_file
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -51,8 +51,10 @@ def validate_authorization(envelope, cfg, root, *, git_fn=None):
         raise PermissionError("explicit approved stage envelope required")
     subject = fingerprint({k: v for k, v in envelope.items() if k != "human_authorizations"})
     if (envelope.get("task") != "T6.3" or envelope.get("stage") != "LAUNCH"
-            or envelope.get("purpose") != "validation_tuning"
-            or envelope.get("mode") not in {"v6", "majority"}
+            or envelope.get("purpose") not in {"validation_tuning", "synthetic_qualification"}
+            or envelope.get("mode") not in {"v6", "majority", "shared"}
+            or (envelope.get("purpose") == "synthetic_qualification"
+                and envelope.get("mode") != "shared")
             or envelope.get("policy_sha256") != fingerprint(cfg.manifest())):
         raise PermissionError("exact validation-stage/policy authorization required")
     for name in ("source_commit", "questions_sha256", "checkpoint_sha256",
@@ -72,6 +74,10 @@ def validate_authorization(envelope, cfg, root, *, git_fn=None):
                 or not isinstance(record.get("reference"), str) or not record["reference"].strip()
                 or not re.fullmatch(r"[a-f0-9]{64}", record.get("record_sha256", ""))):
             raise PermissionError("traceable independent stage record required")
+        if envelope["mode"] == "shared":
+            payload = {k: v for k, v in record.items() if k != "record_sha256"}
+            if record["record_sha256"] != fingerprint(payload):
+                raise PermissionError("shared stage record hash differs")
     git_fn = git_fn or (lambda *args: subprocess.check_output(
         ["git", *args], cwd=root, text=True,
     ).strip())
@@ -103,8 +109,10 @@ def prepare_production_backend(load_questions, build_backend, cfg, envelope, *, 
             raise TimeoutError("stage time exhausted during generation")
         return outputs
 
-    return questions, _PreparedBackend(bounded, fingerprint(cfg.manifest()),
-                                       fingerprint(questions), envelope["mode"], _BACKEND_TOKEN)
+    mode = "majority" if envelope["mode"] == "shared" else envelope["mode"]
+    return questions, _PreparedBackend(
+        bounded, fingerprint(cfg.manifest()), fingerprint(questions), mode, _BACKEND_TOKEN,
+    )
 
 
 def main():
@@ -112,16 +120,27 @@ def main():
     parser.add_argument("--config", type=Path, required=True)
     parser.add_argument("--authorization", type=Path, required=True)
     parser.add_argument("--check-only", action="store_true")
+    parser.add_argument("--output", type=Path, help="Fresh private shared-run directory")
+    parser.add_argument("--runtime-receipt", type=Path)
     args = parser.parse_args()
     # Even metadata/driver files are opened only after actual parent eligibility.
     require_parent_ready(ROOT)
     config = json.loads(args.config.read_text())
+    if "policy" in config:
+        config = config["policy"]
     config["enabled"] = frozenset(config["enabled"])
     cfg = Config(**config)
     envelope = json.loads(args.authorization.read_text())
     validate_authorization(envelope, cfg, ROOT)
     if args.check_only:
         print("READY: parent and stage authorization passed; no driver/model/data opened")
+        return
+    if envelope["mode"] == "shared":
+        from tinymath.agent.v6_validation import run_shared
+
+        if not args.output or not args.runtime_receipt:
+            parser.error("shared run needs --output and --runtime-receipt")
+        run_shared(ROOT, cfg, envelope, args.output, args.runtime_receipt)
         return
     module = envelope.get("driver_module", "")
     if not re.fullmatch(r"tinymath\.eval\.[a-zA-Z_][a-zA-Z_0-9]*", module):
