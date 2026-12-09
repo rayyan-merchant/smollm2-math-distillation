@@ -35,6 +35,8 @@ Rayyan adopted epoch 1 from the seed-0 five-epoch study. The checkpoint was sele
 ## Acceptance evidence
 The selected checkpoint scored 14.0%. Its downloaded bytes and directory digest were verified against the bound validation request. Checkpoint SHA-256: `10bab4072b4e00d7c7eaf637cc4238955e80573ea10f7ad432d1be89fcffdcfd`.
 
+Rayyan verified the restored checkpoint on behalf of the receiving lead under the project lead's explicit authorization. The local files matched the pinned private storage receipt and the published handoff hashes.
+
 ## Known issues and caveats
 The files are preserved at private Hugging Face revision `5c3b7d24a0df588e1d7211a583f97803e8b31537`. Restore the [exact checkpoint](https://huggingface.co/tinymath-research/tinymath-checkpoints/tree/5c3b7d24a0df588e1d7211a583f97803e8b31537/checkpoints/V3b/study/epoch-1) before verifying the handoff.
 
