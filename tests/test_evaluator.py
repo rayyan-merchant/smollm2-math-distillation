@@ -1177,7 +1177,7 @@ def test_t26_triage_categories_keep_truncation_separate():
     assert str(value) == "54" and candidates == 4
     assert first_divergence("same", "same") is None
     assert first_divergence("abc", "abd") == 2
-    assert first_divergence("é", "éx") == 1
+    assert first_divergence("Ã©", "Ã©x") == 1
 
 
 def test_t26_triage_required_metric_is_not_raw_or_flexible_agreement():
@@ -1227,7 +1227,7 @@ def test_t26_triage_cli_keeps_reports_separate_and_refuses_overwrite(tmp_path, m
 
 @pytest.mark.parametrize("value,expected", [
     ("nan", None), ("inf", None), ("1_000", None),
-    ("٣", "3"), ("１２", "12"), ("1e5", "100000"),
+    ("Ù£", "3"), ("ï¼‘ï¼’", "12"), ("1e5", "100000"),
 ])
 def test_t26_requested_numeric_parser_inputs(value, expected):
     from tinymath.eval.engine_agreement import strict_numeric_extraction
@@ -3833,28 +3833,65 @@ def test_wsp_calibration_condition_and_length_summary_are_unambiguous():
 
 @pytest.mark.parametrize("variant", ("V0_zero_A", "V0_five_A", "V1_A", "V2", "V3b"))
 def test_schema2_synthetic_final(five_shot_final_repository, variant):
-    from tinymath.eval import final_eval as m
+    from tinymath.eval import final_eval
     from tinymath.eval.evaluator import GenResult
 
     root, plan, reader = five_shot_final_repository
-    base=plan["configs"][0]
-    binding=base["checkpoints"]["0"]
-    configs=[]
-    for v,(prompt,n) in m.SUBMISSION_CONFIGS.items():
-        bind=binding
-        if v in ("V2","V3b"):
-            ck=root/f"checkpoints/{v}/fake"
-            ck.mkdir(parents=True)
-            (ck/"weights.bin").write_bytes(v.encode())
-            bind={"path":ck.relative_to(root).as_posix(),"sha256":m.checkpoint_digest(ck)}
-        configs.append(dict(base,config_id=v,prompt_id=prompt,n_fewshot=n,seeds=[0],checkpoints={"0":bind},decoding=dict(base["decoding"],batch_size=4)))
-    plan.update(schema_version=2,datasets={"gsm8k_test":plan["datasets"]["gsm8k_test"]},configs=configs)
-    dataset=plan["datasets"]["gsm8k_test"]
-    fixture=root/dataset["path"]
-    write_jsonl(fixture,[{"id": f"synthetic_{i}", "question": "What is 2+3?", "gold_answer": "5", "solution": "Synthetic"} for i in range(1319)])
-    dataset.update(rows=1319,sha256=sha256_file(fixture))
-    _final_refreeze(root,plan)
-    output,_=m.run_final(variant,0,root=root,tokenizer=Tokenizer(),generate_fn=lambda prompts,params:[GenResult(r"\boxed{4}","stop",5) for _ in prompts])
-    assert [a.args[0] for a in reader.call_args_list if a.kwargs.get("final")]==["gsm8k_test"]
-    assert {p.name for p in output.glob("*.jsonl")}=={"gsm8k_test.jsonl"}
-    assert len(list(read_jsonl(output/"gsm8k_test.jsonl")))==1319
+    base = plan["configs"][0]
+    baseline = base["checkpoints"]["0"]
+    configs = []
+    for name, (prompt, shots) in final_eval.SUBMISSION_CONFIGS.items():
+        binding = baseline
+        if name in ("V2", "V3b"):
+            checkpoint = root / f"checkpoints/{name}/fake"
+            checkpoint.mkdir(parents=True)
+            (checkpoint / "weights.bin").write_bytes(name.encode())
+            binding = {
+                "path": checkpoint.relative_to(root).as_posix(),
+                "sha256": final_eval.checkpoint_digest(checkpoint),
+            }
+        configs.append(dict(
+            base, config_id=name, prompt_id=prompt, n_fewshot=shots, seeds=[0],
+            checkpoints={"0": binding}, decoding=dict(base["decoding"], batch_size=4),
+        ))
+    dataset = plan["datasets"]["gsm8k_test"]
+    plan.update(schema_version=2, datasets={"gsm8k_test": dataset}, configs=configs)
+    fixture = root / dataset["path"]
+    write_jsonl(fixture, [
+        {"id": f"synthetic_{i}", "question": "What is 2+3?",
+         "gold_answer": "5", "solution": "Synthetic"}
+        for i in range(1319)
+    ])
+    dataset.update(rows=1319, sha256=sha256_file(fixture))
+    _final_refreeze(root, plan)
+
+    def generate(prompts, params):
+        return [GenResult(r"\boxed{4}", "stop", 5) for _ in prompts]
+
+    output, summary_path = final_eval.run_final(
+        variant, 0, root=root, tokenizer=Tokenizer(), generate_fn=generate,
+    )
+    summary = json.loads(summary_path.read_bytes())
+    chosen = next(config for config in configs if config["config_id"] == variant)
+    assert set(summary["datasets"]) == {"gsm8k_test"}
+    assert summary["datasets"]["gsm8k_test"]["accuracy"] == 0
+    assert summary["checkpoint_sha256"] == chosen["checkpoints"]["0"]["sha256"]
+    assert summary["freeze_commit"] == _final_git(root, "rev-parse", "freeze^{commit}")
+    assert summary["frozen_configs_sha256"] == sha256_file(root / "frozen_configs.json")
+    assert summary["generation_mode"] == "fixture_injected"
+    assert {p.name for p in output.glob("*.jsonl")} == {"gsm8k_test.jsonl"}
+    assert len(list(read_jsonl(output / "gsm8k_test.jsonl"))) == 1319
+
+    journal_path = root / f"results/final/model_only/.locks/{variant}.lock.json"
+    journal = json.loads(journal_path.read_bytes())
+    assert journal["attempts"]["0"]["status"] == "complete"
+    assert journal["frozen_configs_sha256"] == summary["frozen_configs_sha256"]
+    assert journal["attempts"]["0"]["freeze_commit"] == summary["freeze_commit"]
+    with pytest.raises(final_eval.FinalEvalIncident, match="rerun refused"):
+        final_eval.run_final(
+            variant, 0, root=root, tokenizer=Tokenizer(), generate_fn=generate,
+        )
+    assert json.loads(journal_path.read_bytes()) == journal
+    assert [call.args[0] for call in reader.call_args_list if call.kwargs.get("final")] == [
+        "gsm8k_test"
+    ]
