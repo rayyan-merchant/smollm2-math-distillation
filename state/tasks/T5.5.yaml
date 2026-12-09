@@ -1,0 +1,12 @@
+id: T5.5
+status: done
+lead: rija
+by: rija
+started: '2026-12-09T15:06:42Z'
+updated: '2026-12-09T15:06:45Z'
+evidence: Private Kaggle tinymath-t55-final version 1 completed all five frozen seed-0
+  configurations sequentially. Verified five complete journals, summaries, and provider
+  manifests with 1,319 scored items each, exact replacement freeze/checkpoint/data
+  bindings, and canonical runtime metadata. Raw predictions remain private and were
+  not retrieved by the agent.
+finished: '2026-12-09T15:06:45Z'
