@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import re
 from pathlib import Path
 
@@ -28,13 +29,42 @@ def validate_report(root: Path, report: Path) -> list[str]:
         if percent not in text or correct not in text:
             errors.append(f'{row["condition"]}: expected {correct} and {percent}')
 
-    result_rows = [line for line in text.splitlines() if "|" in line and "%" in line]
-    if any(re.search(r"\bV2\b", line) for line in result_rows):
-        errors.append("V2: a numeric performance claim lacks a verified full-run receipt")
-    if any(re.search(r"\bV3b\b", line) for line in result_rows):
-        errors.append("V3b: a numeric performance claim lacks a verified full-run receipt")
-    if any(re.search(r"(?i)\btest\b", line) and "%" in line for line in result_rows):
-        errors.append("final GSM8K test score: no verified final-test result is present")
+    final_path = root / "results/final/model_only/aggregate.json"
+    if final_path.is_file():
+        final = json.loads(final_path.read_bytes())["evaluations"]
+        selection = {
+            name: json.loads((root / f"results/selection/{name}.json").read_bytes())
+            for name in ("V2", "V3b")
+        }
+        labels = {
+            "V0_zero_A": "V0 zero-shot",
+            "V0_five_A": "V0 five-shot",
+            "V1_A": "V1 structured prompt",
+            "V2": "V2 human SFT",
+            "V3b": "V3b Luna raw distillation",
+        }
+        for name, row in final.items():
+            count = f'{row["correct"]}/{row["n"]}'
+            accuracy = f'{100 * row["accuracy"]:.2f}%'
+            lo, hi = (f"{100 * bound:.2f}" for bound in row["ci95"])
+            expected = f"| {count} | {accuracy} | {lo}–{hi}% |"
+            if not any(
+                line.startswith(f"| {labels[name]}") and expected in line
+                for line in text.splitlines()
+            ):
+                errors.append(f"{name}: expected final-result cells {expected}")
+        for name, row in selection.items():
+            accuracy = f'{100 * row["validation_accuracy"]:.1f}%'
+            if not re.search(rf"^\| {name} [^|]*\| {re.escape(accuracy)} \|", text, re.M):
+                errors.append(f"{name}: expected selected validation accuracy {accuracy}")
+    else:
+        result_rows = [line for line in text.splitlines() if "|" in line and "%" in line]
+        if any(re.search(r"\bV2\b", line) for line in result_rows):
+            errors.append("V2: a numeric performance claim lacks a verified full-run receipt")
+        if any(re.search(r"\bV3b\b", line) for line in result_rows):
+            errors.append("V3b: a numeric performance claim lacks a verified full-run receipt")
+        if any(re.search(r"(?i)\btest\b", line) and "%" in line for line in result_rows):
+            errors.append("final GSM8K test score: no verified final-test result is present")
 
     full_teacher_claims = re.findall(
         r"(?i)(?:full|generation run).{0,40}5,000\s+(?:responses|generations)", text,

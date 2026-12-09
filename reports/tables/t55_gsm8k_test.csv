@@ -1,0 +1,6 @@
+config_id,configuration,correct,n,accuracy_percent,wilson_95_low_percent,wilson_95_high_percent,delta_vs_five_shot_pp
+V0_zero_A,V0 zero-shot,61,1319,4.62,3.62,5.90,-4.09
+V0_five_A,V0 five-shot,115,1319,8.72,7.31,10.36,0.00
+V1_A,V1 structured prompt,36,1319,2.73,1.98,3.76,-5.99
+V2,V2 human SFT,197,1319,14.94,13.11,16.96,6.22
+V3b,V3b Luna raw distillation,152,1319,11.52,9.91,13.36,2.81
