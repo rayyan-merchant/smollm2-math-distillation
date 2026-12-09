@@ -3829,3 +3829,32 @@ def test_wsp_calibration_condition_and_length_summary_are_unambiguous():
     assert token_length_summary([1, 2, 3, 4]) == {
         "mean": 2.5, "median": 2.5, "p95_nearest_rank": 4, "max": 4,
     }
+
+
+@pytest.mark.parametrize("variant", ("V0_zero_A", "V0_five_A", "V1_A", "V2", "V3b"))
+def test_schema2_synthetic_final(five_shot_final_repository, variant):
+    from tinymath.eval import final_eval as m
+    from tinymath.eval.evaluator import GenResult
+
+    root, plan, reader = five_shot_final_repository
+    base=plan["configs"][0]
+    binding=base["checkpoints"]["0"]
+    configs=[]
+    for v,(prompt,n) in m.SUBMISSION_CONFIGS.items():
+        bind=binding
+        if v in ("V2","V3b"):
+            ck=root/f"checkpoints/{v}/fake"
+            ck.mkdir(parents=True)
+            (ck/"weights.bin").write_bytes(v.encode())
+            bind={"path":ck.relative_to(root).as_posix(),"sha256":m.checkpoint_digest(ck)}
+        configs.append(dict(base,config_id=v,prompt_id=prompt,n_fewshot=n,seeds=[0],checkpoints={"0":bind},decoding=dict(base["decoding"],batch_size=4)))
+    plan.update(schema_version=2,datasets={"gsm8k_test":plan["datasets"]["gsm8k_test"]},configs=configs)
+    dataset=plan["datasets"]["gsm8k_test"]
+    fixture=root/dataset["path"]
+    write_jsonl(fixture,[{"id": f"synthetic_{i}", "question": "What is 2+3?", "gold_answer": "5", "solution": "Synthetic"} for i in range(1319)])
+    dataset.update(rows=1319,sha256=sha256_file(fixture))
+    _final_refreeze(root,plan)
+    output,_=m.run_final(variant,0,root=root,tokenizer=Tokenizer(),generate_fn=lambda prompts,params:[GenResult(r"\boxed{4}","stop",5) for _ in prompts])
+    assert [a.args[0] for a in reader.call_args_list if a.kwargs.get("final")]==["gsm8k_test"]
+    assert {p.name for p in output.glob("*.jsonl")}=={"gsm8k_test.jsonl"}
+    assert len(list(read_jsonl(output/"gsm8k_test.jsonl")))==1319
