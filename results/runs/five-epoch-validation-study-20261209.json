@@ -1,0 +1,144 @@
+{
+  "scope": "gsm8k-validation-only",
+  "seed": 0,
+  "selection_rule": "Highest count of correct answers within each run; earlier epoch wins exact ties.",
+  "submission_freeze_updated": false,
+  "models": {
+    "v2": {
+      "original_two_epoch_run": {
+        "scores": [
+          {
+            "epoch": 1,
+            "correct": 80,
+            "n": 500,
+            "checkpoint_sha256": "bb92785d09e78c63c300d859e7b3f535b06aa4302693c50565dfe90b56594c9f",
+            "summary_sha256": "3dd308504b59fb1ec7c5620b8dbb581f9f78f78c7a2b7a6438417dbaa7d03035",
+            "validation_request_sha256": "04b08c56b77882f321f4be373f8419e8ba0cab2275d77ce30e17d625e3891494"
+          },
+          {
+            "epoch": 2,
+            "correct": 94,
+            "n": 500,
+            "checkpoint_sha256": "140dff1055cdb1acecd950b42b785921b38c3016bbaaa07139ecdc7f7c13f6b6",
+            "summary_sha256": "08fcf2b4d7aa6330055b522dd518846264db0da2c84865db7c1a3db68b8c17a1",
+            "validation_request_sha256": "af576297936ac0d9d22454c12ee17155c27c928cdaeed90b1904658441db38e8"
+          }
+        ],
+        "selected_epoch": 2
+      },
+      "five_epoch_study": {
+        "scores": [
+          {
+            "epoch": 1,
+            "correct": 78,
+            "n": 500,
+            "checkpoint_sha256": "2568e1382197efa7347fff9f2b816c06d1fe88b36d37366304674957a30979f8",
+            "summary_sha256": "69507baf7860d608d966635ae0070121da6f0878f2d21cb0a9b62a5c2ebd767b",
+            "validation_request_sha256": "c16d5556fa99e5d70e1299c52f52ad60dd4477254d3e8c6650061c81c63b5a78"
+          },
+          {
+            "epoch": 2,
+            "correct": 93,
+            "n": 500,
+            "checkpoint_sha256": "08542c89646aad440c56105d8ffa965a99888ee287825fb9947cba9bad1c31e5",
+            "summary_sha256": "04f3a58b90cfd173f6c4d086db0593d4f8d57bb67d92e0070e42f7340c4250cc",
+            "validation_request_sha256": "936d718de0fbcbd165006d96ea90a1cd727633c6c7ed25565656f864267a80d3"
+          },
+          {
+            "epoch": 3,
+            "correct": 95,
+            "n": 500,
+            "checkpoint_sha256": "47657aa2fdfb8ce4139af89ad14465f1eaa2de767a0a4f88e3158776894b1213",
+            "summary_sha256": "9001e72de6ac5c8bc916b64dffaafcd5cac732c8e835e23ae60cb1650e204173",
+            "validation_request_sha256": "a6a3565c0f51a1db40f2d4461b750912d23fe947461566f1ac28765e8ac9ed36"
+          },
+          {
+            "epoch": 4,
+            "correct": 86,
+            "n": 500,
+            "checkpoint_sha256": "0bbbc7a80c8876b3679f5efcda12d5f5a278b5c38276594d79cdc7495f0c518c",
+            "summary_sha256": "650a910717a2421ae6ce18e524004ad42d975f90a708258e2c21b42d4b4e5ec3",
+            "validation_request_sha256": "2e78966b9b1c28849acb98c7126d38869c9684b7776c9a8c5464c6f9a935e87c"
+          },
+          {
+            "epoch": 5,
+            "correct": 87,
+            "n": 500,
+            "checkpoint_sha256": "efbddda073782a1b4a8be3403d9e5efc6c8c61ef88a6ebb7e93d17a58b1d2b25",
+            "summary_sha256": "e30cdf17b92ac3a146cbb0da702936397173054994fd434f6cfdb09afac83f36",
+            "validation_request_sha256": "27c85646a8961b9d840d8612f67e484d34bc6df719f4acde367c277e4f5d05d5"
+          }
+        ],
+        "selected_epoch": 3
+      }
+    },
+    "v3b": {
+      "original_two_epoch_run": {
+        "scores": [
+          {
+            "epoch": 1,
+            "correct": 66,
+            "n": 500,
+            "checkpoint_sha256": "85f3c9d5c424f584fb8e5c7f8e6d3af8419d4155306a21a17634b7cabcd71ba4",
+            "summary_sha256": "d67ebd1d82135bd1728bc3142d6862c037ef070ef7582b168a729c42a327dd41",
+            "validation_request_sha256": "8ba392fb64074787776e97c42daa13ea2feaaaef12b36bc977d7057346c5107c"
+          },
+          {
+            "epoch": 2,
+            "correct": 61,
+            "n": 500,
+            "checkpoint_sha256": "e183135f4c282ec26171422e8a2b28448f7ca02c9a4900bdd2954a9d4552ef80",
+            "summary_sha256": "6a17238e87a2659864ca9da6ca43f8f8485780752eb66933dc62cf146272d015",
+            "validation_request_sha256": "f483dbf8277974a549ef7844d5febc5b3a7f1aa9a8f2a18eca9ab9cbaedf3214"
+          }
+        ],
+        "selected_epoch": 1
+      },
+      "five_epoch_study": {
+        "scores": [
+          {
+            "epoch": 1,
+            "correct": 70,
+            "n": 500,
+            "checkpoint_sha256": "10bab4072b4e00d7c7eaf637cc4238955e80573ea10f7ad432d1be89fcffdcfd",
+            "summary_sha256": "4f8323ea90ca5bf78643f5feeb7ddee7ef13912f9c70ded8bef8cf682c51006e",
+            "validation_request_sha256": "47c6cf9383939415a1d072bffed801a40218f3d8797e47bd0537c2e06ae5c846"
+          },
+          {
+            "epoch": 2,
+            "correct": 66,
+            "n": 500,
+            "checkpoint_sha256": "59af1447a47adfac5982303f10aef0065a5103b876785850662184147707b630",
+            "summary_sha256": "002a579be94f536043441be68c3b3a5fae097f786e0ca688cd98631c3b27f871",
+            "validation_request_sha256": "b9e0b41caf931cf8fd2d3b8b3730b677b9d13a237c25631b227df15553b2af7d"
+          },
+          {
+            "epoch": 3,
+            "correct": 58,
+            "n": 500,
+            "checkpoint_sha256": "d76c64e1f623d5a05bb5c0e3635e4b86251e708199e6771e7d444761e5a68233",
+            "summary_sha256": "3a04fa41f423e7ee57ddd1e302335f0d9f358a6278797c21fe5eb53f389a8181",
+            "validation_request_sha256": "ab8a6218b00f4479ae61f144d105b70a1a31266aca15fba0c843c5adea6f34b1"
+          },
+          {
+            "epoch": 4,
+            "correct": 68,
+            "n": 500,
+            "checkpoint_sha256": "764de313395842caaea604cdbdf5976cbee9fa3d60e297fba862927f5ed5dc4e",
+            "summary_sha256": "742e9e66170f88c69549264d622f5b09e4067e4ea7289507468949b4d533c11b",
+            "validation_request_sha256": "f2c4e5cb59cb81e2c9d0ce880d257b4eacd5136664b081163b4ab42717c092eb"
+          },
+          {
+            "epoch": 5,
+            "correct": 61,
+            "n": 500,
+            "checkpoint_sha256": "c087e5883c18fc34c563a479b965f2ec531d8fa282e5b5a834b0545a0a2bf023",
+            "summary_sha256": "dea825b743fd46d6df5b211e057a3df1ed8a9beb1b02459daa935d302a59c262",
+            "validation_request_sha256": "d4787b136d7a06813a1c0f7e6a056364c351daa322edf1314595e8b4e840369a"
+          }
+        ],
+        "selected_epoch": 1
+      }
+    }
+  }
+}
