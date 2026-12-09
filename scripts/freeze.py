@@ -64,7 +64,29 @@ def selected_variant(root, variant, summaries):
     return {"path": checkpoint.relative_to(root).as_posix(), "sha256": digest}, epoch, accuracy
 
 
-def prepare(root, snapshot, v2, v3b):
+def selected_study_variant(root, variant):
+    """Use the exact study receipt adopted in the D6 change log."""
+    evidence = root / "results/runs/five-epoch-validation-study-20261209.json"
+    decision = (root / "DECISIONS.md").read_text(encoding="utf-8")
+    if "D6 submission checkpoint selection" not in decision or sha256_file(evidence) not in decision:
+        raise ValueError("Five-epoch selection requires the adopted evidence digest")
+    results = json.loads(evidence.read_bytes())
+    study = results["models"][variant.lower()]["five_epoch_study"]
+    scores = study["scores"]
+    if (results["scope"] != "gsm8k-validation-only" or results["seed"] != 0
+            or [row["epoch"] for row in scores] != list(range(1, 6))
+            or any(row["n"] != 500 or type(row["correct"]) is not int
+                   or not 0 <= row["correct"] <= 500 for row in scores)):
+        raise ValueError("Complete five-epoch validation evidence required")
+    winner = min(scores, key=lambda row: (-row["correct"], row["epoch"]))
+    epoch = winner["epoch"]
+    path = f"checkpoints/{variant}/study/epoch-{epoch}"
+    if study["selected_epoch"] != epoch or checkpoint_digest(root / path) != winner["checkpoint_sha256"]:
+        raise ValueError("Adopted study checkpoint does not match the validation winner")
+    return {"path": path, "sha256": winner["checkpoint_sha256"]}, epoch, winner["correct"] / 500
+
+
+def prepare(root, snapshot, v2, v3b, *, adopted_study=False):
     student = load_yaml(root / "configs/revisions.yaml")["models"]["student"]
     snapshot = snapshot.resolve()
     if not snapshot.is_relative_to((root / "checkpoints").resolve()):
@@ -74,8 +96,12 @@ def prepare(root, snapshot, v2, v3b):
     baseline = {
         "path": snapshot.relative_to(root).as_posix(), "sha256": checkpoint_digest(snapshot),
     }
-    v2_binding, v2_epoch, v2_accuracy = selected_variant(root, "V2", v2)
-    v3_binding, v3_epoch, v3_accuracy = selected_variant(root, "V3b", v3b)
+    if adopted_study:
+        v2_binding, v2_epoch, v2_accuracy = selected_study_variant(root, "V2")
+        v3_binding, v3_epoch, v3_accuracy = selected_study_variant(root, "V3b")
+    else:
+        v2_binding, v2_epoch, v2_accuracy = selected_variant(root, "V2", v2)
+        v3_binding, v3_epoch, v3_accuracy = selected_variant(root, "V3b", v3b)
     bindings = {"V2": v2_binding, "V3b": v3_binding}
     source = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
     splits = root / "data/splits/MANIFEST.json"
@@ -119,11 +145,16 @@ def prepare(root, snapshot, v2, v3b):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--snapshot", required=True, type=Path)
-    parser.add_argument("--v2", nargs=2, required=True, type=Path, metavar="VALIDATION_SUMMARY")
-    parser.add_argument("--v3b", nargs=2, required=True, type=Path, metavar="VALIDATION_SUMMARY")
+    parser.add_argument("--v2", nargs=2, type=Path, metavar="VALIDATION_SUMMARY")
+    parser.add_argument("--v3b", nargs=2, type=Path, metavar="VALIDATION_SUMMARY")
+    parser.add_argument("--adopted-study", action="store_true")
     args = parser.parse_args()
+    if args.adopted_study and (args.v2 or args.v3b):
+        parser.error("--adopted-study cannot be combined with two-epoch summaries")
+    if not args.adopted_study and not (args.v2 and args.v3b):
+        parser.error("supply --adopted-study or both sets of two-epoch summaries")
     try:
-        print(json.dumps(prepare(ROOT, args.snapshot, args.v2, args.v3b), indent=2, sort_keys=True))
+        print(json.dumps(prepare(ROOT, args.snapshot, args.v2, args.v3b, adopted_study=args.adopted_study), indent=2, sort_keys=True))
     except (OSError, ValueError, KeyError, subprocess.SubprocessError) as error:
         print(f"FREEZE DRAFT STOPPED: {error}", file=sys.stderr)
         return 10
