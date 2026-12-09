@@ -1,7 +1,7 @@
 name: T5.2 Linux synthetic acceptance
 on:
   push:
-    branches: [codex/t52-schema2-fixtures]
+    branches: [codex/t52-schema2-fixtures, codex/t52-canonical-final]
   workflow_dispatch:
 permissions:
   contents: read
@@ -27,4 +27,4 @@ jobs:
           touch "$tmp/target"
           ln -s "$tmp/target" "$tmp/link"
           test -L "$tmp/link"
-          python -m pytest -q --tb=short -p no:cacheprovider tests/test_no_test_access.py tests/test_evaluator.py -k 'final or no_test_access or schema2_synthetic_final'
+          python -m pytest -q --tb=short -p no:cacheprovider tests/test_no_test_access.py tests/test_evaluator.py -k 'final or no_test_access or schema2_synthetic_final or canonical_final_adapter_bridge'

@@ -3895,3 +3895,55 @@ def test_schema2_synthetic_final(five_shot_final_repository, variant):
     assert [call.args[0] for call in reader.call_args_list if call.kwargs.get("final")] == [
         "gsm8k_test"
     ]
+
+
+@pytest.mark.parametrize("bad_cache", [False, True])
+def test_canonical_final_adapter_bridge(tmp_path, monkeypatch, bad_cache):
+    from tinymath.eval import canonical_hf, final_eval
+
+    path = tmp_path / "checkpoints/base"
+    path.mkdir(parents=True)
+    (path / "weights.bin").write_bytes(b"synthetic")
+    binding = {"path": "checkpoints/base", "sha256": final_eval.checkpoint_digest(path)}
+    plan = {"tokenizer_revision": canonical_hf.REVISION, "configs": [
+        {"config_id": "V0_zero_A", "checkpoints": {"0": binding}},
+    ]}
+    tokenizer = SimpleNamespace(eos_token_id=2, encode=lambda text, **kw: [len(text)])
+    loader = Mock(return_value=tokenizer)
+    transformers = ModuleType("transformers")
+    transformers.AutoTokenizer = SimpleNamespace(from_pretrained=loader)
+    monkeypatch.setitem(sys.modules, "transformers", transformers)
+    seed = Mock()
+    monkeypatch.setattr(final_eval, "set_all_seeds", seed)
+    settings = canonical_hf.SETTINGS
+    observed = dict(settings, dtype="torch.float16", tokenizer_eos_token_id=2)
+    cache = None if bad_cache else "transformers.cache_utils.DynamicCache"
+
+    def make(request, model, tokenizer_root, runtime_sink):
+        assert request == {"settings": settings}
+        assert model == tokenizer_root == path
+        runtime_sink(observed)
+
+        def generate(items):
+            assert items == [{"prompt": "synthetic", "input_token_ids": [9]}]
+            return [{
+                "raw_output": "4", "finish_reason": "stop", "n_output_tokens": 1,
+                "input_token_ids": [9], "attention_mask": [1], "left_pad_count": 0,
+                "effective_generation": {"model_kwargs": {
+                    "use_cache": True, "cache_class": cache,
+                }},
+            }]
+
+        return generate
+
+    monkeypatch.setattr(canonical_hf, "make_hf", make)
+    chosen, adapter, runtime = final_eval._canonical_final_backend(tmp_path, plan, path)
+    assert chosen is tokenizer and runtime == observed
+    loader.assert_called_once_with(path, local_files_only=True, trust_remote_code=False)
+    params = {"max_new_tokens": 512, "temperature": 0, "seed": 0, "stop": "eos"}
+    if bad_cache:
+        with pytest.raises(ValueError, match="dynamic cache"):
+            adapter(["synthetic"], params)
+    else:
+        assert adapter(["synthetic"], params) == [evaluator.GenResult("4", "stop", 1)]
+    seed.assert_called_once_with(0)
