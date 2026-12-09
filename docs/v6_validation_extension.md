@@ -112,3 +112,5 @@ excluded token logits. V6 encodes non-finite runtime values as
 `{"nonfinite_float": "NaN"}`, `{"nonfinite_float": "Infinity"}` or
 `{"nonfinite_float": "-Infinity"}`. It saves `runtime-evidence.json` before
 scoring and keeps strict JSON for all receipts.
+
+The [completed validation results and CPU diagnostics](v6_validation_results.md) record the final metrics and reproducibility evidence.
