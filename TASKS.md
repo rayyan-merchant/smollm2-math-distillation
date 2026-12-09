@@ -355,7 +355,7 @@ Pool definitions: **raw** = after hygiene and decontamination, no correctness ch
 - Accept: tests with handcrafted passing and failing solutions per check; the static test from T0.4 (no gold/data imports under `agent/`) passes.
 
 ### T6.3 Solver-verifier loop and baselines (CPU logic; GPU run)
-- Coordination: lead **rija** | needs tasks: T6.2 | needs handoffs: HO-07 | needs decisions: D12 | to finish also needs: handoffs HO-16-V2, HO-16-V3a, HO-16-V4a, HO-16-V3b, HO-16-V4b; decisions D15
+- Coordination: lead **rija** | needs tasks: T6.2 | needs handoffs: HO-07 | needs decisions: D12 | to finish also needs: tasks T5.5; handoffs HO-16-V2, HO-18; decisions D15, D19, D22
 - Files: `agent/loop.py`, `scripts/run_v6.py`, `tests/test_loop.py`.
 - Spec: `solve_batch(questions, generate_fn, cfg) -> list[SolveResult(answer, n_candidates, checks, trace, total_tokens)]`.
   1. Candidate 1 greedy from the frozen best model.

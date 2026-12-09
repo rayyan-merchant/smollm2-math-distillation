@@ -157,3 +157,118 @@ def test_sampling_seeds_are_distinct_and_independent_of_active_batch():
     assert seeds == [call["params"]["seeds"][0] for call in second.calls]
     assert len(set(seeds)) == 5
     assert first.calls[0]["params"]["seeds"][0] != seeds[0]
+
+
+QUESTION = "What is 2 + 3?"
+GOOD = Candidate("2+3=5. \\boxed{5}", "stop", 7)
+BAD = Candidate("2+3=4. \\boxed{4}", "stop", 8)
+
+
+def test_shared_stream_report_separates_physical_and_prefix_counts():
+    from tinymath.agent.v6_validation import summarize
+
+    rows = compare_saved_candidates(
+        [QUESTION],
+        [[GOOD, BAD, BAD, BAD, BAD]],
+        Config(),
+        reuse_declared=True,
+    )
+    report = summarize(rows, ["5"], score=lambda answer, gold: answer == gold)
+    assert report["physical"] == {"candidates": 5, "generated_tokens": 39}
+    assert report["methods"]["v6"]["mean_candidates"] == 1
+    assert report["methods"]["v6"]["mean_generated_tokens"] == 7
+    assert report["methods"]["v6"]["accuracy"] == 1
+    assert report["methods"]["majority"]["accuracy"] == 0
+    assert report["paired"]["majority"]["v6_minus_baseline"] == 1
+    assert report["verifier"]["precision"] == report["verifier"]["recall"] == 1
+    assert report["failure_categories"]["verifier:C1"] == 4
+
+
+@pytest.mark.parametrize(
+    "stream,method,count",
+    [
+        ((BAD, GOOD), "verified", 2),
+        ((BAD, BAD, BAD, BAD, BAD), "majority_fallback", 5),
+    ],
+)
+def test_demo_regeneration_and_fallback(stream, method, count):
+    from tinymath.agent.demo import solve_user_question
+
+    scripted = ScriptedGenerator({QUESTION: stream})
+    answer = solve_user_question(None, QUESTION, backend_factory=lambda _: scripted)
+    assert answer.method == method and answer.n_candidates == count
+    assert [call["params"]["candidate_index"] for call in scripted.calls] == list(range(count))
+
+
+def test_shared_synthetic_pipeline_and_cross_output_replay(tmp_path, monkeypatch):
+    import json
+
+    from tinymath.agent import v6_hf
+    from tinymath.agent import v6_validation as stage
+    from tinymath.utils.io import sha256_file
+
+    config = Config()
+    protocol = tmp_path / stage.PROTOCOL
+    protocol.parent.mkdir(parents=True)
+    protocol.write_text(json.dumps({"policy": config.manifest(), "ids": []}))
+    driver = tmp_path / stage.DRIVER
+    driver.parent.mkdir(parents=True)
+    driver.write_text("synthetic driver")
+    prior = tmp_path / "canonical.json"
+    prior.write_text(json.dumps({
+        "status": "pass", "checks": {"V2": {"checkpoint_sha256": "a" * 64}},
+    }))
+    envelope = {
+        "purpose": "synthetic_qualification", "source_commit": "b" * 40,
+        "checkpoint_sha256": "a" * 64, "driver_source_sha256": sha256_file(driver),
+        "runtime_receipt_sha256": sha256_file(prior), "max_questions": 4,
+        "max_generated_tokens": 10240, "max_wall_seconds": 600,
+    }
+    scripted = ScriptedGenerator({
+        question: (rejected(), valid(gold), valid(gold), valid(gold), valid(gold))
+        for question, gold in zip(stage.SYNTHETIC, stage.SYNTHETIC_GOLD, strict=True)
+    })
+    scripted.input_tokens = scripted.padded_input_tokens = 40
+    scripted.runtime = {"fixture": True}
+    scripted.effective_calls = [
+        {"candidate_index": 0, "batch_size": 4, "generation_config": {"do_sample": False}},
+        *[
+            {"candidate_index": i, "batch_size": 1, "generation_config": {
+                "do_sample": True, "temperature": .5, "top_p": .95,
+            }}
+            for i in range(1, 5) for _ in stage.SYNTHETIC
+        ],
+    ]
+    scripted.compile_calls = {"setup": 0, "decode": 0}
+    monkeypatch.setattr(stage, "validate_authorization", Mock())
+    monkeypatch.setattr(stage, "validation_rows", Mock(side_effect=AssertionError("data read")))
+    monkeypatch.setattr(
+        stage.final_eval, "_verified_config", Mock(return_value=(
+            {}, {"checkpoints": {"0": {"sha256": "a" * 64}}}, None, None, None,
+        )),
+    )
+    monkeypatch.setattr(v6_hf, "build_sampling_backend", Mock(return_value=scripted))
+
+    def prepare(questions, backend, cfg, authorization, *, root):
+        return questions(authorization), backend(authorization, cfg)
+
+    monkeypatch.setattr(stage, "prepare_production_backend", prepare)
+    original = stage.summarize
+    monkeypatch.setattr(stage, "summarize", lambda rows, gold: original(
+        rows, gold, score=lambda answer, target: answer == target,
+    ))
+    output = tmp_path / "output-a"
+    stage.run_shared(tmp_path, config, envelope, output, prior)
+    report = json.loads((output / "summary.json").read_bytes())
+    assert report["physical_candidates"] == 20
+    assert report["metrics"]["methods"]["v6"]["accuracy"] == 1
+    assert report["metrics"]["methods"]["v6"]["mean_candidates"] == 2
+    assert report["metrics"]["methods"]["greedy"]["accuracy"] == 0
+    assert report["metrics"]["methods"]["majority"]["accuracy"] == 1
+    assert report["metrics"]["paired"]["greedy"]["v6_minus_baseline"] == 1
+    assert report["torch_compile_calls"] == {"setup": 0, "decode": 0}
+    with pytest.raises(PermissionError, match="already consumed"):
+        stage.run_shared(tmp_path, config, {**envelope, "human_authorizations": {}},
+                         tmp_path / "output-b", prior)
+    assert not (tmp_path / "output-b").exists()
+    stage.validation_rows.assert_not_called()
