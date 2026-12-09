@@ -26,7 +26,7 @@ from tinymath.eval.evaluator import GenResult, _fewshot, _validate_results, _ver
 from tinymath.eval.prompts import build_messages, render
 from tinymath.eval.scorer import score_item
 from tinymath.eval.stats import wilson_ci
-from tinymath.utils.config import config_hash, load_yaml
+from tinymath.utils.config import config_hash, load_yaml, stage_leads_valid
 from tinymath.utils.io import atomic_write_text, sha256_file, write_jsonl
 from tinymath.utils.manifest import write_manifest
 from tinymath.utils.runlog import RunLog
@@ -302,6 +302,69 @@ def _verify_fewshot_inputs(root: Path, plan: dict) -> None:
         )
 
 
+AMENDMENT_AUTHORIZATION = "gates/state/GATE_D_D20_D21.json"
+AMENDMENT_RECEIPT = "results/runs/t52-amended-t4-qualification.json"
+QUALIFICATION_SCRIPT = "scripts/qualify_amended_final_runtime.py"
+QUALIFICATION_CONFIGS = ("V0_zero_A", "V2", "V3b")
+
+
+def _verify_amendment_authorization(root, freeze_commit, original, manifest):
+    authorization = json.loads(_blob(root, freeze_commit, AMENDMENT_AUTHORIZATION))
+    receipt_bytes = _blob(root, freeze_commit, AMENDMENT_RECEIPT)
+    subject = authorization.get("subject", {})
+    commit = subject.get("amendment_commit", "")
+    _require(
+        authorization.get("stage") == "FREEZE-D20-D21"
+        and re.fullmatch("[0-9a-f]{40}", commit) is not None
+        and subject == {
+            "amendment_commit": commit,
+            "original_freeze_commit": original,
+            "manifest_sha256": hashlib.sha256(manifest).hexdigest(),
+            "qualification_sha256": hashlib.sha256(receipt_bytes).hexdigest(),
+        },
+        "amendment authorization does not bind source, original freeze, manifest and receipt",
+    )
+    _require((root / "OWNERS.yaml").read_bytes() == _blob(root, freeze_commit, "OWNERS.yaml"),
+             "amendment approval policy differs from replacement freeze")
+    records = authorization.get("human_authorizations", {})
+    _require(stage_leads_valid(root, records), "explicit amendment approval is missing")
+    for lead, record in records.items():
+        payload = {key: value for key, value in record.items() if key != "record_sha256"}
+        _require(
+            payload.get("human") == lead and payload.get("stage") == "FREEZE-D20-D21"
+            and bool(str(payload.get("reference") or "").strip())
+            and payload.get("subject_sha256") == config_hash(subject)
+            and record.get("record_sha256") == config_hash(payload),
+            "amendment human approval does not match the exact subject",
+        )
+    _git(root, "merge-base", "--is-ancestor", original, commit)
+    _git(root, "merge-base", "--is-ancestor", commit, freeze_commit)
+    for name in (*CRITICAL_SOURCES, QUALIFICATION_SCRIPT, "OWNERS.yaml"):
+        _require(_blob(root, freeze_commit, name) == _blob(root, commit, name),
+                 f"replacement freeze source differs from qualified amendment: {name}")
+
+    receipt = json.loads(receipt_bytes)
+    plan = json.loads(manifest)
+    expected = {
+        row["config_id"]: row["checkpoints"]["0"]["sha256"] for row in plan["configs"]
+        if row["config_id"] in QUALIFICATION_CONFIGS
+    }
+    checks = receipt.get("checks", {})
+    _require(
+        receipt.get("status") == "pass"
+        and receipt.get("amendment_commit") == commit
+        and receipt.get("manifest_sha256") == subject["manifest_sha256"]
+        and set(checks) == set(expected) == set(QUALIFICATION_CONFIGS)
+        and all(
+            checks[name].get("checkpoint_sha256") == digest
+            and checks[name].get("prompts") == 4
+            and checks[name].get("differences") == []
+            for name, digest in expected.items()
+        ),
+        "amended qualification did not pass on all three frozen checkpoints",
+    )
+
+
 def _verified_config(root: Path, config_id: str, seed: int) -> tuple:
     frozen = root / "frozen_configs.json"
     _require(
@@ -316,6 +379,7 @@ def _verified_config(root: Path, config_id: str, seed: int) -> tuple:
             frozen.read_bytes() == _blob(root, original, "frozen_configs.json"),
             "replacement freeze changed the original configuration bytes",
         )
+        _verify_amendment_authorization(root, freeze_commit, original, frozen.read_bytes())
     _git(root, "merge-base", "--is-ancestor", freeze_commit, "HEAD")
     _require(
         frozen.read_bytes() == _blob(root, freeze_commit, "frozen_configs.json"),

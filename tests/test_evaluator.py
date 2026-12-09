@@ -1177,7 +1177,7 @@ def test_t26_triage_categories_keep_truncation_separate():
     assert str(value) == "54" and candidates == 4
     assert first_divergence("same", "same") is None
     assert first_divergence("abc", "abd") == 2
-    assert first_divergence("Ã©", "Ã©x") == 1
+    assert first_divergence("é", "éx") == 1
 
 
 def test_t26_triage_required_metric_is_not_raw_or_flexible_agreement():
@@ -1227,7 +1227,7 @@ def test_t26_triage_cli_keeps_reports_separate_and_refuses_overwrite(tmp_path, m
 
 @pytest.mark.parametrize("value,expected", [
     ("nan", None), ("inf", None), ("1_000", None),
-    ("Ù£", "3"), ("ï¼‘ï¼’", "12"), ("1e5", "100000"),
+    ("٣", "3"), ("１２", "12"), ("1e5", "100000"),
 ])
 def test_t26_requested_numeric_parser_inputs(value, expected):
     from tinymath.eval.engine_agreement import strict_numeric_extraction

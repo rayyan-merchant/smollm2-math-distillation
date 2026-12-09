@@ -27,4 +27,4 @@ jobs:
           touch "$tmp/target"
           ln -s "$tmp/target" "$tmp/link"
           test -L "$tmp/link"
-          python -m pytest -q --tb=short -p no:cacheprovider tests/test_no_test_access.py tests/test_evaluator.py -k 'final or no_test_access or schema2_synthetic_final or canonical_final_adapter_bridge'
+          python -m pytest -q --tb=short -p no:cacheprovider tests/test_no_test_access.py tests/test_evaluator.py tests/test_t52_amendment.py -k 'final or no_test_access or schema2_synthetic_final or canonical_final_adapter_bridge or replacement_freeze or t26_triage_categories or t26_requested_numeric_parser_inputs'
