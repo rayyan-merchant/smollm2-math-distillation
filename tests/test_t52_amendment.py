@@ -19,6 +19,9 @@ from tinymath.utils.config import config_hash
         "failed_receipt",
         "wrong_checkpoint",
         "missing_checkpoint",
+        "compiled_bridge",
+        "compiled_direct",
+        "missing_compile_count",
     ],
 )
 def test_replacement_freeze_requires_exact_amendment_authorization(tmp_path, monkeypatch, fault):
@@ -41,7 +44,12 @@ def test_replacement_freeze_requires_exact_amendment_authorization(tmp_path, mon
         "amendment_commit": commit,
         "manifest_sha256": sha(manifest),
         "checks": {
-            name: {"checkpoint_sha256": str(index) * 64, "prompts": 4, "differences": []}
+            name: {
+                "checkpoint_sha256": str(index) * 64,
+                "prompts": 4,
+                "differences": [],
+                "torch_compile_calls": {"bridge": 0, "direct": 0},
+            }
             for index, name in enumerate(final.QUALIFICATION_CONFIGS)
         },
     }
@@ -51,6 +59,10 @@ def test_replacement_freeze_requires_exact_amendment_authorization(tmp_path, mon
         receipt["checks"]["V2"]["checkpoint_sha256"] = "9" * 64
     if fault == "missing_checkpoint":
         del receipt["checks"]["V2"]
+    if fault in {"compiled_bridge", "compiled_direct"}:
+        receipt["checks"]["V2"]["torch_compile_calls"][fault.removeprefix("compiled_")] = 1
+    if fault == "missing_compile_count":
+        del receipt["checks"]["V2"]["torch_compile_calls"]
     raw = json.dumps(receipt).encode()
     subject = {
         "amendment_commit": commit,

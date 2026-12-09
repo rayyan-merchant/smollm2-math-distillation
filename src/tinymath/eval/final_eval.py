@@ -359,6 +359,12 @@ def _verify_amendment_authorization(root, freeze_commit, original, manifest):
             checks[name].get("checkpoint_sha256") == digest
             and checks[name].get("prompts") == 4
             and checks[name].get("differences") == []
+            and isinstance(checks[name].get("torch_compile_calls"), dict)
+            and set(checks[name]["torch_compile_calls"]) == {"bridge", "direct"}
+            and all(
+                type(count) is int and count == 0
+                for count in checks[name]["torch_compile_calls"].values()
+            )
             for name, digest in expected.items()
         ),
         "amended qualification did not pass on all three frozen checkpoints",

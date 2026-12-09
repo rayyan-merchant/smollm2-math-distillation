@@ -22,7 +22,15 @@ QUESTIONS = (
 )
 
 
+def compile_differences(calls):
+    return [
+        f"{arm}: torch.compile called {count} time(s)" for arm, count in calls.items() if count != 0
+    ]
+
+
 def compare(root, plan, variant):
+    import torch
+
     cfg = next(row for row in plan["configs"] if row["config_id"] == variant)
     binding = cfg["checkpoints"]["0"]
     model = final_eval._safe_path(root, binding["path"], "checkpoints")
@@ -42,33 +50,38 @@ def compare(root, plan, variant):
         return capture
 
     set_all_seeds(0)
-    with patch.object(canonical_hf, "make_hf", side_effect=recording_factory):
-        tokenizer, adapter, bridge_runtime = final_eval._canonical_final_backend(
-            root,
-            plan,
-            model,
-        )
-    prompts = [
-        render(tokenizer, build_messages(cfg["prompt_id"], question, system="default"), "default")
-        for question in QUESTIONS
-    ]
-    converted = adapter(prompts, {**cfg["decoding"], "seed": 0})
+    with patch.object(torch, "compile", wraps=torch.compile) as bridge_compile:
+        with patch.object(canonical_hf, "make_hf", side_effect=recording_factory):
+            tokenizer, adapter, bridge_runtime = final_eval._canonical_final_backend(
+                root,
+                plan,
+                model,
+            )
+        prompts = [
+            render(
+                tokenizer, build_messages(cfg["prompt_id"], question, system="default"), "default"
+            )
+            for question in QUESTIONS
+        ]
+        converted = adapter(prompts, {**cfg["decoding"], "seed": 0})
     del adapter
     base = next(row for row in plan["configs"] if row["config_id"] == "V0_zero_A")
     tokenizer_root = final_eval._safe_path(root, base["checkpoints"]["0"]["path"], "checkpoints")
     runtime = []
     set_all_seeds(0)
-    direct = make({"settings": canonical_hf.SETTINGS}, model, tokenizer_root, runtime.append)
-    reference = direct(
-        [
-            {
-                "prompt": prompt,
-                "input_token_ids": tokenizer.encode(prompt, add_special_tokens=False),
-            }
-            for prompt in prompts
-        ]
-    )
-    differences = []
+    with patch.object(torch, "compile", wraps=torch.compile) as direct_compile:
+        direct = make({"settings": canonical_hf.SETTINGS}, model, tokenizer_root, runtime.append)
+        reference = direct(
+            [
+                {
+                    "prompt": prompt,
+                    "input_token_ids": tokenizer.encode(prompt, add_special_tokens=False),
+                }
+                for prompt in prompts
+            ]
+        )
+    compile_calls = {"bridge": bridge_compile.call_count, "direct": direct_compile.call_count}
+    differences = compile_differences(compile_calls)
     if bridge_runtime != runtime[0]:
         differences.append("runtime")
     if len(observed) != len(reference) or len(reference) != len(QUESTIONS):
@@ -87,6 +100,7 @@ def compare(root, plan, variant):
         "checkpoint_sha256": binding["sha256"],
         "prompts": len(QUESTIONS),
         "differences": differences,
+        "torch_compile_calls": compile_calls,
         "bridge_runtime": bridge_runtime,
         "direct_runtime": runtime[0],
         "bridge_rows": observed,
@@ -101,6 +115,9 @@ def main():
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     if not args.gpu:
+        assert not compile_differences({"bridge": 0, "direct": 0})
+        assert compile_differences({"bridge": 1, "direct": 0})
+        assert compile_differences({"bridge": 0, "direct": 1})
         print("CPU preflight: four synthetic prompts, three checkpoints, no GPU executed")
         return 0
     if args.output is None:

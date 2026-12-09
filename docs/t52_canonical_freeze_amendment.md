@@ -15,11 +15,11 @@ adapter must pass review before any launch, final evaluation, or replacement tag
    per adapter on each of the three distinct frozen checkpoints. Compare the
    bridge with direct canonical inference on each checkpoint. Capture resolved
    generation settings, attention masks, input and output tokens, finish
-   reasons, cache class, and compilation calls. Mount only the two private
+   reasons, cache class, and actual `torch.compile` calls. Both arms must report zero calls. Mount only the two private
    checkpoint artifacts and the pinned public base. Do not mount benchmark
    data. Budget one private Kaggle T4 x2 job with cuda:0 visible, a 900-second
    hard timeout (at most 0.5 physical GPU-hours), zero retries, and no paid
-   fallback. Estimated 3â€“8 minutes with the inputs staged and $0 incremental
+   fallback. Estimated 3Ã¢â‚¬â€œ8 minutes with the inputs staged and $0 incremental
    cost within verified free quota. A mismatch stops the procedure. This is an
    amended-path check, distinct from the completed original qualification.
 4. After the amended path passes and change control authorizes the freeze,
