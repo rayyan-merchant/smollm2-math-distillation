@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import os
 import time
 from collections import Counter
 from dataclasses import asdict
@@ -12,9 +13,10 @@ from tinymath.agent.loop import (
     Config,
     GenerationFailure,
     compare_saved_candidates,
+    fingerprint,
     majority_vote_batch,
 )
-from tinymath.agent.runtime import prepare_production_backend
+from tinymath.agent.runtime import prepare_production_backend, validate_authorization
 from tinymath.eval import final_eval
 from tinymath.eval.scorer import is_correct
 from tinymath.eval.stats import paired_bootstrap, wilson_ci
@@ -28,6 +30,31 @@ SYNTHETIC = (
     "What is nine minus two?",
     "Three cartons contain four eggs each. Count the eggs.",
 )
+
+
+SYNTHETIC_GOLD = ("5", "10", "7", "12")
+
+
+def claim_shared_launch(root, envelope):
+    """Reserve the signed subject once in a fixed repository journal."""
+    subject = fingerprint({k: v for k, v in envelope.items() if k != "human_authorizations"})
+    journal = root / ".cache/v6-launch-journal"
+    journal.mkdir(parents=True, exist_ok=True)
+    path = journal / f"{subject}.json"
+    try:
+        with path.open("x", encoding="utf-8") as journal_file:
+            json.dump({"subject_sha256": subject, "status": "claimed"}, journal_file)
+            journal_file.write("\n")
+            journal_file.flush()
+            os.fsync(journal_file.fileno())
+    except FileExistsError as error:
+        raise PermissionError("shared launch subject already consumed") from error
+    return path
+
+
+def score_shared(prompts, streams, cfg, get_gold):
+    comparison = compare_saved_candidates(prompts, streams, cfg, reuse_declared=True)
+    return summarize(comparison, get_gold())
 
 
 def validation_rows(root):
@@ -122,6 +149,28 @@ def summarize(comparison, gold, *, score=is_correct):
     }
 
 
+def qualified_sampling_evidence(report):
+    calls = report.get("effective_calls", [])
+    expected = [(0, 4)] + [(index, 1) for index in range(1, 5) for _ in SYNTHETIC]
+    return (
+        report.get("torch_compile_calls") == {"setup": 0, "decode": 0}
+        and bool(report.get("observed_runtime"))
+        and [(call.get("candidate_index"), call.get("batch_size")) for call in calls] == expected
+        and all(
+            call.get("generation_config", {}).get("do_sample") == (index > 0)
+            and (
+                index == 0
+                or (
+                    call["generation_config"].get("temperature"),
+                    call["generation_config"].get("top_p"),
+                )
+                == (0.5, 0.95)
+            )
+            for call, (index, _) in zip(calls, expected, strict=True)
+        )
+    )
+
+
 def run_shared(root, cfg, envelope, output, runtime_receipt):
     from tinymath.agent.v6_hf import build_sampling_backend
 
@@ -150,17 +199,30 @@ def run_shared(root, cfg, envelope, output, runtime_receipt):
         or checked.get("checkpoint_sha256") != envelope["checkpoint_sha256"]
         or checked.get("source_commit") != envelope["source_commit"]
         or checked.get("physical_candidates") != len(SYNTHETIC) * 5
+        or checked.get("metrics", {}).get("n") != len(SYNTHETIC)
+        or not qualified_sampling_evidence(checked)
     ):
         raise PermissionError("exact synthetic sampling qualification required first")
 
+    validate_authorization(envelope, cfg, root)
     output = Path(output).resolve()
+    if output.exists():
+        raise FileExistsError(output)
+    journal = claim_shared_launch(root, envelope)
     output.mkdir(parents=True, exist_ok=False)
     started = time.monotonic()
 
     def write(name, data):
         atomic_write_text(output / name, json.dumps(data, indent=2, allow_nan=False) + "\n")
 
-    write("attempt.json", {"status": "started", "purpose": envelope["purpose"]})
+    write(
+        "attempt.json",
+        {
+            "status": "started",
+            "purpose": envelope["purpose"],
+            "launch_subject_sha256": journal.stem,
+        },
+    )
     backend_object = None
 
     def questions(_):
@@ -204,13 +266,24 @@ def run_shared(root, cfg, envelope, output, runtime_receipt):
             "physical_input_tokens": backend_object.input_tokens,
             "physical_padded_input_tokens": backend_object.padded_input_tokens,
             "physical_generated_tokens": sum(c.n_tokens for stream in streams for c in stream),
-            "wall_seconds": time.monotonic() - started,
+            "observed_runtime": backend_object.runtime,
+            "effective_calls": backend_object.effective_calls,
+            "torch_compile_calls": backend_object.compile_calls,
+            "launch_subject_sha256": journal.stem,
         }
-        if not qualification:
-            comparison = compare_saved_candidates(prompts, streams, cfg, reuse_declared=True)
-            # Correctness is scored only after the verifier decisions are fixed.
-            gold = [row["gold_answer"] for row in validation_rows(root)]
-            report["metrics"] = summarize(comparison, gold)
+
+        # The scoring callback is called only after verifier decisions are fixed.
+        def references():
+            if qualification:
+                return SYNTHETIC_GOLD
+            return [row["gold_answer"] for row in validation_rows(root)]
+
+        report["metrics"] = score_shared(prompts, streams, cfg, references)
+        if qualification and not qualified_sampling_evidence(report):
+            report["status"] = "synthetic_sampling_failed"
+            write("summary.json", report)
+            raise ValueError("synthetic sampling evidence is incomplete or differs")
+        report["wall_seconds"] = time.monotonic() - started
         write("summary.json", report)
         write("attempt.json", {"status": "complete"})
     except Exception as error:

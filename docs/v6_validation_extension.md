@@ -27,21 +27,30 @@ Use `scripts/run_v6.py` with `--config configs/agent/v6_validation.json`,
 `shared`, the adopted source SHA, the ordered question-text fingerprint, policy
 fingerprint, frozen V2 checkpoint SHA, SHA-256 of `src/tinymath/agent/v6_hf.py`,
 and the prior runtime receipt SHA. Use the repository's existing lead LAUNCH
-record format. This PR creates no approval.
+record format. This PR creates no approval. The guarded runner reserves each exact signed
+subject once under the fixed `.cache/v6-launch-journal/` directory. Keep that
+journal in the private persistent launch workspace and retain it across provider
+sessions. Changing `--output` or resupplying the same approval cannot clear the
+reservation. An interrupted launch is consumed and must never be retried.
 
 1. Separately authorize the four synthetic questions declared in
    `src/tinymath/agent/v6_validation.py`. Use purpose `synthetic_qualification`,
    max questions 4, max generated tokens 10,240, worker bound 600 seconds,
    and a 900-second provider hard cap. Bind the existing amended T4 canonical
    receipt as the prior runtime receipt. Expect 20 candidates. Inspect the
-   synthetic outputs and runtime summary before approving validation. Estimated
-   2–5 minutes with checkpoints staged.
+   synthetic outputs and runtime summary before approving validation. The synthetic
+   run exercises the same shared comparator and real scorer with known answers
+   (5, 10, 7, 12); model accuracy is reported without an artificial pass target.
+   The receipt includes the observed runtime, all 17 effective decoding calls,
+   and actual setup and decode compilation counts, both required to be zero.
+   Estimated
+   2â€“5 minutes with checkpoints staged.
 2. Separately authorize the exact 100-question order and successful synthetic
    receipt for purpose `validation_tuning`. Max questions 100, max generated
    tokens 256,000, worker bound 5,400 seconds, provider hard cap 6,000 seconds.
    Both jobs have zero automatic retries, $0 incremental paid budget and no
    paid fallback. Reserve approximately 1 hour 40 minutes of provider session
-   time for validation (at most 3.34 physical GPU-hours on T4×2).
+   time for validation (at most 3.34 physical GPU-hours on T4Ã—2).
 3. Report the three accuracies, paired bootstrap intervals, verifier confusion
    counts/precision/recall, failure categories, and actual token counts.
    Physical work includes all 500 candidates. V6 consumes only its saved prefix
@@ -49,10 +58,19 @@ record format. This PR creates no approval.
 
 Measured V2 validation took 866 seconds for 500 batch-4 outputs. Scaling the
 greedy portion and treating 400 sampled singleton calls as up to four times
-the batch-4 per-item time gives about 49 minutes before setup. Plan for 35–70
+the batch-4 per-item time gives about 49 minutes before setup. Plan for 35â€“70
 minutes, subject to actual output lengths and sampling throughput.
 
 To try the separate demo on a compatible local GPU, run
-`PYTHONPATH=src streamlit run app/app.py` and open Solver–verifier. It generates
+`PYTHONPATH=src streamlit run app/app.py` and open Solverâ€“verifier. It generates
 on demand for one user-entered question, shows the arithmetic checks and
 candidate decisions, and displays the selected fallback when all checks fail.
+
+## README evidence check
+
+The existing README assertion fails independently of V6. The checker only
+consumes the legacy baseline, pilot and WSP aggregates and categorically rejects
+V2, V3b and final-test claims. The README also lists old percentages and lacks
+four exact pilot strings (935/1,000, 999/1,000, $0.062589, 76.7 minutes).
+Reconcile the README and checker separately against approved privacy-safe final
+aggregate evidence. This PR changes neither those published claims nor results.

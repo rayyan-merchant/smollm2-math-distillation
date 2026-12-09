@@ -1,7 +1,10 @@
 """Native HF sampling for the validation extension and user-entered demo prompts."""
 
 import importlib.metadata
+import platform
+import subprocess
 from pathlib import Path
+from unittest.mock import patch
 
 from tinymath.agent.loop import Candidate
 from tinymath.eval import canonical_hf, final_eval
@@ -32,17 +35,21 @@ def build_sampling_backend(root: Path):
     torch.backends.cuda.matmul.allow_tf32 = False
     torch.backends.cudnn.benchmark = False
     torch.use_deterministic_algorithms(False)
-    model = AutoModelForCausalLM.from_pretrained(
-        model_path,
-        local_files_only=True,
-        trust_remote_code=False,
-        use_safetensors=True,
-        dtype=torch.float16,
-        attn_implementation="eager",
-        device_map={"": 0},
-    ).eval()
+    with patch.object(torch, "compile", wraps=torch.compile) as setup_compile:
+        model = AutoModelForCausalLM.from_pretrained(
+            model_path,
+            local_files_only=True,
+            trust_remote_code=False,
+            use_safetensors=True,
+            dtype=torch.float16,
+            attn_implementation="eager",
+            device_map={"": 0},
+        ).eval()
     if str(model.dtype) != "torch.float16" or model.config._attn_implementation != "eager":
         raise ValueError("effective dtype or attention differs from D20")
+
+    if setup_compile.call_count:
+        raise ValueError(f"torch.compile called {setup_compile.call_count} time(s) during setup")
 
     def generate(questions, params):
         index = params["candidate_index"]
@@ -96,8 +103,14 @@ def build_sampling_backend(root: Path):
             observed = []
             with torch.random.fork_rng(devices=[0]), torch.inference_mode():
                 torch.manual_seed(params["seeds"][offset] if sampled else 0)
-                with canonical_hf.observe_decode(model, observed.append):
+                with (
+                    canonical_hf.observe_decode(model, observed.append),
+                    patch.object(torch, "compile", wraps=torch.compile) as decode_compile,
+                ):
                     outputs = model.generate(**inputs, generation_config=config)
+            generate.compile_calls["decode"] += decode_compile.call_count
+            if decode_compile.call_count:
+                raise ValueError(f"torch.compile called {decode_compile.call_count} time(s)")
             if len(observed) != 1:
                 raise ValueError("expected one effective decoding capture")
             effective = observed[0]["generation_config"]
@@ -108,18 +121,53 @@ def build_sampling_backend(root: Path):
                 "max_new_tokens": 512,
                 "cache_implementation": "dynamic",
                 "disable_compile": True,
+                "eos_token_id": 2,
+                "pad_token_id": 2,
             }
             if sampled:
                 expected.update(temperature=0.5, top_p=0.95)
             if any(effective.get(key) != value for key, value in expected.items()):
                 raise ValueError("effective V6 decoding differs")
             canonical_hf.validate_cache_capture(observed[0])
+            generate.effective_calls.append(
+                {
+                    "candidate_index": index,
+                    "batch_size": len(texts),
+                    "seeds": params["seeds"][offset : offset + stride] if sampled else [0],
+                    **observed[0],
+                }
+            )
             generate.input_tokens += int(inputs["attention_mask"].sum().item())
             generate.padded_input_tokens += inputs["input_ids"].numel()
             for row in _hf_results(outputs, inputs["input_ids"].shape[1], [2], tokenizer, 512):
                 result.append(Candidate(row.text, row.finish_reason, row.n_tokens))
         return result
 
+    generate.runtime = {
+        "python": platform.python_version(),
+        "cuda": torch.version.cuda,
+        "gpu_name": torch.cuda.get_device_name(0),
+        "gpu_capability": list(torch.cuda.get_device_capability(0)),
+        "driver": subprocess.check_output(
+            ["nvidia-smi", "--query-gpu=driver_version", "--format=csv,noheader", "--id=0"],
+            text=True,
+        ).strip(),
+        "packages": {
+            name: importlib.metadata.version(name)
+            for name in ("torch", "transformers", "tokenizers", "numpy", "math-verify")
+        },
+        "visible_gpus": torch.cuda.device_count(),
+        "dtype": str(model.dtype),
+        "attention": model.config._attn_implementation,
+        "padding_side": tokenizer.padding_side,
+        "pad_token_id": tokenizer.pad_token_id,
+        "eos_token_id": tokenizer.eos_token_id,
+        "tf32": torch.backends.cuda.matmul.allow_tf32,
+        "cudnn_benchmark": torch.backends.cudnn.benchmark,
+        "deterministic_algorithms": torch.are_deterministic_algorithms_enabled(),
+    }
+    generate.compile_calls = {"setup": setup_compile.call_count, "decode": 0}
+    generate.effective_calls = []
     generate.input_tokens = 0
     generate.padded_input_tokens = 0
     return generate
