@@ -1,0 +1,18 @@
+{
+  "stage": "FREEZE-D20-D21",
+  "subject": {
+    "amendment_commit": "906d6662c25dfd0ef3ff62ca6e8b2bf4923743ec",
+    "original_freeze_commit": "5122b5a3cf3b62cdb90ad80e1ec9345f08fa0862",
+    "manifest_sha256": "a09f56f6307d1ba364e6802a559e6b5d2d90ad9fa7740d3b63023f501ff1721f",
+    "qualification_sha256": "aac010ed218151dd1ecc6c59ceff2f2923a7e4995bf0336c98ded632ba711088"
+  },
+  "human_authorizations": {
+    "rija": {
+      "human": "rija",
+      "stage": "FREEZE-D20-D21",
+      "reference": "Syeda Rija Ali explicitly accepted the exact replacement-freeze subject SHA-256 in this Codex conversation on 2026-12-09.",
+      "subject_sha256": "f91040fd4bc257061fd2bcf05cdcfaae9c39b919fc2c9a99997f470070ad6141",
+      "record_sha256": "31d26a9135cf33b2e0b93ff07113330ecec09ed71c5d7296d9f13789f3bfce8d"
+    }
+  }
+}

@@ -4,3 +4,12 @@ signed_by:
     at: '2026-12-09T06:55:48Z'
     note: Rayyan authorized adopting the verified best checkpoints and completing
       Gate D. Frozen manifest SHA-256 a09f56f6307d1ba364e6802a559e6b5d2d90ad9fa7740d3b63023f501ff1721f.
+replacement_freeze:
+  tag: freeze-d20-d21
+  accepted_by: rija
+  authorization_path: gates/state/GATE_D_D20_D21.json
+  subject_sha256: f91040fd4bc257061fd2bcf05cdcfaae9c39b919fc2c9a99997f470070ad6141
+  amendment_commit: 906d6662c25dfd0ef3ff62ca6e8b2bf4923743ec
+  original_freeze_commit: 5122b5a3cf3b62cdb90ad80e1ec9345f08fa0862
+  manifest_sha256: a09f56f6307d1ba364e6802a559e6b5d2d90ad9fa7740d3b63023f501ff1721f
+  qualification_sha256: aac010ed218151dd1ecc6c59ceff2f2923a7e4995bf0336c98ded632ba711088
