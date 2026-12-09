@@ -1,9 +1,9 @@
 id: T5.2
-status: partial
+status: done
 lead: rija
 by: rija
 started: '2026-11-20T13:32:30Z'
-updated: '2026-11-20T13:45:40Z'
+updated: '2026-12-09T09:44:55Z'
 partial_note: Final-evaluation code/CLI and freeze schema contract implemented on
   rija/T5.2-final-lock. All 70 evaluator tests pass, including 24 new final-lock tests
   using separate temporary Git roots and synthetic data only. Full suite 533 passed,
@@ -16,3 +16,7 @@ partial_note: Final-evaluation code/CLI and freeze schema contract implemented o
   task done. No real freeze, test answers or GPU/final runs used. Actual final execution
   remains human T5.5/T5.6 after HO-05/HO-18/Gate D. See docs/final_evaluation.md;
   the agent must never run real final evaluation.
+evidence: Reviewed amended adapter; pinned Linux CI 141 passed, 342 deselected; synthetic
+  T4 12/12 exact matches and zero compilation calls. Rija approved exact replacement
+  freeze; all five frozen configurations and handoffs verified. No real final run.
+finished: '2026-12-09T09:44:55Z'
