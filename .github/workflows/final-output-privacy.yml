@@ -1,0 +1,17 @@
+name: Final output privacy
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  reject-tracked-final-rows:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reject tracked final prediction JSONL
+        shell: bash
+        run: |
+          tracked=$(git ls-files -- ':(glob)results/final/**/*.jsonl')
+          if [[ -n "$tracked" ]]; then
+            printf 'Remove tracked final-evaluation JSONL files:\n%s\n' "$tracked"
+            exit 1
+          fi

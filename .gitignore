@@ -21,4 +21,4 @@ mlruns/
 *.egg-info/
 build/
 dist/
-results/final/**/predictions.jsonl
+/results/final/**/*.jsonl
