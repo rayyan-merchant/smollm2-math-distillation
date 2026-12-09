@@ -50,7 +50,7 @@ Then, in this order: (1) clear what you owe others (publish, acknowledge, sign, 
 | | Run teacher generation on the 24 GB GPU | Days 7-10 | |
 | | Review pull requests from Rija | rotating | |
 | | Sign GATE_B, GATE_C, GATE_POOL_HUMAN, GATE_POOL_OMI2, GATE_POOL_QWEN3, GATE_D, GATE_E, GATE_FINAL | when each opens | |
-| `H12-rayyan` | Draft methods early, then write the remaining report sections: training, distillation, quantization | Weeks 3-4 | HO-19, HO-20, HO-21, HO-22 acked |
+| `H12-rayyan` | Draft methods early, then write the remaining report sections: training and distillation | Weeks 3-4 | HO-19 and HO-22 acked |
 
 ## Rayyan — data, licensing and teacher duties
 
@@ -67,7 +67,7 @@ Then, in this order: (1) clear what you owe others (publish, acknowledge, sign, 
 | `H17q` | Decontamination review, Qwen3 pools | Week 2 | `T3.13` partial |
 | | Publish HO-11, HO-12, HO-13, HO-14 (upload pools first); acknowledge HO-01, HO-02, HO-03, HO-04, HO-07, HO-09, HO-10 | as they arrive | |
 | | Sign GATE_A, GATE_B, GATE_C, the pool gates, GATE_POOLS, GATE_D, GATE_E, GATE_FINAL | when each opens | |
-| `H12-riya` | Draft methods early, then write the remaining report sections: data, generation, contamination | Weeks 3-4 | HO-19, HO-21, HO-22 acked |
+| `H12-riya` | Draft methods early, then write the remaining report sections: data, generation, contamination | Weeks 3-4 | HO-19 and HO-22 acked |
 
 ## Rija (evaluation, inference, quantization and delivery lead)
 
@@ -83,7 +83,7 @@ Run T6.5 quantization and publish HO-20 after prerequisites pass. Run T7.3 clean
 | | Read your papers ([2] [3] [4] [14] [15] [16] [19] [22] plus [1] [7] [8] [18]) | by 9 Nov | |
 | `T5.5` | **Run the final evaluation for all model-only configs** (`scripts/final_eval.py`; V0, V1, V2, V3a, V4a, V3b, V4b, identical approved seed set; summaries to `results/final/model_only/`, predictions to shared storage). Only after the `freeze` tag. Run each config once; the lock refuses reruns | Week 3 | GATE_D passed, HO-18 acked |
 | `T5.6` | **Run the final evaluation for V6, Q and majority-vote@5** (`results/final/system/`) | Week 4 | `T5.5` done, `T6.3` done |
-| `H18` | Label the 100 sampled errors with a second person (independently, then resolve); a 'scorer error' label means fix the scorer first and rerun | Weeks 3-4 | `T5.4` partial |
+| `H18` | Label the 100 sampled errors with a second person (independently, then resolve); flag scorer incidents for human review under freeze change control | Weeks 3-4 | `T5.4` partial |
 | | Acknowledge HO-01, HO-02, HO-04, HO-05, HO-06, HO-16-*; publish HO-20, HO-19, HO-21, HO-22, HO-23 | as they arrive | |
 | | Sign GATE_A, GATE_B, GATE_D, GATE_E, GATE_FINAL | when each opens | |
 | `H12-rija` | Draft methods early, then write the remaining report sections: evaluation, statistics, verifier | Weeks 3-4 | HO-22, HO-23 acked, `H18` done |

@@ -1,0 +1,5 @@
+method,correct,n,accuracy_percent,wilson95_low_percent,wilson95_high_percent
+Greedy,22,100,22,15.00,31.07
+Majority@5,22,100,22,15.00,31.07
+V6,19,100,19,12.51,27.78
+V6b,27,100,27,19.27,36.43

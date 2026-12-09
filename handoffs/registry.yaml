@@ -270,7 +270,7 @@ handoffs:
     name: final-results-system
     producer: rija
     consumers: [rayyan]
-    produced_by: [T5.6, T6.4]
+    produced_by: [T5.6]
     requires_ack: true
     informational: true
     artifacts:

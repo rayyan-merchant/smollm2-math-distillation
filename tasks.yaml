@@ -82,20 +82,20 @@ tasks:
   T5.3: {title: Tables and figures, lead: rija, kind: agent, compute: cpu, needs: [T5.1], after_partial: {handoffs: [HO-19]}}
   T5.4: {title: Error-analysis sampler, lead: rija, kind: agent, compute: cpu, needs: [T5.1], after_partial: {handoffs: [HO-19]}}
   T5.5: {title: "Run final evaluation: model-only configs", lead: rija, kind: human, compute: gpu, needs: [T5.2], handoffs_in: [HO-06, HO-18], gates: [GATE_D], decisions: [D22]}
-  T5.6: {title: "Run final evaluation: V6 and Q", lead: rija, kind: human, compute: gpu, needs: [T5.5, T6.3], handoffs_in: [HO-18], gates: [GATE_D]}
+  T5.6: {title: "Deferred: held-out evaluation of V6 and Q", lead: rija, kind: human, compute: gpu, needs: [T5.5, T6.3], handoffs_in: [HO-18], gates: [GATE_D]}
   H18: {title: "Human: label 100 sampled errors (two labelers)", lead: rija, support: [rayyan], kind: human, needs: ["T5.4@partial"]}
 
   # ---------------------------------------------------------------- Phase 6
   T6.1: {title: Safe calculator, lead: rija, kind: agent, compute: cpu, handoffs_in: [HO-02]}
   T6.2: {title: Verifier, lead: rija, kind: agent, compute: cpu, needs: [T6.1], handoffs_in: [HO-03, HO-07]}
   T6.3: {title: Solver-verifier loop and baselines, lead: rija, kind: agent, compute: gpu, needs: [T6.2], handoffs_in: [HO-07], decisions: [D12], after_partial: {needs: [T5.5], handoffs: [HO-16-V2, HO-18], decisions: [D15, D19, D22]}}
-  T6.4: {title: Verifier analysis, lead: rija, kind: agent, compute: cpu, needs: [T6.3], after_partial: {needs: [T5.6]}}
-  T6.5: {title: Quantization benchmark, lead: rija, kind: agent, compute: gpu, after_partial: {handoffs: [HO-07, HO-18], gates: [GATE_D]}}
+  T6.4: {title: Verifier analysis, lead: rija, kind: agent, compute: cpu, needs: [T6.3]}
+  T6.5: {title: "Deferred: quantization benchmark", lead: rija, kind: agent, compute: gpu, after_partial: {handoffs: [HO-07, HO-18], gates: [GATE_D]}}
 
   # ---------------------------------------------------------------- Phase 7
   T7.1: {title: README and runbook, lead: rayyan, kind: agent, compute: cpu, needs: [T0.1]}
   T7.2: {title: Demo notebook, lead: rija, kind: agent, compute: cpu, needs: [T2.8]}
-  T7.3: {title: Clean-clone test, lead: rija, kind: agent, compute: gpu, needs: [T0.1], after_partial: {needs: [T7.1], handoffs: [HO-22], gates: [GATE_D]}}
+  T7.3: {title: Clean-clone submission checks, lead: rija, kind: agent, compute: cpu, needs: [T0.1], after_partial: {needs: [T7.1], handoffs: [HO-22], gates: [GATE_D]}}
   T7.4: {title: Report number integrity, lead: rija, kind: agent, compute: cpu, needs: [T5.3], handoffs_in: [HO-22]}
   H12-rayyan: {title: "Human: write report sections (training, distillation)", lead: rayyan, kind: human, after_partial: {handoffs: [HO-19, HO-22]}}
   H12-riya: {title: "Human: write report sections (data, generation, contamination)", lead: rayyan, kind: human, after_partial: {handoffs: [HO-19, HO-22]}}

@@ -1,9 +1,9 @@
 id: T5.3
-status: partial
+status: done
 lead: rija
 by: rija
 started: '2026-11-28T20:34:04Z'
-updated: '2026-11-28T22:45:55Z'
+updated: '2026-12-09T21:20:49Z'
 partial_note: 'CPU reporting implementation and fixture CLI/visual checks complete:
   1101 full-suite tests passed, 17 skipped; scoped Ruff, graph, task-doc and production-access
   guards passed. Requires Rayyan''s code review and accepted HO-19/HO-20/HO-21 before
@@ -14,3 +14,7 @@ partial_note: 'CPU reporting implementation and fixture CLI/visual checks comple
   reports/figures/final. Check T5.3 --finish, generate real artifacts, then mark done
   and draft HO-22; no real held-out data accessed and no handoff published by CPU
   preparation.'
+evidence: Generated separate GSM8K held-out and exploratory validation tables and
+  figures from accepted aggregate evidence. README report-number audit passed. No
+  item-level held-out artifacts accessed.
+finished: '2026-12-09T21:20:49Z'
