@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import math
 import os
 import time
 from collections import Counter
@@ -153,6 +154,21 @@ def summarize(comparison, gold, *, score=is_correct):
     }
 
 
+def encode_runtime_metadata(value):
+    """Preserve IEEE-754 specials as tagged JSON values in observed metadata."""
+    if isinstance(value, float) and not math.isfinite(value):
+        if math.isnan(value):
+            label = "NaN"
+        else:
+            label = "Infinity" if value > 0 else "-Infinity"
+        return {"nonfinite_float": label}
+    if isinstance(value, dict):
+        return {key: encode_runtime_metadata(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [encode_runtime_metadata(item) for item in value]
+    return value
+
+
 def qualified_sampling_evidence(report):
     calls = report.get("effective_calls", [])
     expected = [(0, 4)] + [(index, 1) for index in range(1, 5) for _ in SYNTHETIC]
@@ -270,11 +286,17 @@ def run_shared(root, cfg, envelope, output, runtime_receipt):
             "physical_input_tokens": backend_object.input_tokens,
             "physical_padded_input_tokens": backend_object.padded_input_tokens,
             "physical_generated_tokens": sum(c.n_tokens for stream in streams for c in stream),
+            "launch_subject_sha256": journal.stem,
+        }
+        runtime_evidence = encode_runtime_metadata({
+            "source_commit": report["source_commit"],
+            "launch_subject_sha256": journal.stem,
             "observed_runtime": backend_object.runtime,
             "effective_calls": backend_object.effective_calls,
             "torch_compile_calls": backend_object.compile_calls,
-            "launch_subject_sha256": journal.stem,
-        }
+        })
+        write("runtime-evidence.json", runtime_evidence)
+        report.update(runtime_evidence)
 
         # The scoring callback is called only after verifier decisions are fixed.
         def references():
