@@ -1,0 +1,72 @@
+{
+  "task": "T5.5",
+  "benchmark": "GSM8K test",
+  "seed": 0,
+  "provider": "Kaggle",
+  "provider_version": 1,
+  "freeze_tag": "freeze-d20-d21",
+  "freeze_commit": "c8d78c74f847c91b38679f921e5c6c7721204fbf",
+  "acceptance_receipt_sha256": "a8dbe7f62e64b6c516d31834c880a7eef617aec7f24fc4cc52f8e3ddd98a0d7a",
+  "evaluations": {
+    "V0_zero_A": {
+      "n": 1319,
+      "correct": 61,
+      "accuracy": 0.04624715693707354,
+      "ci95": [
+        0.03617061121889585,
+        0.058959145813238606
+      ],
+      "checkpoint_sha256": "1e961b2b9e80d88f5ec5db9c6050ccfb945ce5349ee4e906c6050776ccaa1a41",
+      "summary_sha256": "43446362583ae2f556e846706653c11959971bb6adbacf267acb40fe9a66999e",
+      "manifest_sha256": "aac0557bf7a4b6b3dc5b39b0af3e914ef064816e1b8e0c71be1bbaeaba15a3c6"
+    },
+    "V0_five_A": {
+      "n": 1319,
+      "correct": 115,
+      "accuracy": 0.08718726307808947,
+      "ci95": [
+        0.07313624024004894,
+        0.10363594472903581
+      ],
+      "checkpoint_sha256": "1e961b2b9e80d88f5ec5db9c6050ccfb945ce5349ee4e906c6050776ccaa1a41",
+      "summary_sha256": "ba9e4fd93afea8fc238b99bafee2ee8a1cfcb43d889e6ecbf264fa26df4757bb",
+      "manifest_sha256": "51abd27ceddd3761936d0ad6a172aa91a6942d7b2dca1e0b73b98027c15ca41e"
+    },
+    "V1_A": {
+      "n": 1319,
+      "correct": 36,
+      "accuracy": 0.027293404094010616,
+      "ci95": [
+        0.01977895194710748,
+        0.0375533847438463
+      ],
+      "checkpoint_sha256": "1e961b2b9e80d88f5ec5db9c6050ccfb945ce5349ee4e906c6050776ccaa1a41",
+      "summary_sha256": "965c6c3ba26c2d778815e56e2e1c1128da4b407d7465c06ef0f6985c6dc25879",
+      "manifest_sha256": "914092ff80f00ab04abc42e1f853823a5f1240bcfb8c8fdd06574ebd7fcac7da"
+    },
+    "V2": {
+      "n": 1319,
+      "correct": 197,
+      "accuracy": 0.14935557240333586,
+      "ci95": [
+        0.13113867935933132,
+        0.169609044328826
+      ],
+      "checkpoint_sha256": "47657aa2fdfb8ce4139af89ad14465f1eaa2de767a0a4f88e3158776894b1213",
+      "summary_sha256": "75b17cf82cb9c242f7d73ab98cc75866920e6fb54a91278f890aa830c634e654",
+      "manifest_sha256": "4fe865104f906c760abf08545b8bc4e8dce5e9b28a8e66163aaaddae3bdf9283"
+    },
+    "V3b": {
+      "n": 1319,
+      "correct": 152,
+      "accuracy": 0.1152388172858226,
+      "ci95": [
+        0.09911257031592477,
+        0.13359979675810738
+      ],
+      "checkpoint_sha256": "10bab4072b4e00d7c7eaf637cc4238955e80573ea10f7ad432d1be89fcffdcfd",
+      "summary_sha256": "baa56733e51a4ce315f7e3f01f68ef9d1fd3d001bf824676c80b62ded15e2e0c",
+      "manifest_sha256": "26081e85dd9601108ea8e89888ab401b16fc91bc349532c79d43ab977b3da805"
+    }
+  }
+}

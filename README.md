@@ -6,7 +6,7 @@
 
 [![Student](https://img.shields.io/badge/student-SmolLM2--360M--Instruct-007F78?style=flat-square)](https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct)
 [![Benchmark](https://img.shields.io/badge/benchmark-GSM8K-14283B?style=flat-square)](#-headline-results)
-[![Best test](https://img.shields.io/badge/best%20test%20accuracy-15.3%25-007F78?style=flat-square)](#-headline-results)
+[![Best test](https://img.shields.io/badge/best%20test%20accuracy-14.94%25-007F78?style=flat-square)](#-headline-results)
 
 [🤗 **Checkpoints**]([HF_CHECKPOINT_REPO_URL](https://huggingface.co/tinymath-research/tinymath-checkpoints)) · [🤗 **Data**]([HF_DATA_REPO_URL](https://huggingface.co/datasets/tinymath-research/tinymath-data)) · [📊 **Results**](#-headline-results) · [🧪 **Experiments**](#-experiments) · [🔭 **Future work**](#-future-work)
 
@@ -29,7 +29,7 @@ TinyMath is a controlled study of how far **data and training choices** can push
 | ✂️ | **Weight-Space Programming** | Edit weights directly, no gradients |
 
 > 🎯 **Target:** at least **+10 percentage points** on GSM8K test over the five-shot reference, using the best model-only configuration.
-> 📍 **Where we are:** best result is **V2 human SFT at 15.3%** vs **9.3%** five-shot, about **+6.0 pp**. The target is not reached.
+> 📍 **Where we are:** V2 human SFT reached **14.94%** versus **8.72%** five-shot, a **+6.22 pp** gain. The +10 pp target remains unmet.
 
 ---
 
@@ -46,39 +46,21 @@ TinyMath is a controlled study of how far **data and training choices** can push
 
 ## 📊 Headline results
 
-Same 500 validation and 1,319 test GSM8K questions, same scorer, greedy decoding for every row.
+Final model-only GSM8K test results from the five frozen seed-0 configurations. Each run scored 1,319 items using the canonical D20/D21 runtime and `freeze-d20-d21`. The validation column reports earlier baseline and checkpoint-selection results on 500 items.
 
-| Configuration | GSM8K val | GSM8K test |
-|---|:---:|:---:|
-| V0 · zero-shot | 6.2% | 6.1% |
-| V0 · five-shot *(reference)* | 9.6% | 9.3% |
-| V1 · structured prompt | 1.4% | 1.5% |
-| 🏆 **V2 · human SFT** | **17.7%** | **15.3%** |
-| V3b · Luna raw distillation | 14.9% | 14.2% |
+| Configuration | GSM8K validation | GSM8K test correct | Test accuracy | 95% Wilson CI |
+|---|---:|---:|---:|---:|
+| V0 zero-shot | 6.2% | 61/1319 | 4.62% | 3.62–5.90% |
+| V0 five-shot (reference) | 9.6% | 115/1319 | 8.72% | 7.31–10.36% |
+| V1 structured prompt | 1.4% | 36/1319 | 2.73% | 1.98–3.76% |
+| V2 human SFT (epoch 3) | 19.0% | 197/1319 | 14.94% | 13.11–16.96% |
+| V3b Luna raw distillation (epoch 1) | 14.0% | 152/1319 | 11.52% | 9.91–13.36% |
 
-**GSM8K test accuracy** (1 block ≈ 1 percentage point)
+![GSM8K test accuracy by frozen configuration with 95% Wilson intervals](reports/figures/t55_gsm8k_test.png)
 
-```text
-V0 zero-shot   ██████░░░░░░░░░░░░░░   6.1%
-V0 five-shot   █████████░░░░░░░░░░░   9.3%
-V1 structured  ██░░░░░░░░░░░░░░░░░░   1.5%
-V2 human SFT   ███████████████░░░░░  15.3%  ◀ best
-V3b Luna raw   ██████████████░░░░░░  14.2%
-               0%        10%       20%
-```
+V2 led at **14.94%**, **+6.22 percentage points** over five-shot. V3b reached **11.52%**, **+2.81 pp** over five-shot and **3.41 pp** below V2. These differences are point estimates. The public aggregates support individual Wilson intervals. Paired uncertainty requires item-level outcomes.
 
-**Test-set differences** (point estimates, percentage points)
-
-| Comparison | What it measures | Δ test |
-|---|---|:---:|
-| V2 − V0 | Human SFT vs five-shot prompting | **+6.0** |
-| V3b − V0 | Raw teacher distillation vs five-shot prompting | **+4.9** |
-| V3b − V2 | Teacher-written vs human-written solutions | **−1.1** |
-
-**Takeaways**
-- ✅ Fine-tuning lifts test accuracy from 9.3% to 15.3% (about 1.6× five-shot) with the same 360M parameters.
-- ✅ Raw Luna data helps (+4.9 pp over five-shot) but does not beat human solutions in this run.
-- ⚠️ Paired bootstrap intervals and McNemar tests are not computed yet, so the V3b vs V2 gap should not be read as significant.
+[Download the results table](reports/tables/t55_gsm8k_test.csv) · [View verified aggregate evidence](results/final/model_only/aggregate.json)
 
 ---
 
@@ -150,22 +132,21 @@ Comparisons reported: **V2 vs V0**, **V3b vs V0**, **V3b vs V2**.
 
 | Metric | V0 five-shot | V2 human SFT | V3b Luna raw |
 |---|:---:|:---:|:---:|
-| GSM8K validation | 9.6% | 17.7% | 14.9% |
-| GSM8K test | 9.3% | 15.3% | 14.2% |
-| Training rows | – | 6,973 | 5,000 |
+| GSM8K validation | 9.6% | 19.0% | 14.0% |
+| GSM8K test | 8.72% | 14.94% | 11.52% |
 | Training data | – | Human-written solutions | GPT-6 Luna solutions |
 
 ### 🎓 Teacher generation (GPT-6 Luna)
 
 The teacher sees only training questions: no gold answers, no held-out questions.
 
-| Metric | Pilot (250 questions × 4) | Generation run |
-|---|:---:|:---:|
-| Responses | 1,000 | 5,000 |
-| Correct final answers | 935 (93.5%) | 4,675 (93.5%) |
-| Extractable answers | 999 (99.9%) | 4,995 (99.9%) |
-| Cost | $0.0626 | $2.168 |
-| Elapsed time | 76.7 min | 5 h 30 min |
+| Metric | Pilot (250 questions × 4) |
+|---|---:|
+| Responses | 1,000 |
+| Correct final answers | 935/1,000 (93.5%) |
+| Extractable answers | 999/1,000 (99.9%) |
+| Settled cost | $0.062589 |
+| Elapsed time | 76.7 minutes |
 
 Pilot pass@1 / pass@2 / pass@4 were 94.4% / 95.2% / 96.0%; student completion tokens had a median of 111 and p99 of 240. Correctness is a diagnostic only: the raw branch does not filter on it.
 
@@ -200,7 +181,7 @@ Shared by V2 and V3b.
 | Checkpoint selection | Best validation epoch; earlier epoch wins ties |
 | Hardware | Free Kaggle T4 GPUs, FP16 mixed precision |
 
-> Token counts are **not** matched between the two data sources, and the sources differ in size (6,973 vs 5,000 rows). With one seed, seed-to-seed variation is reported as unavailable, not zero.
+> Token counts are **not** matched between the two data sources, and the sources differ in size. With one seed, seed-to-seed variation is reported as unavailable, not zero.
 
 ---
 
@@ -233,7 +214,7 @@ Split from the 7,473 original GSM8K training questions plus the official 1,319-q
 | Point estimate ≥ +10 pp, lower bound below | 🟡 Reached in point estimate only |
 | Point estimate < +10 pp | 🔴 Not reached |
 
-**Current outcome:** best point estimate (V2, about +6.0 pp) is below +10 pp → 🔴 **not reached**.
+**Current outcome:** best point estimate (V2, +6.22 pp) is below +10 pp → 🔴 **not reached**.
 
 <details>
 <summary><b>Harness qualification details</b></summary>
@@ -254,7 +235,7 @@ Split from the 7,473 original GSM8K training questions plus the official 1,319-q
 | Source | Role |
 |---|---|
 | Human GSM8K solutions | V2 training data (6,973 producer rows) |
-| GPT-6 Luna solutions | V3b training data (5,000 rows) |
+| GPT-6 Luna solutions | V3b training data |
 
 Training questions are screened against validation and test using five methods: normalized exact match, MinHash Jaccard similarity, shared eight-word sequences, number-masked matching, and embedding similarity (`all-MiniLM-L6-v2`).
 
