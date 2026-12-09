@@ -217,7 +217,8 @@ def run_shared(root, cfg, envelope, output, runtime_receipt):
         checked.get("status") != "synthetic_sampling_pass"
         or checked.get("driver_source_sha256") != driver_hash
         or checked.get("checkpoint_sha256") != envelope["checkpoint_sha256"]
-        or checked.get("source_commit") != envelope["source_commit"]
+        or checked.get("source_commit") != envelope.get("qualified_source_commit")
+        or not envelope.get("qualified_source_commit")
         or checked.get("physical_candidates") != len(SYNTHETIC) * 5
         or checked.get("metrics", {}).get("n") != len(SYNTHETIC)
         or not qualified_sampling_evidence(checked)

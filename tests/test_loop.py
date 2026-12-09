@@ -323,16 +323,27 @@ def kaggle_launch(monkeypatch, tmp_path):
     return template, envelope
 
 
-def test_ambiguous_submission_consumes_subject(monkeypatch, kaggle_launch, tmp_path):
+@pytest.mark.parametrize("validation", [False, True])
+def test_ambiguous_submission_consumes_subject(monkeypatch, kaggle_launch, tmp_path, validation):
     template, envelope = kaggle_launch
+    if validation:
+        envelope.update(purpose="validation_tuning", max_wall_seconds=5400,
+                        provider_max_seconds=6000)
     calls = []
 
     def push(args, **kwargs):
         stage = v6_submit.Path(args[4])
         metadata = json.loads((stage / "kernel-metadata.json").read_bytes())
-        assert metadata["is_private"] and not metadata["dataset_sources"]
-        assert metadata["kernel_sources"] == [v6_submit.CHECKPOINT_SOURCE]
-        assert args[-4:] == ["--accelerator", "NvidiaTeslaT4", "--timeout", "900"]
+        assert metadata["is_private"]
+        datasets = [v6_submit.VALIDATION_DATASET] if validation else []
+        sources = [v6_submit.CHECKPOINT_SOURCE]
+        if validation:
+            sources.append(v6_submit.QUALIFICATION_KERNEL)
+        assert metadata["dataset_sources"] == datasets
+        assert metadata["kernel_sources"] == sources
+        assert args[-4:] == [
+            "--accelerator", "NvidiaTeslaT4", "--timeout", "6000" if validation else "900",
+        ]
         assert kwargs == {"check": True, "timeout": 120}
         assert len(list(v6_submit.JOURNAL.glob("*.json"))) == 1
         calls.append(args)
