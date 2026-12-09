@@ -1,0 +1,30 @@
+name: T5.2 Linux synthetic acceptance
+on:
+  push:
+    branches: [codex/t52-schema2-fixtures, codex/t52-canonical-final]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  synthetic-final:
+    runs-on: ubuntu-24.04
+    env:
+      PYTHONPATH: src
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13.16"
+      - name: Install pinned CPU fixture dependencies
+        run: |
+          grep -Ei '^(antlr4-python3-runtime|iniconfig|latex2sympy2_extended|math-verify|mpmath|numpy|packaging|pluggy|pygments|pytest|pyyaml|ruff|sympy)==' envs/train.txt > /tmp/tinymath-t52-pins.txt
+          python -m pip install --no-deps -r /tmp/tinymath-t52-pins.txt
+          python -m pip check
+      - name: Verify symlinks and run synthetic regressions
+        run: |
+          tmp=$(mktemp -d)
+          touch "$tmp/target"
+          ln -s "$tmp/target" "$tmp/link"
+          test -L "$tmp/link"
+          python -m pytest -q --tb=short -p no:cacheprovider tests/test_no_test_access.py tests/test_evaluator.py tests/test_t52_amendment.py -k 'final or no_test_access or schema2_synthetic_final or canonical_final_adapter_bridge or replacement_freeze or t26_triage_categories or t26_requested_numeric_parser_inputs'

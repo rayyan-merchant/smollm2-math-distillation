@@ -3829,3 +3829,121 @@ def test_wsp_calibration_condition_and_length_summary_are_unambiguous():
     assert token_length_summary([1, 2, 3, 4]) == {
         "mean": 2.5, "median": 2.5, "p95_nearest_rank": 4, "max": 4,
     }
+
+
+@pytest.mark.parametrize("variant", ("V0_zero_A", "V0_five_A", "V1_A", "V2", "V3b"))
+def test_schema2_synthetic_final(five_shot_final_repository, variant):
+    from tinymath.eval import final_eval
+    from tinymath.eval.evaluator import GenResult
+
+    root, plan, reader = five_shot_final_repository
+    base = plan["configs"][0]
+    baseline = base["checkpoints"]["0"]
+    configs = []
+    for name, (prompt, shots) in final_eval.SUBMISSION_CONFIGS.items():
+        binding = baseline
+        if name in ("V2", "V3b"):
+            checkpoint = root / f"checkpoints/{name}/fake"
+            checkpoint.mkdir(parents=True)
+            (checkpoint / "weights.bin").write_bytes(name.encode())
+            binding = {
+                "path": checkpoint.relative_to(root).as_posix(),
+                "sha256": final_eval.checkpoint_digest(checkpoint),
+            }
+        configs.append(dict(
+            base, config_id=name, prompt_id=prompt, n_fewshot=shots, seeds=[0],
+            checkpoints={"0": binding}, decoding=dict(base["decoding"], batch_size=4),
+        ))
+    dataset = plan["datasets"]["gsm8k_test"]
+    plan.update(schema_version=2, datasets={"gsm8k_test": dataset}, configs=configs)
+    fixture = root / dataset["path"]
+    write_jsonl(fixture, [
+        {"id": f"synthetic_{i}", "question": "What is 2+3?",
+         "gold_answer": "5", "solution": "Synthetic"}
+        for i in range(1319)
+    ])
+    dataset.update(rows=1319, sha256=sha256_file(fixture))
+    _final_refreeze(root, plan)
+
+    def generate(prompts, params):
+        return [GenResult(r"\boxed{4}", "stop", 5) for _ in prompts]
+
+    output, summary_path = final_eval.run_final(
+        variant, 0, root=root, tokenizer=Tokenizer(), generate_fn=generate,
+    )
+    summary = json.loads(summary_path.read_bytes())
+    chosen = next(config for config in configs if config["config_id"] == variant)
+    assert set(summary["datasets"]) == {"gsm8k_test"}
+    assert summary["datasets"]["gsm8k_test"]["accuracy"] == 0
+    assert summary["checkpoint_sha256"] == chosen["checkpoints"]["0"]["sha256"]
+    assert summary["freeze_commit"] == _final_git(root, "rev-parse", "freeze^{commit}")
+    assert summary["frozen_configs_sha256"] == sha256_file(root / "frozen_configs.json")
+    assert summary["generation_mode"] == "fixture_injected"
+    assert {p.name for p in output.glob("*.jsonl")} == {"gsm8k_test.jsonl"}
+    assert len(list(read_jsonl(output / "gsm8k_test.jsonl"))) == 1319
+
+    journal_path = root / f"results/final/model_only/.locks/{variant}.lock.json"
+    journal = json.loads(journal_path.read_bytes())
+    assert journal["attempts"]["0"]["status"] == "complete"
+    assert journal["frozen_configs_sha256"] == summary["frozen_configs_sha256"]
+    assert journal["attempts"]["0"]["freeze_commit"] == summary["freeze_commit"]
+    with pytest.raises(final_eval.FinalEvalIncident, match="rerun refused"):
+        final_eval.run_final(
+            variant, 0, root=root, tokenizer=Tokenizer(), generate_fn=generate,
+        )
+    assert json.loads(journal_path.read_bytes()) == journal
+    assert [call.args[0] for call in reader.call_args_list if call.kwargs.get("final")] == [
+        "gsm8k_test"
+    ]
+
+
+@pytest.mark.parametrize("bad_cache", [False, True])
+def test_canonical_final_adapter_bridge(tmp_path, monkeypatch, bad_cache):
+    from tinymath.eval import canonical_hf, final_eval
+
+    path = tmp_path / "checkpoints/base"
+    path.mkdir(parents=True)
+    (path / "weights.bin").write_bytes(b"synthetic")
+    binding = {"path": "checkpoints/base", "sha256": final_eval.checkpoint_digest(path)}
+    plan = {"tokenizer_revision": canonical_hf.REVISION, "configs": [
+        {"config_id": "V0_zero_A", "checkpoints": {"0": binding}},
+    ]}
+    tokenizer = SimpleNamespace(eos_token_id=2, encode=lambda text, **kw: [len(text)])
+    loader = Mock(return_value=tokenizer)
+    transformers = ModuleType("transformers")
+    transformers.AutoTokenizer = SimpleNamespace(from_pretrained=loader)
+    monkeypatch.setitem(sys.modules, "transformers", transformers)
+    seed = Mock()
+    monkeypatch.setattr(final_eval, "set_all_seeds", seed)
+    settings = canonical_hf.SETTINGS
+    observed = dict(settings, dtype="torch.float16", tokenizer_eos_token_id=2)
+    cache = None if bad_cache else "transformers.cache_utils.DynamicCache"
+
+    def make(request, model, tokenizer_root, runtime_sink):
+        assert request == {"settings": settings}
+        assert model == tokenizer_root == path
+        runtime_sink(observed)
+
+        def generate(items):
+            assert items == [{"prompt": "synthetic", "input_token_ids": [9]}]
+            return [{
+                "raw_output": "4", "finish_reason": "stop", "n_output_tokens": 1,
+                "input_token_ids": [9], "attention_mask": [1], "left_pad_count": 0,
+                "effective_generation": {"model_kwargs": {
+                    "use_cache": True, "cache_class": cache,
+                }},
+            }]
+
+        return generate
+
+    monkeypatch.setattr(canonical_hf, "make_hf", make)
+    chosen, adapter, runtime = final_eval._canonical_final_backend(tmp_path, plan, path)
+    assert chosen is tokenizer and runtime == observed
+    loader.assert_called_once_with(path, local_files_only=True, trust_remote_code=False)
+    params = {"max_new_tokens": 512, "temperature": 0, "seed": 0, "stop": "eos"}
+    if bad_cache:
+        with pytest.raises(ValueError, match="dynamic cache"):
+            adapter(["synthetic"], params)
+    else:
+        assert adapter(["synthetic"], params) == [evaluator.GenResult("4", "stop", 1)]
+    seed.assert_called_once_with(0)

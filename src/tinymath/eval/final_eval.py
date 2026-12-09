@@ -6,9 +6,11 @@ backends. Never run this module against the real held-out data as an agent.
 
 import copy
 import hashlib
+import importlib.metadata
 import json
 import math
 import os
+import platform
 import re
 import subprocess
 import sys
@@ -20,11 +22,11 @@ from types import SimpleNamespace
 import numpy as np
 
 from tinymath.data.loaders import load_split
-from tinymath.eval.evaluator import _fewshot, _validate_results, _versions
+from tinymath.eval.evaluator import GenResult, _fewshot, _validate_results, _versions
 from tinymath.eval.prompts import build_messages, render
 from tinymath.eval.scorer import score_item
 from tinymath.eval.stats import wilson_ci
-from tinymath.utils.config import config_hash, load_yaml
+from tinymath.utils.config import config_hash, load_yaml, stage_leads_valid
 from tinymath.utils.io import atomic_write_text, sha256_file, write_jsonl
 from tinymath.utils.manifest import write_manifest
 from tinymath.utils.runlog import RunLog
@@ -51,6 +53,11 @@ FEWSHOT_INPUTS = {
 }
 CRITICAL_SOURCES = (
     "src/tinymath/eval/final_eval.py",
+    "src/tinymath/eval/canonical_hf.py",
+    "src/tinymath/eval/engine_agreement.py",
+    "src/tinymath/eval/experimental_extraction.py",
+    "src/tinymath/eval/format_pilot.py",
+    "src/tinymath/utils/manifest.py",
     "src/tinymath/eval/scorer.py",
     "src/tinymath/eval/prompts.py",
     "src/tinymath/eval/generation.py",
@@ -295,12 +302,90 @@ def _verify_fewshot_inputs(root: Path, plan: dict) -> None:
         )
 
 
+AMENDMENT_AUTHORIZATION = "gates/state/GATE_D_D20_D21.json"
+AMENDMENT_RECEIPT = "results/runs/t52-amended-t4-qualification.json"
+QUALIFICATION_SCRIPT = "scripts/qualify_amended_final_runtime.py"
+QUALIFICATION_CONFIGS = ("V0_zero_A", "V2", "V3b")
+
+
+def _verify_amendment_authorization(root, freeze_commit, original, manifest):
+    authorization = json.loads(_blob(root, freeze_commit, AMENDMENT_AUTHORIZATION))
+    receipt_bytes = _blob(root, freeze_commit, AMENDMENT_RECEIPT)
+    subject = authorization.get("subject", {})
+    commit = subject.get("amendment_commit", "")
+    _require(
+        authorization.get("stage") == "FREEZE-D20-D21"
+        and re.fullmatch("[0-9a-f]{40}", commit) is not None
+        and subject == {
+            "amendment_commit": commit,
+            "original_freeze_commit": original,
+            "manifest_sha256": hashlib.sha256(manifest).hexdigest(),
+            "qualification_sha256": hashlib.sha256(receipt_bytes).hexdigest(),
+        },
+        "amendment authorization does not bind source, original freeze, manifest and receipt",
+    )
+    _require((root / "OWNERS.yaml").read_bytes() == _blob(root, freeze_commit, "OWNERS.yaml"),
+             "amendment approval policy differs from replacement freeze")
+    records = authorization.get("human_authorizations", {})
+    _require(stage_leads_valid(root, records), "explicit amendment approval is missing")
+    for lead, record in records.items():
+        payload = {key: value for key, value in record.items() if key != "record_sha256"}
+        _require(
+            payload.get("human") == lead and payload.get("stage") == "FREEZE-D20-D21"
+            and bool(str(payload.get("reference") or "").strip())
+            and payload.get("subject_sha256") == config_hash(subject)
+            and record.get("record_sha256") == config_hash(payload),
+            "amendment human approval does not match the exact subject",
+        )
+    _git(root, "merge-base", "--is-ancestor", original, commit)
+    _git(root, "merge-base", "--is-ancestor", commit, freeze_commit)
+    for name in (*CRITICAL_SOURCES, QUALIFICATION_SCRIPT, "OWNERS.yaml"):
+        _require(_blob(root, freeze_commit, name) == _blob(root, commit, name),
+                 f"replacement freeze source differs from qualified amendment: {name}")
+
+    receipt = json.loads(receipt_bytes)
+    plan = json.loads(manifest)
+    expected = {
+        row["config_id"]: row["checkpoints"]["0"]["sha256"] for row in plan["configs"]
+        if row["config_id"] in QUALIFICATION_CONFIGS
+    }
+    checks = receipt.get("checks", {})
+    _require(
+        receipt.get("status") == "pass"
+        and receipt.get("amendment_commit") == commit
+        and receipt.get("manifest_sha256") == subject["manifest_sha256"]
+        and set(checks) == set(expected) == set(QUALIFICATION_CONFIGS)
+        and all(
+            checks[name].get("checkpoint_sha256") == digest
+            and checks[name].get("prompts") == 4
+            and checks[name].get("differences") == []
+            and isinstance(checks[name].get("torch_compile_calls"), dict)
+            and set(checks[name]["torch_compile_calls"]) == {"bridge", "direct"}
+            and all(
+                type(count) is int and count == 0
+                for count in checks[name]["torch_compile_calls"].values()
+            )
+            for name, digest in expected.items()
+        ),
+        "amended qualification did not pass on all three frozen checkpoints",
+    )
+
+
 def _verified_config(root: Path, config_id: str, seed: int) -> tuple:
     frozen = root / "frozen_configs.json"
     _require(
         frozen.is_file() and not frozen.is_symlink(), "frozen_configs.json missing or symlinked"
     )
-    freeze_commit = _git(root, "rev-parse", "--verify", "refs/tags/freeze^{commit}")
+    tag = "freeze-d20-d21" if root.resolve() == ROOT.resolve() else "freeze"
+    freeze_commit = _git(root, "rev-parse", "--verify", f"refs/tags/{tag}^{{commit}}")
+    if root.resolve() == ROOT.resolve():
+        original = _git(root, "rev-parse", "--verify", "refs/tags/freeze^{commit}")
+        _git(root, "merge-base", "--is-ancestor", original, freeze_commit)
+        _require(
+            frozen.read_bytes() == _blob(root, original, "frozen_configs.json"),
+            "replacement freeze changed the original configuration bytes",
+        )
+        _verify_amendment_authorization(root, freeze_commit, original, frozen.read_bytes())
     _git(root, "merge-base", "--is-ancestor", freeze_commit, "HEAD")
     _require(
         frozen.read_bytes() == _blob(root, freeze_commit, "frozen_configs.json"),
@@ -315,10 +400,15 @@ def _verified_config(root: Path, config_id: str, seed: int) -> tuple:
     validate_frozen_document(plan)
     if root.resolve() == ROOT.resolve():
         decisions = _blob(root, freeze_commit, "DECISIONS.md").decode("utf-8")
-        adopted = any(line.split("|")[4].strip() == "DECIDED"
-                      for line in decisions.splitlines() if line.startswith("| D22 |"))
-        _require((plan["schema_version"] == 2) == adopted,
-                 "freeze schema must match the scope adopted at the freeze commit")
+        adopted = any(
+            line.split("|")[4].strip() == "DECIDED"
+            for line in decisions.splitlines()
+            if line.startswith("| D22 |")
+        )
+        _require(
+            (plan["schema_version"] == 2) == adopted,
+            "freeze schema must match the scope adopted at the freeze commit",
+        )
     _require(
         plan["tokenizer_revision"]
         == load_yaml(root / "configs/revisions.yaml")["models"]["student"]["sha"],
@@ -362,6 +452,120 @@ def _human_ready(cfg: dict) -> str:
     return torch.cuda.get_device_name(0)
 
 
+def _require_canonical_runtime() -> None:
+    import torch
+
+    from tinymath.eval.canonical_hf import SETTINGS
+
+    actual = {"python": platform.python_version(), "cuda": torch.version.cuda}
+    for package in ("torch", "transformers", "tokenizers", "numpy"):
+        actual[package] = importlib.metadata.version(package)
+    _require(
+        torch.cuda.is_available() and torch.cuda.device_count() == 1,
+        "canonical execution requires one visible CUDA device",
+    )
+    actual["gpu_name"] = torch.cuda.get_device_name(0)
+    for field, value in actual.items():
+        _require(value == SETTINGS[field], f"canonical runtime differs: {field}")
+
+
+def _canonical_final_backend(root, plan, checkpoint):
+    from transformers import AutoTokenizer
+
+    from tinymath.eval import canonical_hf
+
+    _require(
+        plan["tokenizer_revision"] == canonical_hf.REVISION,
+        "tokenizer revision differs from canonical pin",
+    )
+    base = next(cfg for cfg in plan["configs"] if cfg["config_id"] == "V0_zero_A")
+    binding = base["checkpoints"]["0"]
+    tokenizer_root = _safe_path(root, binding["path"], "checkpoints")
+    _require(
+        checkpoint_digest(tokenizer_root) == binding["sha256"],
+        "canonical tokenizer snapshot differs from freeze",
+    )
+    tokenizer = AutoTokenizer.from_pretrained(
+        tokenizer_root,
+        local_files_only=True,
+        trust_remote_code=False,
+    )
+    _require(
+        tokenizer.eos_token_id == canonical_hf.SETTINGS["eos_token_id"],
+        "rendering tokenizer EOS differs from canonical pin",
+    )
+    observed_runtime = []
+    generate = canonical_hf.make_hf(
+        {"settings": canonical_hf.SETTINGS},
+        checkpoint,
+        tokenizer_root,
+        observed_runtime.append,
+    )
+    _require(len(observed_runtime) == 1, "canonical runtime receipt missing")
+    runtime = observed_runtime[0]
+    for field in (
+        "gpu_name",
+        "cuda",
+        "python",
+        "attention",
+        "padding_side",
+        "pad_token_id",
+        "tf32_matmul",
+        "cudnn_benchmark",
+        "deterministic_algorithms",
+    ):
+        _require(
+            runtime[field] == canonical_hf.SETTINGS[field],
+            f"observed canonical runtime differs: {field}",
+        )
+    _require(
+        runtime["tokenizer_eos_token_id"] == canonical_hf.SETTINGS["eos_token_id"],
+        "observed canonical tokenizer EOS differs",
+    )
+    _require(runtime["dtype"] == "torch.float16", "observed canonical dtype differs")
+
+    def adapter(prompts, params):
+        _require(
+            1 <= len(prompts) <= canonical_hf.SETTINGS["batch_size"]
+            and params["max_new_tokens"] == canonical_hf.SETTINGS["max_new_tokens"]
+            and params["temperature"] == 0
+            and params["seed"] == 0
+            and params["stop"] == "eos",
+            "final batch differs from canonical decoding bounds",
+        )
+        items = [
+            {
+                "prompt": prompt,
+                "input_token_ids": tokenizer.encode(
+                    prompt,
+                    add_special_tokens=False,
+                ),
+            }
+            for prompt in prompts
+        ]
+        set_all_seeds(0)
+        rows = generate(items)
+        width = max(len(item["input_token_ids"]) for item in items)
+        results = []
+        for item, row in zip(items, rows, strict=True):
+            _require(
+                row["input_token_ids"] == item["input_token_ids"],
+                "canonical observed input IDs differ",
+            )
+            canonical_hf.validate_mask(row, width)
+            canonical_hf.validate_cache_capture(row["effective_generation"])
+            results.append(
+                GenResult(
+                    row["raw_output"],
+                    row["finish_reason"],
+                    row["n_output_tokens"],
+                )
+            )
+        return results
+
+    return tokenizer, adapter, runtime
+
+
 def run_final(
     config_id: str, seed: int, *, generate_fn=None, tokenizer=None, root: Path | None = None
 ) -> tuple[Path, Path]:
@@ -385,6 +589,12 @@ def run_final(
         )
     plan, cfg, checkpoint, frozen_hash, freeze_commit = _verified_config(root, config_id, seed)
     gpu_type = _human_ready(cfg) if real else None
+    if real and plan["schema_version"] == 2:
+        _require(
+            generate_fn is None and tokenizer is None,
+            "real schema 2 final requires the qualified canonical adapter",
+        )
+        _require_canonical_runtime()
     if generate_fn is None:
         _require(
             cfg["kind"] == "model_only",
@@ -471,6 +681,13 @@ def _evaluate(
     custom_generation = generate_fn is not None
     started = time.perf_counter()
     set_all_seeds(seed)
+    canonical_runtime = None
+    if generate_fn is None and plan["schema_version"] == 2:
+        tokenizer, generate_fn, canonical_runtime = _canonical_final_backend(
+            root,
+            plan,
+            checkpoint,
+        )
     if tokenizer is None:
         tokenizer = get_student_tokenizer(plan["tokenizer_revision"])
     exemplars = None
@@ -621,6 +838,8 @@ def _evaluate(
             else cfg["decoding"]["engine"]
         ),
     }
+    if canonical_runtime is not None:
+        summary["canonical_runtime"] = canonical_runtime
     _write_json(output / "summary.json", summary)
     run_log.write(root)
     write_manifest(output)
