@@ -202,7 +202,8 @@ def test_demo_regeneration_and_fallback(stream, method, count):
     assert [call["params"]["candidate_index"] for call in scripted.calls] == list(range(count))
 
 
-def test_shared_synthetic_pipeline_and_cross_output_replay(tmp_path, monkeypatch):
+@pytest.mark.parametrize("scoring_fails", [False, True])
+def test_shared_synthetic_pipeline_and_cross_output_replay(tmp_path, monkeypatch, scoring_fails):
     import json
 
     from tinymath.agent import v6_hf
@@ -241,6 +242,10 @@ def test_shared_synthetic_pipeline_and_cross_output_replay(tmp_path, monkeypatch
             for i in range(1, 5) for _ in stage.SYNTHETIC
         ],
     ]
+    scripted.effective_calls[1]["logits_processor"] = [{
+        "class": "transformers.generation.logits_process.TopPLogitsWarper",
+        "fields": {"filter_value": float("-inf"), "top_p": .95},
+    }]
     scripted.compile_calls = {"setup": 0, "decode": 0}
     monkeypatch.setattr(stage, "validate_authorization", Mock())
     monkeypatch.setattr(stage, "validation_rows", Mock(side_effect=AssertionError("data read")))
@@ -256,12 +261,33 @@ def test_shared_synthetic_pipeline_and_cross_output_replay(tmp_path, monkeypatch
 
     monkeypatch.setattr(stage, "prepare_production_backend", prepare)
     original = stage.summarize
-    monkeypatch.setattr(stage, "summarize", lambda rows, gold: original(
-        rows, gold, score=lambda answer, target: answer == target,
-    ))
     output = tmp_path / "output-a"
-    stage.run_shared(tmp_path, config, envelope, output, prior)
+
+    def summarize(rows, gold):
+        assert (output / "runtime-evidence.json").is_file()
+        assert not (output / "summary.json").exists()
+        if scoring_fails:
+            raise ValueError("scoring failed")
+        return original(rows, gold, score=lambda answer, target: answer == target)
+
+    monkeypatch.setattr(stage, "summarize", summarize)
+    if scoring_fails:
+        with pytest.raises(ValueError, match="scoring failed"):
+            stage.run_shared(tmp_path, config, envelope, output, prior)
+        assert not (output / "summary.json").exists()
+    else:
+        stage.run_shared(tmp_path, config, envelope, output, prior)
+    evidence = json.loads((output / "runtime-evidence.json").read_bytes())
+    assert evidence["torch_compile_calls"] == {"setup": 0, "decode": 0}
+    fields = evidence["effective_calls"][1]["logits_processor"][0]["fields"]
+    assert fields == {"filter_value": {"nonfinite_float": "-Infinity"}, "top_p": .95}
+    if scoring_fails:
+        assert json.loads((output / "attempt.json").read_bytes())["status"] == "failed"
+        return
     report = json.loads((output / "summary.json").read_bytes())
+    assert all(report[key] == value for key, value in evidence.items())
+    assert report["status"] == "synthetic_sampling_pass"
+    assert json.loads((output / "attempt.json").read_bytes())["status"] == "complete"
     assert report["physical_candidates"] == 20
     assert report["metrics"]["methods"]["v6"]["accuracy"] == 1
     assert report["metrics"]["methods"]["v6"]["mean_candidates"] == 2
@@ -329,3 +355,18 @@ def test_changed_runner_never_claims(monkeypatch, kaggle_launch, tmp_path):
     with pytest.raises(PermissionError, match="exact local Kaggle runner"):
         v6_submit.submit(tmp_path, template, envelope)
     assert not v6_submit.JOURNAL.exists()
+
+
+def test_runtime_metadata_encodes_nested_nonfinite_values():
+    from tinymath.agent.v6_validation import encode_runtime_metadata
+
+    observed = {"nested": (float("nan"), [float("inf"), {"mask": float("-inf")}]), "n": 1.25}
+    encoded = json.loads(json.dumps(encode_runtime_metadata(observed), allow_nan=False))
+    assert encoded == {
+        "nested": [
+            {"nonfinite_float": "NaN"},
+            [{"nonfinite_float": "Infinity"}, {"mask": {"nonfinite_float": "-Infinity"}}],
+        ],
+        "n": 1.25,
+    }
+    assert observed["nested"][1][1]["mask"] == float("-inf")

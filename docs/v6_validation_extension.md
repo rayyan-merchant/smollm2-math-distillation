@@ -95,3 +95,20 @@ claims the subject on local disk before contacting Kaggle, then submits once
 with `--timeout 900`. The worker bound stays at 600 seconds. Every claim is
 permanent, including CLI failure, timeout, interruption, or unknown provider
 status. Check Kaggle status on ambiguity and preserve the claim.
+
+### Synthetic qualification version 2
+
+Kaggle version 2 consumed subject
+`51c7c3f02dccb1e3c64cbff86ad46d30bb4e5a2228d3e8105818ffc43066723b`
+and remains a failed qualification. All 20 candidates were saved. Descriptive
+CPU rescoring recovered greedy 3/4, majority@5 3/4, and V6 4/4. The verifier
+counts were 15 true positives, 1 false positive, 1 false negative and 3 true
+negatives. The complete observed runtime and compilation receipt was lost
+when the summary failed to serialize.
+
+The effective logits-processor capture includes
+`TopPLogitsWarper.fields.filter_value`, the negative-infinity mask used for
+excluded token logits. V6 encodes non-finite runtime values as
+`{"nonfinite_float": "NaN"}`, `{"nonfinite_float": "Infinity"}` or
+`{"nonfinite_float": "-Infinity"}`. It saves `runtime-evidence.json` before
+scoring and keeps strict JSON for all receipts.
