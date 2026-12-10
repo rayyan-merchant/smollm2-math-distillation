@@ -61,7 +61,7 @@ def validate_report(root: Path, report: Path) -> list[str]:
             if unsupported:
                 label = unsupported.group(1)
                 if label.lower() == "final test":
-                    label = "final GSM8K test"
+                    label = "final GSM8K test score"
                 errors.append(f"{label}: unbound performance claim")
         for name, row in selection.items():
             accuracy = f'{100 * row["validation_accuracy"]:.1f}%'
