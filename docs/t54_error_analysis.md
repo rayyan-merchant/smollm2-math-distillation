@@ -10,16 +10,18 @@ only saved private final-evaluation artifacts.
 
 1. A human with access to the private T5.5 output restores the V2 and
    V0_five_A summaries and predictions into the example directories below.
-   Restore the original files. Keep predictions, questions, references and
-   review sheets private. Leave locked benchmark data unmounted.
+   Preserve the original result directory structure under an ignored
+   `.cache/h18-private/` workspace. This keeps the published HO-19 aggregate
+   directory hash intact. Keep predictions, questions, references and review
+   sheets private. Leave locked benchmark data unmounted.
 2. From current main, run the command below. The sampler checks readiness,
    the published summary hashes, prediction hashes, matching freeze and item
    support. It writes an immutable sample manifest and an unlabeled CSV.
 
 ```sh
-python -m tinymath.analysis.error_sample sample --gsm8k-only \
-  --best-dir results/final/model_only/V2/seed_0 \
-  --v0-dir results/final/model_only/V0_five_A/seed_0 \
+python -m tinymath.analysis.error_sample sample --gsm8k-only --private-root .cache/h18-private \
+  --best-dir .cache/h18-private/results/final/model_only/V2/seed_0 \
+  --v0-dir .cache/h18-private/results/final/model_only/V0_five_A/seed_0 \
   --best-config V2 --v0-config V0_five_A --sampling-seed 0
 ```
 

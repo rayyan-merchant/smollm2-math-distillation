@@ -144,9 +144,9 @@ def summarize_labels(rows, manifest):
 
 
 def _read_final_directory(root, directory, config_id, seed, *, support=SUPPORT,
-                          accepted_summary_sha256=None):
+                          accepted_summary_sha256=None, private_root=None):
     directory = Path(directory).resolve()
-    allowed = (root / "results/final/model_only").resolve()
+    allowed = ((private_root or root) / "results/final/model_only").resolve()
     if not directory.is_relative_to(allowed):
         raise ValueError("only saved model-only final prediction directories may be read")
     def plain_file(path):
@@ -176,7 +176,7 @@ def _read_final_directory(root, directory, config_id, seed, *, support=SUPPORT,
         ) or sha256_file(path) != expected:
             raise ValueError("final prediction identity/support differs")
         rows.extend(part)
-        hashes[str(path.relative_to(root))] = expected
+        hashes[path.relative_to(root.resolve()).as_posix()] = expected
     return rows, summary, hashes
 
 
@@ -190,7 +190,7 @@ def _require_ready(root, runner):
 
 
 def export_sample(root, best_dir, v0_dir, *, best_config, v0_config, best_seed=0,
-                  v0_seed=0, sampling_seed=0, gsm8k_only=False, runner=None):
+                  v0_seed=0, sampling_seed=0, gsm8k_only=False, private_root=None, runner=None):
     """Production entry: official finish readiness before reading any results.
 
     The human supplies the accepted D15 best model and D1 reference IDs. No raw
@@ -204,6 +204,14 @@ def export_sample(root, best_dir, v0_dir, *, best_config, v0_config, best_seed=0
         raise FileExistsError("preserve existing review sheets; no overwrite or silent resample")
     if not target.parent.resolve().is_relative_to(root.resolve()):
         raise ValueError("review output directory escapes repository")
+    if private_root is not None:
+        private_root = Path(private_root).resolve()
+        cache = (root / ".cache").resolve()
+        if not gsm8k_only or private_root == cache or not private_root.is_relative_to(cache):
+            raise ValueError("private result root must be under .cache for GSM8K-only review")
+        result_tree = private_root / "results/final/model_only"
+        if not result_tree.resolve().is_relative_to(private_root):
+            raise ValueError("private result tree escapes the workspace")
     support = GSM8K_SUPPORT if gsm8k_only else SUPPORT
     accepted = {}
     if gsm8k_only:
@@ -214,11 +222,11 @@ def export_sample(root, best_dir, v0_dir, *, best_config, v0_config, best_seed=0
         evidence = root / "results/final/model_only/aggregate.json"
         accepted = json.loads(evidence.read_bytes())["evaluations"]
     best, best_summary, best_hashes = _read_final_directory(
-        root, best_dir, best_config, best_seed, support=support,
+        root, best_dir, best_config, best_seed, support=support, private_root=private_root,
         accepted_summary_sha256=accepted[best_config]["summary_sha256"] if gsm8k_only else None,
     )
     baseline, v0_summary, v0_hashes = _read_final_directory(
-        root, v0_dir, v0_config, v0_seed, support=support,
+        root, v0_dir, v0_config, v0_seed, support=support, private_root=private_root,
         accepted_summary_sha256=accepted[v0_config]["summary_sha256"] if gsm8k_only else None,
     )
     for key in ("freeze_commit", "frozen_configs_sha256", "scorer_commit", "data_manifest_hash"):
@@ -349,6 +357,8 @@ def main():
     sample.add_argument("--v0-seed", type=int, default=0)
     sample.add_argument("--sampling-seed", type=int, default=0)
     sample.add_argument("--gsm8k-only", action="store_true")
+    sample.add_argument("--private-root", type=Path,
+                        help="Ignored .cache subdirectory holding the original result tree")
     commands.add_parser("summarize", help="Summarize completed H18 labels")
     commands.add_parser("split-review", help="Create two separate unlabeled review sheets")
     commands.add_parser("merge-review", help="Merge two completed independent review sheets")
