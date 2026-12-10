@@ -3,6 +3,7 @@
 import argparse
 import csv
 import hashlib
+import io
 import json
 import random
 import subprocess
@@ -10,7 +11,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-from tinymath.utils.io import read_jsonl, sha256_file
+from tinymath.utils.io import atomic_write_text, read_jsonl, sha256_file
 
 SUPPORT = {"gsm8k_test": 50, "param_test": 25, "math500": 25}
 GSM8K_SUPPORT = {"gsm8k_test": 100}
@@ -235,7 +236,7 @@ def export_sample(root, best_dir, v0_dir, *, best_config, v0_config, best_seed=0
     # Exclusive creation also prevents two concurrent invocations replacing labels.
     with manifest_path.open("x") as stream:
         json.dump(manifest, stream, indent=2)
-    with target.open("x", newline="") as stream:
+    with target.open("x", encoding="utf-8", newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=list(sample[0]))
         writer.writeheader()
         writer.writerows(sample)
@@ -253,7 +254,7 @@ def export_summary(root, *, runner=None):
     if any(p.is_symlink() for p in (path, path.with_suffix(".manifest.json"))):
         raise ValueError("symlinked review file refused")
     before = sha256_file(path)
-    with path.open(newline="") as stream:
+    with path.open(encoding="utf-8-sig", newline="") as stream:
         rows = list(csv.DictReader(stream))
     manifest = json.loads(path.with_suffix(".manifest.json").read_text())
     result = summarize_labels(rows, manifest)
@@ -266,6 +267,74 @@ def export_summary(root, *, runner=None):
     with target.open("x") as stream:
         json.dump(result, stream, indent=2)
     return target
+
+
+def _read_review(path):
+    if path.is_symlink():
+        raise ValueError("symlinked review file refused")
+    with path.open(encoding="utf-8-sig", newline="") as stream:
+        return list(csv.DictReader(stream))
+
+
+def _review_csv(rows):
+    output = io.StringIO(newline="")
+    writer = csv.DictWriter(output, fieldnames=list(rows[0]))
+    writer.writeheader()
+    writer.writerows(rows)
+    return output.getvalue()
+
+
+def prepare_review_sheets(folder):
+    """Create isolated first-pass sheets from the original unlabeled sample."""
+    folder = Path(folder)
+    original = _read_review(folder / "errors.csv")
+    if not original or any(r[col] for r in original for col in LABEL_COLUMNS):
+        raise ValueError("original sheet must be unlabeled")
+    paths = [folder / f"errors_reviewer_{role}.csv" for role in ("a", "b")]
+    if any(p.exists() or p.is_symlink() for p in paths):
+        raise FileExistsError("reviewer sheets already exist")
+    rows = [
+        {**{k: v for k, v in row.items() if k not in LABEL_COLUMNS}, "label": "", "notes": ""}
+        for row in original
+    ]
+    for path in paths:
+        with path.open("x", encoding="utf-8", newline="") as stream:
+            stream.write(_review_csv(rows))
+    return paths
+
+
+def merge_review_sheets(folder):
+    """Merge sealed human submissions only, preserving both source sheets."""
+    folder = Path(folder)
+    path = folder / "errors.csv"
+    original = _read_review(path)
+    if not original or any(r[col] for r in original for col in LABEL_COLUMNS):
+        raise ValueError("original sheet must be unlabeled")
+    indexed = {(row["benchmark"], row["id"]): row for row in original}
+    if len(indexed) != len(original):
+        raise ValueError("duplicate original sample rows")
+    for role in ("a", "b"):
+        seen = set()
+        for reviewed in _read_review(folder / f"errors_reviewer_{role}.csv"):
+            key = reviewed["benchmark"], reviewed["id"]
+            if key not in indexed or key in seen:
+                raise ValueError("invalid or duplicate reviewed sample row")
+            row = indexed[key]
+            if (reviewed["content_sha256"] != row["content_sha256"]
+                    or content_hash(reviewed) != row["content_sha256"]):
+                raise ValueError("reviewer changed original sample content")
+            row[f"label_{role}"] = reviewed["label"]
+            row[f"notes_{role}"] = reviewed["notes"]
+            seen.add(key)
+        if seen != indexed.keys():
+            raise ValueError("review sheet is incomplete")
+    manifest_path = folder / "errors.manifest.json"
+    if manifest_path.is_symlink():
+        raise ValueError("symlinked sample manifest refused")
+    manifest = json.loads(manifest_path.read_bytes())
+    summarize_labels(original, manifest)  # Fail closed on labels or immutable fields.
+    atomic_write_text(path, _review_csv(original))
+    return path
 
 
 def main():
@@ -281,9 +350,21 @@ def main():
     sample.add_argument("--sampling-seed", type=int, default=0)
     sample.add_argument("--gsm8k-only", action="store_true")
     commands.add_parser("summarize", help="Summarize completed H18 labels")
+    commands.add_parser("split-review", help="Create two separate unlabeled review sheets")
+    commands.add_parser("merge-review", help="Merge two completed independent review sheets")
     args = vars(parser.parse_args())
     command = args.pop("command")
-    print(export_sample(ROOT, **args) if command == "sample" else export_summary(ROOT))
+    if command == "sample":
+        print(export_sample(ROOT, **args))
+    elif command == "summarize":
+        print(export_summary(ROOT))
+    else:
+        _require_ready(ROOT, None)
+        folder = ROOT / "reports/audit"
+        if not folder.resolve().is_relative_to(ROOT.resolve()):
+            raise ValueError("review directory escapes repository")
+        action = prepare_review_sheets if command == "split-review" else merge_review_sheets
+        print(action(folder))
 
 
 if __name__ == "__main__":

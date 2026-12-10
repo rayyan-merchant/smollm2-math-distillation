@@ -23,16 +23,18 @@ python -m tinymath.analysis.error_sample sample --gsm8k-only \
   --best-config V2 --v0-config V0_five_A --sampling-seed 0
 ```
 
-3. Give two human labelers separate private copies of `reports/audit/errors.csv`.
+3. Run `python -m tinymath.analysis.error_sample split-review`. Give each human
+   only their private `reports/audit/errors_reviewer_a.csv` or
+   `reports/audit/errors_reviewer_b.csv`. Edit only the `label` and `notes` columns.
    Each person labels all 100 rows independently using one primary category:
    arithmetic slip, misread quantity, wrong operation or setup, missing step,
    invented number, scorer or extraction error, truncation or looping, or
    format failure. Use the first material error when more than one applies.
    Add optional notes and return each sheet before seeing the other labels.
-4. Preserve the two first-pass sheets. Merge only the label and note columns
-   into the original sheet by benchmark, item ID and content hash. Labeler A
-   fills A columns and labeler B fills B columns. Keep adjudication separate
-   from the first-pass labels so agreement remains reproducible.
+4. Preserve the two first-pass sheets and run
+   `python -m tinymath.analysis.error_sample merge-review`. The command matches
+   rows by benchmark, ID and content hash and refuses incomplete labels. Keep
+   adjudication separate so first-pass agreement remains reproducible.
 5. Run `python -m tinymath.analysis.error_sample summarize`. Review the
    aggregate label counts, agreement, Cohen's kappa, discrepancies and any
    scorer incident flags. Escalate scorer incidents under freeze change
