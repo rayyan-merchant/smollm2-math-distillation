@@ -21,6 +21,7 @@ governance:
 - .gitignore
 - START_HERE.md
 shared:
+- .streamlit/config.toml
 - blockers/BL-*.md
 - docs/lit/*
 - docs/api_notes.md
