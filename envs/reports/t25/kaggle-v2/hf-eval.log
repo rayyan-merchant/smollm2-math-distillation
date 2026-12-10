@@ -1,9 +1,0 @@
-Error in sitecustomize; set PYTHONVERBOSE for traceback:
-ModuleNotFoundError: No module named 'wrapt'
-Error in sitecustomize; set PYTHONVERBOSE for traceback:
-ModuleNotFoundError: No module named 'wrapt'
-READY: T2.5 may start.
-Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
-Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:  20%|█▉        | 57/290 [00:00<00:00, 568.43it/s]Loading weights:  56%|█████▌    | 163/290 [00:00<00:00, 857.07it/s]Loading weights:  91%|█████████▏| 265/290 [00:00<00:00, 916.35it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 905.35it/s]
-/kaggle/temp/tinymath-t25/repo/results/predictions/smoke_hf_lr0_s0/predictions.jsonl
-/kaggle/temp/tinymath-t25/repo/results/predictions/smoke_hf_lr0_s0/summary.json

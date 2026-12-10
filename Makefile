@@ -9,7 +9,6 @@ EVAL_ARGS ?= --help
 SPLIT_ARGS ?= --help
 FIGURE_OUT ?= .cache/submission-figures
 
-include coord.mk
 
 .PHONY: help test lint smoke splits pools baselines-val train-v2 train-v3b evaluate tables demo setup-train setup-serve
 
