@@ -146,7 +146,7 @@ The full pinned `train_1M` audit completed successfully with 1,000,000 input row
 also records augmented-source availability. No remaining original question was
 outside the locked training set. No final examples or ratio were selected.
 The concrete proposed D9 value, rationale and required approvals are in
-[omi2_d9_proposal.md](omi2_d9_proposal.md).
+the archived subset-selection proposal.
 
 ## Governed final ingestion export
 
