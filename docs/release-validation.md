@@ -38,3 +38,22 @@ release-notes.md, pending the authors' version and publication decision.
 The final university report, project license and independent human error
 labels remain author deliverables. The unchanged historical guarded
 reproduction tools require their original private inputs and approval records.
+
+## 2026-12-10 — final submission preservation update
+
+A separate final-submission-cleanup branch restores the detailed README from
+d741c64b6ea421d991f2465a925f10a82d9ddd54. Its structure, methodology and resource
+links are preserved with evidence-backed corrections and current demo details.
+This dated entry supplements the historical validation results above.
+Fresh validation outcomes are recorded in final-submission-review.md.
+
+
+## 2026-12-10 — completed Windows clean-clone suite
+
+The full suite completed in a fresh Windows clone: **1,555 passed, 27 failed,
+20 skipped, and 24 subtests passed** (795.89 seconds). This is a failed full
+suite run, not an acceptance pass. Failures include missing optional PyTorch,
+Windows PATH and symlink restrictions, freeze-byte fixture mismatches, and two
+scorer hash assertions. WSL/Linux is not installed here, so Linux regression
+testing was unavailable. See `final-submission-review.md` for failed test names.
+The earlier 371-pass scoped run is retained above as historical evidence.
