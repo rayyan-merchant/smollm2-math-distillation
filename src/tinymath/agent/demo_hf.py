@@ -1,5 +1,7 @@
 """CPU-only interactive demo adapter; the qualified experiment driver is separate."""
 
+import json
+import subprocess
 from functools import lru_cache
 from pathlib import Path
 from unittest.mock import patch
@@ -15,8 +17,27 @@ def build_demo_backend(root: Path):
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer, GenerationConfig
 
-    plan, _, model_path, _, _ = final_eval._verified_config(root, "V2", 0)
-    _, _, tokenizer_path, _, _ = final_eval._verified_config(root, "V0_zero_A", 0)
+    root = Path(root).resolve()
+    manifest = (root / "frozen_configs.json").read_bytes()
+    frozen_bytes = subprocess.check_output(
+        ["git", "show", "freeze-d20-d21:frozen_configs.json"], cwd=root,
+    )
+    if manifest != frozen_bytes:
+        raise ValueError("demo model manifest differs from the preserved freeze")
+    plan = json.loads(manifest)
+    bindings = {row["config_id"]: row["checkpoints"]["0"] for row in plan["configs"]}
+
+    def checkpoint(name):
+        binding = bindings[name]
+        path = root / binding["path"]
+        if not path.resolve().is_relative_to((root / "checkpoints").resolve()):
+            raise ValueError("checkpoint path escapes the model directory")
+        if final_eval.checkpoint_digest(path) != binding["sha256"]:
+            raise ValueError(f"demo checkpoint differs from freeze: {name}")
+        return path
+
+    model_path = checkpoint("V2")
+    tokenizer_path = checkpoint("V0_zero_A")
     if plan["tokenizer_revision"] != canonical_hf.REVISION:
         raise ValueError("tokenizer revision differs from D20")
     tokenizer = AutoTokenizer.from_pretrained(
