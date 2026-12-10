@@ -852,3 +852,23 @@ def test_independent_review_sheets_merge_only_complete_labels(tmp_path):
     assert [row["id"] for row in merged] == [row["id"] for row in original]
     assert all(row["label_a"] == module.CATEGORIES[0] for row in merged)
     assert all(row["label_b"] == module.CATEGORIES[1] for row in merged)
+
+
+def test_gsm8k_private_result_root_keeps_published_aggregate_untouched(tmp_path):
+    private = tmp_path / ".cache" / "private"
+    config = "V2"
+    folder = saved_fixture(private, config)
+    (tmp_path / "frozen_configs.json").write_bytes((private / "frozen_configs.json").read_bytes())
+    accepted = sha256_file(folder / "summary.json")
+    rows, _, hashes = module._read_final_directory(
+        tmp_path, folder, config, 0, support=module.GSM8K_SUPPORT,
+        accepted_summary_sha256=accepted, private_root=private,
+    )
+    assert rows and {row["benchmark"] for row in rows} == {"gsm8k_test"}
+    assert len(hashes) == 1
+    assert not (tmp_path / "results").exists()
+    with pytest.raises(ValueError, match="published aggregate"):
+        module._read_final_directory(
+            tmp_path, folder, config, 0, support=module.GSM8K_SUPPORT,
+            accepted_summary_sha256="0" * 64, private_root=private,
+        )
