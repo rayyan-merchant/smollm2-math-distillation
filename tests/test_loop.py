@@ -404,3 +404,21 @@ def test_hybrid_demo_keeps_c3_mandatory_and_falls_back(reply, selected, answer):
     assert result.selected_index == selected
     assert result.answer == answer
     assert ("Majority fallback" in result.method) == (selected is None)
+
+
+def test_demo_key_loader_respects_environment_and_reads_only_key(tmp_path, monkeypatch):
+    from tinymath.agent.demo import load_demo_key
+
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    (tmp_path / ".env").write_text(
+        'UNRELATED_SECRET=private\nOPENAI_API_KEY="synthetic-test-key"\n', encoding="utf-8",
+    )
+    assert load_demo_key(tmp_path)
+    import os
+
+    assert os.environ["OPENAI_API_KEY"] == "synthetic-test-key"
+    assert "UNRELATED_SECRET" not in os.environ
+    monkeypatch.setenv("OPENAI_API_KEY", "existing-server-value")
+    assert load_demo_key(tmp_path)
+    assert os.environ["OPENAI_API_KEY"] == "existing-server-value"
+    monkeypatch.delenv("OPENAI_API_KEY")

@@ -102,3 +102,21 @@ system: default
 The demo opens cached or explicitly configured local models. It displays the published aggregate results and has no prediction-file input. Missing checkpoints are surfaced in the solver and comparison views.
 
 The [experiment table](experiment_status_20261201.md) records completed evidence and pending work. The [scope amendment patch](submission_scope_review.patch) is preserved as the reviewed artifact adopted through PR #72. D7, D18, Gate C, production input and pool acceptance, training qualification and separate run authorizations remain independent prerequisites. Future experiments and their original controls are preserved in the coordination history.
+
+## Local presentation demo
+
+Start from the repository root with the demo dependencies and restored frozen
+checkpoints available. Run `python -m streamlit run app/app.py --server.address
+127.0.0.1`. The CPU adapter uses frozen V2 in float32 with the existing prompts,
+sampling settings and C1-C3 verifier. Experiment execution continues to use the
+qualified driver. CPU demo outputs may differ from the T4 experiment outputs.
+
+The semantic judge loads only OPENAI_API_KEY from the server environment or an
+ignored local .env file. In a Git worktree it also checks the main repository's
+.env. The key is retained in the server process. Select the semantic-judge
+checkbox to send the user-entered question and C3-eligible candidate responses
+to OpenAI. A judge abstention, invalid output or connection failure uses the
+existing majority fallback and displays its reason.
+
+Final demo verification included a real frozen-V2 CPU answer, a live GPT-6 Luna
+selection through the app, and controlled selection/abstention fallback tests.

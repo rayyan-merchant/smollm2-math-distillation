@@ -2,8 +2,11 @@
 
 import json
 import os
+import re
+import subprocess
 import urllib.request
 from dataclasses import dataclass
+from pathlib import Path
 
 from tinymath.agent.loop import (
     _BACKEND_TOKEN,
@@ -18,11 +21,42 @@ from tinymath.agent.loop import (
 )
 
 
+def load_demo_key(root):
+    """Load only the API key from a local ignored env file into the server process."""
+    if os.environ.get("OPENAI_API_KEY"):
+        return True
+    root = Path(root).resolve()
+    candidates = [root / ".env"]
+    try:
+        common = subprocess.check_output(
+            ["git", "rev-parse", "--git-common-dir"], cwd=root, text=True,
+            stderr=subprocess.DEVNULL, timeout=5,
+        ).strip()
+        candidates.append((root / common).resolve().parent / ".env")
+    except (OSError, subprocess.SubprocessError):
+        pass
+    for path in dict.fromkeys(candidates):
+        if not path.is_file():
+            continue
+        for line in path.read_text(encoding="utf-8-sig").splitlines():
+            match = re.fullmatch(r"\s*(?:export\s+)?OPENAI_API_KEY\s*=\s*(.*?)\s*", line)
+            if match:
+                value = match[1]
+                if len(value) >= 2 and value[0] == value[-1] and value[0] in ("'", '"'):
+                    value = value[1:-1]
+                else:
+                    value = value.split(" #", 1)[0].strip()
+                if value:
+                    os.environ.setdefault("OPENAI_API_KEY", value)
+                    return True
+    return False
+
+
 def solve_user_question(root, question, *, backend_factory=None):
     if backend_factory is None:
-        from tinymath.agent.v6_hf import build_sampling_backend
+        from tinymath.agent.demo_hf import build_demo_backend
 
-        backend_factory = build_sampling_backend
+        backend_factory = build_demo_backend
     questions = _questions([question.strip()])
     config = Config()
     backend = _PreparedBackend(
@@ -81,9 +115,9 @@ def select_hybrid(question, comparison, judge):
 def solve_hybrid_user_question(root, question, *, backend_factory=None, judge=None):
     """Run one opt-in interactive question, using no saved benchmark inputs."""
     if backend_factory is None:
-        from tinymath.agent.v6_hf import build_sampling_backend
+        from tinymath.agent.demo_hf import build_demo_backend
 
-        backend_factory = build_sampling_backend
+        backend_factory = build_demo_backend
     questions = _questions([question.strip()])
     config = Config()
     backend = _PreparedBackend(
