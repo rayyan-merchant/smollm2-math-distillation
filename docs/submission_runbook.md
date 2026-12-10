@@ -1,5 +1,17 @@
 # Submission runbook
 
+## Submission closeout
+
+Use the [report inventory](reporting.md#submission-closeout) and
+[private H18 workflow](t54_error_analysis.md). Run the README evidence
+audit and synthetic clean-clone tests on the exact submission commit.
+The Streamlit solver–verifier defaults to local rules. Its optional GPT-6
+Luna mode sends only the user-entered question and C3-eligible generated
+answers after the user selects it and clicks Run. Set `OPENAI_API_KEY` in
+the process environment to enable the paid request. The demo shows the
+selected candidate, C1–C3 evidence and majority fallback.
+
+
 Run commands from the repository root with the environment activated. PR #72 adopted the reviewed demo hardening, checkpoint selection and reduced-scope graph. On Windows PowerShell use Python 3.12 and activate it with .venv\Scripts\Activate.ps1.
 
 ~~~text

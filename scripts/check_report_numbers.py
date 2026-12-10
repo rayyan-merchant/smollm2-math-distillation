@@ -53,6 +53,16 @@ def validate_report(root: Path, report: Path) -> list[str]:
                 for line in text.splitlines()
             ):
                 errors.append(f"{name}: expected final-result cells {expected}")
+        for line in text.splitlines():
+            unsupported = re.fullmatch(
+                r"\| (V2|V3b|Final test) \| (\d+(?:\.\d+)?%) \|", line.strip(),
+                flags=re.IGNORECASE,
+            )
+            if unsupported:
+                label = unsupported.group(1)
+                if label.lower() == "final test":
+                    label = "final GSM8K test score"
+                errors.append(f"{label}: unbound performance claim")
         for name, row in selection.items():
             accuracy = f'{100 * row["validation_accuracy"]:.1f}%'
             if not re.search(rf"^\| {name} [^|]*\| {re.escape(accuracy)} \|", text, re.M):
@@ -65,6 +75,17 @@ def validate_report(root: Path, report: Path) -> list[str]:
             errors.append("V3b: a numeric performance claim lacks a verified full-run receipt")
         if any(re.search(r"(?i)\btest\b", line) and "%" in line for line in result_rows):
             errors.append("final GSM8K test score: no verified final-test result is present")
+
+    exploratory = root / "reports/tables/v6b_validation_results.json"
+    if report.name == "README.md" and exploratory.is_file():
+        experiment = json.loads(exploratory.read_bytes())
+        for label, key in (("Greedy", "greedy"), ("Majority@5", "majority"),
+                           ("V6 rule verifier", "v6"), ("V6b GPT-6 Luna judge", "v6b")):
+            row = experiment["results"][key]
+            line = (f'| {label} | {row["correct"]}/{experiment["questions"]} '
+                    f'({row["accuracy"]:.0%}) |')
+            if line not in text.splitlines():
+                errors.append(f"exploratory validation: expected {line}")
 
     full_teacher_claims = re.findall(
         r"(?i)(?:full|generation run).{0,40}5,000\s+(?:responses|generations)", text,

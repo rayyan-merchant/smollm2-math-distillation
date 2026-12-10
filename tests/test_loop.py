@@ -381,3 +381,26 @@ def test_runtime_metadata_encodes_nested_nonfinite_values():
         "n": 1.25,
     }
     assert observed["nested"][1][1]["mask"] == float("-inf")
+
+
+@pytest.mark.parametrize(("reply", "selected", "answer"), [
+    ("2", 2, "3"), ("1", None, "2"), ("ABSTAIN", None, "2"), ("2 because", None, "2"),
+])
+def test_hybrid_demo_keeps_c3_mandatory_and_falls_back(reply, selected, answer):
+    from tinymath.agent.demo import solve_hybrid_user_question
+
+    scripted = ScriptedGenerator({
+        QUESTION: (Candidate(valid().text, "length", 10), valid("3"), valid(), valid(), valid()),
+    })
+
+    def judge(question, candidates):
+        assert question == QUESTION
+        assert [c["index"] for c in candidates] == [2, 3, 4, 5]
+        assert set(candidates[0]) == {"index", "candidate_text", "C1_passed", "C2_passed"}
+        return reply
+
+    result = solve_hybrid_user_question(None, QUESTION, backend_factory=lambda _: scripted,
+                                        judge=judge)
+    assert result.selected_index == selected
+    assert result.answer == answer
+    assert ("Majority fallback" in result.method) == (selected is None)

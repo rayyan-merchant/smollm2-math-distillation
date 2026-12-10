@@ -307,7 +307,7 @@ Pool definitions: **raw** = after hygiene and decontamination, no correctness ch
 - Current D22 deliverable: report only the five GSM8K conditions plus the supporting A/B, teacher-pilot and WSP aggregates. Any unavailable measurements remain pending.
 - Files: `analysis/tables.py`, `analysis/figures.py`, `scripts/make_tables.py`.
 - Spec: generate from `results/` only: Table 1 main results (every config, three benchmarks, intervals, seed sd); Table 2 paired differences for the five primary comparisons (pp with 95% CI and McNemar p); Table 3 pool statistics and waterfalls; Table 4 GPU-hours and cost per stage vs budget (from `results/gpu_ledger.csv` and run logs); Table 5 V6 vs greedy vs majority-vote@5; Table 6 16-bit vs 4-bit. Figures: accuracy with intervals; val vs test; error categories; accuracy vs output tokens. Emit Markdown and CSV. Also state the D2 10-point outcome from the GSM8K test paired bootstrap (10,000 resamples, seed 0) of seed-averaged per-item correctness of the D15 best model-only config minus the D1 reference: reached if the lower bound is >= 10 points; reached in point estimate only if the estimate is >= 10 and the lower bound < 10; not reached if the estimate < 10. Always report the per-seed range alongside it.
-- State flow: build and test on fixtures, mark `partial`; when HO-19, HO-20 and HO-21 are READY, generate the real tables and mark done; then handoff HO-22.
+- State flow: build and test on fixtures, mark `partial`; after HO-19 is READY, verify the accepted GSM8K aggregates and report assets; then hand off HO-22.
 - Accept: runs on fixture data; every number is traceable to a results file; missing results produce an explicit 'not available' cell, never a placeholder number.
 
 ### T5.4 Error-analysis sampler (CPU)
@@ -322,14 +322,9 @@ Pool definitions: **raw** = after hygiene and decontamination, no correctness ch
 - Do (human, Rija): after the `freeze` tag, run `scripts/final_eval.py` for V0 (zero-shot and 5-shot), V1, and V2, V3a, V4a, V3b, V4b with the identical approved seed set frozen under D13. Summaries go to `results/final/model_only/` (small, committed); predictions go to shared storage. Agents prepare the command list but never run it on real data.
 - Accept: every frozen model-only config has exactly one result; lock files exist; then handoff HO-19.
 
-### T5.6 Run final evaluation: V6 and Q (human, GPU)
+### T5.6 Deferred held-out V6 and Q evaluation
 - Coordination: lead **rija** | needs tasks: T5.5, T6.3 | needs handoffs: HO-18 | needs gates: GATE_D | feeds handoff: HO-21
-- Do (human, Rija): run `scripts/final_eval.py` for the frozen V6 (solver-verifier) and Q (4-bit) configs, plus the tool-free majority-vote@5 baseline. Outputs to `results/final/system/`.
-- Accept: each config has exactly one result. Then T6.4 finishes the verifier analysis and handoff HO-21 is created.
-
----
-
-## PHASE 6 — Solver-verifier and quantization
+- Deferred under the completed GSM8K model-only submission. V6 and V6b are exploratory validation only. No held-out execution is in scope.
 
 ### T6.1 Safe calculator (CPU) — build early
 - Coordination: lead **rija** | needs handoffs: HO-02 | feeds handoff: HO-10
@@ -354,25 +349,14 @@ Pool definitions: **raw** = after hygiene and decontamination, no correctness ch
   - `passed` is true only if every enabled check passes.
 - Accept: tests with handcrafted passing and failing solutions per check; the static test from T0.4 (no gold/data imports under `agent/`) passes.
 
-### T6.3 Solver-verifier loop and baselines (CPU logic; GPU run)
+### T6.3 Solver-verifier loop and shared-stream baselines
 - Coordination: lead **rija** | needs tasks: T6.2 | needs handoffs: HO-07 | needs decisions: D12 | to finish also needs: tasks T5.5; handoffs HO-16-V2, HO-18; decisions D15, D19, D22
-- Files: `agent/loop.py`, `scripts/run_v6.py`, `tests/test_loop.py`.
-- Spec: `solve_batch(questions, generate_fn, cfg) -> list[SolveResult(answer, n_candidates, checks, trace, total_tokens)]`.
-  1. Candidate 1 greedy from the frozen best model.
-  2. If the verifier passes, return it.
-  3. Otherwise sample up to 4 more at temperature T (from D12), top-p 0.95, stop at the first candidate that passes; at most 5 candidates in total.
-  4. If none passes, apply the D12 fallback (majority vote over the five answers, tie to the greedy candidate; or the greedy answer).
-  - Efficiency: run all questions greedily first, then resample only the failures in batch.
-  - Log per-question candidates generated and total generated tokens (D12). Report V6 and tool-free majority-vote@5 with mean candidates, mean generated tokens and accuracy, always next to the single greedy baseline, to separate verifier gains from extra inference compute. Primary comparison is V6 vs the best model-only config; secondary is V6 vs majority-vote@5 at the same T. Choose T from {0.5, 0.7} by higher pooled system accuracy on validation plus dev parameterized data; within 0.5 points choose lower T (D12).
-  - Baselines in the same script: single greedy; tool-free majority-vote@5 at the same T (tie to the first); optional oracle pass@5 (analysis only, labeled as using gold and written by `analysis/verifier_eval.py`, not by `agent/`).
-- State flow: build and unit-test the loop (CPU), then mark `partial`. The validation tuning runs (T, checks, fallback) use the best model-only config, so they wait for the five `HO-16-*` handoffs and D15. After that, tune on validation and the dev parameterized set only, then mark done.
-- Accept: tests with a scripted mock generator covering: first candidate passes; second passes; none passes (fallback each way); ties; budget never exceeds 5 candidates; no gold access (static test). `(GPU)` run on val and the dev param set for tuning T and the checks.
+- Completed under the adopted post-D22 scope. Frozen V2 epoch 3 generated a fixed seed-0, five-candidate stream for 100 validation questions. Compare greedy, majority@5 and V6 with the fixed C1–C3 policy, temperature 0.5 and top-p 0.95. Report physical GPU consumption separately from the verifier's consumed prefix.
+- Preserve the [validation report](docs/v6_validation_results.md) and the separate [V6b feasibility result](docs/v6b_validation_results.md). No parameterized tuning or held-out system run is part of closeout.
 
 ### T6.4 Verifier analysis (CPU)
-- Coordination: lead **rija** | needs tasks: T6.3 | to finish also needs: tasks T5.6 | feeds handoff: HO-21
-- Do: `analysis/verifier_eval.py`: using gold (analysis only), compute the verifier's precision and recall as an error detector, share solved on the first try, share flagged, mean candidates used and total generated tokens, and paired comparisons V6 vs greedy and V6 vs majority-vote@5 (via `stats.py`). Also list examples where the verifier passed a wrong answer (for the report and demo).
-- State flow: build on fixtures, mark `partial`; after T5.6 has produced V6 final results, run on them and mark done.
-- Accept: runs on fixtures; outputs saved under `results/`.
+- Coordination: lead **rija** | needs tasks: T6.3
+- Use accepted aggregate V6 and V6b validation reports. Preserve the negative V6 result, paired comparisons, verifier diagnostics, and sealed judge provenance. No new experiments are needed for closeout.
 
 ### T6.5 Quantization benchmark (GPU)
 - Coordination: lead **rija** | to finish also needs: handoffs HO-07, HO-18; gates GATE_D | feeds handoff: HO-20

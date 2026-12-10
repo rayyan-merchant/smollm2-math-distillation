@@ -811,3 +811,15 @@ def test_validation_seed_identity_requires_the_actual_run_log(table_inputs, with
         (root / 'report_inputs.json').write_text(json.dumps(manifest))
     with pytest.raises(ValueError, match='provenance'):
         build_report(root)
+
+
+def test_gsm8k_only_sampler_uses_exact_seeded_hundred():
+    prototype = predictions()[0]
+    best = [dict(prototype, id=f"synthetic-{i}", correct=False) for i in range(115)]
+    baseline = [dict(row, config_id="V0") for row in best]
+    sampled = module.sample_errors(best, baseline, support=module.GSM8K_SUPPORT)
+    assert len({row["id"] for row in sampled}) == 100
+    assert {row["benchmark"] for row in sampled} == {"gsm8k_test"}
+    assert sampled == module.sample_errors(
+        best[::-1], baseline[::-1], support=module.GSM8K_SUPPORT,
+    )

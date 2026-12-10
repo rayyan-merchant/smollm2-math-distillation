@@ -64,6 +64,30 @@ V2 led at **14.94%**, **+6.22 percentage points** over five-shot. V3b reached **
 
 ---
 
+## Exploratory GSM8K validation
+
+The V6 and V6b experiments replayed the same frozen V2 seed-0 stream on 100
+validation questions. The held-out results are reported above.
+
+| Method | Validation accuracy |
+|---|---:|
+| Greedy | 22/100 (22%) |
+| Majority@5 | 22/100 (22%) |
+| V6 rule verifier | 19/100 (19%) |
+| V6b GPT-6 Luna judge | 27/100 (27%) |
+
+V6b gained 8 pp over V6 (paired 95% CI +3 to +14 pp), 5 pp over greedy
+(0 to +10 pp), and 5 pp over majority@5 (+1 to +10 pp). The semantic
+judge's incremental external-model cost was estimated at $0.00746.
+
+![Exploratory validation accuracy with 95% Wilson intervals](reports/figures/v6_exploratory_validation.png)
+
+[Validation table](reports/tables/v6_exploratory_validation.csv) ·
+[V6 diagnostics](docs/v6_validation_results.md) ·
+[V6b feasibility report](docs/v6b_validation_results.md)
+
+---
+
 ## 🗺️ Project at a glance
 
 ```mermaid

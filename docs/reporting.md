@@ -1,5 +1,17 @@
 # T5.3 results reporting
 
+## Submission closeout
+
+Use the [frozen GSM8K held-out aggregate](../results/final/model_only/aggregate.json)
+and [held-out table](../reports/tables/t55_gsm8k_test.csv) for T5.5. Use the
+[exploratory validation table](../reports/tables/v6_exploratory_validation.csv),
+[V6 report](v6_validation_results.md) and [V6b report](v6b_validation_results.md)
+for post-D22 results. Keep held-out and validation plots, intervals and claims
+separate. For the active scope, HO-22 binds those aggregate tables and figures.
+HO-23 follows independent H18 labeling. The historical multi-benchmark
+pipeline below is retained for reference.
+
+
 The reporting pipeline is implemented for **synthetic fixtures only** until
 HO-19, HO-20 and HO-21 pass the normal finish checks. No final benchmark loader,
 gold extraction or model execution is involved. Missing expected runs produce

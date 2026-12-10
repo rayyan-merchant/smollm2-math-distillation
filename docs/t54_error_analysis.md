@@ -1,63 +1,43 @@
-# T5.4 error analysis — CPU preparation
+# T5.4 and H18 GSM8K error analysis
 
-Implemented and tested on synthetic saved predictions only. No final data,
-real error sheet, human labels or model execution were accessed or produced.
+The submission sample is 100 distinct GSM8K test questions for which frozen
+V2 epoch 3, seed 0, was incorrect. Sample uniformly without replacement from
+the sorted eligible IDs with seed 0. Pair V0 five-shot, seed 0, on the same
+questions. This is a conditional error sample. The participant workflow uses
+only saved private final-evaluation artifacts.
 
-The sampler chooses exactly 50 GSM8K-test,25 parameterized-test and25 MATH-500
-errors using a local seeded RNG on sorted IDs. It stops if any stratum lacks
-support, rather than silently shrinking/rebalancing it. Baseline and best must
-have identical benchmark/ID support and question/gold context. Each stream has
-one explicit config/seed; seed repetitions are not pooled as new questions.
-The human supplies the accepted D15 best configuration and D1 reference IDs.
+## Private sampling and labeling
 
-Two independent H18 labelers choose one of the eight specified primary error
-categories and may add notes. Labels start empty and incomplete labels cannot
-produce a summary. Sampled content hashes bind the review to its source; only
-label/note columns are editable. Summary reports each labeler's counts, observed
-agreement, Cohen kappa (null when undefined), remaining disagreements and a
-parameterized-template breakdown. A scorer/extraction-error label raises an
-explicit incident-review flag; it does not trigger an automatic scorer change.
-The V0 comparison uses the same sampled questions and is labeled conditional on
-best-model errors, not a population accuracy comparison.
-
-## Production prerequisites and commands
-
-Both commands run official T5.4 finish-readiness before opening results. HO-19,
-actual identity/freshness and parent requirements remain enforced. Saved model-only
-summaries must bind genuine final predictions, current frozen-config hash, matching
-freeze/scorer/data policies and explicit config/seed IDs. Symlinked/escaping input
-files and preexisting review outputs are rejected. No test dataset loader or model
-is imported by the sampler. There is no raw-test lookup to enrich older outputs.
-
-The small T5.2 integration adds question and template_id to private saved final
-predictions while the existing human-authorized final loader is already open.
-It changes neither generation nor scoring and does not run final evaluation.
-Its source remains part of final freeze verification. Do not regenerate historical
-predictions or reread locked tests as an agent to fill missing context.
-
-After genuine final runs and HO-19 acceptance, using the actual accepted IDs:
+1. A human with access to the private T5.5 output restores the V2 and
+   V0_five_A summaries and predictions into the example directories below.
+   Restore the original files. Keep predictions, questions, references and
+   review sheets private. Leave locked benchmark data unmounted.
+2. From current main, run the command below. The sampler checks readiness,
+   the published summary hashes, prediction hashes, matching freeze and item
+   support. It writes an immutable sample manifest and an unlabeled CSV.
 
 ```sh
-python3 -m tinymath.analysis.error_sample sample \
-  --best-dir results/final/model_only/ACCEPTED_BEST/seed_0 \
-  --v0-dir results/final/model_only/ACCEPTED_V0/seed_0 \
-  --best-config ACCEPTED_BEST --v0-config ACCEPTED_V0 \
-  --best-seed 0 --v0-seed 0 --sampling-seed 0
+python -m tinymath.analysis.error_sample sample --gsm8k-only \
+  --best-dir results/final/model_only/V2/seed_0 \
+  --v0-dir results/final/model_only/V0_five_A/seed_0 \
+  --best-config V2 --v0-config V0_five_A --sampling-seed 0
 ```
 
-This creates private reports/audit/errors.csv and errors.manifest.json. Keep
-raw questions/outputs/gold and human review sheets out of Git. Both H18 labelers
-fill their own columns independently; reconcile disagreement transparently.
-Then, with the same accepted-result prerequisites:
+3. Give two human labelers separate private copies of `reports/audit/errors.csv`.
+   Each person labels all 100 rows independently using one primary category:
+   arithmetic slip, misread quantity, wrong operation or setup, missing step,
+   invented number, scorer or extraction error, truncation or looping, or
+   format failure. Use the first material error when more than one applies.
+   Add optional notes and return each sheet before seeing the other labels.
+4. Preserve the two first-pass sheets. Merge only the label and note columns
+   into the original sheet by benchmark, item ID and content hash. Labeler A
+   fills A columns and labeler B fills B columns. Keep adjudication separate
+   from the first-pass labels so agreement remains reproducible.
+5. Run `python -m tinymath.analysis.error_sample summarize`. Review the
+   aggregate label counts, agreement, Cohen's kappa, discrepancies and any
+   scorer incident flags. Escalate scorer incidents under freeze change
+   control. Publish only `reports/audit/errors_summary.json` in HO-23
+   after H18 and T5.4 are accepted.
 
-```sh
-python3 -m tinymath.analysis.error_sample summarize
-```
-
-This writes errors_summary.json without overwriting an existing summary. The
-manifest and row hashes protect source identity across CSV editing. Neither
-command completes a task, signs a gate or publishes a handoff. T5.4 stays partial
-until actual results, human labeling and summary acceptance are complete.
-The pilot's AI-assisted review-method exception does not waive H18.
-
-Focused evidence is in results/runs/t54-error-analysis-preparation-20261130.json.
+The historical three-benchmark fixture path remains available for regression
+coverage. It is outside the active GSM8K-only submission.

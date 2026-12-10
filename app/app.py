@@ -1,4 +1,4 @@
-"""Optional Streamlit course demo; never calls the teacher API or trains models."""
+"""Optional Streamlit course demo with an opt-in semantic judge."""
 
 from __future__ import annotations
 
@@ -100,27 +100,41 @@ def main() -> None:
 
     with v6:
         question = st.text_area("Question for the solver–verifier", key="v6_question")
+        hybrid = st.checkbox("Use GPT-6 Luna as the semantic judge")
+        if hybrid:
+            st.caption(
+                "Running this mode sends your question and C3-eligible generated candidates "
+                "to OpenAI for one paid selection-only request."
+            )
         if st.button("Run solver–verifier") and question.strip():
-            from tinymath.agent.demo import solve_user_question
+            from tinymath.agent.demo import solve_hybrid_user_question, solve_user_question
 
             try:
-                answer = solve_user_question(ROOT, question)
+                solver = solve_hybrid_user_question if hybrid else solve_user_question
+                answer = solver(ROOT, question)
             except (RuntimeError, ValueError, OSError) as error:
                 st.error(f"Solver–verifier unavailable: {error}")
             else:
                 for candidate in answer.trace:
                     number = candidate["candidate_index"] + 1
-                    verdict = "Pass" if candidate["passed"] else "Fail"
+                    if hybrid:
+                        if number == answer.selected_index:
+                            verdict = "Selected"
+                        else:
+                            eligible = number in answer.eligible_indices
+                            verdict = "C3 eligible" if eligible else "C3 rejected"
+                    else:
+                        verdict = "Pass" if candidate["passed"] else "Fail"
                     with st.expander(f"Candidate {number} · {verdict}", expanded=True):
                         st.write(candidate["text"])
                         for name, check in candidate["checks"].items():
                             st.write(f"{name} · {'Pass' if check['passed'] else 'Fail'}")
                             st.caption(check["detail"])
-                        if not candidate["passed"] and number < answer.n_candidates:
+                        if not hybrid and not candidate["passed"] and number < answer.n_candidates:
                             st.caption("Check failed. Generated another candidate.")
                 st.metric("Selected answer", answer.answer or "No answer")
                 st.caption(
-                    f"{answer.method.replace('_', ' ')} · {answer.n_candidates} candidates "
+                    f"{answer.method.replace('_', ' ')} · {len(answer.trace)} candidates "
                     f"· {answer.total_tokens} generated tokens"
                 )
 
@@ -141,7 +155,7 @@ def main() -> None:
             ):
                 column.metric(label, pilot[field])
             st.caption(f"Elapsed: {pilot['elapsed']} · Pass@1–4: {pilot['pass_at_k']}")
-            st.caption("Source: teacher pilot report. Full generation is pending.")
+            st.caption("Source: teacher pilot report.")
         else:
             st.info("Teacher pilot aggregate is not available.")
         st.subheader("V-WSP CPU calibration")

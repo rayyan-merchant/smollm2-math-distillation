@@ -13,6 +13,7 @@ from pathlib import Path
 from tinymath.utils.io import read_jsonl, sha256_file
 
 SUPPORT = {"gsm8k_test": 50, "param_test": 25, "math500": 25}
+GSM8K_SUPPORT = {"gsm8k_test": 100}
 CATEGORIES = (
     "arithmetic slip", "misread quantity", "wrong operation or setup", "missing step",
     "invented number", "scorer or extraction error", "truncation or looping", "format failure",
@@ -50,8 +51,8 @@ def content_hash(row):
     return hashlib.sha256(json.dumps(values, sort_keys=True).encode()).hexdigest()
 
 
-def sample_errors(best, baseline, *, seed=0):
-    """Select exactly 50/25/25 errors. Insufficient support is an explicit stop.
+def sample_errors(best, baseline, *, seed=0, support=None):
+    """Select the exact fixed strata. Insufficient support is an explicit stop.
 
     Baseline and best must contain identical complete benchmark/ID support. The
     sampler does not select the best model or average training seeds. Its caller
@@ -63,7 +64,7 @@ def sample_errors(best, baseline, *, seed=0):
     if best.keys() != baseline.keys():
         raise ValueError("baseline and best must have identical question support")
     rng, selected = random.Random(seed), []
-    for benchmark, count in SUPPORT.items():
+    for benchmark, count in (SUPPORT if support is None else support).items():
         eligible = sorted(key for key, row in best.items()
                           if key[0] == benchmark and not row["correct"])
         if len(eligible) < count:
@@ -98,9 +99,11 @@ def sample_errors(best, baseline, *, seed=0):
 def summarize_labels(rows, manifest):
     """Summarize actual completed H18 labels; never infer missing labels."""
     expected = {(r["benchmark"], r["id"]): r["content_sha256"] for r in manifest["sample"]}
-    if (len(expected) != sum(SUPPORT.values())
-            or Counter(r["benchmark"] for r in manifest["sample"]) != SUPPORT):
-        raise ValueError("manifest must preserve the complete 50/25/25 sample")
+    support = manifest.get("support", SUPPORT)
+    if (support not in (SUPPORT, GSM8K_SUPPORT)
+            or len(expected) != sum(support.values())
+            or Counter(r["benchmark"] for r in manifest["sample"]) != support):
+        raise ValueError("manifest must preserve the complete declared sample")
     seen, a, b, templates = set(), Counter(), Counter(), {}
     matches = scorer_error = v0_correct = 0
     for row in rows:
@@ -139,7 +142,8 @@ def summarize_labels(rows, manifest):
     }
 
 
-def _read_final_directory(root, directory, config_id, seed):
+def _read_final_directory(root, directory, config_id, seed, *, support=SUPPORT,
+                          accepted_summary_sha256=None):
     directory = Path(directory).resolve()
     allowed = (root / "results/final/model_only").resolve()
     if not directory.is_relative_to(allowed):
@@ -149,13 +153,17 @@ def _read_final_directory(root, directory, config_id, seed):
             raise ValueError("symlinked or escaping final result file")
         return path
 
-    summary = json.loads(plain_file(directory / "summary.json").read_text())
+    summary_bytes = plain_file(directory / "summary.json").read_bytes()
+    if (accepted_summary_sha256 is not None
+            and hashlib.sha256(summary_bytes).hexdigest() != accepted_summary_sha256):
+        raise ValueError("final summary differs from published aggregate receipt")
+    summary = json.loads(summary_bytes)
     if (summary["phase"] != "final" or summary["config_id"] != config_id
             or summary["seed"] != seed or summary["generation_mode"] not in {"hf", "custom"}
             or summary["frozen_configs_sha256"] != sha256_file(root / "frozen_configs.json")):
         raise ValueError("final summary is not the requested genuine frozen result")
     rows, hashes = [], {}
-    for benchmark in SUPPORT:
+    for benchmark in support:
         path = plain_file(directory / f"{benchmark}.jsonl")
         expected = summary["datasets"][benchmark]["predictions_sha256"]
         if sha256_file(path) != expected:
@@ -181,7 +189,7 @@ def _require_ready(root, runner):
 
 
 def export_sample(root, best_dir, v0_dir, *, best_config, v0_config, best_seed=0,
-                  v0_seed=0, sampling_seed=0, runner=None):
+                  v0_seed=0, sampling_seed=0, gsm8k_only=False, runner=None):
     """Production entry: official finish readiness before reading any results.
 
     The human supplies the accepted D15 best model and D1 reference IDs. No raw
@@ -195,14 +203,29 @@ def export_sample(root, best_dir, v0_dir, *, best_config, v0_config, best_seed=0
         raise FileExistsError("preserve existing review sheets; no overwrite or silent resample")
     if not target.parent.resolve().is_relative_to(root.resolve()):
         raise ValueError("review output directory escapes repository")
-    best, best_summary, best_hashes = _read_final_directory(root, best_dir, best_config, best_seed)
-    baseline, v0_summary, v0_hashes = _read_final_directory(root, v0_dir, v0_config, v0_seed)
+    support = GSM8K_SUPPORT if gsm8k_only else SUPPORT
+    accepted = {}
+    if gsm8k_only:
+        if (best_config, best_seed, v0_config, v0_seed, sampling_seed) != (
+            "V2", 0, "V0_five_A", 0, 0,
+        ):
+            raise ValueError("GSM8K closeout is bound to V2, five-shot, and seed 0")
+        evidence = root / "results/final/model_only/aggregate.json"
+        accepted = json.loads(evidence.read_bytes())["evaluations"]
+    best, best_summary, best_hashes = _read_final_directory(
+        root, best_dir, best_config, best_seed, support=support,
+        accepted_summary_sha256=accepted[best_config]["summary_sha256"] if gsm8k_only else None,
+    )
+    baseline, v0_summary, v0_hashes = _read_final_directory(
+        root, v0_dir, v0_config, v0_seed, support=support,
+        accepted_summary_sha256=accepted[v0_config]["summary_sha256"] if gsm8k_only else None,
+    )
     for key in ("freeze_commit", "frozen_configs_sha256", "scorer_commit", "data_manifest_hash"):
         if best_summary[key] != v0_summary[key]:
             raise ValueError("best and baseline results use different frozen evaluation policies")
-    sample = sample_errors(best, baseline, seed=sampling_seed)
+    sample = sample_errors(best, baseline, seed=sampling_seed, support=support)
     manifest = {
-        "sampling_seed": sampling_seed, "support": SUPPORT,
+        "sampling_seed": sampling_seed, "support": support,
         "best_config": best_config, "best_seed": best_seed,
         "v0_config": v0_config, "v0_seed": v0_seed,
         "source_hashes": {**best_hashes, **v0_hashes},
@@ -256,6 +279,7 @@ def main():
     sample.add_argument("--best-seed", type=int, default=0)
     sample.add_argument("--v0-seed", type=int, default=0)
     sample.add_argument("--sampling-seed", type=int, default=0)
+    sample.add_argument("--gsm8k-only", action="store_true")
     commands.add_parser("summarize", help="Summarize completed H18 labels")
     args = vars(parser.parse_args())
     command = args.pop("command")
