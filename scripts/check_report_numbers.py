@@ -21,16 +21,17 @@ def validate_report(root: Path, report: Path) -> list[str]:
     if final_path.is_file():
         final = json.loads(final_path.read_bytes())["evaluations"]
         labels = {
-            "V0_zero_A": "Zero-shot",
-            "V0_five_A": "Five-shot reference",
-            "V1_A": "Structured prompt",
-            "V2": "Human SFT V2, epoch 3",
-            "V3b": "Luna raw distillation V3b, epoch 1",
+            "V0_zero_A": "V0 zero-shot",
+            "V0_five_A": "V0 five-shot (reference)",
+            "V1_A": "V1 structured prompt",
+            "V2": "V2 human SFT (epoch 3)",
+            "V3b": "V3b Luna raw distillation (epoch 1)",
         }
         for name, row in final.items():
             count = f'{row["correct"]}/{row["n"]}'
             accuracy = f'{100 * row["accuracy"]:.2f}%'
-            expected = f"| {count} | {accuracy} |"
+            low, high = (f"{100 * x:.2f}" for x in row["ci95"])
+            expected = f"| {count} | {accuracy} | {low}–{high}% |"
             if not any(
                 line.startswith(f"| {labels[name]}") and expected in line
                 for line in text.splitlines()
@@ -59,13 +60,29 @@ def validate_report(root: Path, report: Path) -> list[str]:
     if report.name == "README.md" and exploratory.is_file():
         experiment = json.loads(exploratory.read_bytes())
         for label, key in (("Greedy", "greedy"), ("Majority@5", "majority"),
-                           ("V6", "v6"), ("V6b", "v6b")):
+                           ("V6 rule verifier", "v6"), ("V6b GPT-6 Luna judge", "v6b")):
             row = experiment["results"][key]
             line = (f'| {label} | {row["correct"]}/{experiment["questions"]} '
-                    f'| {row["accuracy"]:.0%} |')
+                    f'({row["accuracy"]:.0%}) |')
             if line not in text.splitlines():
                 errors.append(f"exploratory validation: expected {line}")
 
+    if report.name == "README.md":
+        study = root / "results/runs/five-epoch-validation-study-20261209.json"
+        if not study.is_file() or "five-epoch" not in text:
+            errors.append("selected checkpoints require the five-epoch study description")
+        for config in ("V2", "V3b"):
+            record = json.loads((root / f"results/selection/{config}.json").read_bytes())
+            phrase = f'{config} epoch {record["selected_epoch"]}'
+            if phrase not in text:
+                errors.append(f"checkpoint selection: expected {phrase}")
+        from tinymath.demo import load_validation_results
+
+        for row in load_validation_results(root):
+            count = f'{row["correct"]}/{row["n"]}'
+            percentage = f'{100 * row["accuracy"]:.1f}%'
+            if count not in text or percentage not in text:
+                errors.append(f'{row["condition"]}: expected {count} and {percentage}')
     return errors
 
 

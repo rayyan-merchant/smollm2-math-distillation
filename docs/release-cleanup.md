@@ -427,3 +427,22 @@ No history rewrite or retrospective privacy certification was performed.
 - tests/coord/test_directory_digest.py
 - tests/coord/test_two_person_team.py
 - envs/reports/t25/kaggle-v2/tools.log
+
+## 2026-12-10 — further public-tree cleanup
+
+The final cleanup archives and untracks CLAUDE.md, HUMAN_TASKS.md,
+blockers/README.md, gates/README.md and handoffs/README.md. Local archive hashes
+remain in the private workspace. The schemas, policy and historical receipts
+required by executable safeguards remain tracked. TASKS.md remains because the
+retained coordination renderer reads it; it is kept as a dependency rather than
+used as the public introduction. Prior cleanup records above are preserved.
+
+
+## 2026-12-10 — local archive restoration
+
+The previously expected local archive was absent from this checkout. It has now
+been reconstructed from the last Git versions of the 411 files removed from
+tracking across the cleanup branch and stored under the ignored
+`.cache/release-archive/` directory in the private workspace. Its
+`MANIFEST.sha256` records each file hash and source commit. No archived file was
+restored to Git tracking.

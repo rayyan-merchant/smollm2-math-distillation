@@ -21,3 +21,10 @@ Remaining author deliverables are the approved university report, the
 independent human error labels, the project license selection and the decision
 on the next release version. No model weights or private benchmark rows are
 included in the source tree.
+
+## 2026-12-10 — proposed final submission update
+
+The detailed original README is restored with current CPU Streamlit instructions,
+full V6/V6b findings and a placeholder Report badge. The GitHub and Hugging Face
+resource links remain in the artifacts and references. No new version or release
+publication is proposed without author approval. No project license is selected.

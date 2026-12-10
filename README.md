@@ -1,124 +1,390 @@
-# TinyMath
+<div align="center">
 
-### Agentic Mathematical Reasoning
+# 🧮 TinyMath
 
-TinyMath studies mathematical reasoning in SmolLM2-360M-Instruct using
-human-solution fine-tuning, GPT-6 Luna distillation, and a solver-verifier loop.
-The Streamlit app lets you solve a question, compare model outputs and inspect
-candidate selection and arithmetic checks.
+### Improving mathematical reasoning in a 360M-parameter language model — without making it bigger
 
-## Architecture
+[![Student](https://img.shields.io/badge/student-SmolLM2--360M--Instruct-007F78?style=flat-square)](https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct)
+[![Benchmark](https://img.shields.io/badge/benchmark-GSM8K-14283B?style=flat-square)](#-headline-results)
+[![Report](https://img.shields.io/badge/Report-007F78?style=flat-square)](#report)
+[![Best test](https://img.shields.io/badge/best%20test%20accuracy-14.94%25-007F78?style=flat-square)](#-headline-results)
+
+[🤗 **Checkpoints**](https://huggingface.co/tinymath-research/tinymath-checkpoints) · [🤗 **Data**](https://huggingface.co/datasets/tinymath-research/tinymath-data) · [📊 **Results**](#-headline-results) · [🧪 **Experiments**](#-experiments) · [🔭 **Future work**](#-future-work)
+
+<sub>Course project · FAST-NUCES Karachi · AI Engineering & Agentic AI · Fall 2026<br>
+Riya Bhart · Rayyan Merchant · Syeda Rija Ali</sub>
+
+</div>
+
+---
+
+## 📌 Overview
+
+TinyMath is a controlled study of how far **data and training choices** can push a very small language model on grade-school math. The student is [`SmolLM2-360M-Instruct`](https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct). We compare four ways of improving it under one frozen evaluation protocol:
+
+| | Approach | Idea |
+|---|---|---|
+| 💬 | **Prompting** | Zero-shot, five-shot and structured prompts, no weight changes |
+| 👤 | **Human SFT** | Fine-tune on human-written GSM8K solutions |
+| 🎓 | **Raw teacher distillation** | Fine-tune on solutions written by our own teacher, GPT-6 Luna |
+| ✂️ | **Weight-Space Programming** | Edit weights directly, no gradients |
+
+> 🎯 **Target:** at least **+10 percentage points** on GSM8K test over the five-shot reference, using the best model-only configuration.
+> 📍 **Where we are:** V2 human SFT reached **14.94%** versus **8.72%** five-shot, a **+6.22 pp** gain. The +10 pp target remains unmet.
+
+---
+
+## 📦 Artifacts
+
+| | Resource | Link |
+|---|---|---|
+| 🤗 | **Model checkpoints** (V2 human SFT, V3b Luna raw) | [Hugging Face checkpoint repo](https://huggingface.co/tinymath-research/tinymath-checkpoints) |
+| 🤗 | **Datasets** (training pools, teacher generations, splits) | [Hugging Face data repo](https://huggingface.co/datasets/tinymath-research/tinymath-data) |
+| 🧠 | Base model | [`HuggingFaceTB/SmolLM2-360M-Instruct`](https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct) (pinned revision `a10cc1512eabd3dde888204e902eca88bddb4951`) |
+| 💻 | Source code | [`rayyan-merchant/smollm2-math-distillation`](https://github.com/rayyan-merchant/smollm2-math-distillation) |
+
+---
+
+## 📊 Headline results
+
+Final model-only GSM8K test results from the five frozen seed-0 configurations. Each run scored 1,319 items using the canonical D20/D21 runtime and `freeze-d20-d21`. The validation column reports earlier baseline and checkpoint-selection results on 500 items.
+
+| Configuration | GSM8K validation | GSM8K test correct | Test accuracy | 95% Wilson CI |
+|---|---:|---:|---:|---:|
+| V0 zero-shot | 6.2% | 61/1319 | 4.62% | 3.62–5.90% |
+| V0 five-shot (reference) | 9.6% | 115/1319 | 8.72% | 7.31–10.36% |
+| V1 structured prompt | 1.4% | 36/1319 | 2.73% | 1.98–3.76% |
+| V2 human SFT (epoch 3) | 19.0% | 197/1319 | 14.94% | 13.11–16.96% |
+| V3b Luna raw distillation (epoch 1) | 14.0% | 152/1319 | 11.52% | 9.91–13.36% |
+
+![GSM8K test accuracy by frozen configuration with 95% Wilson intervals](reports/figures/t55_gsm8k_test.png)
+
+V2 led at **14.94%**, **+6.22 percentage points** over five-shot. V3b reached **11.52%**, **+2.81 pp** over five-shot and **3.41 pp** below V2. These differences are point estimates. The public aggregates support individual Wilson intervals. Paired uncertainty requires item-level outcomes.
+
+[Download the results table](reports/tables/t55_gsm8k_test.csv) · [View verified aggregate evidence](results/final/model_only/aggregate.json)
+
+---
+
+## Exploratory GSM8K validation
+
+The V6 and V6b experiments replayed the same frozen V2 seed-0 stream on 100
+validation questions. The held-out results are reported above.
+
+| Method | Validation accuracy |
+|---|---:|
+| Greedy | 22/100 (22%) |
+| Majority@5 | 22/100 (22%) |
+| V6 rule verifier | 19/100 (19%) |
+| V6b GPT-6 Luna judge | 27/100 (27%) |
+
+V6b gained 8 pp over V6 (paired 95% CI +3 to +14 pp), 5 pp over greedy
+(0 to +10 pp), and 5 pp over majority@5 (+1 to +10 pp). The semantic
+judge's incremental external-model cost was estimated at $0.00746.
+
+V6 was 3 percentage points below both baselines. Its paired 95% intervals
+were [−8, +1] pp versus greedy and [−7, 0] pp versus majority@5.
+The verifier recorded 57 true positives, 203 false positives, 14 false negatives
+and 226 true negatives, with 21.9% precision and 80.3% recall. V6 used
+majority fallback on 17% of questions.
+
+Oracle pass@5 was 31%. V6b recovered 8 of V6's 12 available oracle points
+(67%) and abstained on 52 questions, handled by majority fallback. Its 100
+judge calls took 109.5 seconds. The two completed V6 validation versions
+produced byte-identical candidate files. These single-seed, post-hoc V6b
+findings remain exploratory.
+
+
+![Exploratory validation accuracy with 95% Wilson intervals](reports/figures/v6_exploratory_validation.png)
+
+[Validation table](reports/tables/v6_exploratory_validation.csv) ·
+[V6 diagnostics](docs/v6_validation_results.md) ·
+[V6b feasibility report](docs/v6b_validation_results.md)
+
+---
+
+## 🗺️ Project at a glance
 
 ```mermaid
-flowchart TD
-  Q[User question] --> S[Frozen V2 solver]
-  S --> C[Up to five candidates]
-  C --> V[C1 arithmetic · C2 answer support · C3 format and termination]
-  V --> R[First passing candidate or majority fallback]
-  C --> H[Optional GPT-6 Luna semantic judge]
-  V --> H
-  H --> A[Existing candidate selection or majority fallback]
+flowchart LR
+    S["SmolLM2-360M-Instruct<br/>(pinned checkpoint)"]
+    H["Human GSM8K<br/>solutions"]
+    L["GPT-6 Luna<br/>teacher"]
+
+    S --> P["V0 / V1<br/>prompting"]
+    S --> W["WSP<br/>weight edits"]
+    H --> V2["V2<br/>human SFT"]
+    L --> R["Raw pool<br/>hygiene + leakage checks"] --> V3["V3b<br/>raw distillation"]
+    S --> V2
+    S --> V3
+
+    P --> E["GSM8K<br/>val + locked test"]
+    V2 --> E
+    V3 --> E
 ```
 
-V6 accepts the first candidate passing C1-C3, otherwise uses majority vote with
-the greedy candidate breaking ties. V6b requires C3 and supplies C1/C2 evidence
-to a semantic judge. The judge selects an existing index or abstains. Abstention,
-invalid output and connection failure use majority fallback. References stay
-outside both verifiers.
+| Status | Component |
+|:---:|---|
+| ✅ | Dataset splits and evaluation harness |
+| ✅ | Prompting baselines and system-prompt ablation |
+| ✅ | Teacher generation (GPT-6 Luna) |
+| ✅ | V2 human SFT: trained and evaluated |
+| ✅ | V3b Luna raw distillation: trained and evaluated |
+| ✅ | Weight-Space Programming: CPU calibration (negative result) |
+| ⏳ | Paired confidence intervals for the +10 pp target |
+| 🔭 | Future work (see below) |
 
-## Install and run
+<sub>Evidence snapshot updated 10 December 2026.</sub>
 
-Python 3.11 or newer is recommended for the local CPU demo.
+---
+
+## 🧪 Experiments
+
+All trained models start from the same pinned checkpoint and share one training recipe. **Only the training data changes.**
+
+| ID | Configuration | Changes weights? |
+|---|---|:---:|
+| V0 | Original model, zero-shot and five-shot | No |
+| V1 | Structured prompting | No |
+| V2 | Full SFT on human GSM8K solutions | Yes |
+| V3b | Distillation on raw GPT-6 Luna solutions | Yes |
+| WSP | Direct weight edits, no gradients | Yes |
+
+*Raw* means the teacher solutions are used as generated: no answer-correctness filtering, deduplication or balancing beyond the common format and leakage checks. The ID **V3b** is kept from the original plan.
+
+Comparisons reported: **V2 vs V0**, **V3b vs V0**, **V3b vs V2**.
+
+### 💬 Prompting baselines (validation, 500 questions)
+
+| Condition | Accuracy | Correct | 95% Wilson CI | Valid numeric coverage | Truncated |
+|---|:---:|:---:|:---:|:---:|:---:|
+| Zero-shot (system prompt A) | 6.2% | 31/500 | 4.40–8.67% | 81.0% | 6.8% |
+| **Five-shot (system prompt A)** | **9.6%** | 48/500 | 7.32–12.50% | 89.4% | 2.8% |
+| Structured prompt (V1) | 1.4% | 7/500 | 0.68–2.86% | 37.0% | 25.8% |
+| Zero-shot (system prompt B) | 9.0% | 45/500 | 6.79–11.83% | 81.0% | 8.8% |
+
+- Few-shot examples help most, so **five-shot is the V0 reference**.
+- The structured prompt hurt: longer outputs, more truncation, more format failures.
+- System prompt B scored +2.8 pp over A, but the paired bootstrap 95% CI is [0.0, 5.6] pp. Our predeclared rule required a strictly positive lower bound, so **system prompt A is retained**.
+
+### 👤 🎓 Fine-tuning: V2 and V3b
+
+| Metric | V0 five-shot | V2 human SFT | V3b Luna raw |
+|---|:---:|:---:|:---:|
+| GSM8K validation | 9.6% | 19.0% | 14.0% |
+| GSM8K test | 8.72% | 14.94% | 11.52% |
+| Training data | – | Human-written solutions | GPT-6 Luna solutions |
+
+### 🎓 Teacher generation (GPT-6 Luna)
+
+The teacher sees only training questions: no gold answers, no held-out questions.
+
+| Metric | Pilot (250 questions × 4) |
+|---|---:|
+| Responses | 1,000 |
+| Correct final answers | 935/1,000 (93.5%) |
+| Extractable answers | 999/1,000 (99.9%) |
+| Settled cost | $0.062589 |
+| Elapsed time | 76.7 minutes |
+
+Pilot pass@1 / pass@2 / pass@4 were 94.4% / 95.2% / 96.0%; student completion tokens had a median of 111 and p99 of 240. Correctness is a diagnostic only: the raw branch does not filter on it.
+
+### ✂️ Weight-Space Programming (exploratory)
+
+An AI coding agent (Codex) inspected the model and tried two targeted weight edits. No gradients, no GPU, no paid API calls.
+
+| Configuration | Calibration accuracy (50 training questions) |
+|---|:---:|
+| C0 · original model | 8% (4/50) |
+| C1 · targeted edit 1 | 6% (3/50) |
+| C2 · targeted edit 2 | 2% (1/50) |
+
+Edit 2 reduced repetition and truncation but lost correct answers, so the original model was kept. Small sample, no random-edit control, no validation or test claim, so this does not show that WSP fails in general.
+
+---
+
+## ⚙️ Training recipe
+
+Shared by V2 and V3b.
+
+| Setting | Value |
+|---|---|
+| Method | Full-parameter supervised fine-tuning |
+| Learning rate | 2 × 10⁻⁵, AdamW, cosine schedule, 3% warmup |
+| Epochs | Initial two-epoch reference; separate five-epoch selection study |
+| Effective batch size | 32 |
+| Max sequence length | 1,024 tokens |
+| Weight decay / gradient clipping | 0.01 / 1.0 |
+| Loss | Completion-only (question tokens masked) |
+| Seed | 0 (single common seed) |
+| Checkpoint selection | Best validation epoch; earlier epoch wins ties. V2 epoch 3; V3b epoch 1 |
+| Hardware | Free Kaggle T4 GPUs, FP16 mixed precision |
+
+> Token counts are **not** matched between the two data sources, and the sources differ in size. With one seed, seed-to-seed variation is reported as unavailable, not zero.
+
+---
+
+## 📏 Evaluation protocol
+
+| Split | Questions | Use |
+|---|:---:|---|
+| Train | 6,973 | SFT data, teacher prompts, WSP calibration |
+| Validation | 500 | Baseline and checkpoint selection |
+| Test | 1,319 | Final evaluation only (locked) |
+
+Split from the 7,473 original GSM8K training questions plus the official 1,319-question test set.
+
+| Parameter | Canonical setting |
+|---|---|
+| Engine | Hugging Face Transformers |
+| Precision / attention | FP16 / eager |
+| Decoding | Greedy |
+| Batch size / max new tokens | 4 / 512 |
+| Padding | Left |
+
+- **Scoring:** one shared, frozen extractor and scorer. Unextractable or invalid answers count as incorrect and stay in the denominator.
+- **Statistics:** Wilson 95% intervals; paired bootstrap (10,000 resamples, seed 0) and McNemar's test for comparisons on the same questions.
+
+**Success criterion** (best model-only vs five-shot, GSM8K test)
+
+| Outcome | Interpretation |
+|---|---|
+| 95% CI lower bound ≥ +10 pp | 🟢 Target reached |
+| Point estimate ≥ +10 pp, lower bound below | 🟡 Reached in point estimate only |
+| Point estimate < +10 pp | 🔴 Not reached |
+
+**Current outcome:** best point estimate (V2, +6.22 pp) is below +10 pp → 🔴 **not reached**.
+
+<details>
+<summary><b>Harness qualification details</b></summary>
+
+<br>
+
+- 100-question replay: outputs matched token for token (**100/100**).
+- 500/500 gold conversions correct; 0/500 mutated wrong golds accepted.
+- Acceptance suite: **697 tests passed**, none skipped.
+- vLLM was tested as an alternative engine but reached only 97/100 agreement, so Hugging Face is the canonical engine.
+
+</details>
+
+---
+
+## 🧹 Data and decontamination
+
+| Source | Role |
+|---|---|
+| Human GSM8K solutions | V2 training data (6,973 producer rows) |
+| GPT-6 Luna solutions | V3b training data |
+
+Training questions are screened against validation and test using five methods: normalized exact match, MinHash Jaccard similarity, shared eight-word sequences, number-masked matching, and embedding similarity (`all-MiniLM-L6-v2`).
+
+| Decontamination result | Count |
+|---|:---:|
+| Original human training questions | 6,973 |
+| Flagged pairs | 144 (104 test-related, 40 validation-related) |
+| Excluded | 105 (89 unresolved test flags, 16 approved validation removals) |
+| Provisionally retained | 6,868 |
+
+All unresolved test flags are excluded conservatively.
+
+---
+
+## 🗂️ Repository layout
+
+```text
+TinyMath/
+├── configs/       Experiment configurations
+├── src/tinymath/  Main Python implementation
+├── scripts/       Execution entry points
+├── tests/         Unit and regression tests
+├── data/          Private datasets and splits
+├── checkpoints/   Private model artifacts
+├── results/       Experiment metrics
+├── reports/       Data and research reports
+├── app/           Streamlit presentation interface
+├── docs/          Methodology and reproducibility
+└── envs/          Pinned research environments
+```
+
+Evidence files: `results/baselines_val.md` · `reports/teacher_pilot.md` · `reports/wsp_report.md`
+
+---
+
+## 🖥️ Streamlit demo
+
+Install and run from the repository root:
 
 ```sh
 python -m venv .venv
-# Activate .venv using your platform's activation command.
+# Activate the virtual environment for your operating system.
 python -m pip install -e ".[demo,dev,plots]"
 python -m streamlit run app/app.py --server.address 127.0.0.1
 ```
 
-Restore the approved model files privately under `checkpoints/base-submission`,
+Restore approved weights under `checkpoints/base-submission`,
 `checkpoints/V2/study/epoch-3` and `checkpoints/V3b/study/epoch-1`.
-Model weights and private data are supplied separately. The original model and
-tokenizer revision is `a10cc1512eabd3dde888204e902eca88bddb4951`.
-The frozen model hashes are in `frozen_configs.json`.
+Use a full clone with the preserved freeze tags. The app verifies the frozen
+V2 checkpoint and tokenizer hashes. The four tabs provide standard solving,
+model comparison, agentic verification and aggregate research results.
 
-The app detects these paths. The standard solver also accepts
-`TINYMATH_MODEL_PATH`, `TINYMATH_V2_CHECKPOINT` and
-`TINYMATH_V3B_CHECKPOINT`. Agentic mode verifies the frozen checkpoint paths.
-Use a full Git clone with tags for freeze verification.
+V6 runs locally on CPU using the frozen V2 weights in float32. It preserves
+the original prompts and C1–C3 rules, with up to five candidates. CPU outputs
+can differ from the qualified FP16 Tesla T4 experiment. V6b requires C3 and
+uses GPT-6 Luna to select an existing candidate or abstain, with majority
+fallback on abstention, invalid output or connection failure.
 
-For optional V6b judging, put `OPENAI_API_KEY` in the server environment or an
-ignored local `.env`. Enable the semantic-judge checkbox before running.
-This sends your question and eligible candidate responses to OpenAI and incurs
-API charges. The key stays in the server process. CPU inference uses float32
-and can produce different outputs from the qualified T4 experiment.
+Place `OPENAI_API_KEY` in the server environment or an ignored local `.env`
+for optional V6b judging. The key stays server-side. Selecting the semantic
+judge sends the entered question and eligible candidates to OpenAI and incurs
+API charges. Gold answers are never supplied to the judge.
 
-## Frozen GSM8K held-out results
+---
 
-Each configuration scored the same 1,319 test items using the qualified runtime.
+## 🔁 Reproducibility
 
-| Configuration | Correct | Accuracy |
-|---|---:|---:|
-| Zero-shot | 61/1319 | 4.62% |
-| Five-shot reference | 115/1319 | 8.72% |
-| Structured prompt | 36/1319 | 2.73% |
-| Human SFT V2, epoch 3 | 197/1319 | 14.94% |
-| Luna raw distillation V3b, epoch 1 | 152/1319 | 11.52% |
+- 📌 Pinned model and dataset revisions
+- 🔐 SHA-256 hashes on stored artifacts
+- 🎲 Deterministic, seeded data sampling
+- 🧾 Experiment manifests recording exact settings
+- 🔒 Locked test set; checkpoints and data kept private
+- 🚦 Separate gates for "implemented and tested" vs "actually run"
 
-V2 gained 6.22 percentage points over five-shot. The +10 pp target was unmet.
-Individual Wilson intervals are in the [results table](reports/tables/t55_gsm8k_test.csv).
-Paired test intervals are unavailable in this aggregate release.
+---
 
-![Frozen test accuracy](reports/figures/t55_gsm8k_test.png)
+## 🔭 Future work
 
-## Exploratory validation
+The verifier extension has completed exploratory validation. Other extensions below remain future work.
 
-These experiments used 100 predeclared validation questions and one shared
-500-candidate frozen V2 stream, seed 0. V6b was a subsequent fixed-judge
-feasibility replay.
+| # | Extension | What we will do |
+|:---:|---|---|
+| 1 | **OpenMathInstruct-2 distillation** | Train the same student on NVIDIA's pre-generated solutions (written by Llama-3.1-405B-Instruct), selecting GSM8K-source examples, and compare with the Luna-trained model. Evaluate accuracy, retained examples, training tokens and generation cost. |
+| 2 | **Verified distillation** | Filter incorrect answers and inconsistent reasoning, deduplicate and balance, then compare raw vs verified pools at matched completion-token budgets. |
+| 3 | **Verifier agent** | Completed as exploratory V6/V6b validation, reported above. Future work could test generalization to new validation data after separate approval. |
+| 4 | **NF4 quantization** | Quantize the best checkpoint with bitsandbytes NF4 and compare with 16-bit on accuracy, model size, peak GPU memory, tokens/s and median/p95 latency (200 fixed validation prompts, batch sizes 1 and 16, 3 repetitions). |
 
-| Method | Correct | Accuracy |
-|---|---:|---:|
-| Greedy | 22/100 | 22% |
-| Majority@5 | 22/100 | 22% |
-| V6 | 19/100 | 19% |
-| V6b | 27/100 | 27% |
+---
 
-V6 was 3 pp below both baselines. V6b gained 8 pp over V6, paired 95% CI
-[+3, +14] pp, and 5 pp over majority, CI [+1, +10] pp. Versus greedy the
-interval was [0, +10] pp. Oracle pass@5 was 31%. V6b recovered 67% of
-V6's available oracle headroom and used majority fallback on 52% of questions.
-Estimated incremental judge cost was $0.00746.
+## ⚠️ Limitations
 
-The two completed V6 validation versions produced byte-identical candidates.
-These are single-seed exploratory findings. See the
-[V6 diagnostic report](docs/v6_validation_results.md) and
-[V6b report](docs/v6b_validation_results.md).
+- A 360M student has far less capacity than its teacher, so even good solutions may transfer poorly.
+- A single seed limits uncertainty claims. Checkpoints were selected from a five-epoch validation study; paired held-out intervals are not yet computed.
+- V2 and V3b differ in data source, size, solution style and token counts, so the V3b vs V2 gap cannot be attributed to teacher quality alone.
+- A correct final answer does not guarantee valid reasoning, and raw teacher data is unfiltered.
+- WSP was tested on only 50 training questions, with no random-edit control.
+- Results cover GSM8K only.
 
-![Exploratory validation](reports/figures/v6_exploratory_validation.png)
+---
 
-## Reproduction and limitations
+## 📚 References
 
-The research runtime uses Tesla T4, CUDA 13.0, Python 3.13.16, PyTorch
-2.11.0+cu130, Transformers 5.20.2, Tokenizers 0.23.3, NumPy 2.1.3 and
-Math-Verify 0.9.0. Environment pins are under `envs/`.
-The original `freeze` and replacement `freeze-d20-d21` tags are preserved.
-Historical provenance dependencies remain where executable verification requires
-them. Benchmark execution requires private artifacts and explicit authorization.
+- Student model: [HuggingFaceTB/SmolLM2-360M-Instruct](https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct)
+- Project source: [TinyMath GitHub repository](https://github.com/rayyan-merchant/smollm2-math-distillation)
+- Checkpoints: [Hugging Face model artifacts](https://huggingface.co/tinymath-research/tinymath-checkpoints)
+- Data artifacts: [Hugging Face data repository](https://huggingface.co/datasets/tinymath-research/tinymath-data)
+- Benchmark: GSM8K
+- Teacher: OpenAI GPT-6 Luna
+- WSP inspiration: *Sparks of Weight-Space Programming* — <https://rikiyat.github.io/blog/weight-space-programming/>
+- Future data source: NVIDIA OpenMathInstruct-2
 
-The model is small and often incorrect. Arithmetic checks do not establish
-semantic correctness. Human error analysis awaits independent review.
-The CPU app is a presentation environment and its outputs are not new benchmark
-measurements. No further training or benchmark execution is part of this release.
+<div align="center"><sub>Better mathematical supervision. The same small model.</sub></div>
 
-```sh
-python -m pytest -q
-python -m ruff check src tests app scripts
-python -m build --wheel
-```
-
-See [setup and reproduction](docs/submission_runbook.md),
-[scoring](docs/scorer.md), and [statistics](docs/statistics.md).
-The final university report and project-level license require author approval.
-Third-party source and license records are under `docs/licenses_raw/`.
+<a id="report"></a>
