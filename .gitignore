@@ -476,3 +476,5 @@ Thumbs.db
 !/gates/state/
 !/state/
 /state/*
+
+/envs/reports/t25/kaggle-v2/tools.log

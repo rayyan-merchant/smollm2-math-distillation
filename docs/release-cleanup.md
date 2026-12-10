@@ -1,6 +1,6 @@
 # Release cleanup record
 
-The approved cleanup removed 405 internal or superseded files from the proposed
+The approved cleanup removed 406 internal or superseded files from the proposed
 public source tree. Local originals and a SHA-256 archive manifest remain in
 the private development workspace. Git history, tags and the existing release
 were preserved.
@@ -426,3 +426,4 @@ No history rewrite or retrospective privacy certification was performed.
 - tests/coord/test_d21_adoption.py
 - tests/coord/test_directory_digest.py
 - tests/coord/test_two_person_team.py
+- envs/reports/t25/kaggle-v2/tools.log
