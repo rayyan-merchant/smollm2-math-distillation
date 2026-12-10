@@ -823,3 +823,32 @@ def test_gsm8k_only_sampler_uses_exact_seeded_hundred():
     assert sampled == module.sample_errors(
         best[::-1], baseline[::-1], support=module.GSM8K_SUPPORT,
     )
+
+
+def test_independent_review_sheets_merge_only_complete_labels(tmp_path):
+    import json
+
+    original = sample()
+    path = tmp_path / "errors.csv"
+    path.write_text(module._review_csv(original), encoding="utf-8", newline="")
+    previous = path.read_bytes()
+    manifest = {"sample": [
+        {k: row[k] for k in ("benchmark", "id", "content_sha256")} for row in original
+    ]}
+    (tmp_path / "errors.manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+    a, b = module.prepare_review_sheets(tmp_path)
+    assert a.read_bytes() == b.read_bytes()
+    assert set(module._read_review(a)[0]).isdisjoint(module.LABEL_COLUMNS)
+    with pytest.raises(ValueError, match="actual human"):
+        module.merge_review_sheets(tmp_path)
+    assert path.read_bytes() == previous
+    for sheet, category in zip((a, b), module.CATEGORIES, strict=False):
+        rows = module._read_review(sheet)
+        for row in rows:
+            row["label"] = category
+        sheet.write_text(module._review_csv(rows[::-1]), encoding="utf-8", newline="")
+    module.merge_review_sheets(tmp_path)
+    merged = module._read_review(path)
+    assert [row["id"] for row in merged] == [row["id"] for row in original]
+    assert all(row["label_a"] == module.CATEGORIES[0] for row in merged)
+    assert all(row["label_b"] == module.CATEGORIES[1] for row in merged)
