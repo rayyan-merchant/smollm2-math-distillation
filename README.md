@@ -11,7 +11,7 @@
 
 [![Read the final project report](https://img.shields.io/badge/READ%20THE%20PROJECT%20REPORT-007F78?style=for-the-badge&logo=googledrive&logoColor=white)](https://drive.google.com/file/d/19WIJqNXzGNEG6rMtLagOmYrMEPukfsIe/view?usp=sharing)
 
-[🤗 **Checkpoints**](https://huggingface.co/tinymath-research/tinymath-checkpoints) · [🤗 **Data**](https://huggingface.co/datasets/tinymath-research/tinymath-data) · [📊 **Results**](#-headline-results) · [🧪 **Experiments**](#-experiments) · [🔭 **Future work**](#-future-work)
+[ **Checkpoints**](https://huggingface.co/tinymath-research/tinymath-checkpoints) · [ **Data**](https://huggingface.co/datasets/tinymath-research/tinymath-data) · [ **Results**](#-headline-results) · [ **Experiments**](#-experiments) · [ **Future work**](#-future-work)
 
 <sub>Course project · FAST-NUCES Karachi · AI Engineering & Agentic AI · Fall 2026<br>
 Riya Bhart · Rayyan Merchant · Syeda Rija Ali</sub>
