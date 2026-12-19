@@ -6,7 +6,7 @@
 
 [![Student](https://img.shields.io/badge/student-SmolLM2--360M--Instruct-007F78?style=flat-square)](https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct)
 [![Benchmark](https://img.shields.io/badge/benchmark-GSM8K-14283B?style=flat-square)](#-headline-results)
-[![Report](https://img.shields.io/badge/Report-007F78?style=flat-square)](#report)
+[![Report](https://img.shields.io/badge/Report-007F78?style=flat-square)](https://drive.google.com/file/d/19WIJqNXzGNEG6rMtLagOmYrMEPukfsIe/view?usp=sharing)
 [![Best test](https://img.shields.io/badge/best%20test%20accuracy-14.94%25-007F78?style=flat-square)](#-headline-results)
 
 [🤗 **Checkpoints**](https://huggingface.co/tinymath-research/tinymath-checkpoints) · [🤗 **Data**](https://huggingface.co/datasets/tinymath-research/tinymath-data) · [📊 **Results**](#-headline-results) · [🧪 **Experiments**](#-experiments) · [🔭 **Future work**](#-future-work)
